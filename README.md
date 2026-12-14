@@ -22,6 +22,13 @@ Démarre ensuite le serveur, puis le raccourci « Dofus Emu129 », et choisis la
 Le serveur aligne ses cartes sur celles du client : `emu.world.client-maps` (`run\application.yml`)
 doit désigner le dossier `data\maps` du client réellement lancé.
 
+## Modifications du client
+
+`client/modules/core.swf` : la fenêtre « Stats » envoie tous les points en un seul paquet, `AB<caractéristique>|<points>`,
+au lieu d'un `AB<caractéristique>` par cran toutes les 200 ms. Il faut un serveur Emu129 qui connaît cette variante.
+Le fichier est obtenu par `perl tools/patch-bonusstats.pl <origine> <sortie>` à partir de l'original (commit `f6fef290`),
+que l'on retrouve avec `git show f6fef290:client/modules/core.swf > core-origine.swf`.
+
 ## Publier une version
 
 ```
