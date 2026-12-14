@@ -1,0 +1,6 @@
+/dist/
+*.log
+# Rien du serveur ici : ni base, ni configuration.
+*.db
+*.sqlite*
+*.jar
