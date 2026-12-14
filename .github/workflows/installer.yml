@@ -27,6 +27,12 @@ jobs:
           choco install innosetup -y --no-progress
           if ($LASTEXITCODE -ne 0) { throw "Installation d'Inno Setup impossible" }
 
+      # Les SWF du dépôt sont ceux d'origine : seule la copie de la CI est modifiée.
+      - name: Appliquer les patchs
+        run: |
+          perl patches/appliquer.pl client --sans-sauvegarde
+          if ($LASTEXITCODE -ne 0) { throw "Patchs non appliqués" }
+
       - name: Construire
         env:
           REF_TYPE: ${{ github.ref_type }}
