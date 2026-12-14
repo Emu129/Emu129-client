@@ -8,6 +8,7 @@ Client utilisé avec l'émulateur local Emu129, et son installateur Windows.
 ## Contenu
 
 - `client/` : client 1.29.1, avec la configuration **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
+- `patches/` : modifications des SWF, sous forme de scripts.
 - `installer/emu129-client.iss` : script Inno Setup de l'installateur.
 - `.github/workflows/installer.yml` : construction, test et publication.
 
@@ -22,12 +23,25 @@ Démarre ensuite le serveur, puis le raccourci « Dofus Emu129 », et choisis la
 Le serveur aligne ses cartes sur celles du client : `emu.world.client-maps` (`run\application.yml`)
 doit désigner le dossier `data\maps` du client réellement lancé.
 
-## Modifications du client
+## Modifications des SWF
 
-`client/modules/core.swf` : la fenêtre « Stats » envoie tous les points en un seul paquet, `AB<caractéristique>|<points>`,
-au lieu d'un `AB<caractéristique>` par cran toutes les 200 ms. Il faut un serveur Emu129 qui connaît cette variante.
-Le fichier est obtenu par `perl tools/patch-bonusstats.pl <origine> <sortie>` à partir de l'original (commit `f6fef290`),
-que l'on retrouve avec `git show f6fef290:client/modules/core.swf > core-origine.swf`.
+Un SWF est un binaire : Git ne montre rien de ce qui y change. Les SWF de `client/` restent donc ceux d'origine,
+et chaque modification est un script lisible dans `patches/`. La CI les applique avant de construire l'installateur.
+
+| Patch | Fichier | Effet |
+|---|---|---|
+| `core-stats-en-un-paquet.pl` | `modules/core.swf` | La fenêtre « Stats » envoie tous les points en un paquet, `AB<caractéristique>\|<points>`, au lieu d'un paquet par cran. Demande un serveur Emu129 qui connaît cette variante. |
+
+Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.origine`) :
+
+```
+perl patches/appliquer.pl "C:\chemin\du\client"
+```
+
+Perl est fourni avec Git pour Windows (Git Bash).
+
+Pour ajouter un patch, crée un fichier `.pl` dans `patches/`. Il renvoie le `fichier` visé, le `md5` de l'original
+et une fonction `modifier`, qui reçoit le SWF décompressé et le rend modifié, à taille égale.
 
 ## Publier une version
 
