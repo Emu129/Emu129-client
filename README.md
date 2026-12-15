@@ -9,6 +9,7 @@ Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et 
 
 - `client/` : client 1.29.1, avec le serveur **Perso**, **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
 - `patches/` : modifications des SWF, sous forme de scripts.
+- `icons/` : œuf Dofus, l'icône de `Dofus.exe` en grand format, tirée de `client/clips/items/23/2.swf`.
 - `installer/`, `mac/`, `linux/` : assemblage de chaque version.
 - `adobe.env` : lecteur Flash téléchargé par la CI, avec ses empreintes.
 - `.github/workflows/build.yml` : construction, test et publication.
