@@ -17,7 +17,7 @@ OutputBaseFilename=Emu129-Client-Setup-{#AppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayIcon={app}\Dofus.exe
+UninstallDisplayIcon={app}\Dofus-Emu129.exe
 
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
@@ -27,10 +27,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
 Source: "..\client\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Lecteur Flash 32 d'Adobe et loader.swf en un seul programme (outils\projecteur.pl). Dofus.exe reste à côté, en secours.
+Source: "..\dist\windows\Dofus-Emu129.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Dofus Emu129"; Filename: "{app}\Dofus.exe"; WorkingDir: "{app}"
-Name: "{userdesktop}\Dofus Emu129"; Filename: "{app}\Dofus.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\Dofus Emu129"; Filename: "{app}\Dofus-Emu129.exe"; WorkingDir: "{app}"
+Name: "{userdesktop}\Dofus Emu129"; Filename: "{app}\Dofus-Emu129.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Dofus.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Dofus Emu129}"; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{app}\Dofus-Emu129.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Dofus Emu129}"; Flags: nowait postinstall skipifsilent unchecked

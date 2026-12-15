@@ -1,24 +1,33 @@
 # Client Dofus 1.29.1 pour Emu129
 
-Client utilisé avec l'émulateur local Emu129, et son installateur Windows.
+Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et Linux avec le lecteur Flash 32 d'Adobe.
 
 > **Ce dépôt doit rester privé.** `client/` contient des fichiers appartenant à Ankama.
-> L'installateur les contient aussi : ne le redistribue pas.
+> Les versions publiées les contiennent aussi : ne les redistribue pas.
 
 ## Contenu
 
 - `client/` : client 1.29.1, avec la configuration **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
 - `patches/` : modifications des SWF, sous forme de scripts.
-- `installer/emu129-client.iss` : script Inno Setup de l'installateur.
-- `.github/workflows/installer.yml` : construction, test et publication.
+- `installer/`, `mac/`, `linux/` : assemblage de chaque version.
+- `adobe.env` : lecteur Flash téléchargé par la CI, avec ses empreintes.
+- `.github/workflows/executables.yml` : construction, test et publication.
 
 ## Installer
 
-Connecté à GitHub, télécharge `Emu129-Client-Setup-<version>.exe` depuis la page Releases et lance-le.
-Il contient tout le client : pas de jeton, pas de téléchargement supplémentaire, pas de droits administrateur.
-L'exécutable n'est pas signé, Windows SmartScreen peut donc afficher un avertissement.
+Connecté à GitHub, télécharge la version voulue depuis la page Releases. Chacune contient tout le client.
 
-Démarre ensuite le serveur, puis le raccourci « Dofus Emu129 », et choisis la configuration **Local**.
+- **Windows** : lance `Emu129-Client-Setup-<version>.exe`, sans droits administrateur. Il n'est pas signé,
+  SmartScreen peut avertir.
+- **Mac** : ouvre `Emu129-Client-Mac-<version>.dmg` et glisse l'application dans Applications. Elle n'est pas signée
+  par Apple : au premier lancement, autorise-la dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
+  Le lecteur d'Adobe est un programme Intel : une puce M a besoin de Rosetta 2 (`softwareupdate --install-rosetta`).
+- **Linux** (x86_64) : extrais `Emu129-Client-Linux-<version>.tar.gz` et lance `./lancer.sh`.
+
+Démarre d'abord le serveur, puis le client, et choisis la configuration **Local**. Elle vise `127.0.0.1` :
+le serveur doit tourner sur la même machine.
+
+Adobe ne corrige plus Flash Player depuis fin 2020 : n'ouvre avec ce lecteur que ce client.
 
 Le serveur aligne ses cartes sur celles du client : `emu.world.client-maps` (`run\application.yml`)
 doit désigner le dossier `data\maps` du client réellement lancé.
@@ -46,6 +55,6 @@ et une fonction `modifier`, qui reçoit le SWF décompressé et le rend modifié
 ## Publier une version
 
 ```
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```

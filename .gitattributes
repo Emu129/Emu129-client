@@ -3,3 +3,8 @@ client/** -text
 *.swf binary
 *.exe binary
 *.dll binary
+
+adobe.env text eol=lf
+*.sh text eol=lf
+*.pl text eol=lf
+mac/* text eol=lf
