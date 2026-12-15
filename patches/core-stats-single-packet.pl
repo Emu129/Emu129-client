@@ -30,13 +30,13 @@ $code .= $push->($POINT, $int32->(0)) . $SETVAR;
 $code .= pack('Cvs<', 0x99, 2, $END - ($START + length($code) + 5));
 
 my $room = $DISPLAY - $START;
-die "code trop long\n" if length $code > $room;
+die "code too long\n" if length $code > $room;
 $code .= $POP x ($room - length $code);    # reste jamais exécuté
 
 return {
-    fichier  => 'modules/core.swf',
+    file  => 'modules/core.swf',
     md5      => '86f85a0554cbc28cf0277f48eb1f6f78',
-    modifier => sub {
+    apply => sub {
         my ($swf) = @_;
         substr($swf, $START, $room) = $code;
         return $swf;

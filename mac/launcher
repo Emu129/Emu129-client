@@ -1,0 +1,17 @@
+#!/bin/bash
+# Ouvre le client dans le lecteur Flash d'Adobe, laissé intact pour garder sa signature.
+resources=$(cd "$(dirname "$0")/../Resources" && pwd)
+
+# Le lecteur est Intel : sur une puce M, il lui faut Rosetta 2.
+if [ "$(uname -m)" = arm64 ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+  osascript -e 'display alert "Rosetta 2 is required" message "The Flash player is an Intel program. In the Terminal, run: softwareupdate --install-rosetta"'
+  exit 1
+fi
+
+# Sans cette autorisation, le client refuse de démarrer (« paramètres de sécurité du lecteur Flash »).
+# Elle ne vaut que pour le dossier du client.
+trust="$HOME/Library/Preferences/Macromedia/Flash Player/#Security/FlashPlayerTrust"
+mkdir -p "$trust"
+printf '%s\n' "$resources/client" > "$trust/emu129.cfg"
+
+exec open -n -W -a "$resources/Flash Player.app" "$resources/client/loader.swf"

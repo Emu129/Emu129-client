@@ -11,7 +11,7 @@ Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et 
 - `patches/` : modifications des SWF, sous forme de scripts.
 - `installer/`, `mac/`, `linux/` : assemblage de chaque version.
 - `adobe.env` : lecteur Flash téléchargé par la CI, avec ses empreintes.
-- `.github/workflows/executables.yml` : construction, test et publication.
+- `.github/workflows/build.yml` : construction, test et publication.
 
 ## Installer
 
@@ -22,7 +22,7 @@ Connecté à GitHub, télécharge la version voulue depuis la page Releases. Cha
 - **Mac** : ouvre `Emu129-Client-Mac-<version>.dmg` et glisse l'application dans Applications. Elle n'est pas signée
   par Apple : au premier lancement, autorise-la dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
   Le lecteur d'Adobe est un programme Intel : une puce M a besoin de Rosetta 2 (`softwareupdate --install-rosetta`).
-- **Linux** (x86_64) : extrais `Emu129-Client-Linux-<version>.tar.gz` et lance `./lancer.sh`.
+- **Linux** (x86_64) : extrais `Emu129-Client-Linux-<version>.tar.gz` et lance `./launch.sh`.
 
 Démarre d'abord le serveur, puis le client, et choisis **Perso**, puis **Local**. Ce choix vise `127.0.0.1` :
 le serveur doit tourner sur la même machine.
@@ -34,7 +34,7 @@ doit désigner le dossier `data\maps` du client réellement lancé.
 
 ## Viser un serveur maison
 
-Pour jouer sur un serveur qui tourne sur une autre machine, crée la variable `ADRESSE_SERVEUR` dans ce dépôt :
+Pour jouer sur un serveur qui tourne sur une autre machine, crée la variable `SERVER_ADDRESS` dans ce dépôt :
 Settings, Secrets and variables, Actions, onglet Variables. Valeur : l'adresse IPv4 fixe de cette machine, par exemple
 `192.168.1.50`. Les versions publiées ensuite proposent deux serveurs dans **Perso** : **En ligne** (cette adresse) et **Local**.
 Les ports attendus sont 450, 5555 et 8080.
@@ -46,18 +46,18 @@ et chaque modification est un script lisible dans `patches/`. La CI les applique
 
 | Patch | Fichier | Effet |
 |---|---|---|
-| `core-stats-en-un-paquet.pl` | `modules/core.swf` | La fenêtre « Stats » envoie tous les points en un paquet, `AB<caractéristique>\|<points>`, au lieu d'un paquet par cran. Demande un serveur Emu129 qui connaît cette variante. |
+| `core-stats-single-packet.pl` | `modules/core.swf` | La fenêtre « Stats » envoie tous les points en un paquet, `AB<caractéristique>\|<points>`, au lieu d'un paquet par cran. Demande un serveur Emu129 qui connaît cette variante. |
 
-Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.origine`) :
+Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.orig`) :
 
 ```
-perl patches/appliquer.pl "C:\chemin\du\client"
+perl patches/apply.pl "C:\chemin\du\client"
 ```
 
 Perl est fourni avec Git pour Windows (Git Bash).
 
-Pour ajouter un patch, crée un fichier `.pl` dans `patches/`. Il renvoie le `fichier` visé, le `md5` de l'original
-et une fonction `modifier`, qui reçoit le SWF décompressé et le rend modifié, à taille égale.
+Pour ajouter un patch, crée un fichier `.pl` dans `patches/`. Il renvoie le `file` visé, le `md5` de l'original
+et une fonction `apply`, qui reçoit le SWF décompressé et le rend modifié, à taille égale.
 
 ## Publier une version
 

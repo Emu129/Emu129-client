@@ -27,7 +27,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Files]
 Source: "..\client\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-; Lecteur Flash 32 d'Adobe et loader.swf en un seul programme (outils\projecteur.pl). Dofus.exe reste à côté, en secours.
+; Lecteur Flash 32 d'Adobe et loader.swf en un seul programme (tools\projector.pl). Dofus.exe reste à côté, en secours.
 Source: "..\dist\windows\Dofus-Emu129.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

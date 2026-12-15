@@ -1,0 +1,172 @@
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-2025 }
+          - { name: Mac, os: macos-15 }
+          - { name: Linux, os: ubuntu-24.04 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Refuse a public repository
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::This repository contains Ankama files and must stay private."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      - name: Version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = tag ]; then version=${REF_NAME#v}; else version=0.0.0; fi
+          [[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::Invalid version: $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # Les SWF du dépôt sont ceux d'origine : seule la copie de la CI est modifiée.
+      - name: Apply the patches
+        run: perl patches/apply.pl client --no-backup
+
+      # Variable du dépôt, facultative : adresse du serveur maison (voir README). ADRESSE_SERVEUR est son ancien nom.
+      - name: Add the home server
+        if: vars.SERVER_ADDRESS != '' || vars.ADRESSE_SERVEUR != ''
+        env:
+          SERVER_ADDRESS: ${{ vars.SERVER_ADDRESS || vars.ADRESSE_SERVEUR }}
+        run: |
+          case "$SERVER_ADDRESS" in http*) echo "::error::Only the Ruffle client supports HTTPS, use an IPv4 address here."; exit 1 ;; esac
+          perl tools/home-server.pl client "$SERVER_ADDRESS"
+
+      - name: Download the Flash player
+        run: |
+          source adobe.env
+          case "$RUNNER_OS" in
+            Windows) path=$ADOBE_WINDOWS expected=$ADOBE_WINDOWS_SHA256 ;;
+            macOS) path=$ADOBE_MAC expected=$ADOBE_MAC_SHA256 ;;
+            Linux) path=$ADOBE_LINUX expected=$ADOBE_LINUX_SHA256 ;;
+          esac
+          mkdir -p dist/player
+          curl -fsSL --retry 3 -o "dist/player/${path##*/}" "$ADOBE_URL/$path"
+          actual=$(openssl dgst -sha256 -r "dist/player/${path##*/}" | cut -d' ' -f1)
+          [ "$actual" = "$expected" ] || { echo "::error::Unexpected checksum: $actual"; exit 1; }
+          echo "PLAYER=dist/player/${path##*/}" >> "$GITHUB_ENV"
+
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature $env:PLAYER
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Adobe Inc\.') { throw "Player not signed by Adobe: $($signature.Status)" }
+          New-Item -ItemType Directory -Force dist\windows | Out-Null
+          perl tools/projector.pl $env:PLAYER client/loader.swf dist/windows/Dofus-Emu129.exe
+          if ($LASTEXITCODE -ne 0) { throw "Cannot assemble the program" }
+          choco install innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Cannot install Inno Setup" }
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup *\ISCC.exe" | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          & $iscc.FullName /Qp "/DAppVersion=$env:VERSION" installer\emu129-client.iss
+          if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
+
+      - name: Test the silent installation
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*.exe).FullName
+          $target = Join-Path $env:RUNNER_TEMP 'installed-client'
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The installer returned $($p.ExitCode)" }
+          $source = (Resolve-Path client).Path
+          $count = 0
+          foreach ($file in Get-ChildItem $source -Recurse -File -Force) {
+            $copy = Join-Path $target $file.FullName.Substring($source.Length + 1)
+            if ((Get-FileHash $file.FullName).Hash -ne (Get-FileHash $copy).Hash) { throw "Different file: $copy" }
+            $count++
+          }
+          if ($count -eq 0) { throw "No file checked" }
+          if (-not (Test-Path "$target\Dofus-Emu129.exe")) { throw "Dofus-Emu129.exe missing" }
+          "$count identical files installed"
+
+      - name: Build the Mac app
+        if: runner.os == 'macOS'
+        run: bash mac/build.sh "$PLAYER" "$VERSION"
+
+      - name: Test the Mac app
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --strict "dist/Dofus Emu129 (Flash).app"
+          hdiutil verify dist/*.dmg
+          "dist/Dofus Emu129 (Flash).app/Contents/MacOS/launcher" > launch.log 2>&1 &
+          sleep 25
+          screencapture -x dist/screenshot-mac.png || true
+          if pgrep -f "Flash Player.app/Contents/MacOS" >/dev/null; then echo "The client is still running after 25 s"
+          else echo "::warning::The client does not run on the CI machine (may differ from a real Mac)"; fi
+          pkill -f "Flash Player.app/Contents/MacOS" || true
+          cat launch.log
+
+      - name: Build the Linux archive
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          bash linux/build.sh "$PLAYER" "$VERSION"
+
+      - name: Test the Linux archive
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0t64 >/dev/null
+          mkdir test
+          tar -xzf dist/*.tar.gz -C test
+          Xvfb :9 -screen 0 1024x768x24 &
+          export DISPLAY=:9
+          sleep 2
+          test/*/launch.sh > launch.log 2>&1 &
+          pid=$!
+          sleep 20
+          import -window root dist/screenshot-linux.png || true
+          cat launch.log
+          kill -0 $pid || { echo "::error::The client stopped"; exit 1; }
+          kill $pid
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.tar.gz
+            dist/screenshot-*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+        run: gh release create "$REF_NAME" *.exe *.dmg *.tar.gz --verify-tag --title "Client $REF_NAME" --notes "Emu129 client with the Adobe Flash player, for Windows, Mac and Linux. Private use, do not redistribute."
