@@ -50,7 +50,9 @@ jobs:
         if: vars.ADRESSE_SERVEUR != ''
         env:
           ADRESSE: ${{ vars.ADRESSE_SERVEUR }}
-        run: perl outils/serveur-maison.pl client "$ADRESSE"
+        run: |
+          case "$ADRESSE" in http*) echo "::error::Seul le client Ruffle passe par HTTPS : mettre ici une adresse IPv4."; exit 1 ;; esac
+          perl outils/serveur-maison.pl client "$ADRESSE"
 
       - name: Télécharger le lecteur Flash
         run: |
