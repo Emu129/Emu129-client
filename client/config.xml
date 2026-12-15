@@ -4,18 +4,18 @@
 	<rdelay value="3000"/>
 	<rcount value="10"/>
 
-	<conf name="Local">
-		<connserver name="Local" ip="127.0.0.1" port="450" />
-		<dataserver url="data/" type="local" priority="3" />
-		<dataserver url="http://127.0.0.1:8080/dofus/" priority="2" />
-	</conf>
-	<conf name="En ligne">
+	<conf name="Officiel">
 		<dataserver url="data/" type="local" priority="3" />
 		<dataserver url="http://staticns.ankama.com/dofus/gamedata/dofus/" priority="1" />
 		<dataserver url="http://gamedata.ankama-games.com/dofus/" priority="0" />
 	</conf>
+	<conf name="Perso">
+		<connserver name="Local" ip="127.0.0.1" port="450" />
+		<dataserver url="data/" type="local" priority="3" />
+		<dataserver url="http://127.0.0.1:8080/dofus/" priority="2" />
+	</conf>
 	
-	<conf name="En ligne (TEST)" type="test">
+	<conf name="Officiel (TEST)" type="test">
 		<dataserver url="data/" type="local" priority="3" />
 		<dataserver url="http://staticns.ankama.com/dofus/gamedata/dofustest/" priority="1" />
 		<dataserver url="http://gamedata.ankama-games.com/dofustest/" priority="0" />	

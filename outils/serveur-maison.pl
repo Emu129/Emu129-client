@@ -1,11 +1,12 @@
 #!/usr/bin/perl
-# Ajoute en tête de config.xml une configuration « Maison » qui vise un serveur Emu129 à l'adresse donnée.
+# Ajoute à la configuration « Perso » de config.xml le choix « En ligne », qui vise un serveur Emu129 à l'adresse donnée.
 #
 #   perl outils/serveur-maison.pl <dossier du client> <adresse>
 #
 # Adresse : IPv4 ou nom de la machine (ports 450 et 8080), ou https://domaine pour un client qui passe par le relais
 # d'Emu129-client-ruffle (relais/Relais.java), à l'écoute sur ce même ordinateur.
-# La configuration « Local » reste disponible. L'adresse est aussi écrite dans serveur.txt, à côté.
+# Le choix « Local » reste disponible. L'adresse est aussi écrite dans serveur.txt, à côté.
+# Les textes du jeu (dataserver) sont communs aux deux choix : le client essaie le serveur en ligne, puis le local.
 use strict;
 use warnings;
 
@@ -22,15 +23,13 @@ my $config = "$client/config.xml";
 open my $entree, '<:raw', $config or die "$config : $!\n";
 my $xml = do { local $/; <$entree> };
 close $entree;
-die "configuration « Maison » déjà présente\n" if $xml =~ /<conf name="Maison">/;
+die "choix « En ligne » déjà présent\n" if $xml =~ /<connserver name="En ligne"/;
 my $fin = $xml =~ /\r\n/ ? "\r\n" : "\n";
-my $ajout = join $fin,
-    '<conf name="Maison">',
-    qq(\t\t<connserver name="Maison" ip="$ip" port="$connexion" />),
-    "\t\t<dataserver url=\"data/\" type=\"local\" priority=\"3\" />",
-    qq(\t\t<dataserver url="http://$ip:$http/dofus/" priority="2" />),
-    "\t</conf>", "\t";
-$xml =~ s/(?=<conf name="Local">)/$ajout/ or die "configuration « Local » introuvable dans $config\n";
+my $connexion_en_ligne = qq(<connserver name="En ligne" ip="$ip" port="$connexion" \/>$fin\t\t);
+my $textes_en_ligne = qq(<dataserver url="http:\/\/$ip:$http\/dofus\/" priority="2" \/>$fin\t\t);
+$xml =~ s{(<conf name="Perso">\s*)(<connserver name="Local".*?)(<dataserver url="http:[^>]*?priority=")2"}
+         {$1$connexion_en_ligne$2$textes_en_ligne${3}1"}s
+    or die "configuration « Perso » introuvable dans $config\n";
 ecrire($config, $xml);
 ecrire("$client/serveur.txt", "$adresse\n");
 

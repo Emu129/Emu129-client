@@ -7,7 +7,7 @@ Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et 
 
 ## Contenu
 
-- `client/` : client 1.29.1, avec la configuration **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
+- `client/` : client 1.29.1, avec le serveur **Perso**, **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
 - `patches/` : modifications des SWF, sous forme de scripts.
 - `installer/`, `mac/`, `linux/` : assemblage de chaque version.
 - `adobe.env` : lecteur Flash téléchargé par la CI, avec ses empreintes.
@@ -24,7 +24,7 @@ Connecté à GitHub, télécharge la version voulue depuis la page Releases. Cha
   Le lecteur d'Adobe est un programme Intel : une puce M a besoin de Rosetta 2 (`softwareupdate --install-rosetta`).
 - **Linux** (x86_64) : extrais `Emu129-Client-Linux-<version>.tar.gz` et lance `./lancer.sh`.
 
-Démarre d'abord le serveur, puis le client, et choisis la configuration **Local**. Elle vise `127.0.0.1` :
+Démarre d'abord le serveur, puis le client, et choisis **Perso**, puis **Local**. Ce choix vise `127.0.0.1` :
 le serveur doit tourner sur la même machine.
 
 Adobe ne corrige plus Flash Player depuis fin 2020 : n'ouvre avec ce lecteur que ce client.
@@ -36,7 +36,7 @@ doit désigner le dossier `data\maps` du client réellement lancé.
 
 Pour jouer sur un serveur qui tourne sur une autre machine, crée la variable `ADRESSE_SERVEUR` dans ce dépôt :
 Settings, Secrets and variables, Actions, onglet Variables. Valeur : l'adresse IPv4 fixe de cette machine, par exemple
-`192.168.1.50`. Les versions publiées ensuite proposent la configuration **Maison** en premier, en plus de **Local**.
+`192.168.1.50`. Les versions publiées ensuite proposent deux serveurs dans **Perso** : **En ligne** (cette adresse) et **Local**.
 Les ports attendus sont 450, 5555 et 8080.
 
 ## Modifications des SWF
