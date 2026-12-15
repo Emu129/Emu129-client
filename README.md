@@ -32,6 +32,13 @@ Adobe ne corrige plus Flash Player depuis fin 2020 : n'ouvre avec ce lecteur que
 Le serveur aligne ses cartes sur celles du client : `emu.world.client-maps` (`run\application.yml`)
 doit désigner le dossier `data\maps` du client réellement lancé.
 
+## Viser un serveur maison
+
+Pour jouer sur un serveur qui tourne sur une autre machine, crée la variable `ADRESSE_SERVEUR` dans ce dépôt :
+Settings, Secrets and variables, Actions, onglet Variables. Valeur : l'adresse IPv4 fixe de cette machine, par exemple
+`192.168.1.50`. Les versions publiées ensuite proposent la configuration **Maison** en premier, en plus de **Local**.
+Les ports attendus sont 450, 5555 et 8080.
+
 ## Modifications des SWF
 
 Un SWF est un binaire : Git ne montre rien de ce qui y change. Les SWF de `client/` restent donc ceux d'origine,

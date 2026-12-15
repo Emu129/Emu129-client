@@ -45,6 +45,13 @@ jobs:
       - name: Appliquer les patchs
         run: perl patches/appliquer.pl client --sans-sauvegarde
 
+      # Variable du dépôt, facultative : adresse du serveur maison (voir README).
+      - name: Viser le serveur maison
+        if: vars.ADRESSE_SERVEUR != ''
+        env:
+          ADRESSE: ${{ vars.ADRESSE_SERVEUR }}
+        run: perl outils/serveur-maison.pl client "$ADRESSE"
+
       - name: Télécharger le lecteur Flash
         run: |
           source adobe.env
