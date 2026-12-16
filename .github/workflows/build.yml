@@ -45,11 +45,11 @@ jobs:
       - name: Apply the patches
         run: perl patches/apply.pl client --no-backup
 
-      # Variable du dépôt, facultative : adresse du serveur maison (voir README). ADRESSE_SERVEUR est son ancien nom.
+      # Variable du dépôt, facultative : adresse du serveur maison (voir README).
       - name: Add the home server
-        if: vars.SERVER_ADDRESS != '' || vars.ADRESSE_SERVEUR != ''
+        if: vars.SERVER_ADDRESS != ''
         env:
-          SERVER_ADDRESS: ${{ vars.SERVER_ADDRESS || vars.ADRESSE_SERVEUR }}
+          SERVER_ADDRESS: ${{ vars.SERVER_ADDRESS }}
         run: |
           case "$SERVER_ADDRESS" in http*) echo "::error::Only the Ruffle client supports HTTPS, use an IPv4 address here."; exit 1 ;; esac
           perl tools/home-server.pl client "$SERVER_ADDRESS"
