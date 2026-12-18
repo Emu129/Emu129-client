@@ -93,6 +93,9 @@ avec l'empreinte de l'original. `apply.pl` vérifie que chaque classe remplace b
 Chaque push sur `main` publie une version : la CI prend le dernier tag `vX.Y.Z`, augmente le dernier chiffre, crée
 le tag sur le commit et met les trois versions (patchs compris) dans Releases.
 
+Le même push relance la construction du client Ruffle (Emu129-client-ruffle), qui publie à son tour ses versions et
+met le site à jour. Il faut pour cela le secret `RUFFLE_BUILD_TOKEN`, décrit dans le README d'Emu129-client-ruffle.
+
 Pour changer de numéro majeur ou mineur, pousser le tag à la main : les versions suivantes partent de lui.
 
 ```
