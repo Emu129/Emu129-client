@@ -10,8 +10,6 @@ Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et 
 - `client/` : client 1.29.1, avec le serveur **Perso**, **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
 - `client/menuadmin.xml` : panel admin (Maj + clic sur un personnage, compte maître du jeu). Chaque entrée envoie une
   commande de la console du serveur Emu129.
-- `client/clips/artworks/servers/1.swf` : illustration du serveur Emu129 (id 1, celui de Jiva en 1.29), remplacée
-  par celle de `4007.swf`.
 - `patches/` : modifications des SWF, sous forme de scripts.
 - `icons/` : œuf Dofus, l'icône de `Dofus.exe` en grand format, tirée de `client/clips/items/23/2.swf`.
 - `installer/`, `mac/`, `linux/` : assemblage de chaque version.
