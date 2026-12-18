@@ -201,7 +201,25 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
       _loc2_.addEventListener("onRSSLoadError",this);
       _loc2_.addEventListener("onBadRSSFile",this);
       _loc2_.addEventListener("onRSSLoaded",this);
-      _loc2_.load(this.api.lang.getConfigText("RSS_LINK"));
+      // News tirées de la base du serveur Emu129 (table login_news), sinon l'adresse d'Ankama des fichiers lang.
+      var sEmuUrl = this.getEmuDataServerUrl();
+      _loc2_.load(sEmuUrl != undefined ? sEmuUrl + "news.xml" : this.api.lang.getConfigText("RSS_LINK"));
+   }
+   // Le serveur de données distant préféré de config.xml, celui qui sert aussi les fichiers lang.
+   function getEmuDataServerUrl()
+   {
+      var aServers = _global.CONFIG.dataServers;
+      var oBest;
+      var nIndex = 0;
+      while(nIndex < aServers.length)
+      {
+         if(aServers[nIndex].type != "local" && (oBest == undefined || aServers[nIndex].priority > oBest.priority))
+         {
+            oBest = aServers[nIndex];
+         }
+         nIndex = nIndex + 1;
+      }
+      return oBest.url;
    }
    function loadGifts()
    {
@@ -211,7 +229,9 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
       {
          this.owner.onGifts(this,bSuccess);
       };
-      _loc2_.load(this.api.lang.getConfigText("GIFTS_LINK"));
+      // Encarts tirés de la base du serveur Emu129 (table login_banners), sinon l'adresse d'Ankama.
+      var sEmuUrl = this.getEmuDataServerUrl();
+      _loc2_.load(sEmuUrl != undefined ? sEmuUrl + "banners.txt" : this.api.lang.getConfigText("GIFTS_LINK"));
    }
    function loadFlags()
    {
@@ -720,7 +740,11 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
             break;
          case "_lstNews":
             _loc4_ = ank.utils.rss.RSSItem(oEvent.row.item);
-            this.getURL(_loc4_.getLink(),"_blank");
+            // Une news sans lien ne s'ouvre pas.
+            if(_loc4_.getLink() != undefined && _loc4_.getLink() != "")
+            {
+               this.getURL(_loc4_.getLink(),"_blank");
+            }
          default:
             return;
       }
@@ -1043,7 +1067,8 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
             this._aGiftsURLs.push({id:_loc6_,url:oLoadVars["g" + _loc6_]});
             _loc8_ = ank.gapi.controls.Loader(this._mcGifts.attachMovie("Loader","ldr" + _loc6_,_loc6_ + 100,{_x:(_loc6_ - 1) * 131,_width:110,_height:92}));
             _loc8_.addEventListener("error",this);
-            _loc8_.contentPath = dofus.Constants.GIFTS_PATH + oLoadVars["g" + _loc6_];
+            // Une image de clips/gifts, ou une adresse complète.
+            _loc8_.contentPath = oLoadVars["g" + _loc6_].indexOf("://") > 0 ? oLoadVars["g" + _loc6_] : dofus.Constants.GIFTS_PATH + oLoadVars["g" + _loc6_];
             _loc6_ = _loc6_ + 1;
          }
          if(_loc4_ > 5)
