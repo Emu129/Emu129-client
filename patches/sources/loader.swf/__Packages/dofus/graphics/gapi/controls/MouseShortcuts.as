@@ -634,18 +634,29 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
             {
                return undefined;
             }
+            _loc6_ = this["_ctr" + _loc5_].contentData;
             if(_loc4_ != undefined)
             {
                this["_ctr" + _loc4_].contentData = undefined;
             }
-            _loc6_ = this["_ctr" + _loc5_].contentData;
-            if(_loc6_ != undefined)
-            {
-               _loc6_.position = undefined;
-            }
             _loc3_.position = _loc5_;
             oEvent.target.contentData = _loc3_;
             this.api.network.Spells.moveToUsed(_loc3_.ID,_loc5_);
+            if(_loc6_ != undefined && _loc6_ != _loc3_)
+            {
+               // Le sort déjà sur la case prend la place de celui qu'on déplace, au lieu de quitter la barre.
+               // Le serveur le retire de la barre au premier déplacement : le second le remet sur l'ancienne case.
+               if(_loc4_ != undefined)
+               {
+                  _loc6_.position = _loc4_;
+                  this["_ctr" + _loc4_].contentData = _loc6_;
+                  this.api.network.Spells.moveToUsed(_loc6_.ID,_loc4_);
+               }
+               else
+               {
+                  _loc6_.position = undefined;
+               }
+            }
             this.addToQueue({object:this,method:this.setSpellStateOnAllContainers});
             break;
          case "Items":

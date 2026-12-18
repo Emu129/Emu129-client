@@ -13,6 +13,13 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
    var _bCtrlDown = false;
    var _bShiftDown = true;
    static var _sSelf = null;
+   // Jeu de raccourcis « Clavier français - France » : les codes de touche qu'il attend sont ceux de Flash sous
+   // Windows (la touche & vaut 49, comme le 1 qu'elle porte). Ruffle, lui, déduit le code du caractère tapé :
+   // & donne 55 (le 7 d'un clavier QWERTY), é donne 233, ² donne 178... On retrouve donc la touche par son caractère.
+   static var AZERTY_SHORTCUT_SET = 1;
+   static var AZERTY_CODES_BY_CHAR = {c178:222,c38:49,c233:50,c34:51,c39:52,c40:53,c45:54,c232:55,c95:56,c231:57,c224:48};
+   // Quand Ruffle ne donne pas le caractère, les codes qui ne désignent qu'une touche du clavier français.
+   static var AZERTY_CODES_BY_RUFFLE_CODE = {c178:222,c233:50,c232:55,c231:57,c224:48};
    function KeyManager(oAPI)
    {
       super();
@@ -373,6 +380,29 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
          }
       }
    }
+   function normalizeKeyCode(nKeyCode, nAscii)
+   {
+      if(this._nCurrentSet != dofus.managers.KeyManager.AZERTY_SHORTCUT_SET)
+      {
+         return nKeyCode;
+      }
+      // Pavé numérique : son - (109) reste le raccourci « MINI ».
+      if(nKeyCode >= 96 && nKeyCode <= 111)
+      {
+         return nKeyCode;
+      }
+      var _loc4_ = dofus.managers.KeyManager.AZERTY_CODES_BY_CHAR["c" + nAscii];
+      if(_loc4_ != undefined)
+      {
+         return _loc4_;
+      }
+      var _loc5_ = dofus.managers.KeyManager.AZERTY_CODES_BY_RUFFLE_CODE["c" + nKeyCode];
+      if(_loc5_ != undefined)
+      {
+         return _loc5_;
+      }
+      return nKeyCode;
+   }
    function processShortcuts(aShortcuts, nKeyCode, bCtrl, bShift)
    {
       var _loc6_ = true;
@@ -439,7 +469,8 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
          return undefined;
       }
       this._bPressedKeys[_loc2_] = true;
-      if(!this.processShortcuts(this._aAnyTimeShortcuts,_loc2_,_loc4_,_loc5_))
+      var _loc6_ = this.normalizeKeyCode(_loc2_,_loc3_);
+      if(!this.processShortcuts(this._aAnyTimeShortcuts,_loc6_,_loc4_,_loc5_))
       {
          return undefined;
       }
@@ -447,7 +478,7 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
       {
          return undefined;
       }
-      if(!this.processShortcuts(this._aNoChatShortcuts,_loc2_,_loc4_,_loc5_))
+      if(!this.processShortcuts(this._aNoChatShortcuts,_loc6_,_loc4_,_loc5_))
       {
          return undefined;
       }

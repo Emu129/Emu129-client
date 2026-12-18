@@ -109,7 +109,8 @@ class dofus.graphics.gapi.ui.AskCustomShortcut extends ank.gapi.ui.FlyWindow
       {
          return undefined;
       }
-      this._nKeyCode = _loc2_;
+      // Même code que celui que KeyManager comparera quand la touche sera pressée (Ruffle, clavier français).
+      this._nKeyCode = this.api.kernel.KeyManager.normalizeKeyCode(_loc2_,_loc3_);
       var _loc4_ = 0;
       if(Key.isDown(Key.CONTROL))
       {
