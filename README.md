@@ -85,10 +85,14 @@ avec l'empreinte de l'original. `apply.pl` vérifie que chaque classe remplace b
 
 ## Publier une version
 
+Chaque push sur `main` publie une version : la CI prend le dernier tag `vX.Y.Z`, augmente le dernier chiffre, crée
+le tag sur le commit et met les trois versions (patchs compris) dans Releases.
+
+Pour changer de numéro majeur ou mineur, pousser le tag à la main : les versions suivantes partent de lui.
+
 ```
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
-Chaque push sur `main` et chaque pull request construisent aussi les trois versions (patchs compris) : fichiers
-dans les artefacts de la CI, sans publication.
+Chaque pull request construit aussi les trois versions : fichiers dans les artefacts de la CI, sans publication.
