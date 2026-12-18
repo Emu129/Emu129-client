@@ -224,3 +224,21 @@ jobs:
           TAG: v${{ needs.version.outputs.version }}
         # Crée aussi le tag sur le commit construit s'il n'existe pas encore.
         run: gh release create "$TAG" *.exe *.dmg *.tar.gz --target "$GITHUB_SHA" --title "Client $TAG" --notes "Emu129 client with the Adobe Flash player, for Windows, Mac and Linux. Private use, do not redistribute."
+
+  # Le client Ruffle (Emu129-client-ruffle) est construit à partir de ce dépôt : sans cela, ses versions et le site
+  # gardent l'ancien client. Jeton RUFFLE_BUILD_TOKEN : voir le README d'Emu129-client-ruffle.
+  ruffle:
+    name: Rebuild the Ruffle client
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.RUFFLE_BUILD_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Secret RUFFLE_BUILD_TOKEN missing, the Ruffle client is not rebuilt (see the README of Emu129-client-ruffle)."
+            exit 0
+          fi
+          gh api -X POST repos/RawZ06/Emu129-client-ruffle/actions/workflows/build.yml/dispatches \
+            -f ref=main -f 'inputs[release]=true'
+          echo "Ruffle client build requested."
