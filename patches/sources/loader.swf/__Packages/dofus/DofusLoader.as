@@ -831,9 +831,9 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    {
       this._currentLogger = this._cLoggerInit;
       this.logTitle(this.getText("STARTING"));
-      // Version du client Emu129 (remplacée à la compilation par apply.pl), puis celle d'Ankama.
-      this.log(this.TABULATION + "Client Emu129 : <b>@CLIENT_VERSION@</b>");
-      this.log(this.TABULATION + "Dofus : <b>" + dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + "</b> (build Ankama " + dofus.Constants.BUILD_NUMBER + ")");
+      // Une seule ligne : l'écran de chargement ne montre que les dernières.
+      // @CLIENT_VERSION@ est remplacée à la compilation par apply.pl.
+      this.log(this.TABULATION + "Dofus <b>" + dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + "</b> (build Ankama " + dofus.Constants.BUILD_NUMBER + ") - Emu129 <b>@CLIENT_VERSION@</b>");
       if(!this.checkFlashPlayer())
       {
          this.showShowLogsButton(false);
