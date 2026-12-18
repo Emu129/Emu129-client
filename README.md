@@ -43,12 +43,22 @@ Les ports attendus sont 450, 5555 et 8080.
 ## Modifications des SWF
 
 Un SWF est un binaire : Git ne montre rien de ce qui y change. Les SWF de `client/` restent donc ceux d'origine,
-et chaque modification est un script lisible dans `patches/`. La CI les applique avant de construire l'installateur.
+et chaque modification est lisible dans `patches/`. La CI les applique avant de construire l'installateur.
+Il y en a deux sortes :
+
+- les scripts `patches/*.pl`, qui réécrivent quelques octets de bytecode sur place, sans changer la taille ;
+- les classes ActionScript 2 de `patches/sources/<fichier SWF>/__Packages/`, recompilées dans le SWF par
+  [JPEXS FFDec](https://github.com/jindrapetrik/jpexs-decompiler) après les scripts. Chacune remplace la classe du
+  même nom : c'est la classe décompilée, puis modifiée. Le premier commit de chaque classe est la version
+  décompilée telle quelle, l'historique Git montre donc chaque changement en ActionScript.
 
 | Patch | Fichier | Effet |
 |---|---|---|
 | `core-stats-single-packet.pl` | `modules/core.swf` | La fenêtre « Stats » envoie tous les points en un paquet, `AB<caractéristique>\|<points>`, au lieu d'un paquet par cran, puis se ferme une fois la fiche à jour : on revient à la fenêtre des caractéristiques. Demande un serveur Emu129 qui connaît cette variante. |
 | `loader-french.pl` | `loader.swf` | Le jeu est toujours en français, même sur un appareil dans une autre langue. Les drapeaux de l'écran de connexion n'ont plus d'effet. |
+| `sources/loader.swf/…/ItemSelector.as` | `loader.swf` | Panel admin (Maj + clic) : le sélecteur d'objets reste ouvert après « Sélectionner », pour enchaîner les choix. Il sert aussi de sélecteur de panoplies (`#itemset` dans `menuadmin.xml`), avec recherche par nom. « Annuler » ferme sans rien envoyer (avant, il envoyait aussi l'objet surligné). |
+| `sources/loader.swf/…/MonsterAndLookSelector.as` | `loader.swf` | Le sélecteur de monstres et d'apparences reste ouvert après un choix. |
+| `sources/loader.swf/…/AdminManager.as` | `loader.swf` | Gère `#itemset`. Chaque choix d'un sélecteur relance l'entrée du menu qui l'a ouvert, même si une autre a servi entre-temps (avant, seul le premier choix faisait quelque chose). |
 
 Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.orig`) :
 
@@ -56,10 +66,22 @@ Pour modifier un client installé, jeu fermé (l'original est gardé à côté, 
 perl patches/apply.pl "C:\chemin\du\client"
 ```
 
-Perl est fourni avec Git pour Windows (Git Bash).
+Perl est fourni avec Git pour Windows (Git Bash). Les classes de `patches/sources` demandent aussi Java (8 ou plus)
+et FFDec, que `bash tools/download-ffdec.sh` télécharge une fois dans `dist/ffdec` (version et empreinte dans
+`ffdec.env`). Pour utiliser un FFDec déjà installé : variable `FFDEC_JAR`, chemin de son `ffdec-cli.jar`.
 
 Pour ajouter un patch, crée un fichier `.pl` dans `patches/`. Il renvoie le `file` visé, le `md5` de l'original
 et une fonction `apply`, qui reçoit le SWF décompressé et le rend modifié, à taille égale.
+
+Pour modifier une classe, exporte-la avec FFDec, en ActionScript, depuis le SWF d'origine :
+
+```
+java -jar dist/ffdec/ffdec-cli.jar -selectclass dofus.graphics.gapi.ui.ItemSelector -export script export client/loader.swf
+```
+
+puis copie `export/scripts/__Packages/...` dans `patches/sources/loader.swf/__Packages/...`, en fins de ligne LF.
+Commite-la d'abord telle quelle, puis modifie-la. Pour un autre SWF, ajoute `patches/sources/<fichier>.md5`
+avec l'empreinte de l'original. `apply.pl` vérifie que chaque classe remplace bien une classe du SWF.
 
 ## Publier une version
 
