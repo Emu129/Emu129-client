@@ -41,6 +41,15 @@ jobs:
           [[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::Invalid version: $version"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
+      # FFDec recompile les classes de patches/sources.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download FFDec
+        run: bash tools/download-ffdec.sh
+
       # Les SWF du dépôt sont ceux d'origine : seule la copie de la CI est modifiée.
       - name: Apply the patches
         run: perl patches/apply.pl client --no-backup

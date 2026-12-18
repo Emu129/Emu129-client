@@ -394,6 +394,8 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
    function replaceCommand(sText)
    {
       var _loc3_ = new Array();
+      // #itemset avant #item, qui en est le début.
+      _loc3_.push({f:"#itemset",ui:"ItemSelector",p:{itemSets:true}});
       _loc3_.push({f:"#item",ui:"ItemSelector"});
       _loc3_.push({f:"#look",ui:"MonsterAndLookSelector"});
       _loc3_.push({f:"#monster",ui:"MonsterAndLookSelector",p:{monster:true}});
@@ -404,6 +406,10 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
          if(sText.indexOf(_loc3_[_loc4_].f) != -1)
          {
             _loc5_ = this.api.ui.loadUIComponent(_loc3_[_loc4_].ui,_loc3_[_loc4_].ui + this._nUICounter++,_loc3_[_loc4_].p);
+            // Le sélecteur retient l'entrée du menu qui l'a ouvert : il reste ouvert après un choix,
+            // et chaque choix relance cette entrée, même si une autre a servi entre-temps.
+            _loc5_.adminSaveNode = this._sSaveNode;
+            _loc5_.adminNode = this._sCurrentNode;
             _loc5_.addEventListener("select",this);
             _loc5_.addEventListener("cancel",this);
             return null;
@@ -434,17 +440,44 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
    }
    function select(oEvent)
    {
+      var _loc3_;
+      var _loc4_;
       switch(oEvent.ui)
       {
          case "ItemSelector":
-            this._sCurrentNode.attributes.command = this.replaceUI(this._sCurrentNode.attributes.command,"#item",oEvent.itemId + " " + oEvent.itemQuantity);
+            _loc3_ = "#item";
+            _loc4_ = oEvent.itemId + " " + oEvent.itemQuantity;
+            break;
+         case "ItemSetSelector":
+            _loc3_ = "#itemset";
+            _loc4_ = oEvent.itemSetId;
             break;
          case "LookSelector":
-            this._sCurrentNode.attributes.command = this.replaceUI(this._sCurrentNode.attributes.command,"#look",oEvent.lookId);
+            _loc3_ = "#look";
+            _loc4_ = oEvent.lookId;
             break;
          case "MonsterSelector":
-            this._sCurrentNode.attributes.command = this.replaceUI(this._sCurrentNode.attributes.command,"#monster",oEvent.monsterId);
+            _loc3_ = "#monster";
+            _loc4_ = oEvent.monsterId;
+            break;
+         default:
+            return undefined;
       }
+      var _loc5_ = oEvent.target.adminNode;
+      if(_loc5_ == undefined)
+      {
+         _loc5_ = this._sCurrentNode;
+      }
+      else
+      {
+         this._sSaveNode = oEvent.target.adminSaveNode;
+      }
+      // La commande garde son « #item » : on la complète le temps de l'exécuter, puis on la remet,
+      // et l'entrée redevient exécutable pour le choix suivant.
+      var _loc6_ = _loc5_.attributes.command;
+      _loc5_.attributes.command = this.replaceUI(_loc6_,_loc3_,_loc4_);
       this.resumeExecute();
+      _loc5_.attributes.command = _loc6_;
+      delete _loc5_.attributes.check;
    }
 }

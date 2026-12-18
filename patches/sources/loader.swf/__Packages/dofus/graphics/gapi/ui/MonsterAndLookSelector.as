@@ -209,7 +209,7 @@ class dofus.graphics.gapi.ui.MonsterAndLookSelector extends dofus.graphics.gapi.
          {
             this.dispatchEvent({type:"select",ui:"LookSelector",lookId:_loc3_.id});
          }
-         this.callClose();
+         // La fenêtre reste ouverte : on peut enchaîner les choix, « Annuler » la ferme.
       }
    }
    function filterResult(sFilter)

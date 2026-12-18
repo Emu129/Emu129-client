@@ -13,6 +13,7 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
    var _lblSearch;
    var _lblType;
    var _lst;
+   var _oItemSets;
    var _tiQuantity;
    var _tiSearch;
    var _winBg;
@@ -21,6 +22,8 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
    var api;
    var dispatchEvent;
    var gapi;
+   // Vrai quand le panel admin ouvre la fenêtre pour choisir une panoplie (#itemset).
+   var itemSets;
    var unloadThis;
    static var CLASS_NAME = "ItemSelector";
    function ItemSelector()
@@ -45,6 +48,11 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
    }
    function initTexts()
    {
+      if(this.itemSets)
+      {
+         this.initItemSetTexts();
+         return undefined;
+      }
       this._winBg.title = "Liste des objets";
       this._lblSearch.text = this.api.lang.getText("BIGSTORE_SEARCH_ITEM_NAME");
       this._lblType.text = this.api.lang.getText("TYPE");
@@ -64,8 +72,27 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
       this._lst.addEventListener("itemRollOver",this);
       this._lst.addEventListener("itemRollOut",this);
    }
+   function initItemSetTexts()
+   {
+      this._winBg.title = "Liste des panoplies";
+      this._lblSearch.text = "Nom de la panoplie (4 lettres min.) :";
+      this._btnCancel.label = this.api.lang.getText("CANCEL_SMALL");
+      this._btnSelect.label = this.api.lang.getText("SELECT");
+      // Pas de type ni de quantité pour une panoplie.
+      this._lblType._visible = false;
+      this._cbType._visible = false;
+      this._lblQuantity._visible = false;
+      this._tiQuantity._visible = false;
+      this._tiSearch.setFocus();
+   }
    function initData()
    {
+      if(this.itemSets)
+      {
+         this.generateItemSetIndexes();
+         this.change();
+         return undefined;
+      }
       this._eaItems = new ank.utils.ExtendedArray();
       this._tiQuantity.restrict = "0-9";
       this._tiQuantity.text = "1";
@@ -111,6 +138,31 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
       }
       this._lblNumber.text = this._eaItemsOriginal.length + " " + ank.utils.PatternDecoder.combine(this.api.lang.getText("OBJECTS"),"m",this._eaItemsOriginal.length < 2);
    }
+   // Panoplies du lang (IS) : une ligne par panoplie, avec l'icône de sa première pièce.
+   function generateItemSetIndexes()
+   {
+      var _loc2_ = this.api.lang.getValueFromSOXtra("IS");
+      this._oItemSets = new Object();
+      this._eaItems = new ank.utils.ExtendedArray();
+      this._eaItemsOriginal = new ank.utils.ExtendedArray();
+      var _loc3_;
+      var _loc4_;
+      var _loc5_;
+      for(var k in _loc2_)
+      {
+         _loc3_ = _loc2_[k];
+         _loc4_ = Number(_loc3_.i[0]);
+         if(_loc3_.n != undefined && !_global.isNaN(_loc4_))
+         {
+            _loc5_ = {unicID:Number(k),name:_loc3_.n,iconFile:new dofus.datacenter.Item(0,_loc4_).iconFile,Quantity:1,style:"",firstItemId:_loc4_};
+            this._oItemSets[k] = _loc5_;
+            this._eaItems.push({id:k,name:_loc3_.n.toUpperCase()});
+            this._eaItemsOriginal.push(_loc5_);
+         }
+      }
+      this._eaItemsOriginal.sortOn("name");
+      this._lblNumber.text = this._eaItemsOriginal.length + " panoplies";
+   }
    function searchItem(sText)
    {
       var _loc3_ = sText.split(" ");
@@ -135,8 +187,12 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
       {
          if(_loc5_[k] >= _loc6_)
          {
-            _loc4_.push(new dofus.datacenter.Item(0,Number(k)));
+            _loc4_.push(!this.itemSets ? new dofus.datacenter.Item(0,Number(k)) : this._oItemSets[k]);
          }
+      }
+      if(this.itemSets)
+      {
+         _loc4_.sortOn("name");
       }
       this._lst.dataProvider = _loc4_;
    }
@@ -166,20 +222,28 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
       {
          case "_btnClose":
          case "_btnCancel":
+            // Avant, « Annuler » continuait jusqu'à « select » et envoyait l'objet surligné.
             this.dispatchEvent({type:"cancel"});
             this.callClose();
-            break;
+            return undefined;
          case "_btnSelect":
             break;
          default:
-            return;
+            return undefined;
       }
       if(this._lst.selectedItem == undefined)
       {
          return undefined;
       }
-      this.dispatchEvent({type:"select",ui:"ItemSelector",itemId:this._lst.selectedItem.unicID,itemQuantity:this._tiQuantity.text});
-      this.callClose();
+      // La fenêtre reste ouverte : on peut enchaîner les choix, « Annuler » la ferme.
+      if(this.itemSets)
+      {
+         this.dispatchEvent({type:"select",ui:"ItemSetSelector",itemSetId:this._lst.selectedItem.unicID});
+      }
+      else
+      {
+         this.dispatchEvent({type:"select",ui:"ItemSelector",itemId:this._lst.selectedItem.unicID,itemQuantity:this._tiQuantity.text});
+      }
    }
    function change(oEvent)
    {
@@ -227,6 +291,13 @@ class dofus.graphics.gapi.ui.ItemSelector extends dofus.graphics.gapi.core.Dofus
             }
             else
             {
+               if(this.itemSets)
+               {
+                  // Une panoplie s'affiche avec sa première pièce.
+                  this.hideItemViewer(false);
+                  this._itvItemViewer.itemData = new dofus.datacenter.Item(0,_loc4_.firstItemId);
+                  return undefined;
+               }
                if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY))
                {
                   this.api.kernel.GameManager.insertItemInChat(_loc4_);
