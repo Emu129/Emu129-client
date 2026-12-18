@@ -13,6 +13,8 @@ curl -fsSL --retry 3 -o "$archive" \
   "https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version$FFDEC_VERSION/$FFDEC_ZIP"
 actual=$(openssl dgst -sha256 -r "$archive" | cut -d' ' -f1)
 [ "$actual" = "$FFDEC_SHA256" ] || { echo "Unexpected FFDec checksum: $actual" >&2; exit 1; }
-unzip -q "$archive" -d dist/ffdec
+# Git Bash, sous Windows, n'a pas unzip : jar (fourni avec Java) sait aussi extraire une archive zip.
+if command -v unzip >/dev/null; then unzip -q "$archive" -d dist/ffdec
+else (cd dist/ffdec && jar xf "../$FFDEC_ZIP"); fi
 rm "$archive"
 echo "$FFDEC_VERSION" > dist/ffdec/version
