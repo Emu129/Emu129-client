@@ -83,7 +83,7 @@ class ank.gapi.controls.Label extends ank.gapi.core.UIBasicComponent
    }
    function createChildren()
    {
-      this.createTextField("_tText",10,0,1,this.__width,this.__height - 1);
+      this.createTextField("_tText",10,0,1,this.__width,this.getTextFieldHeight());
       this._tText.addListener(this);
       this._tText.onKillFocus = function()
       {
@@ -98,7 +98,7 @@ class ank.gapi.controls.Label extends ank.gapi.core.UIBasicComponent
    function size()
    {
       super.size();
-      this._tText._height = this.__height - 1;
+      this._tText._height = this.getTextFieldHeight();
       this._tDotText.removeTextField();
       this._mcDot.removeMovieClip();
       if(this._tText.textWidth > this.__width && this._sTextfiledType == "dynamic")
@@ -126,6 +126,12 @@ class ank.gapi.controls.Label extends ank.gapi.core.UIBasicComponent
       {
          this._tText._width = this.__width;
       }
+   }
+   // Flash affiche la première ligne d'un champ trop bas pour elle, Ruffle la coupe : un label d'une ligne
+   // reçoit donc de la marge en bas. Rien ne change dans Flash, le texte reste à la même place.
+   function getTextFieldHeight()
+   {
+      return !this._bMultiline ? Math.max(this.__height - 1,40) : this.__height - 1;
    }
    function draw()
    {
