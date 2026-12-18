@@ -58,6 +58,7 @@ Il y en a deux sortes :
 | `loader-french.pl` | `loader.swf` | Le jeu est toujours en français, même sur un appareil dans une autre langue. Les drapeaux de l'écran de connexion n'ont plus d'effet. |
 | `sources/loader.swf/…/ItemSelector.as` | `loader.swf` | Panel admin (Maj + clic) : le sélecteur d'objets reste ouvert après « Sélectionner », pour enchaîner les choix. Il sert aussi de sélecteur de panoplies (`#itemset` dans `menuadmin.xml`), avec recherche par nom. « Annuler » ferme sans rien envoyer (avant, il envoyait aussi l'objet surligné). |
 | `sources/loader.swf/…/MonsterAndLookSelector.as` | `loader.swf` | Le sélecteur de monstres et d'apparences reste ouvert après un choix. |
+| `sources/loader.swf/…/DofusLoader.as`, `…/ChatConsoleParser.as` | `loader.swf` | Au démarrage et avec `/version`, le client affiche sa version Emu129 (`dev <commit>` hors publication) puis la version Dofus 1.29.1 et le build d'Ankama. `apply.pl` remplace `@CLIENT_VERSION@` par la variable `CLIENT_VERSION`. |
 | `sources/loader.swf/…/AdminManager.as` | `loader.swf` | Gère `#itemset`. Chaque choix d'un sélecteur relance l'entrée du menu qui l'a ouvert, même si une autre a servi entre-temps (avant, seul le premier choix faisait quelque chose). |
 
 Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.orig`) :
@@ -85,10 +86,14 @@ avec l'empreinte de l'original. `apply.pl` vérifie que chaque classe remplace b
 
 ## Publier une version
 
+Chaque push sur `main` publie une version : la CI prend le dernier tag `vX.Y.Z`, augmente le dernier chiffre, crée
+le tag sur le commit et met les trois versions (patchs compris) dans Releases.
+
+Pour changer de numéro majeur ou mineur, pousser le tag à la main : les versions suivantes partent de lui.
+
 ```
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
-Chaque push sur `main` et chaque pull request construisent aussi les trois versions (patchs compris) : fichiers
-dans les artefacts de la CI, sans publication.
+Chaque pull request construit aussi les trois versions : fichiers dans les artefacts de la CI, sans publication.
