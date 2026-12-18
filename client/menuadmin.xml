@@ -496,6 +496,75 @@
       <item type="sendCommand" label="Taille normale" command="SIZE 100 %p" />
       <item type="sendCommand" label="Apparence normale" command="DEMORPH %p" />
     </item>
+    <item type="menu" label="Titre">
+      <item type="menu" label="Vampyres">
+        <item type="sendCommand" label="Goule de %n" command="TITLE 1:%n %p" />
+        <item type="sendCommand" label="Vampyre" command="TITLE 2 %p" />
+        <item type="sendCommand" label="Vampyre Sanglant" command="TITLE 3 %p" />
+        <item type="sendCommand" label="Vampyre Maudyt" command="TITLE 4 %p" />
+        <item type="sendCommand" label="Vampyre Ultyme" command="TITLE 5 %p" />
+        <item type="sendCommand" label="Vampyre Démonyaque" command="TITLE 6 %p" />
+        <item type="sendCommand" label="Vampyre Runyque" command="TITLE 7 %p" />
+      </item>
+      <item type="menu" label="Pourfendeurs">
+        <item type="sendCommand" label="Pourfendeur de Bworker" command="TITLE 8 %p" />
+        <item type="sendCommand" label="Pourfendeur du Sphincter Cell" command="TITLE 9 %p" />
+        <item type="sendCommand" label="Pourfendeur du Koulosse" command="TITLE 10 %p" />
+        <item type="sendCommand" label="Pourfendeur du Wa Wabbit" command="TITLE 11 %p" />
+        <item type="sendCommand" label="Pourfendeur du Kimbo" command="TITLE 12 %p" />
+        <item type="sendCommand" label="Pourfendeur du Minotoror" command="TITLE 13 %p" />
+        <item type="sendCommand" label="Pourfendeur du Dragon Cochon" command="TITLE 14 %p" />
+        <item type="sendCommand" label="Pourfendeur du Chêne Mou" command="TITLE 15 %p" />
+        <item type="sendCommand" label="Pourfendeur du Moon" command="TITLE 16 %p" />
+        <item type="sendCommand" label="Pourfendeur du Dark Vlad" command="TITLE 17 %p" />
+      </item>
+      <item type="menu" label="Métiers primordiaux">
+        <item type="sendCommand" label="Bûcheron Primordial" command="TITLE 22 %p" />
+        <item type="sendCommand" label="Forgeur d'Epées Primordial" command="TITLE 23 %p" />
+        <item type="sendCommand" label="Sculpteur d'Arcs Primordial" command="TITLE 24 %p" />
+        <item type="sendCommand" label="Forgeur de Marteaux Primordial" command="TITLE 25 %p" />
+        <item type="sendCommand" label="Cordonnier Primordial" command="TITLE 26 %p" />
+        <item type="sendCommand" label="Bijoutier Primordial" command="TITLE 27 %p" />
+        <item type="sendCommand" label="Forgeur de Dagues Primordial" command="TITLE 28 %p" />
+        <item type="sendCommand" label="Sculpteur de Bâtons Primordial" command="TITLE 29 %p" />
+        <item type="sendCommand" label="Sculpteur de Baguettes Primordial" command="TITLE 30 %p" />
+        <item type="sendCommand" label="Forgeur de Pelles Primordial" command="TITLE 31 %p" />
+        <item type="sendCommand" label="Mineur Primordial" command="TITLE 32 %p" />
+        <item type="sendCommand" label="Boulanger Primordial" command="TITLE 33 %p" />
+        <item type="sendCommand" label="Alchimiste Primordial" command="TITLE 34 %p" />
+        <item type="sendCommand" label="Tailleur Primordial" command="TITLE 35 %p" />
+        <item type="sendCommand" label="Paysan Primordial" command="TITLE 36 %p" />
+        <item type="sendCommand" label="Forgeur de Haches Primordial" command="TITLE 37 %p" />
+        <item type="sendCommand" label="Pêcheur Primordial" command="TITLE 38 %p" />
+        <item type="sendCommand" label="Chasseur Primordial" command="TITLE 39 %p" />
+        <item type="sendCommand" label="Forgemage de Dagues Primordial" command="TITLE 40 %p" />
+        <item type="sendCommand" label="Forgemage d'Epées Primordial" command="TITLE 41 %p" />
+        <item type="sendCommand" label="Forgemage de Marteaux Primordial" command="TITLE 42 %p" />
+        <item type="sendCommand" label="Forgemage de Pelles Primordial" command="TITLE 43 %p" />
+        <item type="sendCommand" label="Forgemage de Haches Primordial" command="TITLE 44 %p" />
+        <item type="sendCommand" label="Sculptemage d'Arcs Primordial" command="TITLE 45 %p" />
+        <item type="sendCommand" label="Sculptemage de Baguettes Primordial" command="TITLE 46 %p" />
+        <item type="sendCommand" label="Sculptemage de Bâtons Primordial" command="TITLE 47 %p" />
+        <item type="sendCommand" label="Boucher Primordial" command="TITLE 48 %p" />
+        <item type="sendCommand" label="Poissonnier Primordial" command="TITLE 49 %p" />
+        <item type="sendCommand" label="Forgeur de Boucliers Primordial" command="TITLE 50 %p" />
+        <item type="sendCommand" label="Cordomage Primordial" command="TITLE 51 %p" />
+        <item type="sendCommand" label="Joaillomage Primordial" command="TITLE 52 %p" />
+        <item type="sendCommand" label="Costumage Primordial" command="TITLE 53 %p" />
+        <item type="sendCommand" label="Bricoleur Primordial" command="TITLE 54 %p" />
+      </item>
+      <item type="menu" label="Autres">
+        <item type="sendCommand" label="Héros Bicentenaire" command="TITLE 18 %p" />
+        <item type="sendCommand" label="Chevalier HispaÑique" command="TITLE 19 %p" />
+        <item type="sendCommand" label="Terreur de la Presqu'île" command="TITLE 20 %p" />
+        <item type="sendCommand" label="Dékrokilliseur" command="TITLE 21 %p" />
+      </item>
+      <item type="sendCommand" label="Titres de %p" command="TITLES %p" />
+      <item type="sendCommand" label="Ne plus porter de titre" command="TITLE OFF %p" />
+      <item type="prepareCommand" label="Retirer un titre (pour toi, numéro)…" command="TITLE DEL " />
+      <item type="sendCommand" label="Liste de tous les titres" command="TITLE" />
+    </item>
+    <item type="prepareCommand" label="Renommer %p…" command="RENAME %p " />
   </item>
 
   <item type="menu" label="Joueurs">
