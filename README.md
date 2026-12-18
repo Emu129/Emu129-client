@@ -47,7 +47,7 @@ et chaque modification est un script lisible dans `patches/`. La CI les applique
 
 | Patch | Fichier | Effet |
 |---|---|---|
-| `core-stats-single-packet.pl` | `modules/core.swf` | La fenêtre « Stats » envoie tous les points en un paquet, `AB<caractéristique>\|<points>`, au lieu d'un paquet par cran. Demande un serveur Emu129 qui connaît cette variante. |
+| `core-stats-single-packet.pl` | `modules/core.swf` | La fenêtre « Stats » envoie tous les points en un paquet, `AB<caractéristique>\|<points>`, au lieu d'un paquet par cran, puis se ferme une fois la fiche à jour : on revient à la fenêtre des caractéristiques. Demande un serveur Emu129 qui connaît cette variante. |
 | `loader-french.pl` | `loader.swf` | Le jeu est toujours en français, même sur un appareil dans une autre langue. Les drapeaux de l'écran de connexion n'ont plus d'effet. |
 
 Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.orig`) :
