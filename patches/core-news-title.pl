@@ -1,6 +1,7 @@
 # Écran de connexion de modules/core.swf : le titre « News » (texte figé 546, profondeur 28 de UI_Login) dépassait
-# en haut à gauche de sa barre, dans Flash comme dans Ruffle. Il est centré dans la barre : 119 px à droite,
-# 9 px plus bas. Seule la translation de son placement change, la matrice garde sa taille.
+# en haut à gauche de sa barre, dans Flash comme dans Ruffle. Il garde sa position
+# horizontale et descend de 9 px pour être centré verticalement dans la barre. Seule la translation de son
+# placement change, la matrice garde sa taille.
 use strict;
 use warnings;
 
@@ -8,7 +9,7 @@ use warnings;
 my $OFFSET = 0x0027f5c2;
 my $PLACE = pack('H*', 'bf060f000000061c002202');
 my $OLD_MATRIX = pack('H*', 'c9daa476a90e709cb5a0');    # échelle 1,854 ; translation (360,35 ; 145,3) px
-my $NEW_MATRIX = pack('H*', 'c9daa476a90f4ae63038');    # même échelle ; translation (479,35 ; 154,3) px
+my $NEW_MATRIX = pack('H*', 'c9daa476a90e709cc0e0');    # même échelle ; translation (360,35 ; 154,3) px
 
 return {
     file  => 'modules/core.swf',
