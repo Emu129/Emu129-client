@@ -8,6 +8,7 @@
 # - les classes ActionScript 2 de sources/<fichier SWF>/__Packages/..., recompilées dans le SWF par JPEXS FFDec
 #   (tools/download-ffdec.sh, ou la variable FFDEC_JAR). Chacune remplace la classe du même nom.
 #   L'empreinte du SWF d'origine est dans sources/<fichier SWF>.md5.
+#   @CLIENT_VERSION@ y est remplacé par la variable CLIENT_VERSION (« dev » par défaut).
 #
 # L'original de chaque SWF modifié est gardé à côté, en « .orig », et sert de départ à chaque application :
 # on peut donc relancer la commande après avoir changé un patch.
@@ -17,6 +18,7 @@ use Compress::Zlib;
 use Digest::MD5 qw(md5_hex);
 use File::Basename qw(dirname basename);
 use File::Find;
+use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 
@@ -53,6 +55,9 @@ for my $file (sort keys %sources) {
 }
 die "no patch found\n" unless %patches;
 
+my $version = $ENV{CLIENT_VERSION} // 'dev';
+die "CLIENT_VERSION: invalid value '$version'\n" unless $version =~ /^[\w .+()-]+$/;
+
 # Tout est calculé avant la première écriture : une erreur laisse le client intact.
 my @outputs;
 for my $file (sort keys %patches) {
@@ -85,7 +90,13 @@ sub compile {
     die "FFDec not found ($jar): run tools/download-ffdec.sh or set FFDEC_JAR\n" unless -f $jar;
     my $dir = tempdir(CLEANUP => 1);
     write_file("$dir/in.swf", $swf);
-    my $log = `java -jar "$jar" -importScript "$dir/in.swf" "$dir/out.swf" "$here/sources/$file" 2>&1`;
+    # Copie des classes, avec la version du client à la place de @CLIENT_VERSION@.
+    for my $source (@{ $sources{$file} }) {
+        my $copy = "$dir/src/" . File::Spec->abs2rel($source, "$here/sources/$file");
+        make_path(dirname($copy));
+        write_file($copy, read_file($source) =~ s/\@CLIENT_VERSION\@/$version/gr);
+    }
+    my $log = `java -jar "$jar" -importScript "$dir/in.swf" "$dir/out.swf" "$dir/src" 2>&1`;
     die "$file: compilation failed\n$log" if $? != 0 || !-f "$dir/out.swf";
     my $compiled = read_file("$dir/out.swf");
     # Une classe dont le chemin ne correspond à aucune classe du SWF serait ignorée sans erreur.

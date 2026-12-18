@@ -58,6 +58,7 @@ Il y en a deux sortes :
 | `loader-french.pl` | `loader.swf` | Le jeu est toujours en français, même sur un appareil dans une autre langue. Les drapeaux de l'écran de connexion n'ont plus d'effet. |
 | `sources/loader.swf/…/ItemSelector.as` | `loader.swf` | Panel admin (Maj + clic) : le sélecteur d'objets reste ouvert après « Sélectionner », pour enchaîner les choix. Il sert aussi de sélecteur de panoplies (`#itemset` dans `menuadmin.xml`), avec recherche par nom. « Annuler » ferme sans rien envoyer (avant, il envoyait aussi l'objet surligné). |
 | `sources/loader.swf/…/MonsterAndLookSelector.as` | `loader.swf` | Le sélecteur de monstres et d'apparences reste ouvert après un choix. |
+| `sources/loader.swf/…/DofusLoader.as`, `…/ChatConsoleParser.as` | `loader.swf` | Au démarrage et avec `/version`, le client affiche sa version Emu129 (`dev <commit>` hors publication) puis la version Dofus 1.29.1 et le build d'Ankama. `apply.pl` remplace `@CLIENT_VERSION@` par la variable `CLIENT_VERSION`. |
 | `sources/loader.swf/…/AdminManager.as` | `loader.swf` | Gère `#itemset`. Chaque choix d'un sélecteur relance l'entrée du menu qui l'a ouvert, même si une autre a servi entre-temps (avant, seul le premier choix faisait quelque chose). |
 
 Pour modifier un client installé, jeu fermé (l'original est gardé à côté, en `.orig`) :

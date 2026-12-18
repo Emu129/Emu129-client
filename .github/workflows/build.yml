@@ -90,8 +90,13 @@ jobs:
         run: bash tools/download-ffdec.sh
 
       # Les SWF du dépôt sont ceux d'origine : seule la copie de la CI est modifiée.
+      # La version s'affiche au démarrage et avec /version ; hors publication, c'est le commit.
       - name: Apply the patches
-        run: perl patches/apply.pl client --no-backup
+        env:
+          RELEASE: ${{ needs.version.outputs.release }}
+        run: |
+          if [ "$RELEASE" = true ]; then export CLIENT_VERSION=$VERSION; else export CLIENT_VERSION="dev ${GITHUB_SHA::7}"; fi
+          perl patches/apply.pl client --no-backup
 
       # Variable du dépôt, facultative : adresse du serveur maison (voir README).
       - name: Add the home server
