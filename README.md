@@ -89,3 +89,6 @@ avec l'empreinte de l'original. `apply.pl` vérifie que chaque classe remplace b
 git tag v1.1.0
 git push origin v1.1.0
 ```
+
+Chaque push sur `main` et chaque pull request construisent aussi les trois versions (patchs compris) : fichiers
+dans les artefacts de la CI, sans publication.
