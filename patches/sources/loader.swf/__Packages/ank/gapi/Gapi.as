@@ -412,6 +412,47 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       {
          return undefined;
       }
+      var _loc3_ = this.getDropContainer();
+      if(_loc3_ != undefined)
+      {
+         this.addToQueue({object:this,method:this.dropOnContainer,params:[_loc3_,this._oCursorData,getTimer()]});
+      }
       this.hideCursor(true);
+   }
+   // Case (Container) sous la souris au moment où l'objet traîné est lâché.
+   function getDropContainer()
+   {
+      var _loc2_ = eval(this._mcLayer_Cursor._droptarget);
+      while(_loc2_ != undefined && _loc2_ != _root)
+      {
+         if(_loc2_ instanceof ank.gapi.controls.Container)
+         {
+            return _loc2_;
+         }
+         _loc2_ = _loc2_._parent;
+      }
+      return undefined;
+   }
+   // Sous Flash, la case reçoit le relâchement du clic (trackAsMenu) et envoie elle-même « drop ».
+   // Ruffle ne gère pas trackAsMenu sur un MovieClip : seul l'objet cliqué au départ reçoit le relâchement,
+   // et la case visée ne voyait jamais le dépôt (sorts, objets dans la barre ou l'inventaire). On l'envoie donc
+   // ici, à l'image suivante, si la case ne l'a pas déjà fait.
+   function dropOnContainer(oContainer, oCursorData, nReleaseTime)
+   {
+      if(this._oCursorData != oCursorData)
+      {
+         return undefined;
+      }
+      if(!oContainer._bDragAndDrop || !oContainer._bEnabled || oContainer._name == undefined)
+      {
+         return undefined;
+      }
+      if(oContainer._nLastClickTime != undefined && Math.abs(oContainer._nLastClickTime - nReleaseTime) < 200)
+      {
+         return undefined;
+      }
+      oContainer._sLastMouseAction = "Release";
+      oContainer._nLastClickTime = nReleaseTime;
+      oContainer.dispatchEvent({type:"drop"});
    }
 }
