@@ -3,6 +3,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var ScrollBar = {sbarrowbgcolor:10447155,sbarrowcolor:16777215,sbthumbcolor:4139540,sbtrackcolor:10447155};
    static var ItemSetToolTip = {font:"_sans",embedfonts:false,size:10,color:16692022,bold:false,italic:false,bgcolor:0,bgalpha:70};
    static var EtherealToolTip = {font:"_sans",embedfonts:false,size:10,color:9091054,bold:false,italic:false,bgcolor:0,bgalpha:70};
+   static var CeremonialToolTip = {font:"_sans",embedfonts:false,size:10,color:15902170,bold:false,italic:false,bgcolor:0,bgalpha:70};
    static var VerticalChrono = {bgcolor:0,bgalpha:50};
    static var OrangeVerticalChrono = {bgcolor:16737792,bgalpha:100};
    static var AlertTextArea = {font:"Font1",embedfonts:true,color:5327420,scrollbarstyle:"BrownScrollBar"};
@@ -117,6 +118,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var WhiteLeftMediumLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:11,labelcolor:16777215,labelbold:false,labelitalic:false};
    static var ItemSetLeftMediumBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:11,labelcolor:16692022,labelbold:false,labelitalic:false};
    static var EtherealLeftMediumBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:11,labelcolor:9091054,labelbold:false,labelitalic:false};
+   static var CeremonialLeftMediumBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:11,labelcolor:15902170,labelbold:false,labelitalic:false};
    static var OrangeLeftMediumBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:11,labelcolor:16750848,labelbold:false,labelitalic:false};
    static var WhiteLeftMediumBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:11,labelcolor:16777215,labelbold:false,labelitalic:false};
    static var WhiteRightMediumLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"right",labelsize:11,labelcolor:16777215,labelbold:false,labelitalic:false};
@@ -174,6 +176,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var GreyLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:11182717,labelbold:false,labelitalic:false};
    static var ItemSetLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:11102721,labelbold:false,labelitalic:false};
    static var EtherealLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:1993932,labelbold:false,labelitalic:false};
+   static var CeremonialLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:10036853,labelbold:false,labelitalic:false};
    static var BlueLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:13260,labelbold:false,labelitalic:false};
    static var WhiteLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:16777215,labelbold:false,labelitalic:false};
    static var BlueRightSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:26265,labelbold:false,labelitalic:false};

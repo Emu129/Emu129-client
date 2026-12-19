@@ -136,6 +136,11 @@ class dofus.datacenter.Item extends Object
    }
    function get style()
    {
+      // Objet d'apparat (« ce » dans la lang, comme sur Dofus Retro) : nom et infobulle en mauve.
+      if(this.isCeremonial)
+      {
+         return "Ceremonial";
+      }
       if(this.isFromItemSet)
       {
          return "ItemSet";
@@ -149,6 +154,10 @@ class dofus.datacenter.Item extends Object
    function get needTwoHands()
    {
       return this._oUnicInfos.tw == true;
+   }
+   function get isCeremonial()
+   {
+      return this._oUnicInfos.ce == true;
    }
    function get isEthereal()
    {
