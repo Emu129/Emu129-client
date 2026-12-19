@@ -238,6 +238,6 @@ jobs:
             echo "::warning::Secret RUFFLE_BUILD_TOKEN missing, the Ruffle client is not rebuilt (see the README of Emu129-client-ruffle)."
             exit 0
           fi
-          gh api -X POST repos/RawZ06/Emu129-client-ruffle/actions/workflows/build.yml/dispatches \
+          gh api -X POST repos/Emu129/Emu129-client-ruffle/actions/workflows/build.yml/dispatches \
             -f ref=main -f 'inputs[release]=true'
           echo "Ruffle client build requested."
