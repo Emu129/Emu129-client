@@ -1020,7 +1020,12 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    {
       var _loc3_;
       var _loc4_;
-      if(eaConfigurations.length == 1 && eaConfigurations[0].data.connexionServers.length == 0)
+      var oRequested = this.findPageConfiguration(eaConfigurations);
+      if(oRequested != undefined)
+      {
+         this.chooseConfiguration(oRequested.conf,oRequested.server,true);
+      }
+      else if(eaConfigurations.length == 1 && eaConfigurations[0].data.connexionServers.length == 0)
       {
          this.chooseConfiguration(eaConfigurations[0].data,undefined,false);
       }
@@ -1049,6 +1054,40 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
          this.selectConfiguration();
          this.showConfigurationChoice(true);
       }
+   }
+   function findPageConfiguration(eaConfigurations)
+   {
+      // Jeu navigateur connecté avec la session du site : la page donne le compte et un jeton (htmlLogin,
+      // htmlPassword), et le serveur à viser (htmlConfiguration, htmlServer). Le choix du serveur ne s'affiche pas.
+      if(!_global.CONFIG.isNewAccount || _root.htmlConfiguration == undefined)
+      {
+         return undefined;
+      }
+      var i = 0;
+      var j;
+      var oConf;
+      while(i < eaConfigurations.length)
+      {
+         oConf = eaConfigurations[i].data;
+         if(oConf.name == _root.htmlConfiguration)
+         {
+            if(_root.htmlServer == undefined && oConf.connexionServers.length == 0)
+            {
+               return {conf:oConf,server:undefined};
+            }
+            j = 0;
+            while(j < oConf.connexionServers.length)
+            {
+               if(oConf.connexionServers[j].data.name == _root.htmlServer)
+               {
+                  return {conf:oConf,server:oConf.connexionServers[j].data};
+               }
+               j = j + 1;
+            }
+         }
+         i = i + 1;
+      }
+      return undefined;
    }
    function selectConfiguration()
    {
