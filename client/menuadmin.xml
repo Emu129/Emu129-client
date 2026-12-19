@@ -475,6 +475,16 @@
       <item type="sendCommand" label="-10 sorts" command="SPELLPOINT -10 %p" />
       <item type="prepareCommand" label="Caractéristiques, nombre (pour toi)…" command="CAPITAL " />
       <item type="prepareCommand" label="Sorts, nombre (pour toi)…" command="SPELLPOINT " />
+      <item type="sendCommand" label="Remettre à zéro les caractéristiques" command="RESTAT %p" />
+      <item type="sendCommand" label="Remettre à zéro les sorts" command="SPELLRESTAT %p" />
+    </item>
+    <item type="menu" label="Dragodinde équipée">
+      <item type="sendCommand" label="Niveau 1" command="DDLEVEL 1 %p" />
+      <item type="sendCommand" label="Niveau 25" command="DDLEVEL 25 %p" />
+      <item type="sendCommand" label="Niveau 50" command="DDLEVEL 50 %p" />
+      <item type="sendCommand" label="Niveau 75" command="DDLEVEL 75 %p" />
+      <item type="sendCommand" label="Niveau 100" command="DDLEVEL 100 %p" />
+      <item type="prepareCommand" label="Autre niveau (pour toi)…" command="DDLEVEL " />
     </item>
     <item type="prepareCommand" label="Apprendre un sort (numéro [niveau])…" command="LEARNSPELL " />
     <item type="menu" label="Donner à %p">
