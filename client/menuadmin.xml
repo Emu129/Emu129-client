@@ -497,6 +497,11 @@
       <item type="sendCommand" label="Apparence normale" command="DEMORPH %p" />
     </item>
     <item type="menu" label="Titre">
+      <item type="menu" label="Staff">
+        <item type="sendCommand" label="Admin (rouge)" command="TITLE 55 %p" />
+        <item type="sendCommand" label="Dev (vert)" command="TITLE 56 %p" />
+        <item type="sendCommand" label="Testeur (bleu)" command="TITLE 57 %p" />
+      </item>
       <item type="menu" label="Vampyres">
         <item type="sendCommand" label="Goule de %n" command="TITLE 1:%n %p" />
         <item type="sendCommand" label="Vampyre" command="TITLE 2 %p" />
