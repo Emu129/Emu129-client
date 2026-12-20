@@ -8,6 +8,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    var _btnTabSound;
    var _eaDisplayStyles;
    var _eaFlashQualities;
+   var _eaSpellIconsPacks;
    var _lblAudio;
    var _lblDetailLevel;
    var _lblDisplay;
@@ -28,6 +29,14 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    var unloadThis;
    static var CLASS_NAME = "Options";
    static var SCROLL_BY = 20;
+   // Réglage « Icônes de sorts » repris du client Dofus Retro (onglet Affichage, sous la qualité par défaut)
+   static var SPELL_ICONS_TITLE_TEXT = "Icônes de sorts";
+   static var SPELL_ICONS_REMASTERED_TEXT = "Par défaut";
+   static var SPELL_ICONS_CONTRAST_TEXT = "Contrasté";
+   static var SPELL_ICONS_CLASSIC_TEXT = "Classique (Noir et blanc)";
+   static var SPELL_ICONS_TITLE_OFFSET_Y = 25;
+   static var SPELL_ICONS_COMBO_OFFSET_Y = 46.4;
+   static var SPELL_ICONS_COMBO_X = 10;
    function Options()
    {
       super();
@@ -48,6 +57,10 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_MEDIUM"),quality:"medium"});
       this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_HIGH"),quality:"high"});
       this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_BEST"),quality:"best"});
+      this._eaSpellIconsPacks = new ank.utils.ExtendedArray();
+      this._eaSpellIconsPacks.push({label:SPELL_ICONS_REMASTERED_TEXT,pack:"remastered"});
+      this._eaSpellIconsPacks.push({label:SPELL_ICONS_CONTRAST_TEXT,pack:"contrast"});
+      this._eaSpellIconsPacks.push({label:SPELL_ICONS_CLASSIC_TEXT,pack:"classic"});
    }
    function callClose()
    {
@@ -120,6 +133,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._mcTabViewer._lblTutorialTips.text = this.api.lang.getText("OPTION_TUTORIALTIPS");
       this._mcTabViewer._lblCensorshipFilter.text = this.api.lang.getText("OPTION_CENSORSHIP_FILTER");
       this._mcTabViewer._lblDefaultQuality.text = this.api.lang.getText("OPTION_DEFAULTQUALITY");
+      this._mcTabViewer._lblRemasteredSpellIcons.text = SPELL_ICONS_TITLE_TEXT;
       this._mcTabViewer._lblSpeakingItems.text = this.api.lang.getText("OPTION_USE_SPEAKINGITEMS");
       this._mcTabViewer._lblConfirmDropItem.text = this.api.lang.getText("OPTION_CONFIRM_DROPITEM");
       this._mcTabViewer._lblChatTimestamp.text = this.api.lang.getText("OPTION_USE_CHATTIMESTAMP");
@@ -172,6 +186,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._mcTabViewer._btnViewDicesDammages.addEventListener("click",this);
       this._mcTabViewer._cbDisplayStyle.addEventListener("itemSelected",this);
       this._mcTabViewer._cbDefaultQuality.addEventListener("itemSelected",this);
+      this._mcTabViewer._cbSpellIconsPack.addEventListener("itemSelected",this);
       this._mcTabViewer._vsMusic.addEventListener("change",this);
       this._mcTabViewer._vsSounds.addEventListener("change",this);
       this._mcTabViewer._vsEnvironment.addEventListener("change",this);
@@ -228,6 +243,11 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._mcTabViewer._cbDefaultQuality.dataProvider = this._eaFlashQualities;
       this.selectQuality(_loc2_.getOption("DefaultQuality"));
       this._mcTabViewer._cbDisplayStyle.dataProvider = this._eaDisplayStyles;
+      if(this._mcTabViewer._cbSpellIconsPack != undefined)
+      {
+         this._mcTabViewer._cbSpellIconsPack.dataProvider = this._eaSpellIconsPacks;
+         this.selectSpellIconsPack(_loc2_.getOption("RemasteredSpellIconsPack"));
+      }
       var _loc3_ = System.capabilities.playerType == "PlugIn" || (System.capabilities.playerType == "ActiveX" || System.capabilities.playerType == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1);
       this.selectDisplayStyle(_loc3_ ? _loc2_.getOption("DisplayStyle") : "normal");
       this._mcTabViewer._cbDisplayStyle.enabled = _loc3_;
@@ -249,6 +269,38 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       }
       this._mcTabViewer._cbDefaultQuality.selectedIndex = _loc3_;
    }
+   function selectSpellIconsPack(sPack)
+   {
+      var _loc3_ = 0;
+      var _loc4_ = 0;
+      while(_loc4_ < this._eaSpellIconsPacks.length)
+      {
+         if(this._eaSpellIconsPacks[_loc4_].pack == sPack)
+         {
+            _loc3_ = _loc4_;
+            break;
+         }
+         _loc4_ = _loc4_ + 1;
+      }
+      this._mcTabViewer._cbSpellIconsPack.selectedIndex = _loc3_;
+   }
+   function createSpellIconsControls()
+   {
+      // Même place que dans le Retro : titre puis liste sous « Qualité par défaut »
+      var _loc2_ = this._mcTabViewer;
+      var _loc3_ = _loc2_._cbDefaultQuality;
+      var _loc4_ = _loc2_._lblTitleScreen;
+      if(_loc3_ == undefined || _loc4_ == undefined || _loc2_._cbSpellIconsPack != undefined)
+      {
+         return undefined;
+      }
+      var _loc5_ = _loc2_.attachMovie("Label","_lblRemasteredSpellIcons",_loc2_.getNextHighestDepth(),{_x:_loc4_._x,_y:_loc3_._y + SPELL_ICONS_TITLE_OFFSET_Y,styleName:"BrownLeftSmallBoldLabel",text:SPELL_ICONS_TITLE_TEXT});
+      _loc5_.setSize(_loc4_._width,_loc4_._height);
+      var _loc6_ = _loc2_.attachMovie("ComboBox","_cbSpellIconsPack",_loc2_.getNextHighestDepth(),{_x:SPELL_ICONS_COMBO_X,_y:_loc3_._y + SPELL_ICONS_COMBO_OFFSET_Y,styleName:_loc3_.styleName,_bButtonLeft:_loc3_._bButtonLeft,_nRowHeight:_loc3_._nRowHeight,_nButtonWidth:_loc3_._nButtonWidth,_nLabelLeftMargin:_loc3_._nLabelLeftMargin,_nLabelRightMargin:_loc3_._nLabelRightMargin,_nLabelTopMargin:_loc3_._nLabelTopMargin,_nLabelBottomMargin:_loc3_._nLabelBottomMargin,_nListLeftMargin:_loc3_._nListLeftMargin,_nListRightMargin:_loc3_._nListRightMargin,_nRowCount:_loc3_._nRowCount,_sMcListParent:_loc3_._sMcListParent,_sCellRenderer:_loc3_._sCellRenderer,_sButtonBackgroundUp:_loc3_._sButtonBackgroundUp,_sButtonBackgroundDown:_loc3_._sButtonBackgroundDown,_sButtonIcon:_loc3_._sButtonIcon,_sBackground:_loc3_._sBackground});
+      // Taille du composant (width/height) et non _height, qui compte aussi les éléments cachés de la liste
+      _loc6_.setSize(_loc3_.width,_loc3_.height);
+      this.updateScrollBar();
+   }
    function selectDisplayStyle(sStyleName)
    {
       var _loc3_ = 0;
@@ -269,6 +321,17 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._mcTabViewer.removeMovieClip();
       this.attachMovie("Options" + this._sCurrentTab + "Content","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
       this._mcTabViewer.setMask(this._mcMask);
+      this.updateScrollBar();
+      if(this._sCurrentTab == "Display")
+      {
+         this.addToQueue({object:this,method:this.createSpellIconsControls});
+      }
+      this.addToQueue({object:this,method:this.initData});
+      this.addToQueue({object:this,method:this.initTabTexts});
+      this.addToQueue({object:this,method:this.addTabListeners});
+   }
+   function updateScrollBar()
+   {
       if(this._mcTabViewer._height > this._mcPlacer._height)
       {
          this._sbOptions._visible = true;
@@ -280,9 +343,6 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       {
          this._sbOptions._visible = false;
       }
-      this.addToQueue({object:this,method:this.initData});
-      this.addToQueue({object:this,method:this.initTabTexts});
-      this.addToQueue({object:this,method:this.addTabListeners});
    }
    function setCurrentTab(sNewTab)
    {
@@ -507,6 +567,9 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
          case "DisplayStyle":
             this._mcTabViewer.selectDisplayStyle(oEvent.value);
             break;
+         case "RemasteredSpellIconsPack":
+            this.selectSpellIconsPack(oEvent.value);
+            break;
          case "MovableBar":
             this._mcTabViewer._btnMovableBar.selected = oEvent.value;
             break;
@@ -581,6 +644,9 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
             {
                this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_DISPLAYSTYLE"),"CAUTION_YESNO",{name:"Display",listener:this,params:{style:_loc3_.style}});
             }
+            break;
+         case "_cbSpellIconsPack":
+            this.api.kernel.OptionsManager.setOption("RemasteredSpellIconsPack",oEvent.target.selectedItem.pack);
             break;
          case "_cbDefaultQuality":
             _loc4_ = oEvent.target.selectedItem;
