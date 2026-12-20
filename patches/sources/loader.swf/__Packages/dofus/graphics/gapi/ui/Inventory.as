@@ -52,17 +52,18 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    static var FILTER_NONEQUIPEMENT = [false,false,false,false,false,false,true,false,false,false,false,false,false,false,false];
    static var FILTER_RESSOURECES = [false,false,false,false,false,false,false,false,false,true,false,false,false,false,false];
    static var FILTER_QUEST = [false,false,false,false,false,false,false,false,false,false,false,false,false,false,true];
-   // Onglet « Apparats » (EMU129-64) : les objets d'apparat (« ce » dans la lang), comme sur Dofus Retro. Ils ne sont
-   // plus mêlés aux équipements ni aux autres onglets.
-   static var CEREMONIAL_FILTER_TEXT = "Objets d\'apparat";
-   // Icône de l'onglet : le Casque du Corbeau Noir, objet d'apparat (type 16, dessin 287).
-   static var CEREMONIAL_FILTER_ICON = "16/287.swf";
+   // Filtres « Apparats » et « Runes », repris du client Dofus Retro 1.50.2 (EMU129-64, 65, 81) : mêmes textes que sa
+   // lang (ITEM_TYPE_CEREMONIAL, RUNES), mêmes icônes (FilterIcon11 et FilterIcon10, extraites de son loader.swf dans
+   // clips/retro/) et même disposition sur deux rangées que son UI_Inventory.
+   static var CEREMONIAL_FILTER_TEXT = "Objet d\'apparat";
+   static var CEREMONIAL_FILTER_ICON = "retro/inventory-filter-ceremonial.swf";
    var _bCeremonialFilter = false;
-   // Onglet « Runes » (EMU129-65) : les runes de forgemagie (type 78), sorties de l'onglet Ressources comme sur Dofus Retro.
-   static var RUNES_FILTER_TEXT = "Runes de forgemagie";
+   static var RUNES_FILTER_TEXT = "Rune de forgemagie";
    static var RUNE_ITEM_TYPE = 78;
-   // Icône de l'onglet : la Rune Fo (type 78, dessin 43).
-   static var RUNES_FILTER_ICON = "78/43.swf";
+   static var RUNES_FILTER_ICON = "retro/inventory-filter-runes.swf";
+   // Positions des boutons de filtre dans l'UI_Inventory du Retro (rangée 1, puis rangée 2).
+   static var RETRO_FILTER_ROW1_Y = 76;
+   static var RETRO_FILTER_ROW2_Y = 95.8;
    var _bRunesFilter = false;
    var _nSelectedTypeID = 0;
    function Inventory()
@@ -202,22 +203,43 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function createExtraFilters()
    {
-      // Six filtres au lieu de quatre : on décale les quatre boutons d'origine d'un cran vers la gauche (ils restent
-      // alignés sur la grille), puis on ajoute « Apparats » et « Runes » à droite, de même taille et du même style.
-      var _loc2_ = this._btnFilterRessoureces._x - this._btnFilterNonEquipement._x;
-      this._btnFilterEquipement._x -= _loc2_;
-      this._btnFilterNonEquipement._x -= _loc2_;
-      this._btnFilterRessoureces._x -= _loc2_;
-      this._btnFilterQuest._x -= _loc2_;
-      this.createFilterButton("_btnFilterCeremonial",this._btnFilterQuest._x + _loc2_,CEREMONIAL_FILTER_ICON);
-      this.createFilterButton("_btnFilterRunes",this._btnFilterQuest._x + 2 * _loc2_,RUNES_FILTER_ICON);
+      // Disposition du Retro : rangée 1 = Équipement, Divers, Ressources, (Favoris), Quête ; rangée 2 = (Âmes), Runes,
+      // (Cartes), Apparats, (Ensembles). Les filtres entre parenthèses n'existent pas encore ici : leur place reste vide.
+      this.placeFilterButton(this._btnFilterEquipement,597,RETRO_FILTER_ROW1_Y);
+      this.placeFilterButton(this._btnFilterNonEquipement,619,RETRO_FILTER_ROW1_Y);
+      this.placeFilterButton(this._btnFilterRessoureces,641,RETRO_FILTER_ROW1_Y);
+      this.placeFilterButton(this._btnFilterQuest,685,RETRO_FILTER_ROW1_Y);
+      this._lblFilter._y = 55.5;
+      this._cbTypes._y = 116.6;
+      this.createFilterButton("_btnFilterRunes",619,RETRO_FILTER_ROW2_Y,RUNES_FILTER_ICON);
+      this.createFilterButton("_btnFilterCeremonial",663,RETRO_FILTER_ROW2_Y,CEREMONIAL_FILTER_ICON);
    }
-   function createFilterButton(sName, nX, sIcon)
+   function placeFilterButton(btn, nX, nY)
    {
-      var _loc5_ = this._btnFilterQuest;
-      this.attachMovie("Button",sName,this.getNextHighestDepth(),{_x:nX,_y:_loc5_._y,_width:_loc5_.width,_height:_loc5_.height,backgroundDown:"ButtonToggleDown",backgroundUp:"ButtonToggleUp",styleName:"FilterButton",toggle:true,label:""});
-      var _loc6_ = Math.min(_loc5_.width,_loc5_.height) - 4;
-      this[sName].attachMovie("Loader","_ldrIcon",50,{_x:(_loc5_.width - _loc6_) / 2,_y:(_loc5_.height - _loc6_) / 2,_width:_loc6_,_height:_loc6_,scaleContent:true,contentPath:dofus.Constants.ITEMS_PATH + sIcon});
+      btn._x = nX;
+      btn._y = nY;
+   }
+   function createFilterButton(sName, nX, nY, sIcon)
+   {
+      // Même taille affichée que les boutons d'origine (posés à l'échelle dans core.swf, d'où _width et non width).
+      var _loc6_ = this._btnFilterQuest;
+      var _loc7_ = _loc6_._width;
+      var _loc8_ = _loc6_._height;
+      this.attachMovie("Button",sName,this.getNextHighestDepth(),{_x:nX,_y:nY,backgroundDown:"ButtonToggleDown",backgroundUp:"ButtonToggleUp",styleName:"FilterButton",toggle:true,label:"",icon:""});
+      var _loc9_ = this[sName];
+      _loc9_.setSize(_loc7_,_loc8_);
+      // Icône chargée depuis clips/, centrée comme Button.displayIcon le fait pour une icône de la bibliothèque.
+      var _loc10_ = _loc9_.createEmptyMovieClip("_mcRetroIcon",41);
+      var _loc11_ = new MovieClipLoader();
+      var _loc12_ = new Object();
+      _loc12_.onLoadInit = function(mc)
+      {
+         var _loc2_ = mc.getBounds(_loc9_);
+         mc._x = (_loc7_ - mc._width) / 2 - (_loc2_.xMin - mc._x);
+         mc._y = (_loc8_ - mc._height) / 2 - (_loc2_.yMin - mc._y);
+      };
+      _loc11_.addListener(_loc12_);
+      _loc11_.loadClip(dofus.Constants.CLIPS_PATH + sIcon,_loc10_);
    }
    function isItemInFilter(oItem)
    {
