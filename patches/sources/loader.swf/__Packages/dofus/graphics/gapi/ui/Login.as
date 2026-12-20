@@ -1085,6 +1085,15 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
    }
    function onEnterFrame()
    {
+      // 60 images/s (EMU129-55) : n'avance qu'une image sur trois, au rythme 1.29 de 20 images/s
+      if(_global.EMU_FRAMERATE_60)
+      {
+         this._nEmuFrameSkip = ((this._nEmuFrameSkip | 0) + 1) % 3;
+         if(this._nEmuFrameSkip != 0)
+         {
+            return undefined;
+         }
+      }
       var _loc2_;
       var _loc3_;
       if(this._ymouse > 400 && this._ymouse < 500)

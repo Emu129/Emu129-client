@@ -9,7 +9,7 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
    static var SPELL_ICONS_PACKS = ["remastered","contrast","classic"];
    static function applyAssetsPack()
    {
-      // « Classique » : décors, musiques et bruitages du client 1.29, gardés dans des dossiers classic/ (EMU129-83).
+      // « Classique » : décors, musiques, bruitages et animations du client 1.29, gardés dans des dossiers classic/ (EMU129-83, EMU129-55).
       // Lu directement dans les options enregistrées : le son et les décors sont chargés avant OptionsManager.
       var _loc2_ = _global[dofus.Constants.GLOBAL_SO_OPTIONS_NAME].data.AssetsPack;
       if(_loc2_ == "classic")
@@ -18,6 +18,22 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          dofus.Constants.OBJECTS_FILE = dofus.Constants.CLIPS_PATH + "classic/objects.swf";
          dofus.Constants.SOUND_EFFECTS_PACKAGE = dofus.Constants.AUDIO_PATH + "classic/effects.swf";
          dofus.Constants.SOUND_MUSICS_PACKAGE = dofus.Constants.AUDIO_PATH + "classic/musics.swf";
+         // Animations 1.29, faites pour 20 images/s (EMU129-55)
+         var _loc3_ = dofus.Constants.CLIPS_PATH + "classic/";
+         dofus.Constants.CLIPS_PERSOS_PATH = _loc3_ + "sprites/";
+         dofus.Constants.CHEVAUCHOR_PATH = _loc3_ + "sprites/chevauchor/";
+         dofus.Constants.SPELLS_PATH = _loc3_ + "spells/";
+         dofus.Constants.AURA_PATH = _loc3_ + "auras/";
+         dofus.Constants.CINEMATICS_PATH = _loc3_ + "cinematics/";
+         dofus.Constants.FIGHT_CHALLENGE_PATH = _loc3_ + "challenges/";
+         dofus.Constants.LOCAL_MAPS_PATH = _loc3_ + "maps/";
+         dofus.Constants.MAP_HINTS_FILE = _loc3_ + "maps/hints.swf";
+         dofus.Constants.MAP_DUNGEON_FILE = _loc3_ + "maps/dungeon.swf";
+         dofus.Constants.EXTRA_PATH = _loc3_ + "extra/";
+         dofus.Constants.DEMON_ANGEL_FILE = _loc3_ + "demonangel.swf";
+         dofus.Constants.FALLEN_DEMON_ANGEL_FILE = _loc3_ + "fallenDemonAngel.swf";
+         dofus.Constants.EFFECTSICON_FILE = _loc3_ + "effectsicons.swf";
+         dofus.Constants.READY_FILE = _loc3_ + "ready.swf";
       }
    }
    function OptionsManager(oAPI)

@@ -65,6 +65,34 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    }
    static function main(mcRoot)
    {
+      if(_global.EMU_FRAMERATE_60)
+      {
+         // Chargé par preloader60.swf : on garde ce film comme racine pour le jeu
+         mcRoot._lockroot = true;
+         for(var _loc5_ in _global.EMU_ROOT_VARS)
+         {
+            mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
+         }
+      }
+      else if(SharedObject.getLocal(dofus.Constants.OPTIONS_SHAREDOBJECT_NAME).data._Data.AssetsPack != "classic")
+      {
+         // Pack Remastered (EMU129-55) : ses animations sont faites pour 60 images/s. La cadence est celle du film racine,
+         // donc on relance le jeu depuis preloader60.swf (60 images/s), qui recharge loader.swf dans un clip.
+         // Les variables de la page passent par _global, pour ne pas mettre le jeton de connexion dans une URL.
+         var _loc3_ = new Object();
+         for(var _loc4_ in mcRoot)
+         {
+            if(typeof mcRoot[_loc4_] == "string" && _loc4_.charAt(0) != "$")
+            {
+               _loc3_[_loc4_] = mcRoot[_loc4_];
+            }
+         }
+         delete _global.dofus;
+         delete _global.ank;
+         _global.EMU_ROOT_VARS = _loc3_;
+         loadMovieNum("preloader60.swf",0);
+         return undefined;
+      }
       System.security.allowDomain("*");
       fscommand("trapallkeys","true");
       fscommand("CustomerStart","");
@@ -72,6 +100,11 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
       registerAllClasses();
       _root._quality = "HIGH";
       _root.attachMovie("DofusLoader","_loader",_root.getNextHighestDepth());
+      if(_global.EMU_FRAMERATE_60)
+      {
+         // Le code 1.29 appelle _level0._loader, qui est ici le film de démarrage
+         _level0._loader = _root._loader;
+      }
       _root.attachMovie("LoaderBorder","_loaderBorder",_root.getNextHighestDepth(),{_x:-2,_y:-2});
       _root.createEmptyMovieClip("_misc",_root.getNextHighestDepth());
    }
