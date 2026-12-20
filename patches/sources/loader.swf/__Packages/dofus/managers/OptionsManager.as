@@ -54,7 +54,15 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          sPack = SPELL_ICONS_PACKS[0];
       }
       // Tous les appels lisent SPELLS_ICONS_PATH au moment de charger l'icône : changer le dossier suffit
-      dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.SPELLS_PATH + "icons/" + sPack + "/";
+      // « Contrasté » = les icônes d'origine du client 1.29, restées à la racine de icons/ (EMU129-82)
+      if(sPack == "contrast")
+      {
+         dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.SPELLS_PATH + "icons/";
+      }
+      else
+      {
+         dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.SPELLS_PATH + "icons/" + sPack + "/";
+      }
    }
    function refreshSpellIcons()
    {

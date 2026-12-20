@@ -109,6 +109,8 @@ def color_index(style, spell, breeds_dark):
     # classic: index 3 when the spell's breed has a dark identity (classes lang "di"), else 2
     return 3 if breeds_dark.get(str(spell.get('b')),False) else 2
 
+STYLES=('remastered','classic')
+
 if __name__=='__main__':
     retro_spells, retro_classes, our_spell_ids, icons_dir, out_dir = sys.argv[1:6]
     S=json.load(open(retro_spells))['S']
@@ -116,7 +118,8 @@ if __name__=='__main__':
     dark={k:bool(v.get('di')) for k,v in G.items() if isinstance(v,dict)}
     ours=[l.strip() for l in open(our_spell_ids) if l.strip()]
     stats={'ok':0,'missing':[]}
-    for style in ('remastered','contrast','classic'):
+    # « Contrasté » utilise les icônes d'origine du client 1.29 (EMU129-82) : pas de dossier contrast/
+    for style in STYLES:
         os.makedirs(os.path.join(out_dir,style),exist_ok=True)
     for sid in ours:
         sp=S.get(sid); ip=sp.get('i') if sp else None
@@ -124,7 +127,7 @@ if __name__=='__main__':
         if not ip or not os.path.exists(up):
             stats['missing'].append(sid); continue
         back=os.path.join(icons_dir,'back','%s.swf'%ip['b'])
-        for style in ('remastered','contrast','classic'):
+        for style in STYLES:
             i=color_index(style,sp,dark)
             compose(back,up,(ip['bc'][i],ip['fc'][i],ip['pc'][i]),os.path.join(out_dir,style,'%s.swf'%sid))
         stats['ok']+=1
