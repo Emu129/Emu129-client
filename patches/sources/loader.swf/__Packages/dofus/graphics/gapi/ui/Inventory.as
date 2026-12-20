@@ -7,6 +7,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    var _btnFilterQuest;
    var _btnFilterRessoureces;
    var _btnFilterCeremonial;
+   var _btnFilterRunes;
    var _btnSelectedFilterButton;
    var _cbTypes;
    var _cgGrid;
@@ -57,6 +58,12 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    // Icône de l'onglet : le Casque du Corbeau Noir, objet d'apparat (type 16, dessin 287).
    static var CEREMONIAL_FILTER_ICON = "16/287.swf";
    var _bCeremonialFilter = false;
+   // Onglet « Runes » (EMU129-65) : les runes de forgemagie (type 78), sorties de l'onglet Ressources comme sur Dofus Retro.
+   static var RUNES_FILTER_TEXT = "Runes de forgemagie";
+   static var RUNE_ITEM_TYPE = 78;
+   // Icône de l'onglet : la Rune Fo (type 78, dessin 43).
+   static var RUNES_FILTER_ICON = "78/43.swf";
+   var _bRunesFilter = false;
    var _nSelectedTypeID = 0;
    function Inventory()
    {
@@ -172,7 +179,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       {
       };
       this._winLivingItems.useHandCursor = false;
-      this.createCeremonialFilter();
+      this.createExtraFilters();
       this.addToQueue({object:this,method:this.hideEpisodicContent});
       this.addToQueue({object:this,method:this.initFilter});
       this.addToQueue({object:this,method:this.addListeners});
@@ -193,14 +200,36 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this.addToQueue({object:this,method:this.mountChanged});
       this.addToQueue({object:this,method:this.initTexts});
    }
-   function createCeremonialFilter()
+   function createExtraFilters()
    {
-      // Un bouton de plus à droite des quatre filtres, de même taille et du même style.
-      var _loc2_ = this._btnFilterQuest;
-      var _loc3_ = _loc2_._x - this._btnFilterRessoureces._x;
-      this.attachMovie("Button","_btnFilterCeremonial",this.getNextHighestDepth(),{_x:_loc2_._x + _loc3_,_y:_loc2_._y,_width:_loc2_.width,_height:_loc2_.height,backgroundDown:"ButtonToggleDown",backgroundUp:"ButtonToggleUp",styleName:"FilterButton",toggle:true,label:""});
-      var _loc4_ = Math.min(_loc2_.width,_loc2_.height) - 4;
-      this._btnFilterCeremonial.attachMovie("Loader","_ldrIcon",50,{_x:(_loc2_.width - _loc4_) / 2,_y:(_loc2_.height - _loc4_) / 2,_width:_loc4_,_height:_loc4_,scaleContent:true,contentPath:dofus.Constants.ITEMS_PATH + CEREMONIAL_FILTER_ICON});
+      // Six filtres au lieu de quatre : on décale les quatre boutons d'origine d'un cran vers la gauche (ils restent
+      // alignés sur la grille), puis on ajoute « Apparats » et « Runes » à droite, de même taille et du même style.
+      var _loc2_ = this._btnFilterRessoureces._x - this._btnFilterNonEquipement._x;
+      this._btnFilterEquipement._x -= _loc2_;
+      this._btnFilterNonEquipement._x -= _loc2_;
+      this._btnFilterRessoureces._x -= _loc2_;
+      this._btnFilterQuest._x -= _loc2_;
+      this.createFilterButton("_btnFilterCeremonial",this._btnFilterQuest._x + _loc2_,CEREMONIAL_FILTER_ICON);
+      this.createFilterButton("_btnFilterRunes",this._btnFilterQuest._x + 2 * _loc2_,RUNES_FILTER_ICON);
+   }
+   function createFilterButton(sName, nX, sIcon)
+   {
+      var _loc5_ = this._btnFilterQuest;
+      this.attachMovie("Button",sName,this.getNextHighestDepth(),{_x:nX,_y:_loc5_._y,_width:_loc5_.width,_height:_loc5_.height,backgroundDown:"ButtonToggleDown",backgroundUp:"ButtonToggleUp",styleName:"FilterButton",toggle:true,label:""});
+      var _loc6_ = Math.min(_loc5_.width,_loc5_.height) - 4;
+      this[sName].attachMovie("Loader","_ldrIcon",50,{_x:(_loc5_.width - _loc6_) / 2,_y:(_loc5_.height - _loc6_) / 2,_width:_loc6_,_height:_loc6_,scaleContent:true,contentPath:dofus.Constants.ITEMS_PATH + sIcon});
+   }
+   function isItemInFilter(oItem)
+   {
+      if(this._bCeremonialFilter)
+      {
+         return oItem.isCeremonial == true;
+      }
+      if(this._bRunesFilter)
+      {
+         return oItem.type == RUNE_ITEM_TYPE;
+      }
+      return this._aSelectedSuperTypes[oItem.superType] == true && !oItem.isCeremonial && oItem.type != RUNE_ITEM_TYPE;
    }
    function draw()
    {
@@ -236,16 +265,19 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this._btnFilterRessoureces.addEventListener("click",this);
       this._btnFilterQuest.addEventListener("click",this);
       this._btnFilterCeremonial.addEventListener("click",this);
+      this._btnFilterRunes.addEventListener("click",this);
       this._btnFilterEquipement.addEventListener("over",this);
       this._btnFilterNonEquipement.addEventListener("over",this);
       this._btnFilterRessoureces.addEventListener("over",this);
       this._btnFilterQuest.addEventListener("over",this);
       this._btnFilterCeremonial.addEventListener("over",this);
+      this._btnFilterRunes.addEventListener("over",this);
       this._btnFilterEquipement.addEventListener("out",this);
       this._btnFilterNonEquipement.addEventListener("out",this);
       this._btnFilterRessoureces.addEventListener("out",this);
       this._btnFilterQuest.addEventListener("out",this);
       this._btnFilterCeremonial.addEventListener("out",this);
+      this._btnFilterRunes.addEventListener("out",this);
       this._btnClose.addEventListener("click",this);
       this._itvItemViewer.addEventListener("useItem",this);
       this._itvItemViewer.addEventListener("destroyItem",this);
@@ -276,15 +308,22 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this._lblWeight.text = this.api.lang.getText("WEIGHT");
       this._winPreview.title = this.api.lang.getText("CHARACTER_PREVIEW",[this.api.datacenter.Player.Name]);
       this._winBg.title = this.api.lang.getText("INVENTORY");
-      this._lblFilter.text = !this._bCeremonialFilter ? this.api.lang.getText("EQUIPEMENT") : CEREMONIAL_FILTER_TEXT;
+      this._lblFilter.text = !this._bCeremonialFilter ? (!this._bRunesFilter ? this.api.lang.getText("EQUIPEMENT") : RUNES_FILTER_TEXT) : CEREMONIAL_FILTER_TEXT;
       this._lblNoItem.text = this.api.lang.getText("SELECT_ITEM");
       this._winLivingItems.title = this.api.lang.getText("MANAGE_ITEM");
    }
    function initFilter()
    {
       this._bCeremonialFilter = false;
+      this._bRunesFilter = false;
       switch(this.api.datacenter.Basics.inventory_filter)
       {
+         case "runes":
+            this._btnFilterRunes.selected = true;
+            this._aSelectedSuperTypes = [];
+            this._bRunesFilter = true;
+            this._btnSelectedFilterButton = this._btnFilterRunes;
+            return;
          case "ceremonial":
             this._btnFilterCeremonial.selected = true;
             this._aSelectedSuperTypes = [];
@@ -447,7 +486,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
                delete _loc4_[_loc10_._name];
             }
          }
-         else if(!this._bCeremonialFilter ? this._aSelectedSuperTypes[_loc8_.superType] && !_loc8_.isCeremonial : _loc8_.isCeremonial)
+         else if(this.isItemInFilter(_loc8_))
          {
             if(_loc8_.type == this._nSelectedTypeID || this._nSelectedTypeID == 0)
             {
@@ -565,8 +604,15 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
          this._btnSelectedFilterButton.selected = false;
          this._btnSelectedFilterButton = oEvent.target;
          this._bCeremonialFilter = false;
+         this._bRunesFilter = false;
          switch(oEvent.target._name)
          {
+            case "_btnFilterRunes":
+               this._aSelectedSuperTypes = [];
+               this._bRunesFilter = true;
+               this._lblFilter.text = RUNES_FILTER_TEXT;
+               this.api.datacenter.Basics.inventory_filter = "runes";
+               break;
             case "_btnFilterCeremonial":
                this._aSelectedSuperTypes = [];
                this._bCeremonialFilter = true;
@@ -954,6 +1000,9 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
             return;
          case this._btnFilterCeremonial:
             this.api.ui.showTooltip(CEREMONIAL_FILTER_TEXT,oEvent.target,-20);
+            return;
+         case this._btnFilterRunes:
+            this.api.ui.showTooltip(RUNES_FILTER_TEXT,oEvent.target,-20);
             return;
          default:
             this.api.ui.showTooltip(oEvent.target.toolTipText,oEvent.target,-20);
