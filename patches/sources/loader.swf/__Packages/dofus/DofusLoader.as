@@ -65,6 +65,27 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    }
    static function main(mcRoot)
    {
+      if(mcRoot._url.indexOf("loader60.swf") == -1)
+      {
+         var _loc3_ = new Object();
+         for(var _loc4_ in mcRoot)
+         {
+            if(typeof mcRoot[_loc4_] == "string" && _loc4_.charAt(0) != "$")
+            {
+               _loc3_[_loc4_] = mcRoot[_loc4_];
+            }
+         }
+         delete _global.dofus;
+         delete _global.ank;
+         _global.EMU_ROOT_VARS = _loc3_;
+         loadMovieNum("loader60.swf",0);
+         return undefined;
+      }
+      for(var _loc5_ in _global.EMU_ROOT_VARS)
+      {
+         mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
+      }
+      trace("EMU83 vars login=" + mcRoot.htmlLogin + " conf=" + mcRoot.htmlConfiguration + " url=" + mcRoot._url);
       System.security.allowDomain("*");
       fscommand("trapallkeys","true");
       fscommand("CustomerStart","");
@@ -74,6 +95,19 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
       _root.attachMovie("DofusLoader","_loader",_root.getNextHighestDepth());
       _root.attachMovie("LoaderBorder","_loaderBorder",_root.getNextHighestDepth(),{_x:-2,_y:-2});
       _root.createEmptyMovieClip("_misc",_root.getNextHighestDepth());
+      var _loc9_ = _root.createEmptyMovieClip("_fpsProbe",_root.getNextHighestDepth());
+      _loc9_.n = 0;
+      _loc9_.t = getTimer();
+      _loc9_.onEnterFrame = function()
+      {
+         this.n = this.n + 1;
+         if(getTimer() - this.t >= 3000)
+         {
+            trace("EMU83 fps " + Math.round(this.n * 1000 / (getTimer() - this.t)) + " url " + _root._url);
+            this.n = 0;
+            this.t = getTimer();
+         }
+      };
    }
    function initLoader(mcRoot)
    {
