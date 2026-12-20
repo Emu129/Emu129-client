@@ -74,8 +74,11 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
             mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
          }
       }
-      else if(SharedObject.getLocal("ANKOPTIONSSO").data._Data.AssetsPack != "classic")
+      else if(SharedObject.getLocal(dofus.Constants.OPTIONS_SHAREDOBJECT_NAME).data._Data.AssetsPack != "classic")
       {
+         // Pack Remastered (EMU129-55) : ses animations sont faites pour 60 images/s. La cadence est celle du film racine,
+         // donc on relance le jeu depuis preloader60.swf (60 images/s), qui recharge loader.swf dans un clip.
+         // Les variables de la page passent par _global, pour ne pas mettre le jeton de connexion dans une URL.
          var _loc3_ = new Object();
          for(var _loc4_ in mcRoot)
          {
@@ -90,7 +93,6 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
          loadMovieNum("preloader60.swf",0);
          return undefined;
       }
-      trace("EMU83 vars login=" + mcRoot.htmlLogin + " conf=" + mcRoot.htmlConfiguration + " url=" + mcRoot._url);
       System.security.allowDomain("*");
       fscommand("trapallkeys","true");
       fscommand("CustomerStart","");
@@ -105,19 +107,6 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
       }
       _root.attachMovie("LoaderBorder","_loaderBorder",_root.getNextHighestDepth(),{_x:-2,_y:-2});
       _root.createEmptyMovieClip("_misc",_root.getNextHighestDepth());
-      var _loc9_ = _root.createEmptyMovieClip("_fpsProbe",_root.getNextHighestDepth());
-      _loc9_.n = 0;
-      _loc9_.t = getTimer();
-      _loc9_.onEnterFrame = function()
-      {
-         this.n = this.n + 1;
-         if(getTimer() - this.t >= 3000)
-         {
-            trace("EMU83 fps " + Math.round(this.n * 1000 / (getTimer() - this.t)));
-            this.n = 0;
-            this.t = getTimer();
-         }
-      };
    }
    function initLoader(mcRoot)
    {
