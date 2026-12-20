@@ -3,10 +3,23 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
    var _so;
    var api;
    var dispatchEvent;
-   static var DEFAULT_VALUES = {loaded:true,Grid:false,Transparency:false,SpriteInfos:true,SpriteMove:false,MapInfos:false,AutoHideSmileys:false,StringCourse:true,PointsOverHead:true,ChatEffects:true,CreaturesMode:50,Buff:true,GuildMessageSound:false,BannerShortcuts:false,StartTurnSound:true,TipsOnStart:true,DisplayStyle:"normal",DebugSizeIndex:0,ServerPortIndex:0,MovableBar:false,ViewAllMonsterInGroup:true,MovableBarSize:5,ShortcutSet:1,ShortcutSetDefault:1,CharacterPreview:true,MapFilters:[0,1,0,1],Aura:true,AudioMusicVol:60,AudioEffectVol:100,AudioEnvVol:60,AudioMusicMute:false,AudioEffectMute:false,AudioEnvMute:false,FloatingTipsCoord:new com.ankamagames.types.Point(415,30),DisplayingFreshTips:true,CensorshipFilter:true,BigStoreSellFilter:false,RememberAccountName:false,LastAccountNameUsed:"",DefaultQuality:"high",ConquestFilter:-2,FightGroupAutoLock:false,BannerIllustrationMode:"artwork",AskForWrongCraft:true,AdvancedLineOfSight:false,RemindTurnTime:true,HideSpellBar:false,SeeAllSpell:true,UseSpeakingItems:true,ConfirmDropItem:true,TimestampInChat:false,ViewDicesDammages:false,RemasteredSpellIconsPack:"remastered"};
+   static var DEFAULT_VALUES = {loaded:true,Grid:false,Transparency:false,SpriteInfos:true,SpriteMove:false,MapInfos:false,AutoHideSmileys:false,StringCourse:true,PointsOverHead:true,ChatEffects:true,CreaturesMode:50,Buff:true,GuildMessageSound:false,BannerShortcuts:false,StartTurnSound:true,TipsOnStart:true,DisplayStyle:"normal",DebugSizeIndex:0,ServerPortIndex:0,MovableBar:false,ViewAllMonsterInGroup:true,MovableBarSize:5,ShortcutSet:1,ShortcutSetDefault:1,CharacterPreview:true,MapFilters:[0,1,0,1],Aura:true,AudioMusicVol:60,AudioEffectVol:100,AudioEnvVol:60,AudioMusicMute:false,AudioEffectMute:false,AudioEnvMute:false,FloatingTipsCoord:new com.ankamagames.types.Point(415,30),DisplayingFreshTips:true,CensorshipFilter:true,BigStoreSellFilter:false,RememberAccountName:false,LastAccountNameUsed:"",DefaultQuality:"high",ConquestFilter:-2,FightGroupAutoLock:false,BannerIllustrationMode:"artwork",AskForWrongCraft:true,AdvancedLineOfSight:false,RemindTurnTime:true,HideSpellBar:false,SeeAllSpell:true,UseSpeakingItems:true,ConfirmDropItem:true,TimestampInChat:false,ViewDicesDammages:false,RemasteredSpellIconsPack:"remastered",AssetsPack:"remastered"};
    static var _sSelf = null;
    // Styles d'icônes de sorts du client Dofus Retro (option « Icônes de sorts ») : un dossier par style
    static var SPELL_ICONS_PACKS = ["remastered","contrast","classic"];
+   static function applyAssetsPack()
+   {
+      // « Classique » : décors, musiques et bruitages du client 1.29, gardés dans des dossiers classic/ (EMU129-83).
+      // Lu directement dans les options enregistrées : le son et les décors sont chargés avant OptionsManager.
+      var _loc2_ = _global[dofus.Constants.GLOBAL_SO_OPTIONS_NAME].data.AssetsPack;
+      if(_loc2_ == "classic")
+      {
+         dofus.Constants.GROUND_FILE = dofus.Constants.CLIPS_PATH + "classic/ground.swf";
+         dofus.Constants.OBJECTS_FILE = dofus.Constants.CLIPS_PATH + "classic/objects.swf";
+         dofus.Constants.SOUND_EFFECTS_PACKAGE = dofus.Constants.AUDIO_PATH + "classic/effects.swf";
+         dofus.Constants.SOUND_MUSICS_PACKAGE = dofus.Constants.AUDIO_PATH + "classic/musics.swf";
+      }
+   }
    function OptionsManager(oAPI)
    {
       super();
