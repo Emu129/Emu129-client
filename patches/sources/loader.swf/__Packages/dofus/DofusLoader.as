@@ -65,7 +65,16 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    }
    static function main(mcRoot)
    {
-      if(mcRoot._url.indexOf("loader60.swf") == -1)
+      if(_global.EMU_FRAMERATE_60)
+      {
+         // Chargé par preloader60.swf : on garde ce film comme racine pour le jeu
+         mcRoot._lockroot = true;
+         for(var _loc5_ in _global.EMU_ROOT_VARS)
+         {
+            mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
+         }
+      }
+      else if(SharedObject.getLocal("ANKOPTIONSSO").data._Data.AssetsPack != "classic")
       {
          var _loc3_ = new Object();
          for(var _loc4_ in mcRoot)
@@ -78,12 +87,8 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
          delete _global.dofus;
          delete _global.ank;
          _global.EMU_ROOT_VARS = _loc3_;
-         loadMovieNum("loader60.swf",0);
+         loadMovieNum("preloader60.swf",0);
          return undefined;
-      }
-      for(var _loc5_ in _global.EMU_ROOT_VARS)
-      {
-         mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
       }
       trace("EMU83 vars login=" + mcRoot.htmlLogin + " conf=" + mcRoot.htmlConfiguration + " url=" + mcRoot._url);
       System.security.allowDomain("*");
@@ -93,6 +98,11 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
       registerAllClasses();
       _root._quality = "HIGH";
       _root.attachMovie("DofusLoader","_loader",_root.getNextHighestDepth());
+      if(_global.EMU_FRAMERATE_60)
+      {
+         // Le code 1.29 appelle _level0._loader, qui est ici le film de démarrage
+         _level0._loader = _root._loader;
+      }
       _root.attachMovie("LoaderBorder","_loaderBorder",_root.getNextHighestDepth(),{_x:-2,_y:-2});
       _root.createEmptyMovieClip("_misc",_root.getNextHighestDepth());
       var _loc9_ = _root.createEmptyMovieClip("_fpsProbe",_root.getNextHighestDepth());
@@ -103,7 +113,7 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
          this.n = this.n + 1;
          if(getTimer() - this.t >= 3000)
          {
-            trace("EMU83 fps " + Math.round(this.n * 1000 / (getTimer() - this.t)) + " url " + _root._url);
+            trace("EMU83 fps " + Math.round(this.n * 1000 / (getTimer() - this.t)));
             this.n = 0;
             this.t = getTimer();
          }
