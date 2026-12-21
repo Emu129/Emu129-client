@@ -65,6 +65,11 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    }
    static function main(mcRoot)
    {
+      if(mcRoot.framerate60 == "true")
+      {
+         // Client de bureau lancé à 60 images/s par le relais, en pack Remastered (EMU129-86)
+         _global.EMU_FRAMERATE_60 = true;
+      }
       if(_global.EMU_FRAMERATE_60)
       {
          // Chargé par preloader60.swf : on garde ce film comme racine pour le jeu
