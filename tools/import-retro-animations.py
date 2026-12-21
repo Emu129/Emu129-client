@@ -6,7 +6,8 @@
 #   python3 tools/import-retro-animations.py <dossier clips du client Retro>
 import filecmp, os, shutil, sys
 
-FOLDERS = ['sprites', 'sprites/chevauchor', 'spells', 'auras', 'cinematics', 'challenges', 'maps', 'extra']
+FOLDERS = ['sprites', 'sprites/chevauchor', 'spells', 'auras', 'cinematics', 'maps', 'extra']
+# Pas les défis (challenges/) : les icônes du Retro n'ont pas le fond orange, que son interface dessine à part (EMU129-85).
 ROOT_FILES = ['demonangel.swf', 'fallenDemonAngel.swf', 'effectsicons.swf', 'ready.swf']
 GFX_FILES = ['g1.swf'] + ['o%d.swf' % i for i in range(1, 12)]  # décors : les versions classiques sont déjà dans gfx/classic
 
