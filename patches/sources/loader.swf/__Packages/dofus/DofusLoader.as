@@ -74,8 +74,10 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
             mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
          }
       }
-      else if(SharedObject.getLocal(dofus.Constants.OPTIONS_SHAREDOBJECT_NAME).data._Data.AssetsPack != "classic")
+      else if(System.capabilities.playerType != "StandAlone" && SharedObject.getLocal(dofus.Constants.OPTIONS_SHAREDOBJECT_NAME).data._Data.AssetsPack != "classic")
       {
+         // Pas dans le client de bureau (EMU129-85) : il ouvrirait preloader60.swf et loader.swf comme fichiers locaux,
+         // ce qui fait échouer le contrôle de sécurité et range les réglages ailleurs. Il reste à 20 images/s.
          // Pack Remastered (EMU129-55) : ses animations sont faites pour 60 images/s. La cadence est celle du film racine,
          // donc on relance le jeu depuis preloader60.swf (60 images/s), qui recharge loader.swf dans un clip.
          // Les variables de la page passent par _global, pour ne pas mettre le jeton de connexion dans une URL.

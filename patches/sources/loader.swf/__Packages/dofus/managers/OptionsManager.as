@@ -18,6 +18,14 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          dofus.Constants.OBJECTS_FILE = dofus.Constants.CLIPS_PATH + "classic/objects.swf";
          dofus.Constants.SOUND_EFFECTS_PACKAGE = dofus.Constants.AUDIO_PATH + "classic/effects.swf";
          dofus.Constants.SOUND_MUSICS_PACKAGE = dofus.Constants.AUDIO_PATH + "classic/musics.swf";
+      }
+      else if(!_global.EMU_FRAMERATE_60)
+      {
+         // Remastered sans 60 images/s (client de bureau, EMU129-85) : décors HD dont les décors animés restent en 1.29
+         dofus.Constants.OBJECTS_FILE = dofus.Constants.CLIPS_PATH + "hd20/objects.swf";
+      }
+      if(_loc2_ == "classic" || !_global.EMU_FRAMERATE_60)
+      {
          // Animations 1.29, faites pour 20 images/s (EMU129-55)
          var _loc3_ = dofus.Constants.CLIPS_PATH + "classic/";
          dofus.Constants.CLIPS_PERSOS_PATH = _loc3_ + "sprites/";
@@ -25,7 +33,6 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          dofus.Constants.SPELLS_PATH = _loc3_ + "spells/";
          dofus.Constants.AURA_PATH = _loc3_ + "auras/";
          dofus.Constants.CINEMATICS_PATH = _loc3_ + "cinematics/";
-         dofus.Constants.FIGHT_CHALLENGE_PATH = _loc3_ + "challenges/";
          dofus.Constants.LOCAL_MAPS_PATH = _loc3_ + "maps/";
          dofus.Constants.MAP_HINTS_FILE = _loc3_ + "maps/hints.swf";
          dofus.Constants.MAP_DUNGEON_FILE = _loc3_ + "maps/dungeon.swf";
