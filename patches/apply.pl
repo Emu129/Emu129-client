@@ -3,10 +3,13 @@
 #
 #   perl patches/apply.pl <dossier du client> [--no-backup]
 #
-# Deux sortes de patchs, appliquées dans cet ordre à chaque SWF :
+# Trois sortes de patchs, appliquées dans cet ordre à chaque SWF :
 # - les scripts *.pl de ce dossier, qui réécrivent du bytecode sur place (taille inchangée) ;
+# - les paquets de symboles symbols/<fichier SWF>/*.swf (faits par tools/transplant-retro-ui.py) : leurs symboles et
+#   leurs noms exportés sont ajoutés au SWF, avant sa première image. Leurs numéros doivent être libres dans le SWF ;
 # - les classes ActionScript 2 de sources/<fichier SWF>/__Packages/..., recompilées dans le SWF par JPEXS FFDec
-#   (tools/download-ffdec.sh, ou la variable FFDEC_JAR). Chacune remplace la classe du même nom.
+#   (tools/download-ffdec.sh, ou la variable FFDEC_JAR). Chacune remplace la classe du même nom ; une classe qui
+#   n'existe pas dans le SWF y est d'abord créée, vide, pour que FFDec la compile.
 #   L'empreinte du SWF d'origine est dans sources/<fichier SWF>.md5.
 #   @CLIENT_VERSION@ y est remplacé par la variable CLIENT_VERSION (« dev » par défaut).
 #
@@ -53,6 +56,15 @@ for my $file (sort keys %sources) {
     $md5{$file} = $md5;
     $patches{$file} //= [];
 }
+# Paquets de symboles, par SWF.
+my %symbols;
+find({ no_chdir => 1, wanted => sub {
+    return unless -f && /\.swf$/;
+    my ($file) = File::Spec->abs2rel($_, "$here/symbols") =~ m{^(.+?\.swf)[/\\][^/\\]+$} or die "$_: not under symbols/<file>.swf/\n";
+    $file =~ s{\\}{/}g;
+    die "symbols/$file: no other patch of this file gives the expected original\n" unless exists $md5{$file};
+    push @{ $symbols{$file} }, $_;
+} }, "$here/symbols") if -d "$here/symbols";
 die "no patch found\n" unless %patches;
 
 my $version = $ENV{CLIENT_VERSION} // 'dev';
@@ -73,6 +85,11 @@ for my $file (sort keys %patches) {
         die "$name: the patch must keep the size of the uncompressed SWF\n" unless length $swf == $size;
         print "$file: $name\n";
     }
+    for my $pack (sort @{ $symbols{$file} // [] }) {
+        $swf = add_symbols($swf, $pack);
+        print "$file: symbols/", File::Spec->abs2rel($pack, "$here/symbols"), "\n";
+    }
+    $swf = add_class_slots($file, $swf) if $sources{$file};
     $swf = substr($swf, 0, 8) . compress(substr($swf, 8), 9);
     $swf = compile($file, $swf) if $sources{$file};
     push @outputs, [$path, $original, $swf];
@@ -106,6 +123,96 @@ sub compile {
     die "$file: $count classes in sources/, but $changed replaced in the SWF\n" unless $changed == $count;
     print "$file: $_\n" for map { File::Spec->abs2rel($_, "$here/sources/$file/__Packages") } sort @{ $sources{$file} };
     return $compiled;
+}
+
+# Balises de premier niveau d'un SWF décompressé : [code, position de l'en-tête, position des données, longueur].
+sub tags {
+    my ($swf) = @_;
+    my $pos = 8 + ((5 + 4 * (ord(substr($swf, 8, 1)) >> 3) + 7) >> 3) + 4;
+    my @tags;
+    while ($pos < length $swf) {
+        my $start = $pos;
+        my $header = unpack 'v', substr($swf, $pos, 2);
+        my ($code, $length) = ($header >> 6, $header & 63);
+        $pos += 2;
+        ($length, $pos) = (unpack('V', substr($swf, $pos, 4)), $pos + 4) if $length == 63;
+        push @tags, [$code, $start, $pos, $length];
+        $pos += $length;
+        last if $code == 0;
+    }
+    return @tags;
+}
+
+# Balises qui définissent un symbole (son numéro est en tête des données).
+my %definition = map { $_ => 1 } (2, 6, 7, 10, 11, 13, 14, 20, 21, 22, 32, 33, 34, 35, 36, 37, 39, 46, 48, 60, 75, 83, 84, 90, 91);
+
+sub tag_bytes {
+    my ($code, $data) = @_;
+    return pack('vV', ($code << 6) | 63, length $data) . $data;
+}
+
+# Insère, devant la première image du SWF (décompressé), les symboles et les noms exportés d'un paquet.
+sub add_symbols {
+    my ($swf, $pack) = @_;
+    my $packed = read_file($pack);
+    $packed = substr($packed, 0, 8) . (uncompress(substr($packed, 8)) // die "$pack: unreadable SWF\n") if substr($packed, 0, 3) eq 'CWS';
+    my @target = tags($swf);
+    my $max = 0;
+    for my $tag (grep { $definition{$_->[0]} } @target) {
+        my $id = unpack 'v', substr($swf, $tag->[2], 2);
+        $max = $id if $id > $max;
+    }
+    my $content = '';
+    for my $tag (tags($packed)) {
+        my ($code, undef, $pos, $length) = @$tag;
+        next if $code == 0 || $code == 1 || $code == 9 || $code == 69;
+        my $data = substr($packed, $pos, $length);
+        die "$pack: symbol " . unpack('v', $data) . " is already used (last one: $max)\n"
+            if $definition{$code} && unpack('v', $data) <= $max;
+        $content .= tag_bytes($code, $data);
+    }
+    my ($frame) = grep { $_->[0] == 1 } @target or die "$pack: the SWF has no frame\n";
+    substr($swf, $frame->[1], 0) = $content;
+    substr($swf, 4, 4) = pack 'V', length $swf;
+    return $swf;
+}
+
+# Crée, vides, les classes de sources/<file> absentes du SWF (décompressé) : symbole « __Packages.<classe> » et
+# balise DoInitAction, après celles du SWF (une classe peut en étendre une autre). FFDec les remplit ensuite.
+sub add_class_slots {
+    my ($file, $swf) = @_;
+    my @target = tags($swf);
+    my (%exported, $max);
+    $max = 0;
+    for my $tag (@target) {
+        my ($code, undef, $pos, $length) = @$tag;
+        if ($definition{$code}) {
+            my $id = unpack 'v', substr($swf, $pos, 2);
+            $max = $id if $id > $max;
+        } elsif ($code == 56) {
+            my ($count, $offset) = (unpack('v', substr($swf, $pos, 2)), $pos + 2);
+            for (1 .. $count) {
+                my $end = index($swf, "\0", $offset + 2);
+                $exported{substr($swf, $offset + 2, $end - $offset - 2)} = 1;
+                $offset = $end + 1;
+            }
+        }
+    }
+    my $content = '';
+    for my $source (sort @{ $sources{$file} }) {
+        my $class = File::Spec->abs2rel($source, "$here/sources/$file/__Packages") =~ s{\.as$}{}r =~ s{[/\\]}{.}gr;
+        next if $exported{"__Packages.$class"};
+        my $id = ++$max;
+        $content .= tag_bytes(39, pack('vv', $id, 1) . pack('v', 1 << 6) . pack('v', 0))
+            . tag_bytes(56, pack('vv', 1, $id) . "__Packages.$class\0")
+            . tag_bytes(59, pack('v', $id) . "\0");
+        print "$file: new class $class\n";
+    }
+    return $swf if $content eq '';
+    my ($last) = grep { $_->[0] == 59 } reverse @target or die "$file: no class in the SWF\n";
+    substr($swf, $last->[2] + $last->[3], 0) = $content;
+    substr($swf, 4, 4) = pack 'V', length $swf;
+    return $swf;
 }
 
 # Contenu des balises DoInitAction de premier niveau d'un SWF compressé.

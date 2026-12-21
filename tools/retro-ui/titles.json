@@ -1,0 +1,44 @@
+{
+  "comment": "Fenêtre Titres et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-87). Clés de places : profondeur du placement dans le symbole Retro.",
+  "components": {"GAPILoader": "Loader"},
+  "symbols": {
+    "UI_TitleAndOrnament": {
+      "source": 579,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winBackground", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "3": {"params": {"enabled": true, "styleName": "QuiteBrownTopRoundStylizedRectangle"}},
+        "4": {"params": {"enabled": true, "styleName": "QuiteBrownTopRoundStylizedRectangle"}},
+        "5": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "8": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "9": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "10": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "11": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "12": {"params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "WhiteCheckButton", "toggle": true}},
+        "13": {"params": {"autoScroll": false, "cellRenderer": "TitleItem", "dblClickEnabled": false, "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownList"}},
+        "15": {"name": "_svCharacter", "params": {"enableBlur": true, "allowAnimations": true, "zoom": 200}},
+        "24": {"name": "_mcLoupe"},
+        "26": {"params": {"enabled": true, "html": false, "maxChars": -1, "multiline": false, "restrict": "none", "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "TitleItem": {
+      "source": 1639,
+      "places": {
+        "1": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "3": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "default", "toggle": false}}
+      }
+    },
+    "UI_BannerMoreIcon": {"source": 2142},
+    "UI_BannerLessIcon": {"source": 2145},
+    "UI_BannerTitleIcon": {"source": 2132},
+    "MoreButtonBackground": {
+      "source": 2999,
+      "places": {"1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}}}
+    },
+    "MoreButtonBannerEnd": {
+      "source": 1411,
+      "places": {"1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}}}
+    }
+  }
+}
