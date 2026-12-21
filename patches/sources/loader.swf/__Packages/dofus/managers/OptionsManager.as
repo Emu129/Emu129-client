@@ -91,13 +91,15 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
       }
       // Tous les appels lisent SPELLS_ICONS_PATH au moment de charger l'icône : changer le dossier suffit
       // « Contrasté » = les icônes d'origine du client 1.29, restées à la racine de icons/ (EMU129-82)
+      // Les icônes restent dans clips/spells/icons/ : SPELLS_PATH passe à clips/classic/spells/ pour les animations 1.29
+      // (pack Classique, client de bureau), qui n'a pas d'icônes.
       if(sPack == "contrast")
       {
-         dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.SPELLS_PATH + "icons/";
+         dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.CLIPS_PATH + "spells/icons/";
       }
       else
       {
-         dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.SPELLS_PATH + "icons/" + sPack + "/";
+         dofus.Constants.SPELLS_ICONS_PATH = dofus.Constants.CLIPS_PATH + "spells/icons/" + sPack + "/";
       }
    }
    function refreshSpellIcons()
