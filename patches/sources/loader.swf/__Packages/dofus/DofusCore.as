@@ -23,6 +23,7 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
    function initStart()
    {
       this.registerAllClasses();
+      this.registerEmuClasses();
       ank.utils.Extensions.addExtensions();
       this.addToQueue({object:this,method:this.addNodes});
    }
@@ -79,6 +80,12 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
    function getTemporaryContainer()
    {
       return this._mcTMCC;
+   }
+   function registerEmuClasses()
+   {
+      // core.swf remplace registerAllClasses : les classes ajoutées par Emu129 sont enregistrées ici.
+      Object.registerClass("UI_TitleAndOrnament",dofus.graphics.gapi.ui.TitleAndOrnament);
+      Object.registerClass("TitleItem",dofus.graphics.gapi.ui.title.TitleItem);
    }
    function registerAllClasses()
    {

@@ -11,6 +11,17 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    var _btnMount;
    var _btnNextTurn;
    var _btnPvP;
+   var _btnMore;
+   var _btnTitle;
+   var _bMoreButtons;
+   var _mcMoreButtons;
+   var _aMoreButtons;
+   static var BANNER_BUTTON_SIZE = 24;
+   static var MORE_BUTTON_WIDTH = 36;
+   static var MORE_BUTTON_HEIGHT = 29;
+   static var MORE_BUTTON_TOP = 2;
+   static var MORE_BUTTON_END_HEIGHT = 14;
+   static var MORE_BUTTON_BOTTOM_MARGIN = 5.4;
    var _btnQuests;
    var _btnSpells;
    var _btnStatsJob;
@@ -542,10 +553,10 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       {
          _loc4_.push(this._btnMount);
       }
-      if(this._btnPvP._visible)
-      {
-         _loc4_.push(this._btnPvP);
-      }
+      // Bouton « + » du Retro (EMU129-87) : il prend la dernière place de la barre, et l'alignement et les titres
+      // passent dans la colonne qu'il déplie.
+      this.createMoreButtons(_loc3_,this._btnPvP._y);
+      _loc4_.push(this._btnMore);
       var _loc5_ = (_loc3_ - _loc2_) / (_loc4_.length - 1);
       var _loc6_ = 0;
       while(_loc6_ < _loc4_.length)
@@ -553,6 +564,109 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          _loc4_[_loc6_]._x = _loc6_ * _loc5_ + _loc2_;
          _loc6_ = _loc6_ + 1;
       }
+   }
+   function createMoreButtons(nX, nY)
+   {
+      var _loc4_ = dofus.graphics.gapi.ui.Banner.BANNER_BUTTON_SIZE;
+      var _loc5_ = dofus.graphics.gapi.ui.Banner.BANNER_BUTTON_SIZE;
+      this._btnMore = ank.gapi.controls.Button(this.attachMovie("Button","_btnMore",this.getNextHighestDepth(),{_x:nX,_y:nY,_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerMoreIcon",styleName:"none"}));
+      this._btnMore.setSize(this._btnPvP.width,this._btnPvP.height);
+      var _loc6_ = new Array();
+      if(this._btnPvP._visible)
+      {
+         _loc6_.push(this._btnPvP);
+      }
+      this._mcMoreButtons = this.createEmptyMovieClip("_mcMoreButtons",this.getNextHighestDepth());
+      this._btnTitle = ank.gapi.controls.Button(this.attachMovie("Button","_btnTitle",this.getNextHighestDepth(),{_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerTitleIcon",styleName:"none"}));
+      this._btnTitle.setSize(this._btnPvP.width,this._btnPvP.height);
+      _loc6_.push(this._btnTitle);
+      this._btnPvP.swapDepths(this.getNextHighestDepth());
+      // Colonne du Retro : une case par bouton au-dessus du « + », fermée par un arrondi.
+      // Case du Retro : 36x37 dont la partie visible va de y=2 à y=31.
+      var _loc7_ = nY - dofus.graphics.gapi.ui.Banner.MORE_BUTTON_BOTTOM_MARGIN - dofus.graphics.gapi.ui.Banner.MORE_BUTTON_TOP;
+      var _loc8_ = 0;
+      var _loc9_;
+      while(_loc8_ < _loc6_.length)
+      {
+         _loc7_ -= dofus.graphics.gapi.ui.Banner.MORE_BUTTON_HEIGHT;
+         _loc9_ = this._mcMoreButtons.attachMovie("MoreButtonBackground","_mcBackground" + _loc8_,_loc8_);
+         _loc9_._x = nX - (dofus.graphics.gapi.ui.Banner.MORE_BUTTON_WIDTH - _loc4_) / 2;
+         _loc9_._y = _loc7_;
+         _loc6_[_loc8_]._x = nX;
+         _loc6_[_loc8_]._y = _loc7_ + dofus.graphics.gapi.ui.Banner.MORE_BUTTON_TOP + (dofus.graphics.gapi.ui.Banner.MORE_BUTTON_HEIGHT - _loc5_) / 2;
+         _loc8_ = _loc8_ + 1;
+      }
+      _loc9_ = this._mcMoreButtons.attachMovie("MoreButtonBannerEnd","_mcBannerEnd",_loc8_);
+      _loc9_._x = nX - (dofus.graphics.gapi.ui.Banner.MORE_BUTTON_WIDTH - _loc4_) / 2;
+      _loc9_._y = _loc7_ + dofus.graphics.gapi.ui.Banner.MORE_BUTTON_TOP - dofus.graphics.gapi.ui.Banner.MORE_BUTTON_END_HEIGHT;
+      this._aMoreButtons = _loc6_;
+      // core.swf redéfinit Banner.addListeners/click/over : les boutons du « + » ont donc leur propre écouteur.
+      var _loc10_ = new Object();
+      _loc10_.banner = this;
+      _loc10_.click = function(oEvent)
+      {
+         this.banner.moreButtonClick(oEvent);
+      };
+      _loc10_.over = function(oEvent)
+      {
+         this.banner.moreButtonOver(oEvent);
+      };
+      _loc10_.out = function(oEvent)
+      {
+         this.banner.gapi.hideTooltip();
+      };
+      this._btnMore.addEventListener("click",_loc10_);
+      this._btnTitle.addEventListener("click",_loc10_);
+      this._btnTitle.addEventListener("over",_loc10_);
+      this._btnTitle.addEventListener("out",_loc10_);
+      this.showMoreButtons(false);
+   }
+   function moreButtonClick(oEvent)
+   {
+      this.api.kernel.GameManager.signalFightActivity();
+      switch(oEvent.target._name)
+      {
+         case "_btnMore":
+            this.api.sounds.events.onBannerRoundButtonClick();
+            this.showMoreButtons(!this._bMoreButtons);
+            break;
+         case "_btnTitle":
+            this.api.sounds.events.onBannerRoundButtonClick();
+            if(this._oData.isMutant)
+            {
+               this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_U_ARE_MUTANT"),"ERROR_CHAT");
+               return undefined;
+            }
+            this.showSmileysEmotesPanel(false);
+            if(this.gapi.getUIComponent("TitleAndOrnament") != undefined)
+            {
+               this.gapi.unloadUIComponent("TitleAndOrnament");
+            }
+            else
+            {
+               this.gapi.loadUIAutoHideComponent("TitleAndOrnament","TitleAndOrnament");
+            }
+            break;
+      }
+   }
+   function moreButtonOver(oEvent)
+   {
+      if(oEvent.target._name == "_btnTitle")
+      {
+         this.gapi.showTooltip(this.api.lang.getText("TITLES"),oEvent.target,-20,{bXLimit:true,bYLimit:false});
+      }
+   }
+   function showMoreButtons(bShow)
+   {
+      this._bMoreButtons = bShow;
+      this._mcMoreButtons._visible = bShow;
+      var _loc3_ = 0;
+      while(_loc3_ < this._aMoreButtons.length)
+      {
+         this._aMoreButtons[_loc3_]._visible = bShow;
+         _loc3_ = _loc3_ + 1;
+      }
+      this._btnMore.icon = !bShow ? "UI_BannerMoreIcon" : "UI_BannerLessIcon";
    }
    function displayChatHelp()
    {

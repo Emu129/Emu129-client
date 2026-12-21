@@ -994,6 +994,17 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                   this.defaultProcessAction(sType,sAction,bError,sData);
             }
             break;
+         case "n":
+            switch(sAction)
+            {
+               case "T":
+                  // Titres du personnage pour la fenêtre Titres (EMU129-43)
+                  this.api.ui.getUIComponent("TitleAndOrnament").setTitleList(sData.substr(2));
+                  break;
+               default:
+                  this.defaultProcessAction(sType,sAction,bError,sData);
+            }
+            break;
          case "Q":
             switch(sAction)
             {
