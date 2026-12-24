@@ -253,6 +253,8 @@ class dofus.aks.Game extends dofus.aks.Handler
       this.api.gfx.setInteraction(ank.battlefield.Constants.INTERACTION_CELL_NONE);
       this.api.kernel.GameManager.signalFightActivity();
       this.api.datacenter.Game.isRunning = true;
+      this.api.gfx.refreshTargetCellOnly();
+      this.api.gfx.refreshFightersVisibility();
       var _loc4_ = this.api.datacenter.Sprites.getItems();
       for(var k in _loc4_)
       {
@@ -270,6 +272,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       this.api.datacenter.Game.currentPlayerID = _loc4_;
       this.api.kernel.GameManager.cleanPlayer(this.api.datacenter.Game.lastPlayerID);
       this.api.ui.getUIComponent("Timeline").nextTurn(_loc4_);
+      this.api.gfx.showCurrentPlayerGlow();
       if(this.api.datacenter.Player.isCurrentPlayer)
       {
          if(this.api.kernel.OptionsManager.getOption("StartTurnSound"))

@@ -1,11 +1,20 @@
 class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battlefield
 {
+   var _bCellOverForwarded;
+   var _mcGlowing;
+   var _nCellInteraction;
    var _nPointsInterval;
+   var _oCellSprite;
    var _oAPI;
    var _oPointsBuffer;
    var dispatchEvent;
    var mapHandler;
    static var POINTS_GROUPING_DELAY = 50;
+   // Teinte moyenne des cases du mode tactique, à partir de laquelle on calcule celle de la zone
+   static var TACTICAL_GROUND_RGB = [140,132,96];
+   static var TACTICAL_OBSTACLE_RGB = [150,150,150];
+   static var TACTICAL_GROUND_OBJECT = 10001;
+   static var TACTICAL_OBSTACLE_OBJECT = 10000;
    function DofusBattlefield()
    {
       super();
@@ -32,6 +41,171 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
          aArgs = [_loc8_,aArgs[_loc9_],aArgs[_loc9_ != 3 ? 3 : 4]];
       }
       super.addSpriteOverHeadItem(sID,sLayerName,className,aArgs,nDelay,bEvenInMove);
+   }
+   function activarModoTactico(bActive)
+   {
+      // Méthode ajoutée par core.swf, qui remplace les cases par celles du mode tactique
+      super.activarModoTactico(bActive);
+      if(bActive)
+      {
+         this.refreshTacticalColors();
+      }
+   }
+   function refreshTacticalColors()
+   {
+      // Mode tactique aux couleurs de la zone, comme dans Dofus Retro (EMU129-61)
+      if(!this.api.network.Game._bModoTactico)
+      {
+         return undefined;
+      }
+      var _loc2_ = !this.api.kernel.OptionsManager.getOption("ColorfulTactic") ? undefined : this.api.lang.getMapSubAreaText(this.api.datacenter.Map.subarea).tc;
+      var _loc3_ = this.getTacticalTint(_loc2_[0],TACTICAL_GROUND_RGB);
+      var _loc4_ = this.getTacticalTint(_loc2_[1],TACTICAL_OBSTACLE_RGB);
+      var _loc5_ = this.api.datacenter.Map.data;
+      var _loc6_;
+      for(var k in _loc5_)
+      {
+         _loc6_ = _loc5_[k];
+         if(_loc6_.layerObject1Num == TACTICAL_GROUND_OBJECT)
+         {
+            new Color(_loc6_.mcObject1).setTransform(_loc3_);
+         }
+         else if(_loc6_.layerObject1Num == TACTICAL_OBSTACLE_OBJECT)
+         {
+            new Color(_loc6_.mcObject1).setTransform(_loc4_);
+         }
+      }
+   }
+   function getTacticalTint(sColor, aBase)
+   {
+      if(sColor == undefined)
+      {
+         return {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0,aa:100,ab:0};
+      }
+      var _loc4_ = _global.parseInt(sColor,16);
+      return {ra:(_loc4_ >> 16 & 255) * 100 / aBase[0],rb:0,ga:(_loc4_ >> 8 & 255) * 100 / aBase[1],gb:0,ba:(_loc4_ & 255) * 100 / aBase[2],bb:0,aa:100,ab:0};
+   }
+   function isHiddenAnimation(sAnimation)
+   {
+      if(!this.api.datacenter.Game.isFight)
+      {
+         return false;
+      }
+      switch(String(sAnimation).toLowerCase())
+      {
+         case "hit":
+            return this.api.kernel.OptionsManager.getOption("HideHitAnimation");
+         case "die":
+            return this.api.kernel.OptionsManager.getOption("HideDeathAnimation");
+         default:
+            return false;
+      }
+   }
+   function spriteLaunchVisualEffect(sID, oEffectData, nCellNum, nDisplayType, mSpriteAnimation, sTargetID, oSpriteToHideDuringAnimation, bForceVisible)
+   {
+      if(this.api.datacenter.Game.isFight && this.api.kernel.OptionsManager.getOption("HideSpellAnimation"))
+      {
+         return undefined;
+      }
+      super.spriteLaunchVisualEffect(sID,oEffectData,nCellNum,nDisplayType,mSpriteAnimation,sTargetID,oSpriteToHideDuringAnimation,bForceVisible);
+   }
+   function addSpriteExtraClipOnTimer(sID, sFile, nColor, bTop, nDuration)
+   {
+      if(sFile == dofus.Constants.CRITICAL_HIT_XTRA_FILE && this.api.kernel.OptionsManager.getOption("HideCriticalHitAnimation"))
+      {
+         return undefined;
+      }
+      super.addSpriteExtraClipOnTimer(sID,sFile,nColor,bTop,nDuration);
+   }
+   function addSprite(sID, oSprite)
+   {
+      super.addSprite(sID,oSprite);
+      if(oSprite instanceof dofus.datacenter.OfflineCharacter && this.api.kernel.OptionsManager.getOption("HideMerchants"))
+      {
+         this.hideSprite(sID,true);
+      }
+   }
+   function refreshMerchantsVisibility()
+   {
+      var _loc2_ = this.api.datacenter.Sprites.getItems();
+      for(var k in _loc2_)
+      {
+         if(_loc2_[k] instanceof dofus.datacenter.OfflineCharacter)
+         {
+            this.hideSprite(k,this.api.kernel.OptionsManager.getOption("HideMerchants"));
+         }
+      }
+   }
+   function refreshFightersVisibility()
+   {
+      if(!this.api.datacenter.Game.isRunning)
+      {
+         return undefined;
+      }
+      // Même masquage que le bouton de combat : les cercles d'équipe restent visibles
+      var _loc2_ = this.api.kernel.OptionsManager.getOption("HideFighters");
+      this.api.datacenter.Basics.gfx_isSpritesHidden = _loc2_;
+      if(_loc2_)
+      {
+         this.spriteHandler.maskAllSprites();
+      }
+      else
+      {
+         this.spriteHandler.unmaskAllSprites();
+      }
+   }
+   function showCurrentPlayerGlow()
+   {
+      this._mcGlowing.setGlow();
+      delete this._mcGlowing;
+      var _loc2_ = this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Game.currentPlayerID);
+      if(this.api.datacenter.Game.isRunning && _loc2_ != undefined && this.api.kernel.OptionsManager.getOption("GlowOnCurrentPlayer"))
+      {
+         this._mcGlowing = _loc2_.mc;
+         this._mcGlowing.setGlow(dofus.Constants.TEAMS_COLOR[_loc2_.Team]);
+      }
+   }
+   function isTargetCellOnly()
+   {
+      return this.api.datacenter.Game.isRunning && this.api.kernel.OptionsManager.getOption("TargetCellOnly");
+   }
+   function setInteraction(nState)
+   {
+      // Sélection par case (EMU129-61) : les combattants laissent passer la souris et la case les désigne
+      switch(nState)
+      {
+         case ank.battlefield.Constants.INTERACTION_CELL_NONE:
+         case ank.battlefield.Constants.INTERACTION_CELL_RELEASE:
+         case ank.battlefield.Constants.INTERACTION_CELL_OVER_OUT:
+         case ank.battlefield.Constants.INTERACTION_CELL_RELEASE_OVER_OUT:
+            this._nCellInteraction = nState;
+      }
+      if(this.isTargetCellOnly())
+      {
+         switch(nState)
+         {
+            case ank.battlefield.Constants.INTERACTION_CELL_NONE:
+               nState = ank.battlefield.Constants.INTERACTION_CELL_OVER_OUT;
+               break;
+            case ank.battlefield.Constants.INTERACTION_CELL_RELEASE:
+               nState = ank.battlefield.Constants.INTERACTION_CELL_RELEASE_OVER_OUT;
+               break;
+            case ank.battlefield.Constants.INTERACTION_SPRITE_RELEASE:
+            case ank.battlefield.Constants.INTERACTION_SPRITE_OVER_OUT:
+            case ank.battlefield.Constants.INTERACTION_SPRITE_RELEASE_OVER_OUT:
+               nState = ank.battlefield.Constants.INTERACTION_SPRITE_NONE;
+         }
+      }
+      super.setInteraction(nState);
+   }
+   function refreshTargetCellOnly()
+   {
+      if(!this.api.datacenter.Game.isRunning)
+      {
+         return undefined;
+      }
+      this.setInteraction(ank.battlefield.Constants.INTERACTION_SPRITE_RELEASE_OVER_OUT);
+      this.setInteraction(this._nCellInteraction);
    }
    function addSpritePoints(sID, sValue, nColor, bGrouped)
    {
@@ -188,10 +362,8 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       {
          this.api.sounds.playMusic(_loc2_.musicID,true);
       }
-      if(!_loc2_.bOutdoor)
-      {
-         this.api.kernel.NightManager.noEffects();
-      }
+      // L'ancien code laissait la carte sans effet après un passage à l'intérieur (EMU129-61)
+      this.api.kernel.NightManager.setState();
       var _loc14_ = Array(this.api.lang.getMapText(_loc2_.id).p);
       var _loc15_ = 0;
       var _loc16_;
@@ -356,6 +528,20 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function onCellRollOver(mcCell)
    {
+      var _loc13_;
+      if(!this._bCellOverForwarded && this.isTargetCellOnly())
+      {
+         _loc13_ = this.api.datacenter.Sprites.getItemAt(this.mapHandler.getCellData(mcCell.num).spriteOnID);
+         if(_loc13_ != undefined)
+         {
+            // Le survol du combattant rappelle celui de sa case
+            this._oCellSprite = _loc13_;
+            this._bCellOverForwarded = true;
+            this.onSpriteRollOver(_loc13_.mc);
+            this._bCellOverForwarded = false;
+            return undefined;
+         }
+      }
       if(this.api.kernel.TutorialManager.isTutorialMode)
       {
          this.api.kernel.TutorialManager.onWaitingCase({code:"CELL_OVER",params:[mcCell.num]});
@@ -426,6 +612,15 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function onCellRollOut(mcCell)
    {
+      var _loc3_;
+      if(!this._bCellOverForwarded && this._oCellSprite != undefined)
+      {
+         _loc3_ = this._oCellSprite;
+         delete this._oCellSprite;
+         this._bCellOverForwarded = true;
+         this.onSpriteRollOut(_loc3_.mc);
+         this._bCellOverForwarded = false;
+      }
       if(this.api.kernel.TutorialManager.isTutorialMode)
       {
          this.api.kernel.TutorialManager.onWaitingCase({code:"CELL_OUT",params:[mcCell.num]});

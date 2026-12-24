@@ -43,9 +43,9 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    static var ASSETS_PACK_CLASSIC_TEXT = "Classique";
    static var ASSETS_PACK_RESTART_TEXT = "Le nouveau pack sera utilisé au prochain lancement du jeu.";
    static var ASSETS_PACK_OFFSET_Y = 46.4;
-   // Options de combat de Dofus Retro (EMU129-61), à la fin de la partie « Combat » de l'onglet Général
-   static var FIGHT_OPTIONS = ["RegroupDamage","SeeDamagesColor","ViewHPAsBar","ShowFixRes","RightClickToCast"];
-   static var FIGHT_OPTIONS_TEXTS = ["OPTION_REGROUP_DAMAGE","UI_OPTION_SEEDAMAGESCOLOR","OPTION_VIEW_HP_AS_BAR","OPTION_SPRITE_FIX_RES","OPTION_RIGHT_CLICK_TO_CAST"];
+   // Options de Dofus Retro (EMU129-61) ajoutées à l'onglet Général, sous une ligne existante des parties « Carte » et « Combat »
+   static var RETRO_OPTIONS = [{after:"ViewAllMonsterInGroup",names:["NightMode","HideMerchants"]},{after:"RemindTurnTime",names:["RegroupDamage","SeeDamagesColor","StylePoint","ViewHPAsBar","ShowFixRes","RightClickToCast","TargetCellOnly","GlowOnCurrentPlayer","ColorfulTactic","HideFighters","HideSpellAnimation","HideHitAnimation","HideCriticalHitAnimation","HideDeathAnimation"]}];
+   static var RETRO_OPTIONS_TEXTS = {NightMode:"OPTION_NIGHT_MODE",HideMerchants:"OPTION_ANTILAG_HIDE_MERCHANT",RegroupDamage:"OPTION_REGROUP_DAMAGE",SeeDamagesColor:"UI_OPTION_SEEDAMAGESCOLOR",StylePoint:"OPTION_POINTS_STYLE",ViewHPAsBar:"OPTION_VIEW_HP_AS_BAR",ShowFixRes:"OPTION_SPRITE_FIX_RES",RightClickToCast:"OPTION_RIGHT_CLICK_TO_CAST",TargetCellOnly:"OPTION_TARGET_CELL_ONLY",GlowOnCurrentPlayer:"OPTION_GLOWONCURRENTPLAYER",ColorfulTactic:"OPTION_COLORFULTACTIC",HideFighters:"OPTION_ANTILAG_SPRITE_FIGHT",HideSpellAnimation:"OPTION_ANTILAG_SPELL_ANIMATION",HideHitAnimation:"OPTION_ANTILAG_HIT",HideCriticalHitAnimation:"OPTION_ANTILAG_CRITICAL_HIT",HideDeathAnimation:"OPTION_ANTILAG_DIE"};
    static var OPTION_ROW_HEIGHT = 20;
    function Options()
    {
@@ -198,7 +198,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._mcTabViewer._btnConfirmDropItem.addEventListener("click",this);
       this._mcTabViewer._btnChatTimestamp.addEventListener("click",this);
       this._mcTabViewer._btnViewDicesDammages.addEventListener("click",this);
-      this.listenFightOptions();
+      this.listenRetroOptions();
       this._mcTabViewer._cbDisplayStyle.addEventListener("itemSelected",this);
       this._mcTabViewer._cbDefaultQuality.addEventListener("itemSelected",this);
       this._mcTabViewer._cbSpellIconsPack.addEventListener("itemSelected",this);
@@ -251,7 +251,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       this._mcTabViewer._btnConfirmDropItem.selected = _loc2_.getOption("ConfirmDropItem");
       this._mcTabViewer._btnChatTimestamp.selected = _loc2_.getOption("TimestampInChat");
       this._mcTabViewer._btnViewDicesDammages.selected = _loc2_.getOption("ViewDicesDammages");
-      this.showFightOptions();
+      this.showRetroOptions();
       this._mcTabViewer._btnMovableBar.selected = _loc2_.getOption("MovableBar");
       this._mcTabViewer._vsMovableBarSize.value = _loc2_.getOption("MovableBarSize");
       this._mcTabViewer._lblMovableBarSizeValue.text = _loc2_.getOption("MovableBarSize");
@@ -343,54 +343,65 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       _loc8_.setSize(_loc3_.width,_loc3_.height);
       this.updateScrollBar();
    }
-   function createFightControls()
+   function createRetroOptions()
    {
-      var _loc2_ = this._mcTabViewer;
-      var _loc3_ = _loc2_._lblRemindTurnTime;
-      var _loc4_ = _loc2_._btnRemindTurnTime;
-      if(_loc3_ == undefined || _loc2_["_btn" + FIGHT_OPTIONS[0]] != undefined)
+      var _loc2_ = 0;
+      while(_loc2_ < RETRO_OPTIONS.length)
       {
-         return undefined;
-      }
-      // Tout ce qui suit la partie « Combat » descend d'autant de lignes
-      var _loc5_ = FIGHT_OPTIONS.length * OPTION_ROW_HEIGHT;
-      var _loc6_ = _loc4_._y;
-      for(var k in _loc2_)
-      {
-         if(_loc2_[k] instanceof MovieClip && _loc2_[k]._y > _loc6_)
-         {
-            _loc2_[k]._y += _loc5_;
-         }
-      }
-      var _loc7_ = 0;
-      var _loc8_;
-      var _loc9_;
-      while(_loc7_ < FIGHT_OPTIONS.length)
-      {
-         _loc8_ = _loc2_.attachMovie("Label","_lbl" + FIGHT_OPTIONS[_loc7_],_loc2_.getNextHighestDepth(),{_x:_loc3_._x,_y:_loc3_._y + (_loc7_ + 1) * OPTION_ROW_HEIGHT,styleName:_loc3_.styleName,text:this.api.lang.getText(FIGHT_OPTIONS_TEXTS[_loc7_])});
-         _loc8_.setSize(_loc3_.width,_loc3_.height);
-         _loc9_ = _loc2_.attachMovie("Button","_btn" + FIGHT_OPTIONS[_loc7_],_loc2_.getNextHighestDepth(),{_x:_loc4_._x,_y:_loc4_._y + (_loc7_ + 1) * OPTION_ROW_HEIGHT,styleName:_loc4_.styleName,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",toggle:true,radio:false,label:"",icon:"",enabled:true});
-         _loc9_.setSize(_loc4_.width,_loc4_.height);
-         _loc7_ = _loc7_ + 1;
+         this.createOptionRows(RETRO_OPTIONS[_loc2_].after,RETRO_OPTIONS[_loc2_].names);
+         _loc2_ = _loc2_ + 1;
       }
       this.updateScrollBar();
    }
-   function listenFightOptions()
+   function createOptionRows(sAfter, aNames)
    {
-      var _loc2_ = 0;
-      while(_loc2_ < FIGHT_OPTIONS.length)
+      var _loc4_ = this._mcTabViewer;
+      var _loc5_ = _loc4_["_lbl" + sAfter];
+      var _loc6_ = _loc4_["_btn" + sAfter];
+      if(_loc5_ == undefined || _loc4_["_btn" + aNames[0]] != undefined)
       {
-         this._mcTabViewer["_btn" + FIGHT_OPTIONS[_loc2_]].addEventListener("click",this);
-         _loc2_ = _loc2_ + 1;
+         return undefined;
+      }
+      // Tout ce qui est plus bas que la ligne de référence descend d'autant de lignes
+      var _loc7_ = aNames.length * OPTION_ROW_HEIGHT;
+      var _loc8_ = _loc6_._y;
+      for(var k in _loc4_)
+      {
+         if(_loc4_[k] instanceof MovieClip && _loc4_[k]._y > _loc8_)
+         {
+            _loc4_[k]._y += _loc7_;
+         }
+      }
+      var _loc9_ = 0;
+      var _loc10_;
+      var _loc11_;
+      var _loc12_;
+      while(_loc9_ < aNames.length)
+      {
+         _loc12_ = this.api.lang.getText(RETRO_OPTIONS_TEXTS[aNames[_loc9_]]);
+         if(aNames[_loc9_] == "StylePoint")
+         {
+            _loc12_ += " : " + this.api.lang.getText("PACK_STYLE_POINT_1");
+         }
+         _loc10_ = _loc4_.attachMovie("Label","_lbl" + aNames[_loc9_],_loc4_.getNextHighestDepth(),{_x:_loc5_._x,_y:_loc5_._y + (_loc9_ + 1) * OPTION_ROW_HEIGHT,styleName:_loc5_.styleName,text:_loc12_});
+         _loc10_.setSize(_loc5_.width,_loc5_.height);
+         _loc11_ = _loc4_.attachMovie("Button","_btn" + aNames[_loc9_],_loc4_.getNextHighestDepth(),{_x:_loc6_._x,_y:_loc6_._y + (_loc9_ + 1) * OPTION_ROW_HEIGHT,styleName:_loc6_.styleName,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",toggle:true,radio:false,label:"",icon:"",enabled:true});
+         _loc11_.setSize(_loc6_.width,_loc6_.height);
+         _loc9_ = _loc9_ + 1;
       }
    }
-   function showFightOptions()
+   function listenRetroOptions()
    {
-      var _loc2_ = 0;
-      while(_loc2_ < FIGHT_OPTIONS.length)
+      for(var k in RETRO_OPTIONS_TEXTS)
       {
-         this._mcTabViewer["_btn" + FIGHT_OPTIONS[_loc2_]].selected = this.api.kernel.OptionsManager.getOption(FIGHT_OPTIONS[_loc2_]);
-         _loc2_ = _loc2_ + 1;
+         this._mcTabViewer["_btn" + k].addEventListener("click",this);
+      }
+   }
+   function showRetroOptions()
+   {
+      for(var k in RETRO_OPTIONS_TEXTS)
+      {
+         this._mcTabViewer["_btn" + k].selected = this.api.kernel.OptionsManager.getOption(k);
       }
    }
    function selectDisplayStyle(sStyleName)
@@ -420,7 +431,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       }
       if(this._sCurrentTab == "General")
       {
-         this.addToQueue({object:this,method:this.createFightControls});
+         this.addToQueue({object:this,method:this.createRetroOptions});
       }
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTabTexts});
@@ -572,11 +583,22 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
             this.api.kernel.OptionsManager.setOption("TimestampInChat",oEvent.target.selected);
             this.api.kernel.ChatManager.refresh();
             break;
+         case "_btnNightMode":
+         case "_btnHideMerchants":
          case "_btnRegroupDamage":
          case "_btnSeeDamagesColor":
+         case "_btnStylePoint":
          case "_btnViewHPAsBar":
          case "_btnShowFixRes":
          case "_btnRightClickToCast":
+         case "_btnTargetCellOnly":
+         case "_btnGlowOnCurrentPlayer":
+         case "_btnColorfulTactic":
+         case "_btnHideFighters":
+         case "_btnHideSpellAnimation":
+         case "_btnHideHitAnimation":
+         case "_btnHideCriticalHitAnimation":
+         case "_btnHideDeathAnimation":
             this.api.kernel.OptionsManager.setOption(oEvent.target._name.substr(4),oEvent.target.selected);
             break;
          case "_btnViewDicesDammages":
@@ -619,6 +641,11 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    }
    function optionChanged(oEvent)
    {
+      if(RETRO_OPTIONS_TEXTS[oEvent.key] != undefined)
+      {
+         this._mcTabViewer["_btn" + oEvent.key].selected = oEvent.value;
+         return undefined;
+      }
       switch(oEvent.key)
       {
          case "Grid":

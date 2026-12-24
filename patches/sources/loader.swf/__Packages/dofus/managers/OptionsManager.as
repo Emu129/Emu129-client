@@ -3,7 +3,7 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
    var _so;
    var api;
    var dispatchEvent;
-   static var DEFAULT_VALUES = {loaded:true,Grid:false,Transparency:false,SpriteInfos:true,SpriteMove:false,MapInfos:false,AutoHideSmileys:false,StringCourse:true,PointsOverHead:true,ChatEffects:true,CreaturesMode:50,Buff:true,GuildMessageSound:false,BannerShortcuts:false,StartTurnSound:true,TipsOnStart:true,DisplayStyle:"normal",DebugSizeIndex:0,ServerPortIndex:0,MovableBar:false,ViewAllMonsterInGroup:true,MovableBarSize:5,ShortcutSet:1,ShortcutSetDefault:1,CharacterPreview:true,MapFilters:[0,1,0,1],Aura:true,AudioMusicVol:60,AudioEffectVol:100,AudioEnvVol:60,AudioMusicMute:false,AudioEffectMute:false,AudioEnvMute:false,FloatingTipsCoord:new com.ankamagames.types.Point(415,30),DisplayingFreshTips:true,CensorshipFilter:true,BigStoreSellFilter:false,RememberAccountName:false,LastAccountNameUsed:"",DefaultQuality:"high",ConquestFilter:-2,FightGroupAutoLock:false,BannerIllustrationMode:"artwork",AskForWrongCraft:true,AdvancedLineOfSight:false,RemindTurnTime:true,HideSpellBar:false,SeeAllSpell:true,UseSpeakingItems:true,ConfirmDropItem:true,TimestampInChat:false,ViewDicesDammages:false,SeeDamagesColor:true,RegroupDamage:true,ViewHPAsBar:true,ShowFixRes:false,RightClickToCast:true,RemasteredSpellIconsPack:"remastered",AssetsPack:"remastered"};
+   static var DEFAULT_VALUES = {loaded:true,Grid:false,Transparency:false,SpriteInfos:true,SpriteMove:false,MapInfos:false,AutoHideSmileys:false,StringCourse:true,PointsOverHead:true,ChatEffects:true,CreaturesMode:50,Buff:true,GuildMessageSound:false,BannerShortcuts:false,StartTurnSound:true,TipsOnStart:true,DisplayStyle:"normal",DebugSizeIndex:0,ServerPortIndex:0,MovableBar:false,ViewAllMonsterInGroup:true,MovableBarSize:5,ShortcutSet:1,ShortcutSetDefault:1,CharacterPreview:true,MapFilters:[0,1,0,1],Aura:true,AudioMusicVol:60,AudioEffectVol:100,AudioEnvVol:60,AudioMusicMute:false,AudioEffectMute:false,AudioEnvMute:false,FloatingTipsCoord:new com.ankamagames.types.Point(415,30),DisplayingFreshTips:true,CensorshipFilter:true,BigStoreSellFilter:false,RememberAccountName:false,LastAccountNameUsed:"",DefaultQuality:"high",ConquestFilter:-2,FightGroupAutoLock:false,BannerIllustrationMode:"artwork",AskForWrongCraft:true,AdvancedLineOfSight:false,RemindTurnTime:true,HideSpellBar:false,SeeAllSpell:true,UseSpeakingItems:true,ConfirmDropItem:true,TimestampInChat:false,ViewDicesDammages:false,SeeDamagesColor:true,RegroupDamage:true,ViewHPAsBar:true,ShowFixRes:false,RightClickToCast:true,StylePoint:true,TargetCellOnly:false,ColorfulTactic:true,GlowOnCurrentPlayer:true,HideSpellAnimation:false,HideHitAnimation:false,HideCriticalHitAnimation:false,HideDeathAnimation:false,HideFighters:false,HideMerchants:false,NightMode:true,RemasteredSpellIconsPack:"remastered",AssetsPack:"remastered"};
    static var _sSelf = null;
    // Styles d'icônes de sorts du client Dofus Retro (option « Icônes de sorts ») : un dossier par style
    static var SPELL_ICONS_PACKS = ["remastered","contrast","classic"];
@@ -288,6 +288,24 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          case "RemasteredSpellIconsPack":
             this.applySpellIconsPack(mValue);
             this.refreshSpellIcons();
+            break;
+         case "NightMode":
+            this.api.kernel.NightManager.setState();
+            break;
+         case "TargetCellOnly":
+            this.api.gfx.refreshTargetCellOnly();
+            break;
+         case "ColorfulTactic":
+            this.api.gfx.refreshTacticalColors();
+            break;
+         case "GlowOnCurrentPlayer":
+            this.api.gfx.showCurrentPlayerGlow();
+            break;
+         case "HideFighters":
+            this.api.gfx.refreshFightersVisibility();
+            break;
+         case "HideMerchants":
+            this.api.gfx.refreshMerchantsVisibility();
             break;
          case "TimestampInChat":
             this.api.kernel.ChatManager.refresh();

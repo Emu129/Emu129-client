@@ -5,11 +5,19 @@ class ank.battlefield.mc.Points extends MovieClip
    var _nRefY;
    var _nSz;
    var _nT;
+   var _mcStyledClip;
    var _nVy;
    var _nY;
    var _pointsHandler;
+   var _sStyledClip;
    var _tf;
    var onEnterFrame;
+   var sID;
+   var thisPath;
+   var value;
+   // Style « Avancé » de Dofus Retro (EMU129-61) : une animation par sorte de points, d'après la couleur demandée
+   static var STYLED_CLIPS = {c16711680:0,c255:1,c26112:2,c11552256:4};
+   static var STYLED_CLIPS_PATH = "clips/points/1/";
    var _bFinished = false;
    function Points(pointsHandler, nID, nRefY, sValue, nColor)
    {
@@ -21,6 +29,16 @@ class ank.battlefield.mc.Points extends MovieClip
       this._pointsHandler = pointsHandler;
       this._nRefY = nRefY;
       this._nID = nID;
+      if(_global.API.kernel.OptionsManager.getOption("StylePoint") && STYLED_CLIPS["c" + nColor] != undefined)
+      {
+         // Noms attendus par les clips du Retro, qui préviennent et retirent eux-mêmes ces points à la fin
+         this.value = sValue;
+         this.sID = nID;
+         this.thisPath = pointsHandler;
+         this._sStyledClip = STYLED_CLIPS_PATH + STYLED_CLIPS["c" + nColor] + ".swf";
+         this._visible = false;
+         return undefined;
+      }
       this.createTextField("_tf",10,0,0,150,100);
       this._tf.autoSize = "left";
       this._tf.embedFonts = true;
@@ -39,6 +57,15 @@ class ank.battlefield.mc.Points extends MovieClip
    function animate()
    {
       this._visible = true;
+      if(this._sStyledClip != undefined)
+      {
+         this.createEmptyMovieClip("_mcStyledClip",10).loadMovie(this._sStyledClip);
+         if(!_global.EMU_FRAMERATE_60)
+         {
+            this.onEnterFrame = this.speedUpStyledClip;
+         }
+         return undefined;
+      }
       this.onEnterFrame = function()
       {
          // 60 images/s (EMU129-55) : n'avance qu'une image sur trois, au rythme 1.29 de 20 images/s
@@ -70,6 +97,14 @@ class ank.battlefield.mc.Points extends MovieClip
             }
          }
       };
+   }
+   function speedUpStyledClip()
+   {
+      // Clips prévus pour 60 images/s : trois images par image du client Classique
+      var _loc2_ = this._mcStyledClip._anim;
+      _loc2_.nextFrame();
+      _loc2_.nextFrame();
+      _loc2_.play();
    }
    function remove()
    {
