@@ -57,7 +57,8 @@ jobs:
       matrix:
         include:
           - { name: Windows, os: windows-2025 }
-          - { name: Mac, os: macos-15 }
+          # Mac Intel : le lecteur Flash d'Adobe l'est aussi, et les machines Apple Silicon de GitHub manquent parfois.
+          - { name: Mac, os: macos-15-intel }
           - { name: Linux, os: ubuntu-24.04 }
     name: ${{ matrix.name }}
     needs: version
