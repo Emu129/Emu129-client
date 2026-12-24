@@ -86,6 +86,8 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       // core.swf remplace registerAllClasses : les classes ajoutées par Emu129 sont enregistrées ici.
       Object.registerClass("UI_TitleAndOrnament",dofus.graphics.gapi.ui.TitleAndOrnament);
       Object.registerClass("UI_JobViewer",dofus.graphics.gapi.ui.JobViewer);
+      Object.registerClass("UI_CustomSet",dofus.graphics.gapi.ui.customset.CustomSet);
+      Object.registerClass("UI_CustomSetEdit",dofus.graphics.gapi.ui.customset.CustomSetEdit);
       Object.registerClass("JobViewerJobItem",dofus.graphics.gapi.ui.jobs.JobViewerJobItem);
       Object.registerClass("TitleItem",dofus.graphics.gapi.ui.title.TitleItem);
    }
