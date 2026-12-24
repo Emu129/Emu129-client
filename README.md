@@ -103,6 +103,14 @@ puis copie `export/scripts/__Packages/...` dans `patches/sources/loader.swf/__Pa
 Commite-la d'abord telle quelle, puis modifie-la. Pour un autre SWF, ajoute `patches/sources/<fichier>.md5`
 avec l'empreinte de l'original. `apply.pl` remplace la classe du même nom ; une nouvelle classe (absente du SWF) y est d'abord créée, vide, puis compilée. Une classe de `loader.swf` attachée à un symbole de `core.swf` s'enregistre dans `DofusCore.registerEmuClasses`.
 
+Pour lire une fenêtre de Dofus Retro avant de la refaire, exporte ses classes et ses symboles dans un dossier hors du dépôt (quelques secondes ; sans nom, les fenêtres Titres, Mes métiers et Équipement rapide) :
+
+```
+python3 tools/export-retro.py <loader.swf du Retro> /tmp/retro "JobViewer*" UI_JobViewer
+```
+
+`index.txt` y donne le numéro de chaque symbole, la clé `source` des fichiers `tools/retro-ui/*.json`. Les textes du Retro se convertissent avec `tools/RetroLangToText.java` du dépôt Emu129.
+
 Pour reprendre des symboles (fenêtres, icônes) d'un autre SWF, comme le `loader.swf` de Dofus Retro, décris-les dans `tools/retro-ui/<nom>.json` (symboles à copier, nom et paramètres des composants placés), puis fabrique le paquet :
 
 ```
