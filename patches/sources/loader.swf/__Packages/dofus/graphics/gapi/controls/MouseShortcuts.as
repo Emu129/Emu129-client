@@ -17,13 +17,18 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    var _ctr13;
    var _ctr14;
    var _ctrCC;
+   var _mcRightClick;
    var addToQueue;
+   var createEmptyMovieClip;
    var gapi;
+   var getNextHighestDepth;
    var setMovieClipTransform;
    static var TAB_SPELLS = "Spells";
    static var TAB_ITEMS = "Items";
    static var CLASS_NAME = "MouseShortcuts";
    static var MAX_CONTAINER = 24;
+   // Code du bouton droit de la souris pour Key.isDown
+   static var RIGHT_BUTTON = 2;
    static var ITEM_OFFSET = 34;
    static var NO_TRANSFORM = {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0};
    static var INACTIVE_TRANSFORM = {ra:50,rb:0,ga:50,gb:0,ba:50,bb:0};
@@ -50,6 +55,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
+      this.addToQueue({object:this,method:this.addRightClickListeners});
    }
    function getContainer(nID)
    {
@@ -575,6 +581,82 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
          _loc4_ = this.api.kernel.GameManager.getCriticalHitChance(this.api.datacenter.Player.weaponItem.criticalHit);
          this.gapi.showTooltip(_loc3_.name + "\n" + _loc3_.descriptionVisibleEffects + " (" + _loc3_.apCost + " " + this.api.lang.getText("AP") + (_global.isNaN(_loc4_) ? "" : ", " + this.api.lang.getText("ACTUAL_CRITICAL_CHANCE") + ": 1/" + _loc4_) + ")",oEvent.target,-30,{bXLimit:true,bYLimit:false});
       }
+   }
+   function addRightClickListeners()
+   {
+      // core.swf redéfinit addListeners, over et out : le clic droit a donc son propre écouteur
+      var ref = this;
+      var _loc2_ = new Object();
+      _loc2_.over = function(oEvent)
+      {
+         ref.overSpell(oEvent.target);
+      };
+      _loc2_.out = function()
+      {
+         ref._mcRightClick.removeMovieClip();
+      };
+      var _loc3_ = 1;
+      while(_loc3_ < MAX_CONTAINER)
+      {
+         this["_ctr" + _loc3_].addEventListener("over",_loc2_);
+         this["_ctr" + _loc3_].addEventListener("out",_loc2_);
+         _loc3_ = _loc3_ + 1;
+      }
+   }
+   function overSpell(ctrSpell)
+   {
+      var _loc3_ = ctrSpell.contentData;
+      if(this._sCurrentTab == TAB_ITEMS || (_loc3_ == undefined || !this.canRightClick(_loc3_)))
+      {
+         return undefined;
+      }
+      this.watchRightClick(_loc3_,ctrSpell);
+   }
+   function canRightClick(oSpell)
+   {
+      return this.api.datacenter.Game.isRunning && oSpell.rangeMin == 0 && this.api.kernel.OptionsManager.getOption("RightClickToCast");
+   }
+   function watchRightClick(oSpell, ctrSpell)
+   {
+      // Clic droit sur un sort : le lancer sur soi, comme dans Dofus Retro (EMU129-61).
+      // L'ActionScript 2 n'a pas d'événement pour ce bouton : son état est lu à chaque image pendant le survol.
+      var ref = this;
+      var wasDown = true;
+      var tooltipShown = false;
+      this.createEmptyMovieClip("_mcRightClick",this.getNextHighestDepth());
+      this._mcRightClick.onEnterFrame = function()
+      {
+         if(!tooltipShown)
+         {
+            // Une image plus tard, pour remplacer l'infobulle que « over » vient d'afficher
+            tooltipShown = true;
+            ref.showRightClickTooltip(oSpell,ctrSpell);
+         }
+         var _loc2_ = Key.isDown(dofus.graphics.gapi.controls.MouseShortcuts.RIGHT_BUTTON);
+         if(_loc2_ && !wasDown)
+         {
+            ref.castSpellOnSelf(oSpell);
+         }
+         wasDown = _loc2_;
+      };
+   }
+   function showRightClickTooltip(oSpell, ctrSpell)
+   {
+      this.gapi.showTooltip(oSpell.name + " (" + oSpell.apCost + " " + this.api.lang.getText("AP") + (oSpell.actualCriticalHit <= 0 ? "" : ", " + this.api.lang.getText("ACTUAL_CRITICAL_CHANCE") + ": 1/" + oSpell.actualCriticalHit) + ")\n" + this.api.lang.getText("RIGHT_CLICK_TO_CAST_SPELL_ON_SELF"),ctrSpell,-35,{bXLimit:true,bYLimit:false});
+   }
+   function castSpellOnSelf(oSpell)
+   {
+      var _loc3_ = this.api.datacenter.Player.currentUseObject;
+      this.api.datacenter.Player.currentUseObject = null;
+      this.api.kernel.GameManager.switchToSpellLaunch(oSpell,true);
+      if(this.api.datacenter.Player.currentUseObject != oSpell)
+      {
+         // Pas possible pour l'instant : switchToSpellLaunch a dit pourquoi
+         this.api.datacenter.Player.currentUseObject = _loc3_;
+         return undefined;
+      }
+      this.api.datacenter.Basics.gfx_canLaunch = true;
+      this.api.gfx.onCellRelease(this.api.gfx.mapHandler.getCellData(this.api.datacenter.Player.data.cellNum).mc);
    }
    function out(oEvent)
    {

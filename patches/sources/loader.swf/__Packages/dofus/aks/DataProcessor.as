@@ -240,6 +240,7 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                   break;
                case "M":
                   this.aks.Game.onMovement(sData.substr(3));
+                  this.aks.Game.readFixedResistances(sData.substr(3));
                   break;
                case "c":
                   this.aks.Game.onChallenge(sData.substr(2));
@@ -323,7 +324,14 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                         this.aks.GameActions.onActionsFinish(sData.substr(3));
                         break;
                      default:
-                        this.aks.GameActions.onActions(sData.substr(2));
+                        if(this.aks.GameActions.hasElement(sData.substr(2)))
+                        {
+                           this.aks.GameActions.onLifeChanged(sData.substr(2));
+                        }
+                        else
+                        {
+                           this.aks.GameActions.onActions(sData.substr(2));
+                        }
                   }
                   break;
                case "T":
@@ -989,6 +997,20 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                   break;
                case "B":
                   this.aks.Tutorial.onGameBegin();
+                  break;
+               default:
+                  this.defaultProcessAction(sType,sAction,bError,sData);
+            }
+            break;
+         case "x":
+            switch(sAction)
+            {
+               case "C":
+                  // Équipement rapide (EMU129-60) : un ensemble du personnage, puis le résultat de « tout équiper »
+                  this.api.ui.getUIComponent("Inventory").customSet.onSetContent(sData.substr(2));
+                  break;
+               case "L":
+                  this.api.ui.getUIComponent("Inventory").customSet.onSetEquipped(sData.substr(2));
                   break;
                default:
                   this.defaultProcessAction(sType,sAction,bError,sData);
