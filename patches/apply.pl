@@ -4,7 +4,8 @@
 #   perl patches/apply.pl <dossier du client> [--no-backup]
 #
 # Trois sortes de patchs, appliquées dans cet ordre à chaque SWF :
-# - les scripts *.pl de ce dossier, qui réécrivent du bytecode sur place (taille inchangée) ;
+# - les scripts *.pl de ce dossier, qui réécrivent du bytecode sur place (taille inchangée). Celui qui a un champ
+#   « output » passe après tous les autres et écrit son résultat dans un nouveau fichier ;
 # - les paquets de symboles symbols/<fichier SWF>/*.swf (faits par tools/transplant-retro-ui.py) : leurs symboles et
 #   leurs noms exportés sont ajoutés au SWF, avant sa première image. Leurs numéros doivent être libres dans le SWF ;
 # - les classes ActionScript 2 de sources/<fichier SWF>/__Packages/..., recompilées dans le SWF par JPEXS FFDec
@@ -29,7 +30,7 @@ my ($client, $option) = @ARGV;
 die "usage: $0 <client directory> [--no-backup]\n"
     if !defined $client || (defined $option && $option ne '--no-backup');
 
-my (%patches, %md5);
+my (%patches, %variants, %md5);
 my $here = File::Spec->rel2abs(dirname(__FILE__));
 opendir my $dir, $here or die "$here: $!\n";
 for my $name (sort grep { /\.pl$/ && $_ ne basename(__FILE__) } readdir $dir) {
@@ -39,6 +40,11 @@ for my $name (sort grep { /\.pl$/ && $_ ne basename(__FILE__) } readdir $dir) {
     die "$name: original differs from the other patches of $file\n"
         if exists $md5{$file} && $md5{$file} ne $patch->{md5};
     $md5{$file} = $patch->{md5};
+    if (defined $patch->{output}) {
+        push @{ $variants{$file} }, [$name, $patch->{apply}, $patch->{output}];
+        $patches{$file} //= [];
+        next;
+    }
     push @{ $patches{$file} }, [$name, $patch->{apply}];
 }
 
@@ -96,10 +102,16 @@ for my $file (sort keys %patches) {
     $swf = substr($swf, 0, 8) . compress(substr($swf, 8), 9);
     $swf = compile($file, $swf) if $sources{$file};
     push @outputs, [$path, $original, $swf];
+    for my $variant (@{ $variants{$file} // [] }) {
+        my ($name, $apply, $output) = @$variant;
+        my $copy = $apply->(substr($swf, 0, 8) . uncompress(substr($swf, 8)));
+        push @outputs, ["$client/$output", undef, substr($copy, 0, 8) . compress(substr($copy, 8), 9)];
+        print "$file: $name -> $output\n";
+    }
 }
 for my $output (@outputs) {
     my ($path, $original, $swf) = @$output;
-    write_file("$path.orig", $original) unless defined $option || -e "$path.orig";
+    write_file("$path.orig", $original) unless !defined $original || defined $option || -e "$path.orig";
     write_file($path, $swf);
 }
 
