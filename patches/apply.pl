@@ -70,6 +70,9 @@ die "no patch found\n" unless %patches;
 my $version = $ENV{CLIENT_VERSION} // 'dev';
 die "CLIENT_VERSION: invalid value '$version'\n" unless $version =~ /^[\w .+()-]+$/;
 
+# Balises qui définissent un symbole (son numéro est en tête des données).
+my %definition = map { $_ => 1 } (2, 6, 7, 10, 11, 13, 14, 20, 21, 22, 32, 33, 34, 35, 36, 37, 39, 46, 48, 60, 75, 83, 84, 90, 91);
+
 # Tout est calculé avant la première écriture : une erreur laisse le client intact.
 my @outputs;
 for my $file (sort keys %patches) {
@@ -142,9 +145,6 @@ sub tags {
     }
     return @tags;
 }
-
-# Balises qui définissent un symbole (son numéro est en tête des données).
-my %definition = map { $_ => 1 } (2, 6, 7, 10, 11, 13, 14, 20, 21, 22, 32, 33, 34, 35, 36, 37, 39, 46, 48, 60, 75, 83, 84, 90, 91);
 
 sub tag_bytes {
     my ($code, $data) = @_;

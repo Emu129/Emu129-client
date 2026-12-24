@@ -162,6 +162,10 @@ def exports(swf):
     return names
 
 
+def place_depth(code, data):
+    return struct.unpack_from('<H', data, 2 if code == 70 else 1)[0]
+
+
 def parse_place(code, data):
     """PlaceObject2 : champs utiles, la matrice et la transformation de couleur restent en octets bruts."""
     if code != 26:
@@ -274,9 +278,11 @@ def main():
                     struct.pack_into('<H', data, pos, copy(bitmap))
         elif code == 39:
             entry = settings.get(character, {})
-            places = entry.get('places', {})
+            places, omitted = entry.get('places', {}), entry.get('omit', [])
             inner = []
             for inner_code, inner_data in parse_tags(bytes(data[4:])):
+                if inner_code in (26, 70) and place_depth(inner_code, inner_data) in omitted:
+                    continue
                 if inner_code in (26, 70, 4):
                     place = parse_place(inner_code, inner_data)
                     depth = str(place['depth'])

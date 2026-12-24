@@ -13,6 +13,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    var _btnPvP;
    var _btnMore;
    var _btnTitle;
+   var _btnJobs;
    var _bMoreButtons;
    var _mcMoreButtons;
    var _aMoreButtons;
@@ -580,6 +581,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       this._btnTitle = ank.gapi.controls.Button(this.attachMovie("Button","_btnTitle",this.getNextHighestDepth(),{_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerTitleIcon",styleName:"none"}));
       this._btnTitle.setSize(this._btnPvP.width,this._btnPvP.height);
       _loc6_.push(this._btnTitle);
+      this._btnJobs = ank.gapi.controls.Button(this.attachMovie("Button","_btnJobs",this.getNextHighestDepth(),{_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerJobIcon",styleName:"none"}));
+      this._btnJobs.setSize(this._btnPvP.width,this._btnPvP.height);
+      _loc6_.push(this._btnJobs);
       this._btnPvP.swapDepths(this.getNextHighestDepth());
       // Colonne du Retro : une case par bouton au-dessus du « + », fermée par un arrondi.
       // Case du Retro : 36x37 dont la partie visible va de y=2 à y=31.
@@ -619,6 +623,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       this._btnTitle.addEventListener("click",_loc10_);
       this._btnTitle.addEventListener("over",_loc10_);
       this._btnTitle.addEventListener("out",_loc10_);
+      this._btnJobs.addEventListener("click",_loc10_);
+      this._btnJobs.addEventListener("over",_loc10_);
+      this._btnJobs.addEventListener("out",_loc10_);
       this.showMoreButtons(false);
    }
    function moreButtonClick(oEvent)
@@ -631,29 +638,37 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             this.showMoreButtons(!this._bMoreButtons);
             break;
          case "_btnTitle":
-            this.api.sounds.events.onBannerRoundButtonClick();
-            if(this._oData.isMutant)
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_U_ARE_MUTANT"),"ERROR_CHAT");
-               return undefined;
-            }
-            this.showSmileysEmotesPanel(false);
-            if(this.gapi.getUIComponent("TitleAndOrnament") != undefined)
-            {
-               this.gapi.unloadUIComponent("TitleAndOrnament");
-            }
-            else
-            {
-               this.gapi.loadUIAutoHideComponent("TitleAndOrnament","TitleAndOrnament");
-            }
+            this.toggleMoreWindow("TitleAndOrnament");
             break;
+         case "_btnJobs":
+            this.toggleMoreWindow("JobViewer");
+      }
+   }
+   function toggleMoreWindow(sWindow)
+   {
+      this.api.sounds.events.onBannerRoundButtonClick();
+      if(this._oData.isMutant)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_U_ARE_MUTANT"),"ERROR_CHAT");
+         return undefined;
+      }
+      this.showSmileysEmotesPanel(false);
+      this.showMoreButtons(false);
+      if(this.gapi.getUIComponent(sWindow) != undefined)
+      {
+         this.gapi.unloadUIComponent(sWindow);
+      }
+      else
+      {
+         this.gapi.loadUIAutoHideComponent(sWindow,sWindow);
       }
    }
    function moreButtonOver(oEvent)
    {
-      if(oEvent.target._name == "_btnTitle")
+      var _loc3_ = {_btnTitle:"TITLES",_btnJobs:"MY_JOBS"}[oEvent.target._name];
+      if(_loc3_ != undefined)
       {
-         this.gapi.showTooltip(this.api.lang.getText("TITLES"),oEvent.target,-20,{bXLimit:true,bYLimit:false});
+         this.gapi.showTooltip(this.api.lang.getText(_loc3_),oEvent.target,-20,{bXLimit:true,bYLimit:false});
       }
    }
    function showMoreButtons(bShow)
