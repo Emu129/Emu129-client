@@ -61,6 +61,7 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    {
       super();
       ank.utils.Extensions.addExtensions();
+      slowDownTimelines(this);
       this.initLoader(_root);
    }
    static function main(mcRoot)
@@ -74,6 +75,8 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
       {
          // Chargé par preloader60.swf : on garde ce film comme racine pour le jeu
          mcRoot._lockroot = true;
+         // Même module, avec les animations d'interface 1.29 ramenées à leur vitesse d'origine (EMU129-84)
+         dofus.Constants.MODULES_LIST[0][1] = dofus.Constants.MODULE_PATH + "core60.swf";
          for(var _loc5_ in _global.EMU_ROOT_VARS)
          {
             mcRoot[_loc5_] = _global.EMU_ROOT_VARS[_loc5_];
@@ -480,12 +483,47 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    function moveProgressBar(nX)
    {
    }
+   // 60 images/s (EMU129-84) : les animations posées dans ce clip n'avancent qu'une image sur trois, au rythme 1.29
+   static function slowDownTimelines(mcParent)
+   {
+      if(!_global.EMU_FRAMERATE_60)
+      {
+         return undefined;
+      }
+      var _loc3_;
+      for(var _loc4_ in mcParent)
+      {
+         _loc3_ = mcParent[_loc4_];
+         if(_loc3_._parent == mcParent && _loc3_._totalframes > 1 && _loc4_.indexOf("instance") == 0)
+         {
+            _loc3_.stop();
+            _loc3_.nSkippedFrames = 0;
+            _loc3_.onEnterFrame = function()
+            {
+               this.nSkippedFrames = (this.nSkippedFrames + 1) % 3;
+               if(this.nSkippedFrames != 0)
+               {
+                  return undefined;
+               }
+               if(this._currentframe == this._totalframes)
+               {
+                  this.gotoAndStop(1);
+               }
+               else
+               {
+                  this.nextFrame();
+               }
+            };
+         }
+      }
+   }
    function showWaitBar(bShow)
    {
       if(bShow)
       {
          this._mcWaitBar = this.attachMovie("GrayWaitBar","_mcWaitBar",1000,{_x:this._mcProgressBarGroup._x + this._mcProgressBarGroup.mcProgressBarBorder._x,_y:this._mcProgressBarGroup._y + this._mcProgressBarGroup.mcProgressBarBorder._y});
          this._mcWaitBar.txtInfo.text = "Waiting";
+         slowDownTimelines(this._mcWaitBar);
       }
       else
       {
