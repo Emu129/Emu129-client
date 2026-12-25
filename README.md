@@ -1,9 +1,11 @@
 # Client Dofus 1.29.1 pour Emu129
 
-Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et Linux avec le lecteur Flash 32 d'Adobe.
+Client utilisé avec l'émulateur Emu129 : les fichiers d'origine et leurs modifications. Les joueurs le reçoivent par
+[Emu129-client-ruffle](https://github.com/Emu129/Emu129-client-ruffle), dans le navigateur ou avec
+l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher).
 
 > **Ce dépôt doit rester privé.** `client/` contient des fichiers appartenant à Ankama.
-> Les versions publiées les contiennent aussi : ne les redistribue pas.
+> Les versions encore présentes dans Releases les contiennent aussi : ne les redistribue pas.
 
 ## Contenu
 
@@ -12,23 +14,14 @@ Client utilisé avec l'émulateur local Emu129, et ses versions Windows, Mac et 
   commande de la console du serveur Emu129.
 - `patches/` : modifications des SWF, sous forme de scripts.
 - `icons/` : œuf Dofus, l'icône de `Dofus.exe` en grand format, tirée de `client/clips/items/23/2.swf`.
-- `installer/`, `mac/`, `linux/` : assemblage de chaque version.
-- `adobe.env` : lecteur Flash téléchargé par la CI, avec ses empreintes.
-- `.github/workflows/build.yml` : construction, test et publication.
+- `adobe.env` : lecteur Flash téléchargé par la CI pour son essai, avec son empreinte.
+- `.github/workflows/build.yml` : essai des patchs et du démarrage sous Flash, puis construction d'Emu129-client-ruffle.
 
 ## Installer
 
-Connecté à GitHub, télécharge la version voulue depuis la page Releases. Chacune contient tout le client.
-
-- **Windows** : lance `Emu129-Client-Setup-<version>.exe`, sans droits administrateur. Il n'est pas signé,
-  SmartScreen peut avertir.
-- **Mac** : ouvre `Emu129-Client-Mac-<version>.dmg` et glisse l'application dans Applications. Elle n'est pas signée
-  par Apple : au premier lancement, autorise-la dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
-  Le lecteur d'Adobe est un programme Intel : une puce M a besoin de Rosetta 2 (`softwareupdate --install-rosetta`).
-- **Linux** (x86_64) : extrais `Emu129-Client-Linux-<version>.tar.gz` et lance `./launch.sh`.
-
-Démarre d'abord le serveur, puis le client, et choisis **Perso**, puis **Local**. Ce choix vise `127.0.0.1` :
-le serveur doit tourner sur la même machine.
+Avec l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher), à télécharger sur la page « Télécharger » du site. Il
+propose Ruffle ou le lecteur Flash d'Adobe. Depuis EMU129-110, ce dépôt ne publie plus d'installateur : les anciens
+restent dans Releases, avec le client de leur date.
 
 Adobe ne corrige plus Flash Player depuis fin 2020 : n'ouvre avec ce lecteur que ce client.
 
@@ -37,15 +30,13 @@ doit désigner le dossier `data\maps` du client réellement lancé.
 
 ## Viser un serveur maison
 
-Pour jouer sur un serveur qui tourne sur une autre machine, crée la variable `SERVER_ADDRESS` dans ce dépôt :
-Settings, Secrets and variables, Actions, onglet Variables. Valeur : l'adresse IPv4 fixe de cette machine, par exemple
-`192.168.1.50`. Les versions publiées ensuite proposent deux serveurs dans **Perso** : **En ligne** (cette adresse) et **Local**.
-Les ports attendus sont 450, 5555 et 8080.
+`tools/home-server.pl` ajoute au client le serveur **En ligne**, à l'adresse donnée. Emu129-client-ruffle s'en sert avec sa
+variable `SERVER_ADDRESS` (voir son README).
 
 ## Modifications des SWF
 
 Un SWF est un binaire : Git ne montre rien de ce qui y change. Les SWF de `client/` restent donc ceux d'origine,
-et chaque modification est lisible dans `patches/`. La CI les applique avant de construire l'installateur.
+et chaque modification est lisible dans `patches/`. Emu129-client-ruffle les applique en construisant le jeu.
 Il y en a deux sortes :
 
 - les scripts `patches/*.pl`, qui réécrivent quelques octets de bytecode sur place, sans changer la taille ;
@@ -126,17 +117,7 @@ Dans la description, `omit` liste les profondeurs à ne pas reprendre d'un symbo
 
 ## Publier une version
 
-Chaque push sur `main` publie une version : la CI prend le dernier tag `vX.Y.Z`, augmente le dernier chiffre, crée
-le tag sur le commit et met les trois versions (patchs compris) dans Releases.
+Chaque push sur `main` relance la construction d'Emu129-client-ruffle, qui publie une version : le site et l'Uplauncher
+la prennent tout seuls. Il faut pour cela le secret `RUFFLE_BUILD_TOKEN`, décrit dans le README d'Emu129-client-ruffle.
 
-Le même push relance la construction du client Ruffle (Emu129-client-ruffle), qui publie à son tour ses versions et
-met le site à jour. Il faut pour cela le secret `RUFFLE_BUILD_TOKEN`, décrit dans le README d'Emu129-client-ruffle.
-
-Pour changer de numéro majeur ou mineur, pousser le tag à la main : les versions suivantes partent de lui.
-
-```
-git tag v1.2.0
-git push origin v1.2.0
-```
-
-Chaque pull request construit aussi les trois versions : fichiers dans les artefacts de la CI, sans publication.
+Chaque pull request vérifie que les patchs s'appliquent et que le client démarre dans le lecteur Flash.
