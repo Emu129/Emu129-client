@@ -6,11 +6,23 @@ class ank.battlefield.MapHandler
    var _nLastCellCount;
    var _nLoadRequest;
    var _oDatacenter;
+   var _nTacticalBackgroundNum;
+   var _bTacticalMode = false;
    static var OBJECT_TYPE_BACKGROUND = 1;
    static var OBJECT_TYPE_GROUND = 2;
    static var OBJECT_TYPE_OBJECT1 = 3;
    static var OBJECT_TYPE_OBJECT2 = 4;
    static var TIME_BEFORE_AJUSTING_MAP = 500;
+   // Mode tactique de Dofus Retro (EMU129-127), dessiné par clips/gfx/tactic.swf. Un bloc de sol s'y appelle
+   // 100<pente sur deux chiffres><1 ou 3>, le dernier chiffre alternant en damier.
+   static var TACTICAL_GROUND_PREFIX = "100";
+   static var TACTICAL_OBSTACLE_BASE = 100012;
+   static var TACTICAL_OBSTACLE_TOP = 100010;
+   static var TACTICAL_DECOR_COUNT = 3;
+   static var MAP_CHANGE_OBJECT = 1030;
+   static var CHALLENGE_OBJECT = 25;
+   // Objets que le Retro laisse en place
+   static var TACTICAL_KEPT_OBJECTS = [4561,4562];
    var _oLoadingCells = new Object();
    var _oSettingFrames = new Object();
    var _mclLoader = new MovieClipLoader();
@@ -519,10 +531,202 @@ class ank.battlefield.MapHandler
       var _loc3_ = this._oDatacenter.Map;
       var _loc4_ = _loc3_.data;
       var _loc5_ = _loc3_.originalsCellsBackup.getItems();
+      var _loc6_ = this._bTacticalMode;
+      this._bTacticalMode = false;
       for(var k in _loc5_)
       {
          this.initializeCell(Number(k),nPermanentLevel);
       }
+      if(_loc6_)
+      {
+         this.restoreBackground();
+      }
+   }
+   function setTacticalMode(bActive)
+   {
+      // Mode tactique de Dofus Retro (EMU129-127) : le décor disparaît et chaque case devient un bloc en relief
+      if(bActive == this._bTacticalMode)
+      {
+         return undefined;
+      }
+      var _loc3_ = this._oDatacenter.Map;
+      this._bTacticalMode = bActive;
+      if(bActive)
+      {
+         // build() redessine le fond à chaque case : il est retiré de la carte le temps du mode tactique
+         this._nTacticalBackgroundNum = _loc3_.backgroundNum;
+         _loc3_.backgroundNum = 0;
+         // Les sols et le fond sont dans un clip de ground.swf : seul son clear() les efface
+         this._mcContainer.ExternalContainer.Ground.clear();
+         this.refreshTacticalMode();
+         return undefined;
+      }
+      for(var k in _loc3_.data)
+      {
+         this.restoreTacticalCell(Number(k));
+      }
+      this.restoreBackground();
+   }
+   function refreshTacticalMode()
+   {
+      if(!this._bTacticalMode)
+      {
+         return undefined;
+      }
+      for(var k in this._oDatacenter.Map.data)
+      {
+         this.setTacticalCell(Number(k));
+      }
+      this.addTacticalDecor();
+   }
+   function restoreBackground()
+   {
+      this._oDatacenter.Map.backgroundNum = this._nTacticalBackgroundNum;
+      // Le fond se dessine avec n'importe quelle case
+      this.build(this._oDatacenter.Map,0);
+   }
+   function isTacticalCell(oCell)
+   {
+      if(!oCell.active)
+      {
+         return false;
+      }
+      for(var k in TACTICAL_KEPT_OBJECTS)
+      {
+         if(oCell.layerObject2Num == TACTICAL_KEPT_OBJECTS[k])
+         {
+            return false;
+         }
+      }
+      return true;
+   }
+   function setTacticalCell(nCellNum)
+   {
+      var _loc3_ = this._oDatacenter.Map;
+      var _loc4_ = _loc3_.data[nCellNum];
+      if(!this.isTacticalCell(_loc4_))
+      {
+         return undefined;
+      }
+      var _loc5_;
+      if(_loc4_.nPermanentLevel == 0)
+      {
+         _loc5_ = new ank.battlefield.datacenter.Cell();
+         for(var k in _loc4_)
+         {
+            _loc5_[k] = _loc4_[k];
+         }
+         _loc3_.originalsCellsBackup.addItemAt(String(nCellNum),_loc5_);
+         _loc4_.nPermanentLevel = 1;
+      }
+      _loc4_.layerGroundNum = 0;
+      _loc4_.layerObject1Rot = 0;
+      _loc4_.layerObject1Flip = false;
+      _loc4_.layerObject2Flip = false;
+      if(!_loc4_.lineOfSight)
+      {
+         _loc4_.layerObject1Num = TACTICAL_OBSTACLE_BASE;
+      }
+      else if(_loc4_.movement == 0 || _loc4_.movement == 1)
+      {
+         _loc4_.layerObject1Num = 0;
+      }
+      else
+      {
+         _loc4_.layerObject1Num = this.getTacticalGround(nCellNum,_loc4_.groundSlope);
+      }
+      if(_loc4_.layerObject2Num != CHALLENGE_OBJECT)
+      {
+         if(!_loc4_.lineOfSight)
+         {
+            _loc4_.layerObject2Num = TACTICAL_OBSTACLE_TOP;
+         }
+         else if(_loc4_.layerObject2Num != MAP_CHANGE_OBJECT)
+         {
+            _loc4_.layerObject2Num = 0;
+         }
+      }
+      this.build(_loc3_,nCellNum);
+   }
+   function getTacticalGround(nCellNum, nSlope)
+   {
+      var _loc4_ = ank.battlefield.utils.Pathfinding.getCaseCoordonnee(this,nCellNum);
+      var _loc5_ = Math.abs(_loc4_.x) % 2 == Math.abs(_loc4_.y) % 2;
+      return Number(TACTICAL_GROUND_PREFIX + (nSlope > 9 ? "" : "0") + nSlope + (_loc5_ ? "1" : "3"));
+   }
+   function restoreTacticalCell(nCellNum)
+   {
+      var _loc3_ = this._oDatacenter.Map;
+      var _loc4_ = _loc3_.data[nCellNum];
+      var _loc5_ = _loc3_.originalsCellsBackup.getItemAt(String(nCellNum));
+      if(_loc5_ == undefined || !this.isTacticalCell(_loc5_))
+      {
+         return undefined;
+      }
+      _loc4_.layerGroundNum = _loc5_.layerGroundNum;
+      _loc4_.layerObject1Num = _loc5_.layerObject1Num;
+      _loc4_.layerObject1Rot = _loc5_.layerObject1Rot;
+      _loc4_.layerObject1Flip = _loc5_.layerObject1Flip;
+      _loc4_.layerObject2Flip = _loc5_.layerObject2Flip;
+      if(_loc4_.layerObject2Num != CHALLENGE_OBJECT)
+      {
+         _loc4_.layerObject2Num = _loc5_.layerObject2Num;
+      }
+      this.build(_loc3_,nCellNum);
+   }
+   function getTacticalSubarea()
+   {
+      // Couleurs (tc) et thème de décor (tt) de la zone, si l'option du mode tactique coloré est active
+      var _loc2_ = _global.API;
+      if(!_loc2_.kernel.OptionsManager.getOption("ColorfulTactic"))
+      {
+         return undefined;
+      }
+      return _loc2_.lang.getMapSubAreaText(_loc2_.datacenter.Map.subarea);
+   }
+   function applyTacticColor(mcPart, nColorIndex)
+   {
+      // Appelée par les blocs de tactic.swf pour chacune de leurs faces : garder ce nom
+      var _loc4_ = this.getTacticalSubarea().tc[nColorIndex];
+      if(_loc4_ != undefined)
+      {
+         new Color(mcPart).setRGB(_global.parseInt(_loc4_,16));
+      }
+   }
+   function addTacticalDecor()
+   {
+      var _loc2_ = this.getTacticalSubarea().tt;
+      if(_loc2_ == undefined)
+      {
+         return undefined;
+      }
+      var _loc3_ = this.getTacticalObstacles();
+      var _loc4_ = Math.max(Math.floor(_loc3_.length / 9),3);
+      var _loc5_ = 0;
+      var _loc6_;
+      while(_loc5_ * _loc4_ < _loc3_.length)
+      {
+         _loc6_ = _loc3_[_loc5_ * _loc4_].mcObject2;
+         _loc6_.attachMovie(_loc2_,"Decor",_loc6_.getNextHighestDepth()).gotoAndStop(_loc5_ % TACTICAL_DECOR_COUNT + 1);
+         _loc5_ = _loc5_ + 1;
+      }
+   }
+   function getTacticalObstacles()
+   {
+      // Cases qui bloquent la vue, sans les premières lignes ni les bords de la carte
+      var _loc2_ = this._oDatacenter.Map;
+      var _loc3_ = 2 * _loc2_.width - 1;
+      var _loc4_ = [];
+      var _loc5_ = _loc2_.width * 3 + 1;
+      while(_loc5_ < _loc2_.data.length)
+      {
+         if(!_loc2_.data[_loc5_].lineOfSight && (_loc5_ % _loc3_ != 0 && _loc5_ % _loc3_ != _loc2_.width - 1))
+         {
+            _loc4_.push(_loc2_.data[_loc5_]);
+         }
+         _loc5_ = _loc5_ + 1;
+      }
+      return _loc4_;
    }
    function initializeCell(nCellNum, nPermanentLevel)
    {
@@ -547,6 +751,10 @@ class ank.battlefield.MapHandler
          _loc5_[nCellNum] = _loc6_;
          this.build(_loc4_,nCellNum);
          _loc4_.originalsCellsBackup.removeItemAt(String(nCellNum));
+         if(this._bTacticalMode)
+         {
+            this.setTacticalCell(nCellNum);
+         }
       }
    }
    function setObject2Frame(nCellNum, frame)
