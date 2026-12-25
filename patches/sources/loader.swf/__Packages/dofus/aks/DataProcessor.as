@@ -510,6 +510,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "K":
                   this.aks.Items.onItemUseCondition(sData.substr(2));
                   break;
+               case "r":
+                  this.aks.Items.onShortcut(sData.substr(2));
+                  break;
                case "F":
                   this.aks.Items.onItemFound(sData.substr(2));
                   break;

@@ -355,6 +355,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function linkMovableContainer()
    {
+      // Ces cases suivent celles de la barre de raccourcis, qui en gère donc aussi les gestes
       var _loc2_ = this._mcbMovableBar.containers;
       var _loc3_ = 0;
       var _loc4_;
@@ -362,12 +363,12 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       {
          _loc4_ = _loc2_[_loc3_];
          this._msShortcuts.setContainer(_loc3_ + 15,_loc4_);
-         _loc4_.addEventListener("click",this);
-         _loc4_.addEventListener("dblClick",this);
-         _loc4_.addEventListener("over",this);
-         _loc4_.addEventListener("out",this);
-         _loc4_.addEventListener("drag",this);
-         _loc4_.addEventListener("drop",this);
+         _loc4_.addEventListener("click",this._msShortcuts);
+         _loc4_.addEventListener("dblClick",this._msShortcuts);
+         _loc4_.addEventListener("over",this._msShortcuts);
+         _loc4_.addEventListener("out",this._msShortcuts);
+         _loc4_.addEventListener("drag",this._msShortcuts);
+         _loc4_.addEventListener("drop",this._msShortcuts);
          _loc4_.params = {position:_loc3_ + 15};
          _loc3_ = _loc3_ + 1;
       }
@@ -1404,110 +1405,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    {
       this.gapi.hideTooltip();
    }
-   function drag(oEvent)
-   {
-      var _loc3_ = oEvent.target.contentData;
-      if(_loc3_ == undefined)
-      {
-         return undefined;
-      }
-      switch(this._msShortcuts.currentTab)
-      {
-         case "Spells":
-            if(this.gapi.getUIComponent("Spells") == undefined && !Key.isDown(Key.SHIFT))
-            {
-               return undefined;
-            }
-            break;
-         case "Items":
-            if(this.gapi.getUIComponent("Inventory") == undefined && !Key.isDown(Key.SHIFT))
-            {
-               return undefined;
-            }
-      }
-      this.gapi.removeCursor();
-      this.gapi.setCursor(_loc3_);
-   }
    function drop(oEvent)
    {
-      var _loc0_;
-      var _loc3_;
-      var _loc4_;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc9_;
-      if((_loc0_ = oEvent.target) !== this._mcbMovableBar)
-      {
-         switch(this._msShortcuts.currentTab)
-         {
-            case "Spells":
-               if(this.gapi.getUIComponent("Spells") == undefined && !Key.isDown(Key.SHIFT))
-               {
-                  return undefined;
-               }
-               _loc3_ = this.gapi.getCursor();
-               if(_loc3_ == undefined)
-               {
-                  return undefined;
-               }
-               this.gapi.removeCursor();
-               _loc4_ = _loc3_.position;
-               _loc5_ = oEvent.target.params.position;
-               if(_loc4_ == _loc5_)
-               {
-                  return undefined;
-               }
-               if(_loc4_ != undefined)
-               {
-                  this._msShortcuts.getContainer(_loc4_).contentData = undefined;
-                  this._oData.SpellsUsed.removeItemAt(_loc4_);
-               }
-               _loc6_ = this._msShortcuts.getContainer(_loc5_).contentData;
-               if(_loc6_ != undefined)
-               {
-                  _loc6_.position = undefined;
-               }
-               _loc3_.position = _loc5_;
-               oEvent.target.contentData = _loc3_;
-               this._oData.SpellsUsed.addItemAt(_loc5_,_loc3_);
-               this.api.network.Spells.moveToUsed(_loc3_.ID,_loc5_);
-               this.addToQueue({object:this._msShortcuts,method:this._msShortcuts.setSpellStateOnAllContainers});
-               break;
-            case "Items":
-               if(this.gapi.getUIComponent("Inventory") == undefined && !Key.isDown(Key.SHIFT))
-               {
-                  return undefined;
-               }
-               _loc7_ = this.gapi.getCursor();
-               if(_loc7_ == undefined)
-               {
-                  return undefined;
-               }
-               if(!_loc7_.canMoveToShortut)
-               {
-                  this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_MOVE_ITEM_HERE"),"ERROR_BOX");
-                  return undefined;
-               }
-               this.gapi.removeCursor();
-               _loc8_ = oEvent.target.params.position + dofus.graphics.gapi.controls.MouseShortcuts.ITEM_OFFSET;
-               if(_loc7_.position == _loc8_)
-               {
-                  return undefined;
-               }
-               if(_loc7_.Quantity > 1)
-               {
-                  _loc9_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:_loc7_.Quantity,max:_loc7_.Quantity,useAllStage:true,params:{type:"drop",item:_loc7_,position:_loc8_}},{bAlwaysOnTop:true});
-                  _loc9_.addEventListener("validate",this);
-               }
-               else
-               {
-                  this.api.network.Items.movement(_loc7_.ID,_loc8_,1);
-               }
-         }
-      }
-      else
+      if(oEvent.target == this._mcbMovableBar)
       {
          this.api.kernel.OptionsManager.setOption("MovableBarCoord",{x:this._mcbMovableBar._x,y:this._mcbMovableBar._y});
       }
@@ -1592,18 +1492,6 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             this.addToQueue({object:this.api.ui,method:this.api.ui.loadUIComponent,params:["AskLinkWarning","AskLinkWarning",{text:this.api.lang.getText(_loc3_[1])}]});
          default:
             return;
-      }
-   }
-   function validate(oEvent)
-   {
-      var _loc0_;
-      if((_loc0_ = oEvent.params.type) === "drop")
-      {
-         this.gapi.removeCursor();
-         if(oEvent.value > 0 && !_global.isNaN(Number(oEvent.value)))
-         {
-            this.api.network.Items.movement(oEvent.params.item.ID,oEvent.params.position,Math.min(oEvent.value,oEvent.params.item.Quantity));
-         }
       }
    }
    function drawBar(oEvent)

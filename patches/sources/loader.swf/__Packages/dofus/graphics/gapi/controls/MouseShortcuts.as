@@ -29,7 +29,12 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    static var MAX_CONTAINER = 24;
    // Code du bouton droit de la souris pour Key.isDown
    static var RIGHT_BUTTON = 2;
-   static var ITEM_OFFSET = 34;
+   // Onglet S2 de core.swf : ses 14 cases suivent celles de S1
+   static var TAB_SPELLS_2 = "Spells2";
+   static var SPELLS_2_OFFSET = 14;
+   static var MAX_SPELL_POSITION = 28;
+   // Méthodes que core.swf redéfinit au chargement, remises par installHandlers
+   static var HANDLERS = ["click","dblClick","over","drag","drop"];
    static var NO_TRANSFORM = {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0};
    static var INACTIVE_TRANSFORM = {ra:50,rb:0,ga:50,gb:0,ba:50,bb:0};
    static var WRONG_STATE_TRANSFORM = {ra:50,rb:0,ga:50,gb:0,ba:70,bb:0};
@@ -37,6 +42,20 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    function MouseShortcuts()
    {
       super();
+   }
+   // core.swf remplace ces méthodes par les siennes, qui ne connaissent ni l'échange de deux sorts, ni les raccourcis
+   // d'objets. Elles sont donc écrites ici sous un autre nom (emuDrop pour drop), et reprises après son chargement.
+   // DofusCore l'appelle avant de créer la barre.
+   static function installHandlers()
+   {
+      var oPrototype = dofus.graphics.gapi.controls.MouseShortcuts.prototype;
+      var i = 0;
+      while(i < HANDLERS.length)
+      {
+         var sName = HANDLERS[i];
+         oPrototype[sName] = oPrototype["emu" + sName.charAt(0).toUpperCase() + sName.substr(1)];
+         i = i + 1;
+      }
    }
    function get currentTab()
    {
@@ -52,10 +71,14 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    }
    function createChildren()
    {
+      // La zone du bouton « Obj. », plus large que son dessin, recouvre la moitié de la dernière colonne : elle passe
+      // sous les cases, en échangeant sa place avec la plus basse
+      this._btnTabItems.swapDepths(this._ctr7);
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.addRightClickListeners});
+      this.addToQueue({object:this,method:this.addShortcutListeners});
    }
    function getContainer(nID)
    {
@@ -136,21 +159,29 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    }
    function setItemStateOnAllContainers()
    {
-      if(this._sCurrentTab != "Items")
+      if(this._sCurrentTab != TAB_ITEMS)
       {
          return undefined;
       }
-      var _loc2_ = this.api.datacenter.Player.Inventory;
-      var _loc3_;
-      for(var k in _loc2_)
+      var i = 1;
+      while(i < MAX_CONTAINER)
       {
-         _loc3_ = _loc2_[k].position - ITEM_OFFSET;
-         if(!(_global.isNaN(_loc3_) && _loc3_ < 1))
-         {
-            this.setItemStateOnContainer(_loc3_);
-         }
+         this.setItemStateOnContainer(i);
+         i = i + 1;
       }
-      this.setSpellStateOnContainer(0);
+   }
+   function addShortcutListeners()
+   {
+      var ref = this;
+      var oListener = new Object();
+      oListener.modelChanged = function()
+      {
+         if(ref._sCurrentTab == dofus.graphics.gapi.controls.MouseShortcuts.TAB_ITEMS)
+         {
+            ref.updateItems();
+         }
+      };
+      this.api.datacenter.Player.InventoryShortcuts.addEventListener("modelChanged",oListener);
    }
    function updateSpells()
    {
@@ -187,44 +218,12 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    }
    function updateItems()
    {
-      var _loc2_ = new Array();
-      var _loc3_ = 1;
-      while(_loc3_ < MAX_CONTAINER)
+      var oShortcuts = this.api.datacenter.Player.InventoryShortcuts;
+      var i = 1;
+      while(i < MAX_CONTAINER)
       {
-         _loc2_[_loc3_] = true;
-         _loc3_ = _loc3_ + 1;
-      }
-      var _loc4_ = this.api.datacenter.Player.Inventory;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      for(var k in _loc4_)
-      {
-         _loc5_ = _loc4_[k];
-         if(!_global.isNaN(_loc5_.position))
-         {
-            if(_loc5_.position < ITEM_OFFSET + 1)
-            {
-               continue;
-            }
-            _loc6_ = _loc5_.position - ITEM_OFFSET;
-            _loc7_ = this["_ctr" + _loc6_];
-            _loc7_.contentData = _loc5_;
-            if(_loc5_.Quantity > 1)
-            {
-               _loc7_.label = String(_loc5_.Quantity);
-            }
-            _loc2_[_loc6_] = false;
-         }
-      }
-      var _loc8_ = 1;
-      while(_loc8_ < MAX_CONTAINER)
-      {
-         if(_loc2_[_loc8_])
-         {
-            this["_ctr" + _loc8_].contentData = undefined;
-         }
-         _loc8_ = _loc8_ + 1;
+         this["_ctr" + i].contentData = oShortcuts.getItemAt(i);
+         i = i + 1;
       }
       this.addToQueue({object:this,method:this.setItemStateOnAllContainers});
    }
@@ -290,8 +289,8 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       {
          return undefined;
       }
-      _loc3_.showLabel = _loc4_.Quantity > 1;
-      if(this.api.datacenter.Game.isRunning)
+      _loc3_.showLabel = _loc4_.label.length > 0;
+      if(this.api.datacenter.Game.isRunning || !_loc4_.isOwned)
       {
          this.setMovieClipTransform(_loc3_.content,INACTIVE_TRANSFORM);
       }
@@ -403,7 +402,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       }
       return _loc3_;
    }
-   function click(oEvent)
+   function emuClick(oEvent)
    {
       var _loc3_;
       var _loc4_;
@@ -413,6 +412,10 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
          case "_btnTabSpells":
             this.api.sounds.events.onBannerSpellItemButtonClick();
             this.setCurrentTab("Spells");
+            return;
+         case "_btnTabSpells2":
+            this.api.sounds.events.onBannerSpellItemButtonClick();
+            this.setCurrentTab(TAB_SPELLS_2);
             return;
          case "_btnTabItems":
             this.api.sounds.events.onBannerSpellItemButtonClick();
@@ -433,6 +436,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
             switch(this._sCurrentTab)
             {
                case "Spells":
+               case "Spells2":
                   this.api.sounds.events.onBannerSpellSelect();
                   if(this.api.kernel.TutorialManager.isTutorialMode)
                   {
@@ -456,47 +460,41 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
                      this.api.kernel.TutorialManager.onWaitingCase({code:"OBJECT_CONTAINER_SELECT",params:[Number(oEvent.target._name.substr(4))]});
                      break;
                   }
-                  if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY) && oEvent.target.contentData != undefined)
+                  _loc5_ = oEvent.target.contentData;
+                  if(_loc5_ == undefined)
                   {
-                     this.api.kernel.GameManager.insertItemInChat(oEvent.target.contentData);
+                     return undefined;
+                  }
+                  if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY) && _loc5_.isOwned)
+                  {
+                     this.api.kernel.GameManager.insertItemInChat(_loc5_.item);
                      return undefined;
                   }
                   _loc4_ = this.gapi.getUIComponent("Inventory");
                   if(_loc4_ != undefined)
                   {
-                     _loc4_.showItemInfos(oEvent.target.contentData);
+                     _loc4_.showItemInfos(_loc5_.item);
                   }
-                  else
+                  else if(oEvent.keyBoard)
                   {
-                     _loc5_ = oEvent.target.contentData;
-                     if(_loc5_ == undefined)
-                     {
-                        return undefined;
-                     }
-                     if(this.api.datacenter.Player.canUseObject)
-                     {
-                        if(_loc5_.canTarget)
-                        {
-                           this.api.kernel.GameManager.switchToItemTarget(_loc5_);
-                        }
-                        else if(_loc5_.canUse && oEvent.keyBoard)
-                        {
-                           this.api.network.Items.use(_loc5_.ID);
-                        }
-                     }
+                     this.useItemShortcut(_loc5_);
+                  }
+                  else if(_loc5_.canTarget && this.api.datacenter.Player.canUseObject)
+                  {
+                     this.api.kernel.GameManager.switchToItemTarget(_loc5_.item);
                   }
             }
             return;
       }
    }
-   function dblClick(oEvent)
+   function emuDblClick(oEvent)
    {
       var _loc0_;
       var _loc3_;
-      var _loc4_;
       switch(this._sCurrentTab)
       {
          case "Spells":
+         case "Spells2":
             if((_loc0_ = oEvent.target._name) !== "_ctrCC")
             {
                _loc3_ = oEvent.target.contentData;
@@ -512,20 +510,94 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
             this.gapi.loadUIAutoHideComponent("SpellInfos","SpellInfos",{spell:_loc3_},{bStayIfPresent:true});
             break;
          case "Items":
-            _loc4_ = oEvent.target.contentData;
-            if(_loc4_ != undefined)
-            {
-               if(!_loc4_.canUse || !this.api.datacenter.Player.canUseObject)
-               {
-                  return undefined;
-               }
-               this.api.network.Items.use(_loc4_.ID);
-            }
+            this.useItemShortcut(oEvent.target.contentData);
          default:
             return;
       }
    }
-   function over(oEvent)
+   // Touche ou double-clic : déséquiper, équiper, utiliser ou cibler, dans cet ordre (Dofus Retro). Une ressource
+   // n'a pas d'action.
+   function useItemShortcut(oShortcut)
+   {
+      if(!oShortcut.isOwned)
+      {
+         return undefined;
+      }
+      var oItem = oShortcut.item;
+      if(oShortcut.isEquipped)
+      {
+         this.api.network.Items.movement(oItem.ID,-1);
+      }
+      else if(this.canEquip(oItem))
+      {
+         this.equipItem(oItem);
+      }
+      else if(this.api.datacenter.Player.canUseObject)
+      {
+         if(oItem.canUse)
+         {
+            this.api.network.Items.use(oItem.ID);
+         }
+         else if(oItem.canTarget)
+         {
+            this.api.kernel.GameManager.switchToItemTarget(oItem);
+         }
+      }
+   }
+   function canEquip(oItem)
+   {
+      var aNotEquipable = dofus.graphics.gapi.ui.Inventory.SUPERTYPE_NOT_EQUIPABLE;
+      var i = 0;
+      while(i < aNotEquipable.length)
+      {
+         if(aNotEquipable[i] == oItem.superType)
+         {
+            return false;
+         }
+         i = i + 1;
+      }
+      return this.api.lang.getSlotsFromSuperType(oItem.superType).length > 0;
+   }
+   // Première place libre, sinon celle changée il y a le plus longtemps, comme Inventory.equipItem, qui a besoin
+   // de l'inventaire ouvert.
+   function equipItem(oItem)
+   {
+      var aSlots = this.api.lang.getSlotsFromSuperType(oItem.superType);
+      var aInventory = this.api.datacenter.Player.Inventory;
+      var nOldest = getTimer();
+      var nSlot = aSlots[0];
+      var oReplaced = aInventory.findFirstItem("position",nSlot).item;
+      var i = 0;
+      while(i < aSlots.length)
+      {
+         var oWorn = aInventory.findFirstItem("position",aSlots[i]).item;
+         if(oWorn == undefined)
+         {
+            nSlot = aSlots[i];
+            oReplaced = undefined;
+            break;
+         }
+         var nModified = this.api.kernel.GameManager.getLastModified(aSlots[i]);
+         if(nModified < nOldest)
+         {
+            nOldest = nModified;
+            nSlot = aSlots[i];
+            oReplaced = oWorn;
+         }
+         i = i + 1;
+      }
+      if(oItem.superType == 12 && (!this.api.datacenter.Game.isFight && this.api.datacenter.Player.isRiding))
+      {
+         // Un familier ne se porte pas sur une monture
+         this.api.network.Mount.ride();
+      }
+      if(oReplaced != undefined)
+      {
+         this.api.network.Items.movement(oReplaced.ID,-1);
+      }
+      this.api.network.Items.movement(oItem.ID,nSlot);
+   }
+   function emuOver(oEvent)
    {
       if(!this.gapi.isCursorHidden())
       {
@@ -542,6 +614,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
          switch(this._sCurrentTab)
          {
             case "Spells":
+            case "Spells2":
                _loc5_ = oEvent.target.contentData;
                if(_loc5_ != undefined)
                {
@@ -555,7 +628,11 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
                   _loc7_ = _loc6_.name;
                   if(this.gapi.getUIComponent("Inventory") == undefined)
                   {
-                     if(_loc6_.canUse && _loc6_.canTarget)
+                     if(_loc6_.isOwned && this.canEquip(_loc6_.item))
+                     {
+                        _loc7_ += "\n" + this.api.lang.getText(_loc6_.isEquipped ? "HELP_SHORTCUT_DBLCLICK_UNEQUIP" : "HELP_SHORTCUT_DBLCLICK_EQUIP");
+                     }
+                     else if(_loc6_.canUse && _loc6_.canTarget)
                      {
                         _loc7_ += "\n" + this.api.lang.getText("HELP_SHORTCUT_DBLCLICK_CLICK");
                      }
@@ -662,7 +739,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    {
       this.gapi.hideTooltip();
    }
-   function drag(oEvent)
+   function emuDrag(oEvent)
    {
       var _loc3_ = oEvent.target.contentData;
       if(_loc3_ == undefined)
@@ -672,6 +749,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       switch(this._sCurrentTab)
       {
          case "Spells":
+         case "Spells2":
             if(this.gapi.getUIComponent("Spells") == undefined && !Key.isDown(Key.SHIFT))
             {
                return undefined;
@@ -686,93 +764,95 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       this.gapi.removeCursor();
       this.gapi.setCursor(_loc3_);
    }
-   function drop(oEvent)
+   function emuDrop(oEvent)
    {
-      var _loc0_;
-      §§push(_loc0_ = oEvent.target);
-      var _loc3_;
-      var _loc4_;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc9_;
       switch(this._sCurrentTab)
       {
          case "Spells":
-            if(this.gapi.getUIComponent("Spells") == undefined && !Key.isDown(Key.SHIFT))
-            {
-               return undefined;
-            }
-            _loc3_ = this.gapi.getCursor();
-            if(_loc3_ == undefined)
-            {
-               return undefined;
-            }
-            this.gapi.removeCursor();
-            _loc4_ = _loc3_.position;
-            _loc5_ = oEvent.target.params.position;
-            if(_loc4_ == _loc5_)
-            {
-               return undefined;
-            }
-            _loc6_ = this["_ctr" + _loc5_].contentData;
-            if(_loc4_ != undefined)
-            {
-               this["_ctr" + _loc4_].contentData = undefined;
-            }
-            _loc3_.position = _loc5_;
-            oEvent.target.contentData = _loc3_;
-            this.api.network.Spells.moveToUsed(_loc3_.ID,_loc5_);
-            if(_loc6_ != undefined && _loc6_ != _loc3_)
-            {
-               // Le sort déjà sur la case prend la place de celui qu'on déplace, au lieu de quitter la barre.
-               // Le serveur le retire de la barre au premier déplacement : le second le remet sur l'ancienne case.
-               if(_loc4_ != undefined)
-               {
-                  _loc6_.position = _loc4_;
-                  this["_ctr" + _loc4_].contentData = _loc6_;
-                  this.api.network.Spells.moveToUsed(_loc6_.ID,_loc4_);
-               }
-               else
-               {
-                  _loc6_.position = undefined;
-               }
-            }
-            this.addToQueue({object:this,method:this.setSpellStateOnAllContainers});
+            this.dropSpell(oEvent.target.params.position);
+            break;
+         case "Spells2":
+            this.dropSpell(oEvent.target.params.position + SPELLS_2_OFFSET);
             break;
          case "Items":
-            if(this.gapi.getUIComponent("Inventory") == undefined && !Key.isDown(Key.SHIFT))
-            {
-               return undefined;
-            }
-            _loc7_ = this.gapi.getCursor();
-            if(_loc7_ == undefined)
-            {
-               return undefined;
-            }
-            if(!_loc7_.canMoveToShortut)
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_MOVE_ITEM_HERE"),"ERROR_BOX");
-               return undefined;
-            }
-            this.gapi.removeCursor();
-            _loc8_ = oEvent.target.params.position + ITEM_OFFSET;
-            if(_loc7_.position == _loc8_)
-            {
-               return undefined;
-            }
-            if(_loc7_.Quantity > 1)
-            {
-               _loc9_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:_loc7_.Quantity,max:_loc7_.Quantity,useAllStage:true,params:{type:"drop",item:_loc7_,position:_loc8_}},{bAlwaysOnTop:true});
-               _loc9_.addEventListener("validate",this);
-            }
-            else
-            {
-               this.api.network.Items.movement(_loc7_.ID,_loc8_,1);
-            }
+            this.dropItem(oEvent.target.params.position);
+         default:
+            return;
       }
-      §§pop();
+   }
+   function dropSpell(nPosition)
+   {
+      if(this.gapi.getUIComponent("Spells") == undefined && !Key.isDown(Key.SHIFT))
+      {
+         return undefined;
+      }
+      var oSpell = this.gapi.getCursor();
+      if(!(oSpell instanceof dofus.datacenter.Spell) || nPosition > MAX_SPELL_POSITION)
+      {
+         return undefined;
+      }
+      this.gapi.removeCursor();
+      var nOldPosition = this.getSpellPosition(oSpell);
+      if(nOldPosition == nPosition)
+      {
+         return undefined;
+      }
+      var oReplaced = this.getSpellAt(nPosition);
+      oSpell.position = nPosition;
+      this.api.network.Spells.moveToUsed(oSpell.ID,nPosition);
+      if(oReplaced != undefined)
+      {
+         // Le sort déjà sur la case prend la place de celui qu'on déplace, au lieu de quitter la barre.
+         // Le serveur le retire de la barre au premier déplacement : le second le remet sur l'ancienne case.
+         oReplaced.position = nOldPosition;
+         if(nOldPosition != undefined)
+         {
+            this.api.network.Spells.moveToUsed(oReplaced.ID,nOldPosition);
+         }
+      }
+      this.updateSpells();
+   }
+   // Case d'un sort, ou undefined s'il n'est pas dans la barre
+   function getSpellPosition(oSpell)
+   {
+      var nPosition = Number(oSpell.position);
+      return oSpell.position == undefined || (_global.isNaN(nPosition) || nPosition < 1) ? undefined : nPosition;
+   }
+   function getSpellAt(nPosition)
+   {
+      var aSpells = this.api.datacenter.Player.Spells;
+      var i = 0;
+      while(i < aSpells.length)
+      {
+         if(this.getSpellPosition(aSpells[i]) == nPosition)
+         {
+            return aSpells[i];
+         }
+         i = i + 1;
+      }
+      return undefined;
+   }
+   // Le serveur répond par la nouvelle case (Items.onShortcut) : tout objet du sac est accepté, comme dans Retro
+   function dropItem(nPosition)
+   {
+      if(this.gapi.getUIComponent("Inventory") == undefined && !Key.isDown(Key.SHIFT))
+      {
+         return undefined;
+      }
+      var oDropped = this.gapi.getCursor();
+      if(oDropped.isShortcut)
+      {
+         this.gapi.removeCursor();
+         if(oDropped.position != nPosition)
+         {
+            this.api.network.Items.moveShortcut(oDropped.position,nPosition);
+         }
+      }
+      else if(oDropped instanceof dofus.datacenter.Item)
+      {
+         this.gapi.removeCursor();
+         this.api.network.Items.addShortcut(nPosition,oDropped.ID);
+      }
    }
    function modelChanged(oEvent)
    {
@@ -783,7 +863,7 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       }
       if(oEvent.target == this.api.datacenter.Player.Spells)
       {
-         if(this._sCurrentTab == "Spells")
+         if(this._sCurrentTab != TAB_ITEMS)
          {
             this.updateSpells();
          }
@@ -791,18 +871,6 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       else if(this._sCurrentTab == "Items")
       {
          this.updateItems();
-      }
-   }
-   function validate(oEvent)
-   {
-      var _loc0_;
-      if((_loc0_ = oEvent.params.type) === "drop")
-      {
-         this.gapi.removeCursor();
-         if(oEvent.value > 0 && !_global.isNaN(Number(oEvent.value)))
-         {
-            this.api.network.Items.movement(oEvent.params.item.ID,oEvent.params.position,Math.min(oEvent.value,oEvent.params.item.Quantity));
-         }
       }
    }
 }
