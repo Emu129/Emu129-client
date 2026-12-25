@@ -748,6 +748,14 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function dropItem(oEvent)
    {
+      var oShortcut = this.gapi.getCursor();
+      if(oShortcut.isShortcut)
+      {
+         // Un raccourci lâché dans l'inventaire quitte la barre, comme dans Dofus Retro
+         this.gapi.removeCursor();
+         this.api.network.Items.removeShortcut(oShortcut.position);
+         return undefined;
+      }
       if(!this.canMoveItem())
       {
          return undefined;
@@ -918,6 +926,10 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function dropDownItem()
    {
+      if(this.gapi.getCursor().isShortcut)
+      {
+         return undefined;
+      }
       if(!this.canMoveItem())
       {
          return undefined;

@@ -90,6 +90,8 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("UI_CustomSetEdit",dofus.graphics.gapi.ui.customset.CustomSetEdit);
       Object.registerClass("JobViewerJobItem",dofus.graphics.gapi.ui.jobs.JobViewerJobItem);
       Object.registerClass("TitleItem",dofus.graphics.gapi.ui.title.TitleItem);
+      // De même, core.swf redéfinit la barre de raccourcis : ses gestes sont remis ici.
+      dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
    }
    function registerAllClasses()
    {

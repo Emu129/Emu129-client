@@ -408,28 +408,76 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       {
          return undefined;
       }
-      if(_loc2_ < MAX_DELAY_CURSOR)
+      var _loc3_ = this.getDropContainer();
+      if(_loc2_ < MAX_DELAY_CURSOR && !this.acceptsDrop(_loc3_))
       {
+         // Lâché aussitôt, sans case dessous : l'objet reste à la souris jusqu'au clic suivant
          return undefined;
       }
-      var _loc3_ = this.getDropContainer();
-      if(_loc3_ != undefined)
-      {
-         this.addToQueue({object:this,method:this.dropOnContainer,params:[_loc3_,this._oCursorData,getTimer()]});
-      }
+      this.addToQueue({object:this,method:this.finishDrop,params:[_loc3_,this._oCursorData,getTimer()]});
       this.hideCursor(true);
+   }
+   function acceptsDrop(oContainer)
+   {
+      return oContainer != undefined && oContainer._name != undefined && oContainer._bDragAndDrop && oContainer._bEnabled;
+   }
+   // L'objet est oublié une fois lâché, même refusé par la case : sinon chaque clic suivant le lâchait encore, et
+   // la fenêtre d'erreur du refus revenait sans fin (EMU129-128).
+   function finishDrop(oContainer, oCursorData, nReleaseTime)
+   {
+      this.dropOnContainer(oContainer,oCursorData,nReleaseTime);
+      if(this._oCursorData == oCursorData && this.isCursorHidden())
+      {
+         delete this._oCursorData;
+      }
    }
    // Case (Container) sous la souris au moment où l'objet traîné est lâché.
    function getDropContainer()
    {
       var _loc2_ = this.resolveDropTarget(this._mcLayer_Cursor._droptarget);
-      while(_loc2_ != undefined)
+      var cContainer;
+      // Jusqu'à la fenêtre qui reçoit l'objet, sans chercher dans celles qu'elle recouvre
+      while(_loc2_ != undefined && (_loc2_ != this && _loc2_._parent != this))
       {
          if(_loc2_ instanceof ank.gapi.controls.Container)
          {
             return _loc2_;
          }
+         cContainer = this.findContainerUnderMouse(_loc2_,2);
+         if(cContainer != undefined)
+         {
+            return cContainer;
+         }
          _loc2_ = _loc2_._parent;
+      }
+      return undefined;
+   }
+   // Sous Ruffle, _droptarget peut désigner un clip posé sur la case : le masque du sac, ou un bouton voisin plus
+   // grand que son dessin (dernière colonne de la barre). La case est alors cherchée d'après la souris.
+   function findContainerUnderMouse(mcParent, nDepth)
+   {
+      for(var k in mcParent)
+      {
+         var mcChild = mcParent[k];
+         if(typeof mcChild != "movieclip" || (mcChild._parent != mcParent || !mcChild._visible))
+         {
+            continue;
+         }
+         if(mcChild instanceof ank.gapi.controls.Container)
+         {
+            if(this.acceptsDrop(mcChild) && (mcChild._xmouse >= 0 && mcChild._xmouse < mcChild.width && (mcChild._ymouse >= 0 && mcChild._ymouse < mcChild.height)))
+            {
+               return mcChild;
+            }
+         }
+         else if(nDepth > 1)
+         {
+            var cFound = this.findContainerUnderMouse(mcChild,nDepth - 1);
+            if(cFound != undefined)
+            {
+               return cFound;
+            }
+         }
       }
       return undefined;
    }
@@ -466,7 +514,7 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       {
          return undefined;
       }
-      if(!oContainer._bDragAndDrop || !oContainer._bEnabled || oContainer._name == undefined)
+      if(!this.acceptsDrop(oContainer))
       {
          return undefined;
       }
