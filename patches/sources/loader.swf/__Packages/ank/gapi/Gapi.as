@@ -422,8 +422,8 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    // Case (Container) sous la souris au moment où l'objet traîné est lâché.
    function getDropContainer()
    {
-      var _loc2_ = eval(this._mcLayer_Cursor._droptarget);
-      while(_loc2_ != undefined && _loc2_ != _root)
+      var _loc2_ = this.resolveDropTarget(this._mcLayer_Cursor._droptarget);
+      while(_loc2_ != undefined)
       {
          if(_loc2_ instanceof ank.gapi.controls.Container)
          {
@@ -432,6 +432,29 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
          _loc2_ = _loc2_._parent;
       }
       return undefined;
+   }
+   // _droptarget donne un chemin à barres obliques depuis la vraie racine du lecteur. À 60 images/s, le jeu
+   // tourne dans un clip de preloader60.swf avec _lockroot : eval() part alors de ce clip et ne trouve plus
+   // rien, et aucun dépôt n'arrivait (sorts et objets impossibles à placer, EMU129-122). On suit donc le
+   // chemin nous-mêmes depuis le niveau indiqué.
+   function resolveDropTarget(sPath)
+   {
+      if(sPath == undefined || sPath.length == 0)
+      {
+         return undefined;
+      }
+      var _loc3_ = sPath.split("/");
+      var _loc4_ = _loc3_[0].length != 0 ? eval(_loc3_[0]) : _level0;
+      var _loc5_ = 1;
+      while(_loc5_ < _loc3_.length && _loc4_ != undefined)
+      {
+         if(_loc3_[_loc5_].length != 0)
+         {
+            _loc4_ = _loc4_[_loc3_[_loc5_]];
+         }
+         _loc5_ = _loc5_ + 1;
+      }
+      return _loc4_;
    }
    // Sous Flash, la case reçoit le relâchement du clic (trackAsMenu) et envoie elle-même « drop ».
    // Ruffle ne gère pas trackAsMenu sur un MovieClip : seul l'objet cliqué au départ reçoit le relâchement,
