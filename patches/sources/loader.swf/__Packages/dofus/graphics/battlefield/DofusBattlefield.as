@@ -10,11 +10,6 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    var dispatchEvent;
    var mapHandler;
    static var POINTS_GROUPING_DELAY = 50;
-   // Teinte moyenne des cases du mode tactique, à partir de laquelle on calcule celle de la zone
-   static var TACTICAL_GROUND_RGB = [140,132,96];
-   static var TACTICAL_OBSTACLE_RGB = [150,150,150];
-   static var TACTICAL_GROUND_OBJECT = 10001;
-   static var TACTICAL_OBSTACLE_OBJECT = 10000;
    function DofusBattlefield()
    {
       super();
@@ -44,46 +39,15 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function activarModoTactico(bActive)
    {
-      // Méthode ajoutée par core.swf, qui remplace les cases par celles du mode tactique
-      super.activarModoTactico(bActive);
-      if(bActive)
+      // Bouton du mode tactique : remplace la méthode de core.swf par le mode de Dofus Retro (EMU129-127)
+      if(this.isMapBuild)
       {
-         this.refreshTacticalColors();
+         this.mapHandler.setTacticalMode(bActive);
       }
    }
    function refreshTacticalColors()
    {
-      // Mode tactique aux couleurs de la zone, comme dans Dofus Retro (EMU129-61)
-      if(!this.api.network.Game._bModoTactico)
-      {
-         return undefined;
-      }
-      var _loc2_ = !this.api.kernel.OptionsManager.getOption("ColorfulTactic") ? undefined : this.api.lang.getMapSubAreaText(this.api.datacenter.Map.subarea).tc;
-      var _loc3_ = this.getTacticalTint(_loc2_[0],TACTICAL_GROUND_RGB);
-      var _loc4_ = this.getTacticalTint(_loc2_[1],TACTICAL_OBSTACLE_RGB);
-      var _loc5_ = this.api.datacenter.Map.data;
-      var _loc6_;
-      for(var k in _loc5_)
-      {
-         _loc6_ = _loc5_[k];
-         if(_loc6_.layerObject1Num == TACTICAL_GROUND_OBJECT)
-         {
-            new Color(_loc6_.mcObject1).setTransform(_loc3_);
-         }
-         else if(_loc6_.layerObject1Num == TACTICAL_OBSTACLE_OBJECT)
-         {
-            new Color(_loc6_.mcObject1).setTransform(_loc4_);
-         }
-      }
-   }
-   function getTacticalTint(sColor, aBase)
-   {
-      if(sColor == undefined)
-      {
-         return {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0,aa:100,ab:0};
-      }
-      var _loc4_ = _global.parseInt(sColor,16);
-      return {ra:(_loc4_ >> 16 & 255) * 100 / aBase[0],rb:0,ga:(_loc4_ >> 8 & 255) * 100 / aBase[1],gb:0,ba:(_loc4_ & 255) * 100 / aBase[2],bb:0,aa:100,ab:0};
+      this.mapHandler.refreshTacticalMode();
    }
    function isHiddenAnimation(sAnimation)
    {
