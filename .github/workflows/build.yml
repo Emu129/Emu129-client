@@ -1,9 +1,10 @@
 name: Build
 
+name: Build
+
 on:
   push:
     branches: [main]
-    tags: ["v*"]
     paths-ignore: ["**.md"]
   pull_request:
     paths-ignore: ["**.md"]
@@ -17,56 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Numéro de version : celui du tag, ou le dernier tag vX.Y.Z + 1 sur un push sur main (publié ensuite).
-  version:
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      release: ${{ steps.version.outputs.release }}
-    steps:
-      - id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          release=false
-          if [ "$REF_TYPE" = tag ]; then
-            version=${REF_NAME#v}
-            release=true
-          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
-            last=$(gh api "repos/$GH_REPO/tags?per_page=100" --jq '.[].name' \
-              | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)$/\1/p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
-            IFS=. read -r major minor patch <<< "${last:-0.0.0}"
-            version=$major.$minor.$((patch + 1))
-            release=true
-          else
-            version=0.0.0
-          fi
-          [[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::Invalid version: $version"; exit 1; }
-          echo "Version $version, release $release"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "release=$release" >> "$GITHUB_OUTPUT"
-
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: Windows, os: windows-2025 }
-          # Mac Intel : le lecteur Flash d'Adobe l'est aussi, et les machines Apple Silicon de GitHub manquent parfois.
-          - { name: Mac, os: macos-15-intel }
-          - { name: Linux, os: ubuntu-24.04 }
-    name: ${{ matrix.name }}
-    needs: version
-    runs-on: ${{ matrix.os }}
+  # Rien n'est publié d'ici : les joueurs reçoivent le client par Emu129-client-ruffle (site et Uplauncher).
+  check:
+    name: Patches and Flash
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
-    defaults:
-      run:
-        shell: bash
     steps:
       # Simple avertissement : le dépôt reste public le temps du développement, pour enchaîner les builds.
       - name: Warn about a public repository
@@ -74,11 +30,6 @@ jobs:
         run: echo "::warning::This repository contains Ankama files and should be private."
 
       - uses: actions/checkout@v7
-
-      - name: Version
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       # FFDec recompile les classes de patches/sources.
       - uses: actions/setup-java@v6
@@ -90,142 +41,49 @@ jobs:
         run: bash tools/download-ffdec.sh
 
       # Les SWF du dépôt sont ceux d'origine : seule la copie de la CI est modifiée.
-      # La version s'affiche au démarrage et avec /version ; hors publication, c'est le commit.
       - name: Apply the patches
-        env:
-          RELEASE: ${{ needs.version.outputs.release }}
-        run: |
-          if [ "$RELEASE" = true ]; then export CLIENT_VERSION=$VERSION; else export CLIENT_VERSION="dev ${GITHUB_SHA::7}"; fi
-          perl patches/apply.pl client --no-backup
+        run: CLIENT_VERSION="dev ${GITHUB_SHA::7}" perl patches/apply.pl client --no-backup
 
-      # Variable du dépôt, facultative : adresse du serveur maison (voir README).
-      - name: Add the home server
-        if: vars.SERVER_ADDRESS != ''
-        env:
-          SERVER_ADDRESS: ${{ vars.SERVER_ADDRESS }}
+      - name: Test the home server tool
         run: |
-          case "$SERVER_ADDRESS" in http*) echo "::error::Only the Ruffle client supports HTTPS, use an IPv4 address here."; exit 1 ;; esac
-          perl tools/home-server.pl client "$SERVER_ADDRESS"
+          mkdir home-server
+          cp client/config.xml home-server/
+          perl tools/home-server.pl home-server 192.0.2.1
+          grep -q '<connserver name="En ligne" ip="192.0.2.1" port="450"' home-server/config.xml
 
-      - name: Download the Flash player
+      # Le lecteur Flash d'Adobe reste proposé dans l'Uplauncher : le client patché doit y démarrer.
+      - name: Start the client in the Flash player
         run: |
           source adobe.env
-          case "$RUNNER_OS" in
-            Windows) path=$ADOBE_WINDOWS expected=$ADOBE_WINDOWS_SHA256 ;;
-            macOS) path=$ADOBE_MAC expected=$ADOBE_MAC_SHA256 ;;
-            Linux) path=$ADOBE_LINUX expected=$ADOBE_LINUX_SHA256 ;;
-          esac
-          mkdir -p dist/player
-          curl -fsSL --retry 3 -o "dist/player/${path##*/}" "$ADOBE_URL/$path"
-          actual=$(openssl dgst -sha256 -r "dist/player/${path##*/}" | cut -d' ' -f1)
-          [ "$actual" = "$expected" ] || { echo "::error::Unexpected checksum: $actual"; exit 1; }
-          echo "PLAYER=dist/player/${path##*/}" >> "$GITHUB_ENV"
-
-      - name: Build the Windows installer
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $signature = Get-AuthenticodeSignature $env:PLAYER
-          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Adobe Inc\.') { throw "Player not signed by Adobe: $($signature.Status)" }
-          New-Item -ItemType Directory -Force dist\windows | Out-Null
-          perl tools/projector.pl $env:PLAYER client/loader.swf dist/windows/Dofus-Emu129.exe
-          if ($LASTEXITCODE -ne 0) { throw "Cannot assemble the program" }
-          choco install innosetup -y --no-progress
-          if ($LASTEXITCODE -ne 0) { throw "Cannot install Inno Setup" }
-          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup *\ISCC.exe" | Select-Object -First 1
-          if (-not $iscc) { throw "ISCC.exe not found" }
-          & $iscc.FullName /Qp "/DAppVersion=$env:VERSION" installer\emu129-client.iss
-          if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
-
-      - name: Test the silent installation
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $setup = (Get-ChildItem dist\*.exe).FullName
-          $target = Join-Path $env:RUNNER_TEMP 'installed-client'
-          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "The installer returned $($p.ExitCode)" }
-          $source = (Resolve-Path client).Path
-          $count = 0
-          foreach ($file in Get-ChildItem $source -Recurse -File -Force) {
-            $copy = Join-Path $target $file.FullName.Substring($source.Length + 1)
-            if ((Get-FileHash $file.FullName).Hash -ne (Get-FileHash $copy).Hash) { throw "Different file: $copy" }
-            $count++
-          }
-          if ($count -eq 0) { throw "No file checked" }
-          if (-not (Test-Path "$target\Dofus-Emu129.exe")) { throw "Dofus-Emu129.exe missing" }
-          "$count identical files installed"
-
-      - name: Build the Mac app
-        if: runner.os == 'macOS'
-        run: bash mac/build.sh "$PLAYER" "$VERSION"
-
-      - name: Test the Mac app
-        if: runner.os == 'macOS'
-        run: |
-          codesign --verify --strict "dist/Dofus Emu129 (Flash).app"
-          hdiutil verify dist/*.dmg
-          "dist/Dofus Emu129 (Flash).app/Contents/MacOS/launcher" > launch.log 2>&1 &
-          sleep 25
-          screencapture -x dist/screenshot-mac.png || true
-          if pgrep -f "Flash Player.app/Contents/MacOS" >/dev/null; then echo "The client is still running after 25 s"
-          else echo "::warning::The client does not run on the CI machine (may differ from a real Mac)"; fi
-          pkill -f "Flash Player.app/Contents/MacOS" || true
-          cat launch.log
-
-      - name: Build the Linux archive
-        if: runner.os == 'Linux'
-        run: |
+          archive=$RUNNER_TEMP/${ADOBE_LINUX##*/}
+          curl -fsSL --retry 3 -o "$archive" "$ADOBE_URL/$ADOBE_LINUX"
+          echo "$ADOBE_LINUX_SHA256  $archive" | sha256sum -c --quiet
+          tar -xzf "$archive" -C "$RUNNER_TEMP" flashplayer
           sudo apt-get update -qq
-          bash linux/build.sh "$PLAYER" "$VERSION"
-
-      - name: Test the Linux archive
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0t64 >/dev/null
-          mkdir test
-          tar -xzf dist/*.tar.gz -C test
+          sudo apt-get install -y -qq xvfb imagemagick libgtk2.0-0t64 libnss3 >/dev/null
+          perl tools/projector.pl "$RUNNER_TEMP/flashplayer" client/loader.swf client/dofus-emu129
+          chmod +x client/dofus-emu129
           Xvfb :9 -screen 0 1024x768x24 &
           export DISPLAY=:9
           sleep 2
-          test/*/launch.sh > launch.log 2>&1 &
+          cd client
+          ./dofus-emu129 > ../launch.log 2>&1 &
           pid=$!
           sleep 20
-          import -window root dist/screenshot-linux.png || true
-          cat launch.log
+          import -window root ../screenshot-flash.png || true
+          cat ../launch.log
           kill -0 $pid || { echo "::error::The client stopped"; exit 1; }
           kill $pid
 
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
-          name: ${{ matrix.name }}
-          path: |
-            dist/*.exe
-            dist/*.dmg
-            dist/*.tar.gz
-            dist/screenshot-*.png
-          if-no-files-found: error
-          compression-level: 0
+          name: Flash screenshot
+          path: screenshot-flash.png
+          if-no-files-found: ignore
           retention-days: 1
 
-  release:
-    if: needs.version.outputs.release == 'true'
-    needs: [version, desktop]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          merge-multiple: true
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: v${{ needs.version.outputs.version }}
-        # Crée aussi le tag sur le commit construit s'il n'existe pas encore.
-        run: gh release create "$TAG" *.exe *.dmg *.tar.gz --target "$GITHUB_SHA" --title "Client $TAG" --notes "Emu129 client with the Adobe Flash player, for Windows, Mac and Linux. Private use, do not redistribute."
-
-  # Le client Ruffle (Emu129-client-ruffle) est construit à partir de ce dépôt : sans cela, ses versions et le site
+  # Le client Ruffle (Emu129-client-ruffle) est construit à partir de ce dépôt : sans cela, le site et l'Uplauncher
   # gardent l'ancien client. Jeton RUFFLE_BUILD_TOKEN : voir le README d'Emu129-client-ruffle.
   ruffle:
     name: Rebuild the Ruffle client
