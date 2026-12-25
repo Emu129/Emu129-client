@@ -84,7 +84,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Download FFDec
         run: bash tools/download-ffdec.sh
