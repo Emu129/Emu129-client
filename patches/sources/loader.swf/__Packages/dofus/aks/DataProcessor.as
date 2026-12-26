@@ -470,6 +470,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "F":
                   this.aks.Spells.onSpellForget(sData.substr(2));
                   break;
+               case "R":
+                  this.aks.Spells.onRemovedFromBar(sData.substr(2));
+                  break;
                default:
                   this.defaultProcessAction(sType,sAction,bError,sData);
             }

@@ -17,6 +17,8 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
    static var CLASS_NAME = "PopupMenu";
    static var MAX_ITEM_WIDTH = 150;
    static var ITEM_HEIGHT = 18;
+   // Menu affiché, pour qu'un clic droit ailleurs le ferme (EMU129-132)
+   static var currentPopupMenu;
    var _bOver = false;
    var _bCloseOnMouseUp = true;
    function PopupMenu()
@@ -67,6 +69,7 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
          ank.utils.Timer.setTimer(this,this._name,this,this.remove,nTimer);
          this._bCloseOnMouseUp = false;
       }
+      currentPopupMenu = this;
       this.addToQueue({object:Mouse,method:Mouse.addListener,params:[this]});
    }
    function init()
@@ -226,6 +229,10 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
    }
    function remove()
    {
+      if(currentPopupMenu == this)
+      {
+         currentPopupMenu = undefined;
+      }
       Mouse.removeListener(this);
       this.removeMovieClip();
    }

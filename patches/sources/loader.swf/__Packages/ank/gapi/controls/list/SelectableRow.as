@@ -15,6 +15,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
    var getStyle;
    var over_mc;
    var selected_mc;
+   static var _mcRollOver;
    var _bDblClickEnabled = false;
    function SelectableRow()
    {
@@ -39,6 +40,22 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
    function get index()
    {
       return this._nIndex;
+   }
+   // Ligne sous la souris, pour le clic droit (EMU129-132), comme pour les cases (Container)
+   static function getRollOver()
+   {
+      return !_mcRollOver.hitTest(_root._xmouse,_root._ymouse,false) ? undefined : _mcRollOver;
+   }
+   function setRollOver(bRollOver)
+   {
+      if(bRollOver)
+      {
+         _mcRollOver = this;
+      }
+      else if(_mcRollOver == this)
+      {
+         _mcRollOver = undefined;
+      }
    }
    function setCellRenderer(link)
    {
@@ -88,6 +105,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
          if(this._parent._bUsed && this._parent._bEnabled)
          {
             this._parent.over_mc._visible = true;
+            this._parent.setRollOver(true);
             this._parent.dispatchEvent({type:"itemRollOver",target:this._parent});
             this._parent._sLastMouseAction = "RollOver";
          }
@@ -100,6 +118,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
             this._parent._sLastMouseAction = "RollOut";
          }
          this._parent.over_mc._visible = false;
+         this._parent.setRollOver(false);
       };
       this.bg_mc.onPress = function()
       {
@@ -135,6 +154,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
          if(this._parent._bUsed && this._parent._bEnabled)
          {
             this._parent.over_mc._visible = true;
+            this._parent.setRollOver(true);
             this._parent.dispatchEvent({type:"itemRollOver",target:this._parent});
             this._parent._sLastMouseAction = "DragOver";
          }
@@ -151,6 +171,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
             this._parent.dispatchEvent({type:"itemRollOut",target:this._parent});
          }
          this._parent.over_mc._visible = false;
+         this._parent.setRollOver(false);
       };
    }
    function size()

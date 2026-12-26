@@ -17,6 +17,15 @@ class dofus.aks.Spells extends dofus.aks.Handler
    {
       this.aks.send("SF" + nID);
    }
+   // Dofus Retro : vider une case de la barre (EMU129-132), le serveur répond par la même case
+   function removeFromBar(nPosition)
+   {
+      this.aks.send("SR" + nPosition,false);
+   }
+   function onRemovedFromBar(sExtraData)
+   {
+      this.api.ui.getUIComponent("Banner").shortcuts.clearSpell(Number(sExtraData));
+   }
    function onUpgradeSpell(bSuccess, sExtraData)
    {
       var _loc4_;

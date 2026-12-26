@@ -252,7 +252,6 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
    }
    function click(oEvent)
    {
-      var _loc3_;
       switch(oEvent.target._name)
       {
          case "_btnTabEffects":
@@ -265,23 +264,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
             this.setCurrentTab("Conditions");
             break;
          case "_btnAction":
-            _loc3_ = this.api.ui.createPopupMenu();
-            _loc3_.addStaticItem(this._oItem.name);
-            if(this._bUseButton && this._oItem.canUse)
-            {
-               _loc3_.addItem(this._parent.api.lang.getText("CLICK_TO_USE"),this,this.dispatchEvent,[{type:"useItem",item:this._oItem}]);
-            }
-            _loc3_.addItem(this._parent.api.lang.getText("CLICK_TO_INSERT"),this.api.kernel.GameManager,this.api.kernel.GameManager.insertItemInChat,[this._oItem]);
-            if(this._bTargetButton && this._oItem.canTarget)
-            {
-               _loc3_.addItem(this._parent.api.lang.getText("CLICK_TO_TARGET"),this,this.dispatchEvent,[{type:"targetItem",item:this._oItem}]);
-            }
-            _loc3_.addItem(this._parent.api.lang.getText("ASSOCIATE_RECEIPTS"),this.api.ui,this.api.ui.loadUIComponent,["ItemUtility","ItemUtility",{item:this._oItem}]);
-            if(this._bDestroyButton && this._oItem.canDestroy)
-            {
-               _loc3_.addItem(this._parent.api.lang.getText("CLICK_TO_DESTROY"),this,this.dispatchEvent,[{type:"destroyItem",item:this._oItem}]);
-            }
-            _loc3_.show(_root._xmouse,_root._ymouse);
+            dofus.graphics.gapi.controls.itemviewer.ItemActionMenu.show(this.api,this._oItem,this);
          default:
             return;
       }

@@ -7,6 +7,7 @@ class dofus.datacenter.NonPlayableCharacter extends ank.battlefield.datacenter.S
    var _oNpcText;
    var api;
    var id;
+   static var QUICK_ACTIONS = [6,3,1,2,4,5,7,8];
    function NonPlayableCharacter(sID, clipClass, sGfxFile, cellNum, dir, gfxID, customArtwork)
    {
       super();
@@ -23,6 +24,26 @@ class dofus.datacenter.NonPlayableCharacter extends ank.battlefield.datacenter.S
    function get name()
    {
       return this.api.lang.fetchString(this._oNpcText.n);
+   }
+   // Clic droit ou Maj + clic, comme dans Dofus Retro (EMU129-132) : la première de ces actions que propose le PNJ
+   function get quickAction()
+   {
+      var aActions = this._oNpcText.a;
+      var i = 0;
+      while(i < QUICK_ACTIONS.length)
+      {
+         var j = 0;
+         while(j < aActions.length)
+         {
+            if(Number(aActions[j]) == QUICK_ACTIONS[i])
+            {
+               return this.getActionFunction(QUICK_ACTIONS[i]);
+            }
+            j = j + 1;
+         }
+         i = i + 1;
+      }
+      return undefined;
    }
    function get actions()
    {

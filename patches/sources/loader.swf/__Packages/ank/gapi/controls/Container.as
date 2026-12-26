@@ -18,6 +18,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
    var createEmptyMovieClip;
    var dispatchEvent;
    static var CLASS_NAME = "Container";
+   static var _cRollOver;
    var _sBackground = "DefaultBackground";
    var _sHighlight = "DefaultHighlight";
    var _bDragAndDrop = true;
@@ -231,6 +232,23 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
    {
       return this._nId;
    }
+   // Case sous la souris, pour le clic droit (EMU129-132). Sa place est vérifiée : une case fermée ou désactivée pendant
+   // le survol n'a pas reçu onRollOut.
+   static function getRollOver()
+   {
+      return !_cRollOver.hitTest(_root._xmouse,_root._ymouse,false) ? undefined : _cRollOver;
+   }
+   function setRollOver(bRollOver)
+   {
+      if(bRollOver)
+      {
+         _cRollOver = this;
+      }
+      else if(_cRollOver == this)
+      {
+         _cRollOver = undefined;
+      }
+   }
    function forceNextLoad()
    {
       this._ldrContent.forceNextLoad();
@@ -304,6 +322,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
          this._mcInteraction.onRollOver = function()
          {
             this._parent._mcHighlight._visible = true;
+            this._parent.setRollOver(true);
             this._parent._sLastMouseAction = "RollOver";
             this._parent.dispatchEvent({type:"over"});
          };
@@ -313,6 +332,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
             {
                this._parent._mcHighlight._visible = false;
             }
+            this._parent.setRollOver(false);
             this._parent._sLastMouseAction = "RollOver";
             this._parent.dispatchEvent({type:"out"});
          };
@@ -321,6 +341,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
             this._mcInteraction.onDragOver = function()
             {
                this._parent._mcHighlight._visible = true;
+               this._parent.setRollOver(true);
                this._parent._sLastMouseAction = "DragOver";
                this._parent.dispatchEvent({type:"over"});
             };
@@ -334,6 +355,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
                {
                   this._parent.dispatchEvent({type:"drag"});
                }
+               this._parent.setRollOver(false);
                this._parent._sLastMouseAction = "DragOut";
                this._parent.dispatchEvent({type:"out"});
             };
@@ -347,6 +369,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
          delete this._mcInteraction.onRollOut;
          delete this._mcInteraction.onDragOver;
          delete this._mcInteraction.onDragOut;
+         this.setRollOver(false);
       }
    }
    function attachBackground()
