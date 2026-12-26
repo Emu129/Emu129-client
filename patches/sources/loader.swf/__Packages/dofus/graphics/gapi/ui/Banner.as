@@ -1265,6 +1265,58 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          this.api.colors.addSprite(this._mcXtra.content,this._oData.data);
       }
    }
+   // core.swf remplace click et over : les siennes sont gardées, sauf pour les boutons traités ici. DofusCore l'appelle
+   // après son chargement.
+   static function installHandlers()
+   {
+      var oPrototype = dofus.graphics.gapi.ui.Banner.prototype;
+      oPrototype.coreClick = oPrototype.click;
+      oPrototype.click = oPrototype.emuClick;
+      oPrototype.coreOver = oPrototype.over;
+      oPrototype.over = oPrototype.emuOver;
+   }
+   function emuClick(oEvent)
+   {
+      if(oEvent.target._name != "_btnStatsJob" || this._oData.isMutant)
+      {
+         this.coreClick(oEvent);
+         return undefined;
+      }
+      this.api.sounds.events.onBannerRoundButtonClick();
+      this.showSmileysEmotesPanel(false);
+      this.gapi.loadUIAutoHideComponent("Characteristics","Characteristics");
+   }
+   function emuOver(oEvent)
+   {
+      var sText;
+      switch(oEvent.target._name)
+      {
+         case "_btnStatsJob":
+            sText = this.getCharacteristicsTooltip();
+            break;
+         case "_btnInventory":
+            sText = this.api.lang.getText("YOUR_INVENTORY") + "\n\n" + this.api.lang.getText("PLAYER_WEIGHT",[this.formatNumber(this._oData.currentWeight),this.formatNumber(this._oData.maxWeight)]);
+            break;
+         default:
+            this.coreOver(oEvent);
+            return undefined;
+      }
+      this.gapi.showTooltip(sText,oEvent.target,-3,{bXLimit:true,bYLimit:false,bTopAlign:true});
+   }
+   // Comme dans Dofus Retro : avancée dans le niveau et expérience qui manque
+   function getCharacteristicsTooltip()
+   {
+      var sText = this.api.lang.getText("YOUR_STATS_JOB");
+      if(this._oData.Level < 200)
+      {
+         sText += "\n\n" + this.api.lang.getText("NEXT_LEVEL") + " " + this._oData.xpPercent + "%\n" + this.api.lang.getText("REQUIRED") + " " + this.formatNumber(this._oData.XPhigh - this._oData.XP) + " " + this.api.lang.getText("WORD_XP");
+      }
+      return sText;
+   }
+   function formatNumber(nValue)
+   {
+      return new ank.utils.ExtendedString(nValue).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+   }
    function over(oEvent)
    {
       if(!this.gapi.isCursorHidden())
