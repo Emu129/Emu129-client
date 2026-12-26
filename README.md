@@ -109,6 +109,16 @@ python3 tools/export-retro.py <loader.swf du Retro> /tmp/retro "JobViewer*" UI_J
 
 `index.txt` y donne le numéro de chaque symbole, la clé `source` des fichiers `tools/retro-ui/*.json`. Les textes du Retro se convertissent avec `tools/RetroLangToText.java` du dépôt Emu129.
 
+Les noms de classes, de méthodes et de variables du Retro y sont remplacés par des codes. `tools/retro-names/table.tsv` donne ceux que nous avons retrouvés en comparant ses classes à celles du 1.29 (code, rang, nom, origine : `vote` et `manual` sont sûrs, `weak`, `gap` et `guess` sont déduits de l'ordre alphabétique). Pour obtenir des classes lisibles, toujours hors du dépôt :
+
+```
+python3 -I tools/retro-names/render_sources.py tools/retro-names/table.tsv <scripts exportés>/__Packages /tmp/retro-readable
+python3 -I tools/retro-names/diff_classes.py --retro /tmp/retro-readable --v129 <scripts du loader.swf 1.29> show dofus/graphics/gapi/ui/StatsJob.as
+python3 -I tools/read-window-layout.py <loader.swf du Retro> UI_StatsJob --names tools/retro-names/table.tsv
+```
+
+La première commande écrit les vrais noms (un nom inconnu devient `u_<code>`, avec ses deux voisins connus en tête du fichier), la deuxième compare une classe à la nôtre (`summary` : toutes les classes ; `method` : une méthode), la troisième donne la position, la taille, le nom et les réglages de chaque élément d'une fenêtre, du Retro ou du 1.29. Pour ajouter un nom trouvé en lisant le code, écris-le dans `manual.tsv`, puis lance `add_manual_names.py table.tsv manual.tsv table.tsv`, qui refuse un nom hors de l'ordre alphabétique. Pour refaire la table avec une autre version du Retro : `align_names.py`, puis `refine_names.py`, deux ou trois fois de suite. La CI vérifie ces outils sur un client inventé (`test_tools.py`).
+
 Pour reprendre des symboles (fenêtres, icônes) d'un autre SWF, comme le `loader.swf` de Dofus Retro, décris-les dans `tools/retro-ui/<nom>.json` (symboles à copier, nom et paramètres des composants placés), puis fabrique le paquet :
 
 ```
