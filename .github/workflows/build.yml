@@ -49,8 +49,24 @@ jobs:
           perl tools/home-server.pl home-server 192.0.2.1
           grep -q '<connserver name="En ligne" ip="192.0.2.1" port="450"' home-server/config.xml
 
-      # Le lecteur Flash d'Adobe reste proposé dans l'Uplauncher : le client patché doit y démarrer.
-      - name: Start the client in the Flash player
+      # Les textes du jeu (lang) sont ceux du serveur : sans eux, le client s'arrête avant l'écran de connexion.
+      - uses: actions/checkout@v7
+        with:
+          repository: Emu129/Emu129
+          path: server
+          sparse-checkout: |
+            lang
+            emu-infrastructure/src/main/java/fr/emu129/infrastructure/lang
+
+      - name: Compile the game texts
+        run: |
+          lang=server/emu-infrastructure/src/main/java/fr/emu129/infrastructure/lang
+          javac -d lang-classes "$lang/LangSource.java" "$lang"/script/*.java
+          java -cp lang-classes tools/CompileLang.java server/lang texts/lang
+
+      # Le lecteur Flash d'Adobe reste proposé dans l'Uplauncher : le client patché doit y atteindre l'écran de connexion,
+      # et le clic droit y ouvrir son menu.
+      - name: Check the client in the Flash player
         run: |
           source adobe.env
           archive=$RUNNER_TEMP/${ADOBE_LINUX##*/}
@@ -58,26 +74,14 @@ jobs:
           echo "$ADOBE_LINUX_SHA256  $archive" | sha256sum -c --quiet
           tar -xzf "$archive" -C "$RUNNER_TEMP" flashplayer
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb imagemagick libgtk2.0-0t64 libnss3 >/dev/null
-          perl tools/projector.pl "$RUNNER_TEMP/flashplayer" client/loader.swf client/dofus-emu129
-          chmod +x client/dofus-emu129
-          Xvfb :9 -screen 0 1024x768x24 &
-          export DISPLAY=:9
-          sleep 2
-          cd client
-          ./dofus-emu129 > ../launch.log 2>&1 &
-          pid=$!
-          sleep 20
-          import -window root ../screenshot-flash.png || true
-          cat ../launch.log
-          kill -0 $pid || { echo "::error::The client stopped"; exit 1; }
-          kill $pid
+          sudo apt-get install -y -qq xvfb xdotool imagemagick libgtk2.0-0t64 libnss3 >/dev/null
+          bash tools/check-flash-client.sh "$RUNNER_TEMP/flashplayer" client texts screenshots
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Flash screenshot
-          path: screenshot-flash.png
+          name: Flash screenshots
+          path: screenshots
           if-no-files-found: ignore
           retention-days: 1
 
