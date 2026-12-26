@@ -29,6 +29,9 @@ jobs:
 
       - uses: actions/checkout@v7
 
+      - name: Test the tools that read Dofus Retro
+        run: python3 tools/retro-names/test_tools.py
+
       # FFDec recompile les classes de patches/sources.
       - uses: actions/setup-java@v6
         with:

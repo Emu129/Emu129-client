@@ -26,4 +26,4 @@ def tag_bytes(code,data):
 def write_swf(path,version,rect,rate,tags,frames=1):
     body=rect+rate+struct.pack('<H',frames)+b''.join(tag_bytes(c,d) for c,d in tags)
     out=b'CWS'+bytes([version])+struct.pack('<I',len(body)+8)+zlib.compress(body,9)
-    open(path,'wb').write(out)
+    with open(path,'wb') as f: f.write(out)
