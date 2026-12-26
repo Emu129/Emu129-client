@@ -12,17 +12,8 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    var _btnNextTurn;
    var _btnPvP;
    var _btnMore;
-   var _btnTitle;
-   var _btnJobs;
-   var _bMoreButtons;
-   var _mcMoreButtons;
-   var _aMoreButtons;
-   static var BANNER_BUTTON_SIZE = 24;
-   static var MORE_BUTTON_WIDTH = 36;
-   static var MORE_BUTTON_HEIGHT = 29;
-   static var MORE_BUTTON_TOP = 2;
-   static var MORE_BUTTON_END_HEIGHT = 14;
-   static var MORE_BUTTON_BOTTOM_MARGIN = 5.4;
+   var _oButtons;
+   var _oGauge;
    var _btnQuests;
    var _btnSpells;
    var _btnStatsJob;
@@ -44,7 +35,6 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    var _pvAP;
    var _pvMP;
    var _sCurrentCircleXtra;
-   var _sDefaultMaskType;
    var _txtConsole;
    var addToQueue;
    var api;
@@ -144,21 +134,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function setXtraFightMask(bInFight)
    {
-      if(!bInFight)
-      {
-         if(this._sDefaultMaskType == "big")
-         {
-            this._mcXtra.setMask(this._mcCircleXtraMaskBig);
-         }
-         else
-         {
-            this._mcXtra.setMask(this._mcCircleXtraMask);
-         }
-      }
-      else
-      {
-         this._mcXtra.setMask(this._mcCircleXtraMask);
-      }
+      this.updateGauge();
       this.displayMovableBar(this.api.kernel.OptionsManager.getOption("MovableBar") && (!this.api.kernel.OptionsManager.getOption("HideSpellBar") || this.api.datacenter.Game.isFight));
    }
    function showCircleXtra(sXtraName, bShow, oParams, oComponentParams)
@@ -228,18 +204,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             oComponentParams[k] = _loc7_[k];
          }
          _loc10_ = this.attachMovie(_loc6_,"_mcXtra",this.getNextHighestDepth(),oComponentParams);
-         if(oParams.bMask)
-         {
-            this._sDefaultMaskType = oParams.sMaskSize;
-            if(oParams.sMaskSize == "big" && !this.api.datacenter.Game.isFight)
-            {
-               this._mcXtra.setMask(this._mcCircleXtraMaskBig);
-            }
-            else
-            {
-               this._mcXtra.setMask(this._mcCircleXtraMask);
-            }
-         }
+         this._oGauge.updateIllustration();
          for(var k in _loc8_)
          {
             this._mcXtra.addEventListener(_loc8_[k],this);
@@ -454,6 +419,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function initData()
    {
+      this._oGauge = new dofus.graphics.gapi.ui.banner.BannerGauge(this);
       switch(this.api.kernel.OptionsManager.getOption("BannerIllustrationMode"))
       {
          case "artwork":
@@ -464,11 +430,14 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             break;
          case "compass":
             this.showCircleXtra("compass",true);
+            break;
          case "helper":
             this.showCircleXtra("helper",true);
+            break;
          case "map":
             this.showCircleXtra("map",true,{bMask:true,sMaskSize:"big"});
       }
+      this.updateGauge();
       this.drawBar();
       this.lpmaxChanged({value:this._oData.LPmax});
       this.lpChanged({value:this._oData.LP});
@@ -538,112 +507,16 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       this._btnPvP._visible = this.api.datacenter.Basics.aks_current_regional_version >= 16;
       this._btnMount._visible = this.api.datacenter.Basics.aks_current_regional_version >= 20;
       this._btnGuild._visible = !this.api.config.isStreaming;
-      var _loc2_ = this._btnStatsJob._x;
-      var _loc3_ = this._btnPvP._x;
-      var _loc4_ = new Array();
-      _loc4_.push(this._btnStatsJob);
-      _loc4_.push(this._btnSpells);
-      _loc4_.push(this._btnInventory);
-      _loc4_.push(this._btnQuests);
-      _loc4_.push(this._btnMap);
-      _loc4_.push(this._btnFriends);
-      if(this._btnGuild._visible)
-      {
-         _loc4_.push(this._btnGuild);
-      }
-      if(this._btnMount._visible)
-      {
-         _loc4_.push(this._btnMount);
-      }
-      // Bouton « + » du Retro (EMU129-87) : il prend la dernière place de la barre, et l'alignement et les titres
-      // passent dans la colonne qu'il déplie.
-      this.createMoreButtons(_loc3_,this._btnPvP._y);
-      _loc4_.push(this._btnMore);
-      var _loc5_ = (_loc3_ - _loc2_) / (_loc4_.length - 1);
-      var _loc6_ = 0;
-      while(_loc6_ < _loc4_.length)
-      {
-         _loc4_[_loc6_]._x = _loc6_ * _loc5_ + _loc2_;
-         _loc6_ = _loc6_ + 1;
-      }
+      this._oButtons = new dofus.graphics.gapi.ui.banner.BannerButtons(this);
    }
-   function createMoreButtons(nX, nY)
+   function get buttons()
    {
-      var _loc4_ = dofus.graphics.gapi.ui.Banner.BANNER_BUTTON_SIZE;
-      var _loc5_ = dofus.graphics.gapi.ui.Banner.BANNER_BUTTON_SIZE;
-      this._btnMore = ank.gapi.controls.Button(this.attachMovie("Button","_btnMore",this.getNextHighestDepth(),{_x:nX,_y:nY,_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerMoreIcon",styleName:"none"}));
-      this._btnMore.setSize(this._btnPvP.width,this._btnPvP.height);
-      var _loc6_ = new Array();
-      if(this._btnPvP._visible)
-      {
-         _loc6_.push(this._btnPvP);
-      }
-      this._mcMoreButtons = this.createEmptyMovieClip("_mcMoreButtons",this.getNextHighestDepth());
-      this._btnTitle = ank.gapi.controls.Button(this.attachMovie("Button","_btnTitle",this.getNextHighestDepth(),{_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerTitleIcon",styleName:"none"}));
-      this._btnTitle.setSize(this._btnPvP.width,this._btnPvP.height);
-      _loc6_.push(this._btnTitle);
-      this._btnJobs = ank.gapi.controls.Button(this.attachMovie("Button","_btnJobs",this.getNextHighestDepth(),{_xscale:this._btnPvP._xscale,_yscale:this._btnPvP._yscale,backgroundDown:"ButtonBannerRoundDown",backgroundUp:"ButtonBannerRoundUp",icon:"UI_BannerJobIcon",styleName:"none"}));
-      this._btnJobs.setSize(this._btnPvP.width,this._btnPvP.height);
-      _loc6_.push(this._btnJobs);
-      this._btnPvP.swapDepths(this.getNextHighestDepth());
-      // Colonne du Retro : une case par bouton au-dessus du « + », fermée par un arrondi.
-      // Case du Retro : 36x37 dont la partie visible va de y=2 à y=31.
-      var _loc7_ = nY - dofus.graphics.gapi.ui.Banner.MORE_BUTTON_BOTTOM_MARGIN - dofus.graphics.gapi.ui.Banner.MORE_BUTTON_TOP;
-      var _loc8_ = 0;
-      var _loc9_;
-      while(_loc8_ < _loc6_.length)
-      {
-         _loc7_ -= dofus.graphics.gapi.ui.Banner.MORE_BUTTON_HEIGHT;
-         _loc9_ = this._mcMoreButtons.attachMovie("MoreButtonBackground","_mcBackground" + _loc8_,_loc8_);
-         _loc9_._x = nX - (dofus.graphics.gapi.ui.Banner.MORE_BUTTON_WIDTH - _loc4_) / 2;
-         _loc9_._y = _loc7_;
-         _loc6_[_loc8_]._x = nX;
-         _loc6_[_loc8_]._y = _loc7_ + dofus.graphics.gapi.ui.Banner.MORE_BUTTON_TOP + (dofus.graphics.gapi.ui.Banner.MORE_BUTTON_HEIGHT - _loc5_) / 2;
-         _loc8_ = _loc8_ + 1;
-      }
-      _loc9_ = this._mcMoreButtons.attachMovie("MoreButtonBannerEnd","_mcBannerEnd",_loc8_);
-      _loc9_._x = nX - (dofus.graphics.gapi.ui.Banner.MORE_BUTTON_WIDTH - _loc4_) / 2;
-      _loc9_._y = _loc7_ + dofus.graphics.gapi.ui.Banner.MORE_BUTTON_TOP - dofus.graphics.gapi.ui.Banner.MORE_BUTTON_END_HEIGHT;
-      this._aMoreButtons = _loc6_;
-      // core.swf redéfinit Banner.addListeners/click/over : les boutons du « + » ont donc leur propre écouteur.
-      var _loc10_ = new Object();
-      _loc10_.banner = this;
-      _loc10_.click = function(oEvent)
-      {
-         this.banner.moreButtonClick(oEvent);
-      };
-      _loc10_.over = function(oEvent)
-      {
-         this.banner.moreButtonOver(oEvent);
-      };
-      _loc10_.out = function(oEvent)
-      {
-         this.banner.gapi.hideTooltip();
-      };
-      this._btnMore.addEventListener("click",_loc10_);
-      this._btnTitle.addEventListener("click",_loc10_);
-      this._btnTitle.addEventListener("over",_loc10_);
-      this._btnTitle.addEventListener("out",_loc10_);
-      this._btnJobs.addEventListener("click",_loc10_);
-      this._btnJobs.addEventListener("over",_loc10_);
-      this._btnJobs.addEventListener("out",_loc10_);
-      this.showMoreButtons(false);
+      return this._oButtons;
    }
-   function moreButtonClick(oEvent)
+   // Appelé quand un combat commence ou finit : le chrono, qui s'arrête alors, doit d'abord s'effacer
+   function updateGauge()
    {
-      this.api.kernel.GameManager.signalFightActivity();
-      switch(oEvent.target._name)
-      {
-         case "_btnMore":
-            this.api.sounds.events.onBannerRoundButtonClick();
-            this.showMoreButtons(!this._bMoreButtons);
-            break;
-         case "_btnTitle":
-            this.toggleMoreWindow("TitleAndOrnament");
-            break;
-         case "_btnJobs":
-            this.toggleMoreWindow("JobViewer");
-      }
+      this.addToQueue({object:this._oGauge,method:this._oGauge.update});
    }
    function toggleMoreWindow(sWindow)
    {
@@ -664,25 +537,13 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          this.gapi.loadUIAutoHideComponent(sWindow,sWindow);
       }
    }
-   function moreButtonOver(oEvent)
-   {
-      var _loc3_ = {_btnTitle:"TITLES",_btnJobs:"MY_JOBS"}[oEvent.target._name];
-      if(_loc3_ != undefined)
-      {
-         this.gapi.showTooltip(this.api.lang.getText(_loc3_),oEvent.target,-20,{bXLimit:true,bYLimit:false});
-      }
-   }
    function showMoreButtons(bShow)
    {
-      this._bMoreButtons = bShow;
-      this._mcMoreButtons._visible = bShow;
-      var _loc3_ = 0;
-      while(_loc3_ < this._aMoreButtons.length)
-      {
-         this._aMoreButtons[_loc3_]._visible = bShow;
-         _loc3_ = _loc3_ + 1;
-      }
-      this._btnMore.icon = !bShow ? "UI_BannerMoreIcon" : "UI_BannerLessIcon";
+      this._oButtons.showMoreButtons(bShow);
+   }
+   function showButtonTooltip(sText, btn)
+   {
+      this.gapi.showTooltip(sText,btn,-3,{bXLimit:true,bYLimit:false,bTopAlign:true});
    }
    function displayChatHelp()
    {
@@ -1274,9 +1135,23 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       oPrototype.click = oPrototype.emuClick;
       oPrototype.coreOver = oPrototype.over;
       oPrototype.over = oPrototype.emuOver;
+      // Cercle d'expérience de core.swf : la jauge au choix le remplace
+      oPrototype.activarCirculoXP = oPrototype.updateGauge;
    }
    function emuClick(oEvent)
    {
+      if(oEvent.target == this._mcXtra && !Key.isDown(Key.SHIFT) && !(this._sCurrentCircleXtra == "helper" && dofus.managers.TipsManager.getInstance().hasNewTips()))
+      {
+         if(!this.isCircleCovered())
+         {
+            this.showCircleMenu();
+         }
+         return undefined;
+      }
+      if(this._oButtons.getPosition(oEvent.target._name) != undefined)
+      {
+         this.showMoreButtons(false);
+      }
       if(oEvent.target._name != "_btnStatsJob" || this._oData.isMutant)
       {
          this.coreClick(oEvent);
@@ -1285,6 +1160,43 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       this.api.sounds.events.onBannerRoundButtonClick();
       this.showSmileysEmotesPanel(false);
       this.gapi.loadUIAutoHideComponent("Characteristics","Characteristics");
+   }
+   // Clic droit : la jauge, si la souris est sur le cercle
+   function onRightClick()
+   {
+      if(this.api.datacenter.Game.isFight || !this._oGauge.isUnderMouse())
+      {
+         return false;
+      }
+      this._oGauge.showMenu();
+      return true;
+   }
+   // La mini-carte entend aussi les clics donnés sur ce qui la recouvre
+   function isCircleCovered()
+   {
+      var nX = _root._xmouse;
+      var nY = _root._ymouse;
+      return ank.gapi.controls.PopupMenu.hasCaughtClick() || this._btnGiveUp._visible && this._btnGiveUp.hitTest(nX,nY,true) || this._hHeart.hitTest(nX,nY,true);
+   }
+   function showCircleMenu()
+   {
+      var oLang = this.api.lang;
+      var oMenu = this.api.ui.createPopupMenu();
+      oMenu.addItem(oLang.getText("SHOW") + " >>",this._oGauge,this._oGauge.showMenu);
+      if(this._sCurrentCircleXtra == "helper")
+      {
+         oMenu.addStaticItem(oLang.getText("HELP_ME"));
+         oMenu.addItem(oLang.getText("KB_TITLE"),this.api.ui,this.api.ui.loadUIComponent,["KnownledgeBase","KnownledgeBase"],true);
+         oMenu.addStaticItem(oLang.getText("OTHER_DISPLAY_OPTIONS"));
+      }
+      var aIllustrations = ["artwork","clock","compass","helper","map"];
+      var i = 0;
+      while(i < aIllustrations.length)
+      {
+         oMenu.addItem(oLang.getText("BANNER_" + aIllustrations[i].toUpperCase()),this,this.showCircleXtra,[aIllustrations[i],true],this._sCurrentCircleXtra != aIllustrations[i]);
+         i = i + 1;
+      }
+      oMenu.show(_root._xmouse,_root._ymouse,true);
    }
    function emuOver(oEvent)
    {
@@ -1301,7 +1213,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             this.coreOver(oEvent);
             return undefined;
       }
-      this.gapi.showTooltip(sText,oEvent.target,-3,{bXLimit:true,bYLimit:false,bTopAlign:true});
+      this.showButtonTooltip(sText,oEvent.target);
    }
    // Comme dans Dofus Retro : avancée dans le niveau et expérience qui manque
    function getCharacteristicsTooltip()

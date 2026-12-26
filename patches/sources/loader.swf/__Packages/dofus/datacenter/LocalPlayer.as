@@ -493,6 +493,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
       {
          this._nCurrentJobID = Number(value);
       }
+      this.dispatchEvent({type:"currentJobChanged",value:value});
    }
    function get currentJobID()
    {
