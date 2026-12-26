@@ -9,6 +9,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    var Spells;
    var SpellsManager;
    var _aFullStats;
+   var _bXpLocked = false;
    var _agility;
    var _bCraftPublicMode;
    var _bInParty;
@@ -405,6 +406,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    function set RangeModerator(value)
    {
       this._nRangeModerator = Number(value);
+      this.dispatchEvent({type:"rangeChanged",value:value});
    }
    function get RangeModerator()
    {
@@ -439,6 +441,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    function set MaxSummonedCreatures(value)
    {
       this._nMaxSummonedCreatures = Number(value);
+      this.dispatchEvent({type:"summonChanged",value:value});
    }
    function get MaxSummonedCreatures()
    {
@@ -455,6 +458,21 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    function get weaponItem()
    {
       return this._oWeaponItem;
+   }
+   // Le joueur a verrouillé son expérience : il n'en gagne plus (Dofus Retro)
+   function set isXpLocked(value)
+   {
+      this._bXpLocked = value;
+      this.dispatchEvent({type:"xpLockedChanged",value:value});
+   }
+   function get isXpLocked()
+   {
+      return this._bXpLocked;
+   }
+   // Avancée dans le niveau, de 0 à 100
+   function get xpPercent()
+   {
+      return Math.floor((this.XP - this.XPlow) / (this.XPhigh - this.XPlow) * 100);
    }
    function set FullStats(value)
    {
@@ -813,7 +831,13 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
          _loc5_ = _loc3_[_loc7_][2] != undefined ? _loc3_[_loc7_][2] : 1;
          _loc7_ = _loc7_ + 1;
       }
-      return {cost:_loc4_,count:_loc5_};
+      // Nombre de crans que le capital permet, sans dépasser le palier de prix en cours
+      var nPossible = Math.floor(this._nBonusPoints / _loc4_);
+      if(_loc7_ < _loc3_.length)
+      {
+         nPossible = Math.min(nPossible,Math.ceil((_loc3_[_loc7_][0] - _loc6_) / _loc5_));
+      }
+      return {cost:_loc4_,count:_loc5_,possibleCount:nPossible};
    }
    function isAtHome(nMapID)
    {

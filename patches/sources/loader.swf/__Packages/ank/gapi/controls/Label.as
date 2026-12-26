@@ -13,6 +13,8 @@ class ank.gapi.controls.Label extends ank.gapi.core.UIBasicComponent
    var createEmptyMovieClip;
    var createTextField;
    var dispatchEvent;
+   var _bOverEvents = false;
+   var _mcOverZone;
    static var CLASS_NAME = "Label";
    var _sTextfiledType = "dynamic";
    var _bMultiline = false;
@@ -126,6 +128,36 @@ class ank.gapi.controls.Label extends ank.gapi.core.UIBasicComponent
       {
          this._tText._width = this.__width;
       }
+      this.updateOverZone();
+   }
+   // Un label prévient sur demande de l'arrivée et du départ de la souris (événements over et out, comme dans Dofus
+   // Retro), grâce à une zone transparente posée sur son texte
+   function set enableOverEvents(bEnabled)
+   {
+      this._bOverEvents = bEnabled;
+      this.updateOverZone();
+   }
+   function get enableOverEvents()
+   {
+      return this._bOverEvents;
+   }
+   function updateOverZone()
+   {
+      this._mcOverZone.removeMovieClip();
+      if(!this._bOverEvents)
+      {
+         return undefined;
+      }
+      this.createEmptyMovieClip("_mcOverZone",40);
+      this.drawRoundRect(this._mcOverZone,0,0,this.__width,this.__height,0,0,0);
+      this._mcOverZone.onRollOver = function()
+      {
+         this._parent.dispatchEvent({type:"over"});
+      };
+      this._mcOverZone.onRollOut = function()
+      {
+         this._parent.dispatchEvent({type:"out"});
+      };
    }
    // Flash affiche la première ligne d'un champ trop bas pour elle, Ruffle la coupe : un label d'une ligne
    // reçoit donc de la marge en bas. Rien ne change dans Flash, le texte reste à la même place.

@@ -152,6 +152,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "N":
                   this.aks.Account.onNewLevel(sData.substr(2));
                   break;
+               case "u":
+                  this.api.datacenter.Player.isXpLocked = sData.charAt(2) == "1";
+                  break;
                case "R":
                   this.aks.Account.onRestrictions(sData.substr(2));
                   break;

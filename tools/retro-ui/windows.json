@@ -1,5 +1,5 @@
 {
-  "comment": "Fenêtres Titres et Mes métiers, équipement rapide, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87). Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
+  "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133). Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
   "symbols": {
     "UI_TitleAndOrnament": {
@@ -136,11 +136,115 @@
     "UI_InventoryCustomSetIcon": {"source": 2615},
     "MoreButtonBackground": {
       "source": 2999,
-      "places": {"1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}}}
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}}
+      }
     },
     "MoreButtonBannerEnd": {
       "source": 1411,
-      "places": {"1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}}}
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}}
+      }
+    },
+    "UI_Characteristics": {
+      "source": 680,
+      "omit": [27, 65, 77, 90, 107],
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "25": {"name": "_mcViewersPlacer"},
+        "28": {"name": "_lblXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "29": {"name": "_lblLP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "30": {"name": "_lblAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "31": {"name": "_lblMP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "32": {"name": "_lblForce", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "33": {"name": "_lblVitality", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "34": {"name": "_lblWisdom", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "35": {"name": "_lblChance", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "36": {"name": "_lblAgility", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "37": {"name": "_lblIntelligence", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "38": {"name": "_lblCapital", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "39": {"name": "_lblCharacteristics", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "40": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "/", "wordWrap": false}},
+        "41": {"name": "_lblEnergy", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "42": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "43": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "44": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "45": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "46": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "47": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "48": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "49": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "50": {"params": {"backgroundRenderer": "UI_StatsJobContainerBackground", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_StatsJobContainerHighlight", "margin": 0, "showLabel": false, "styleName": "default"}},
+        "51": {"name": "_lblInitiative", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "52": {"name": "_lblDiscernment", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "53": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconEarthBonus", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "54": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconWaterBonus", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "55": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconAirBonus", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "56": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconFireBonus", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "57": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconMP", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "58": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "Star", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "59": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "Coeur", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "60": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "61": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconVita", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "62": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconWisdom", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "63": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconPP", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "64": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconInit", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "66": {"name": "_pbXP", "params": {"enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "styleName": "BrownProgressBar", "value": 0}},
+        "67": {"name": "_pbEnergy", "params": {"enabled": true, "maximum": 10000, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "styleName": "BrownProgressBar", "value": 0}},
+        "68": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "UI_CharacteristicsLockIcon", "label": "", "radio": false, "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "69": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "UI_CharacteristicsRangeIcon", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "70": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "UI_CharacteristicsSummonIcon", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "71": {"name": "_lblRange", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "72": {"name": "_lblSummon", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "73": {"params": {"backgroundRenderer": "UI_StatsJobContainerBackground", "borderRenderer": "UI_CharacteristicsContainerBorder", "dragAndDrop": false, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_StatsJobContainerHighlight", "margin": 0, "showLabel": false, "styleName": "default"}},
+        "74": {"params": {"backgroundRenderer": "UI_StatsJobContainerBackground", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_StatsJobContainerHighlight", "margin": 0, "showLabel": false, "styleName": "default"}},
+        "84": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "87": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": true, "forceReload": false, "scaleContent": false, "styleName": "default"}},
+        "92": {"name": "_lblLPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "93": {"name": "_lblAPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "94": {"name": "_lblMPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "95": {"name": "_lblForceValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "96": {"name": "_lblVitalityValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "97": {"name": "_lblWisdomValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "98": {"name": "_lblChanceValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "99": {"name": "_lblAgilityValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "100": {"name": "_lblIntelligenceValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "101": {"name": "_lblCapitalValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "102": {"name": "_lblLPmaxValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "103": {"name": "_lblInitiativeValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "104": {"name": "_lblDiscernmentValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "105": {"name": "_lblRangeValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "106": {"name": "_lblSummonValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "108": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "pic_IN_MULTI", "label": "", "radio": false, "selected": false, "styleName": "default", "toggle": false}}
+      }
+    },
+    "UI_CharacteristicsContainerBorder": {"source": 1657},
+    "UI_CharacteristicsRangeIcon": {"source": 2482},
+    "UI_CharacteristicsSummonIcon": {"source": 2473},
+    "UI_CharacteristicsLockIcon": {"source": 2638},
+    "SquareEmblem": {
+      "source": 199,
+      "places": {
+        "3": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "none"}}
+      }
+    },
+    "UI_PopupQuantityWithDescription": {
+      "source": 759,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"params": {"centerScreen": false, "contentPath": "UI_PopupQuantityWithDescriptionContent", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindowPopup", "title": ""}}
+      }
+    },
+    "UI_PopupQuantityWithDescriptionContent": {
+      "source": 1709,
+      "places": {
+        "4": {"name": "_txtDescription", "params": {"autoHeight": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "scrollBarMargin": 0, "scrollBarRight": true, "selectable": false, "styleName": "FloatingTipsTextArea", "wordWrap": true}},
+        "5": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "6": {"name": "_tiInput", "params": {"enabled": true, "maxChars": 10, "restrict": "0-9", "styleName": "BrownRightSmallLabel"}},
+        "7": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "UI_PopupQuantityOk", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "8": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
     }
   }
 }
