@@ -44,19 +44,28 @@ start_client() {
 capture() { import -window root "$shots/$1.png"; }
 click() { xdotool mousemove "$1" "$2" sleep 0.4 click "${3:-1}"; }
 
+# Même couleur, à peu de chose près : le rendu varie un peu d'une machine à l'autre
+same_color() {
+  local shift difference
+  for shift in 16 8 0; do
+    difference=$(((0x$1 >> shift & 255) - (0x$2 >> shift & 255)))
+    [ "${difference#-}" -le 24 ] || return 1
+  done
+}
+
 # Attend une couleur en un point de l'écran :  wait_color <étape> <secondes> <x> <y> <rrvvbb>
 wait_color() {
   local step=$1 deadline=$((SECONDS + $2)) color
   while true; do
     kill -0 "$player_pid" || { echo "::error::The player stopped before: $step"; exit 1; }
-    color=$(import -window root -crop "1x1+$3+$4" -depth 8 txt:- | grep -oiE '#[0-9a-f]{6}' | head -1)
-    if [ "${color,,}" = "#$5" ]; then
+    color=$(import -window root -crop "1x1+$3+$4" -depth 8 txt:- | grep -oiE '#[0-9a-f]{6}' | head -1 | tr -d '#')
+    if same_color "$color" "$5"; then
       echo "ok: $step"
       return
     fi
     if [ $SECONDS -ge $deadline ]; then
       capture failure
-      echo "::error::Not reached: $step (color $color at $3,$4 instead of #$5)"
+      echo "::error::Not reached: $step (color $color at $3,$4 instead of $5)"
       exit 1
     fi
     sleep 0.5
