@@ -17,18 +17,13 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
    var _ctr13;
    var _ctr14;
    var _ctrCC;
-   var _mcRightClick;
    var addToQueue;
-   var createEmptyMovieClip;
    var gapi;
-   var getNextHighestDepth;
    var setMovieClipTransform;
    static var TAB_SPELLS = "Spells";
    static var TAB_ITEMS = "Items";
    static var CLASS_NAME = "MouseShortcuts";
    static var MAX_CONTAINER = 24;
-   // Code du bouton droit de la souris pour Key.isDown
-   static var RIGHT_BUTTON = 2;
    // Onglet S2 de core.swf : ses 14 cases suivent celles de S1
    static var TAB_SPELLS_2 = "Spells2";
    static var SPELLS_2_OFFSET = 14;
@@ -77,7 +72,6 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
-      this.addToQueue({object:this,method:this.addRightClickListeners});
       this.addToQueue({object:this,method:this.addShortcutListeners});
    }
    function getContainer(nID)
@@ -618,7 +612,8 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
                _loc5_ = oEvent.target.contentData;
                if(_loc5_ != undefined)
                {
-                  this.gapi.showTooltip(_loc5_.name + " (" + _loc5_.apCost + " " + this.api.lang.getText("AP") + (_loc5_.actualCriticalHit <= 0 ? "" : ", " + this.api.lang.getText("ACTUAL_CRITICAL_CHANCE") + ": 1/" + _loc5_.actualCriticalHit) + ")",oEvent.target,-20,{bXLimit:true,bYLimit:false});
+                  var bSelfCast = _loc5_.rangeMin == 0 && this.api.kernel.OptionsManager.getOption("RightClickToCast");
+                  this.gapi.showTooltip(_loc5_.name + " (" + _loc5_.apCost + " " + this.api.lang.getText("AP") + (_loc5_.actualCriticalHit <= 0 ? "" : ", " + this.api.lang.getText("ACTUAL_CRITICAL_CHANCE") + ": 1/" + _loc5_.actualCriticalHit) + ")" + (!bSelfCast ? "" : "\n" + this.api.lang.getText("RIGHT_CLICK_TO_CAST_SPELL_ON_SELF")),oEvent.target,!bSelfCast ? -20 : -35,{bXLimit:true,bYLimit:false});
                }
                break;
             case "Items":
@@ -659,70 +654,74 @@ class dofus.graphics.gapi.controls.MouseShortcuts extends dofus.graphics.gapi.co
          this.gapi.showTooltip(_loc3_.name + "\n" + _loc3_.descriptionVisibleEffects + " (" + _loc3_.apCost + " " + this.api.lang.getText("AP") + (_global.isNaN(_loc4_) ? "" : ", " + this.api.lang.getText("ACTUAL_CRITICAL_CHANCE") + ": 1/" + _loc4_) + ")",oEvent.target,-30,{bXLimit:true,bYLimit:false});
       }
    }
-   function addRightClickListeners()
+   // Clic droit sur une case de la barre ou de la barre amovible (RightClick), comme dans Dofus Retro : en combat, le
+   // sort est lancé sur soi ; hors combat, avec Maj ou pour un objet, un menu propose de vider la case.
+   function onRightClick(cContainer)
    {
-      // core.swf redéfinit addListeners, over et out : le clic droit a donc son propre écouteur
-      var ref = this;
-      var _loc2_ = new Object();
-      _loc2_.over = function(oEvent)
+      if(!this.hasContainer(cContainer) || cContainer.contentData == undefined)
       {
-         ref.overSpell(oEvent.target);
-      };
-      _loc2_.out = function()
-      {
-         ref._mcRightClick.removeMovieClip();
-      };
-      var _loc3_ = 1;
-      while(_loc3_ < MAX_CONTAINER)
-      {
-         this["_ctr" + _loc3_].addEventListener("over",_loc2_);
-         this["_ctr" + _loc3_].addEventListener("out",_loc2_);
-         _loc3_ = _loc3_ + 1;
+         return false;
       }
+      var oContent = cContainer.contentData;
+      if(this._sCurrentTab == TAB_ITEMS)
+      {
+         this.showRemovalMenu(this.api.network.Items,this.api.network.Items.removeShortcut,oContent.position);
+      }
+      else if(this.api.datacenter.Game.isFight && (this.api.kernel.OptionsManager.getOption("RightClickToCast") && !Key.isDown(Key.SHIFT)))
+      {
+         this.castSpellOnSelf(oContent);
+      }
+      else
+      {
+         this.showRemovalMenu(this.api.network.Spells,this.api.network.Spells.removeFromBar,oContent.position);
+      }
+      return true;
    }
-   function overSpell(ctrSpell)
+   function hasContainer(cContainer)
    {
-      var _loc3_ = ctrSpell.contentData;
-      if(this._sCurrentTab == TAB_ITEMS || (_loc3_ == undefined || !this.canRightClick(_loc3_)))
+      var i = 1;
+      while(i < MAX_CONTAINER)
+      {
+         if(this["_ctr" + i] == cContainer)
+         {
+            return cContainer != undefined;
+         }
+         i = i + 1;
+      }
+      return false;
+   }
+   function showRemovalMenu(oNetwork, fnRemove, nPosition)
+   {
+      var oMenu = this.api.ui.createPopupMenu();
+      oMenu.addItem(this.api.lang.getText("REMOVE_SHORTCUT"),oNetwork,fnRemove,[nPosition]);
+      oMenu.show(_root._xmouse,_root._ymouse,true);
+   }
+   // Réponse du serveur (Spells.onRemovedFromBar) : cette case est vide, son sort reste connu
+   function clearSpell(nPosition)
+   {
+      var oSpell = this.getSpellAt(nPosition);
+      if(oSpell == undefined)
       {
          return undefined;
       }
-      this.watchRightClick(_loc3_,ctrSpell);
-   }
-   function canRightClick(oSpell)
-   {
-      return this.api.datacenter.Game.isRunning && oSpell.rangeMin == 0 && this.api.kernel.OptionsManager.getOption("RightClickToCast");
-   }
-   function watchRightClick(oSpell, ctrSpell)
-   {
-      // Clic droit sur un sort : le lancer sur soi, comme dans Dofus Retro (EMU129-61).
-      // L'ActionScript 2 n'a pas d'événement pour ce bouton : son état est lu à chaque image pendant le survol.
-      var ref = this;
-      var wasDown = true;
-      var tooltipShown = false;
-      this.createEmptyMovieClip("_mcRightClick",this.getNextHighestDepth());
-      this._mcRightClick.onEnterFrame = function()
+      oSpell.position = undefined;
+      if(this._sCurrentTab != TAB_ITEMS)
       {
-         if(!tooltipShown)
-         {
-            // Une image plus tard, pour remplacer l'infobulle que « over » vient d'afficher
-            tooltipShown = true;
-            ref.showRightClickTooltip(oSpell,ctrSpell);
-         }
-         var _loc2_ = Key.isDown(dofus.graphics.gapi.controls.MouseShortcuts.RIGHT_BUTTON);
-         if(_loc2_ && !wasDown)
-         {
-            ref.castSpellOnSelf(oSpell);
-         }
-         wasDown = _loc2_;
-      };
-   }
-   function showRightClickTooltip(oSpell, ctrSpell)
-   {
-      this.gapi.showTooltip(oSpell.name + " (" + oSpell.apCost + " " + this.api.lang.getText("AP") + (oSpell.actualCriticalHit <= 0 ? "" : ", " + this.api.lang.getText("ACTUAL_CRITICAL_CHANCE") + ": 1/" + oSpell.actualCriticalHit) + ")\n" + this.api.lang.getText("RIGHT_CLICK_TO_CAST_SPELL_ON_SELF"),ctrSpell,-35,{bXLimit:true,bYLimit:false});
+         this.updateSpells();
+      }
    }
    function castSpellOnSelf(oSpell)
    {
+      if(oSpell.rangeMin != 0)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_CAST_SPELL_ON_SELF_RANGE",[oSpell.name]),"ERROR_CHAT");
+         return undefined;
+      }
+      if(!this.api.datacenter.Player.isCurrentPlayer)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_CAST_SPELL_RIGHT_NOW"),"ERROR_CHAT");
+         return undefined;
+      }
       var _loc3_ = this.api.datacenter.Player.currentUseObject;
       this.api.datacenter.Player.currentUseObject = null;
       this.api.kernel.GameManager.switchToSpellLaunch(oSpell,true);

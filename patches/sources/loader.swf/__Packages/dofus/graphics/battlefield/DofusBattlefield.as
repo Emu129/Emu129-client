@@ -2,6 +2,8 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
 {
    var _bCellOverForwarded;
    var _mcGlowing;
+   var _mcRollOverObject;
+   var _mcRollOverSprite;
    var _nCellInteraction;
    var _nPointsInterval;
    var _oCellSprite;
@@ -10,6 +12,9 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    var dispatchEvent;
    var mapHandler;
    static var POINTS_GROUPING_DELAY = 50;
+   // « Ouvrir » un coffre et « Fouiller » une poubelle
+   static var SKILL_OPEN_STORAGE = 104;
+   static var SKILL_SEARCH_STORAGE = 153;
    function DofusBattlefield()
    {
       super();
@@ -616,7 +621,30 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
             return;
       }
    }
-   function onSpriteRelease(mcSprite)
+   // Sprite et objet du décor sous la souris, pour le clic droit (EMU129-132). Leur place est vérifiée : retirés de la
+   // carte pendant le survol, ils n'ont pas reçu onRollOut.
+   function getRollOverSprite()
+   {
+      return this.checkRollOver(this._mcRollOverSprite);
+   }
+   function getRollOverObject()
+   {
+      return this.checkRollOver(this._mcRollOverObject);
+   }
+   function checkRollOver(mcTarget)
+   {
+      return !mcTarget.hitTest(_root._xmouse,_root._ymouse,false) ? undefined : mcTarget;
+   }
+   function setRollOverSprite(mcSprite, bRollOver)
+   {
+      this._mcRollOverSprite = !bRollOver ? undefined : mcSprite;
+   }
+   // Clic droit, ou Maj + clic : l'action directe, sans passer par le menu, comme dans Dofus Retro (EMU129-132)
+   function isQuickAction(bRightClick)
+   {
+      return bRightClick == true || Key.isDown(Key.SHIFT);
+   }
+   function onSpriteRelease(mcSprite, bRightClick)
    {
       var _loc3_ = mcSprite.data;
       var _loc4_ = _loc3_.id;
@@ -627,7 +655,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       }
       if(_loc3_.hasParent)
       {
-         this.onSpriteRelease(_loc3_.linkedParent.mc);
+         this.onSpriteRelease(_loc3_.linkedParent.mc,bRightClick);
          return undefined;
       }
       var _loc0_;
@@ -695,9 +723,15 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                   return undefined;
                }
                _loc7_ = _loc3_.actions;
-               if(_loc7_ != undefined && _loc7_.length != 0)
+               if(this.isQuickAction(bRightClick))
+               {
+                  var oQuickAction = _loc3_.quickAction;
+                  oQuickAction.method.apply(oQuickAction.object,oQuickAction.params);
+               }
+               else if(_loc7_ != undefined && _loc7_.length != 0)
                {
                   _loc8_ = this.api.ui.createPopupMenu();
+                  _loc8_.addStaticItem(_loc3_.name);
                   _loc9_ = _loc7_.length;
                   while(_loc9_-- > 0)
                   {
@@ -783,21 +817,23 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                }
                if(_loc15_)
                {
-                  _loc16_ = this.api.ui.createPopupMenu();
                   _loc17_ = this.api.lang.getMapMaxTeam(this.api.datacenter.Map.id);
                   _loc18_ = this.api.lang.getMapMaxChallenge(this.api.datacenter.Map.id);
-                  if(_loc3_.challenge.count >= _loc18_)
-                  {
-                     _loc16_.addItem(this.api.lang.getText("CHALENGE_FULL"));
-                  }
-                  else if(_loc3_.count >= _loc17_)
-                  {
-                     _loc16_.addItem(this.api.lang.getText("TEAM_FULL"));
-                  }
-                  else if(Key.isDown(Key.SHIFT))
+                  if(this.isQuickAction(bRightClick) && (_loc3_.challenge.count < _loc18_ && _loc3_.count < _loc17_))
                   {
                      this.api.network.GameActions.joinChallenge(_loc3_.challenge.id,_loc3_.id);
                      this.api.ui.hideTooltip();
+                     return undefined;
+                  }
+                  _loc16_ = this.api.ui.createPopupMenu();
+                  _loc16_.addStaticItem(this.api.lang.getText("FIGHT"));
+                  if(_loc3_.challenge.count >= _loc18_)
+                  {
+                     _loc16_.addItem(this.api.lang.getText("JOIN_SMALL") + " (" + this.api.lang.getText("CHALENGE_FULL") + ")",undefined,undefined,undefined,false);
+                  }
+                  else if(_loc3_.count >= _loc17_)
+                  {
+                     _loc16_.addItem(this.api.lang.getText("JOIN_SMALL") + " (" + this.api.lang.getText("TEAM_FULL") + ")",undefined,undefined,undefined,false);
                   }
                   else
                   {
@@ -811,6 +847,11 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
             {
                if(_loc3_.ownerName == this.api.datacenter.Player.Name || this.api.datacenter.Map.mountPark.guildName == this.api.datacenter.Player.guildInfos.name && this.api.datacenter.Player.guildInfos.playerRights.canManageOtherMount)
                {
+                  if(this.isQuickAction(bRightClick))
+                  {
+                     this.api.network.Mount.parkMountData(_loc3_.id);
+                     return undefined;
+                  }
                   _loc19_ = this.api.ui.createPopupMenu();
                   _loc19_.addStaticItem(this.api.lang.getText("MOUNT_OF",[_loc3_.ownerName]));
                   _loc19_.addItem(this.api.lang.getText("VIEW_MOUNT_DETAILS"),this.api.network.Mount,this.api.network.Mount.parkMountData,[_loc3_.id]);
@@ -845,6 +886,11 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                   {
                      return undefined;
                   }
+                  if(this.isQuickAction(bRightClick))
+                  {
+                     this.api.kernel.GameManager.startExchange(4,_loc3_.id,_loc3_.cellNum);
+                     return undefined;
+                  }
                   _loc22_ = this.api.ui.createPopupMenu();
                   _loc22_.addStaticItem(this.api.lang.getText("SHOP") + " " + this.api.lang.getText("OF") + " " + _loc3_.name);
                   _loc22_.addItem(this.api.lang.getText("BUY"),this.api.kernel.GameManager,this.api.kernel.GameManager.startExchange,[4,_loc3_.id,_loc3_.cellNum]);
@@ -869,12 +915,17 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                      _loc23_ = this.mapHandler.getCellData(_loc3_.cellNum).mc;
                      this.onCellRelease(_loc23_);
                   }
+                  else if(this.isQuickAction(bRightClick))
+                  {
+                     this.api.network.Dialog.create(_loc4_);
+                  }
                   else
                   {
                      _loc24_ = this.api.datacenter.Player.guildInfos.playerRights;
                      _loc25_ = _loc3_.guildName == this.api.datacenter.Player.guildInfos.name;
                      _loc26_ = _loc25_ && _loc24_.canHireTaxCollector;
                      _loc27_ = this.api.ui.createPopupMenu();
+                     _loc27_.addStaticItem(_loc3_.name);
                      _loc27_.addItem(this.api.lang.getText("SPEAK"),this.api.network.Dialog,this.api.network.Dialog.create,[_loc4_]);
                      _loc27_.addItem(this.api.lang.getText("COLLECT_TAX"),this.api.kernel.GameManager,this.api.kernel.GameManager.startExchange,[8,_loc4_],_loc25_);
                      _loc27_.addItem(this.api.lang.getText("ATTACK"),this.api.network.GameActions,this.api.network.GameActions.attackTaxCollector,[[_loc4_]],!_loc25_);
@@ -895,9 +946,15 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                      break;
                   }
                   _loc29_ = this.api.datacenter.Player.alignment.compareTo(_loc3_.alignment) == 0;
+                  if(_loc29_ && this.isQuickAction(bRightClick))
+                  {
+                     this.api.network.GameActions.usePrism([_loc4_]);
+                     return undefined;
+                  }
                   _loc30_ = this.api.ui.createPopupMenu();
+                  _loc30_.addStaticItem(_loc3_.name);
                   _loc30_.addItem(this.api.lang.getText("USE_WORD"),this.api.network.GameActions,this.api.network.GameActions.usePrism,[[_loc4_]],_loc29_);
-                  _loc30_.addItem(this.api.lang.getText("ATTACK"),this.api.network.GameActions,this.api.network.GameActions.attackPrism,[[_loc4_]],!_loc29_);
+                  _loc30_.addItem(this.api.lang.getText("ATTACK"),this.api.network.GameActions,this.api.network.GameActions.attackPrism,[[_loc4_]],!_loc29_ && this.api.datacenter.Player.alignment.index != 0);
                   _loc30_.show(_root._xmouse,_root._ymouse);
                }
             }
@@ -1136,7 +1193,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       this.removeSpriteOverHeadLayer(_loc3_.id,"effects");
       this.selectSprite(_loc3_.id,false);
    }
-   function onObjectRelease(mcObject)
+   function onObjectRelease(mcObject, bRightClick)
    {
       this.api.ui.hideTooltip();
       var _loc3_ = mcObject.cellData;
@@ -1229,6 +1286,13 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                   _loc17_ = _loc13_.findFirstItem("id",_loc15_).index != -1;
                   _loc18_ = this.api.datacenter.Player.Level <= dofus.Constants.NOVICE_LEVEL;
                   _loc19_ = _loc16_.getState(_loc17_,false,false,false,false,_loc18_);
+                  // Pas de récolte directe (type 1), comme dans Dofus Retro
+                  if(_loc19_ == "V" && (_loc11_ != 1 && this.isQuickAction(bRightClick)))
+                  {
+                     _loc14_.remove();
+                     this.api.kernel.GameManager.useRessource(_loc4_,_loc4_.num,_loc15_);
+                     return undefined;
+                  }
                   if(_loc19_ != "X")
                   {
                      _loc14_.addItem(_loc16_.description,this.api.kernel.GameManager,this.api.kernel.GameManager.useRessource,[_loc4_,_loc4_.num,_loc15_],_loc19_ == "V");
@@ -1280,6 +1344,12 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                   _loc31_ = _loc10_[k];
                   _loc32_ = new dofus.datacenter.Skill(_loc31_);
                   _loc33_ = _loc32_.getState(true,_loc29_,true,_loc28_);
+                  if(_loc33_ == "V" && ((_loc31_ == SKILL_OPEN_STORAGE || _loc31_ == SKILL_SEARCH_STORAGE) && this.isQuickAction(bRightClick)))
+                  {
+                     _loc30_.remove();
+                     this.api.kernel.GameManager.useRessource(_loc4_,_loc4_.num,_loc31_);
+                     return undefined;
+                  }
                   if(_loc33_ != "X")
                   {
                      _loc30_.addItem(_loc32_.description,this.api.kernel.GameManager,this.api.kernel.GameManager.useRessource,[_loc4_,_loc4_.num,_loc31_],_loc33_ == "V");
@@ -1318,6 +1388,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       {
          return undefined;
       }
+      this._mcRollOverObject = mcObject;
       var _loc3_ = mcObject.cellData;
       var _loc4_ = _loc3_.mc;
       var _loc5_ = _loc3_.layerObject2Num;
@@ -1399,6 +1470,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function onObjectRollOut(mcObject)
    {
+      this._mcRollOverObject = undefined;
       this.api.ui.hideTooltip();
       var _loc3_;
       if(this.api.datacenter.Game.interactionType == 5)

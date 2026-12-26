@@ -660,10 +660,13 @@ class ank.battlefield.mc.Sprite extends MovieClip
    }
    function _rollOver(Void)
    {
+      // Pour le clic droit (EMU129-132). core.swf redéfinit onSpriteRollOver : le survol est noté ici.
+      this._mcBattlefield.setRollOverSprite(this,true);
       this._mcBattlefield.onSpriteRollOver(this);
    }
    function _rollOut(Void)
    {
+      this._mcBattlefield.setRollOverSprite(this,false);
       this._mcBattlefield.onSpriteRollOut(this);
    }
 }

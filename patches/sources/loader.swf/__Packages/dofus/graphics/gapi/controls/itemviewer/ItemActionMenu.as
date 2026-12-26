@@ -1,0 +1,31 @@
+// Menu d'un objet, comme dans Dofus Retro : bouton d'action de sa fiche, ou clic droit sur l'objet (EMU129-132).
+class dofus.graphics.gapi.controls.itemviewer.ItemActionMenu
+{
+   // oViewer : fiche (ItemViewer) de la fenêtre où est l'objet. Elle dit ce que la fenêtre permet et le lui transmet.
+   // Sans elle, il reste ce qui ne dépend pas de la fenêtre.
+   static function show(oApi, oItem, oViewer)
+   {
+      var oMenu = oApi.ui.createPopupMenu();
+      oMenu.addStaticItem(oItem.name);
+      if(oViewer.useButton && oItem.canUse)
+      {
+         oMenu.addItem(oApi.lang.getText("CLICK_TO_USE"),oViewer,oViewer.dispatchEvent,[{type:"useItem",item:oItem}]);
+      }
+      oMenu.addItem(oApi.lang.getText("CLICK_TO_INSERT"),oApi.kernel.GameManager,oApi.kernel.GameManager.insertItemInChat,[oItem]);
+      if(oViewer.targetButton && oItem.canTarget)
+      {
+         oMenu.addItem(oApi.lang.getText("CLICK_TO_TARGET"),oViewer,oViewer.dispatchEvent,[{type:"targetItem",item:oItem}]);
+      }
+      oMenu.addItem(oApi.lang.getText("ASSOCIATE_RECEIPTS"),dofus.graphics.gapi.controls.itemviewer.ItemActionMenu,dofus.graphics.gapi.controls.itemviewer.ItemActionMenu.showRecipes,[oApi,oItem]);
+      // Un objet qui n'est à personne (ingrédient d'une recette, pièce d'une panoplie) porte le numéro 0
+      if(oViewer.destroyButton && (oItem.canDestroy && oItem.ID != 0))
+      {
+         oMenu.addItem(oApi.lang.getText("CLICK_TO_DESTROY"),oViewer,oViewer.dispatchEvent,[{type:"destroyItem",item:oItem}]);
+      }
+      oMenu.show(_root._xmouse,_root._ymouse);
+   }
+   static function showRecipes(oApi, oItem)
+   {
+      oApi.ui.loadUIComponent("ItemUtility","ItemUtility",{item:oItem},{bAlwaysOnTop:true});
+   }
+}

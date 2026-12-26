@@ -58,6 +58,11 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
    }
    function showAdminPopupMenu(sPlayerName)
    {
+      this.showPopupMenu(this.getAdminPopupMenu(sPlayerName));
+   }
+   // Menu admin sur ce personnage, sans l'afficher : le clic droit y ajoute celui du client (EMU129-132)
+   function getAdminPopupMenu(sPlayerName)
+   {
       var _loc3_ = this.api.datacenter.Sprites.getItems();
       var _loc4_ = false;
       var _loc5_;
@@ -83,18 +88,14 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
       {
          this.playerName = sPlayerName;
       }
-      var _loc6_;
       if(this.xml != undefined)
       {
-         this.createAndShowPopupMenu(this.xml.firstChild.firstChild);
+         return this.createPopupMenu(this.xml.firstChild.firstChild);
       }
-      else
-      {
-         _loc6_ = this.api.ui.createPopupMenu();
-         _loc6_.addStaticItem("XML not found");
-         _loc6_.addItem("Reload XML",this,this.loadXML,[true]);
-         this.showPopupMenu(_loc6_);
-      }
+      var _loc6_ = this.api.ui.createPopupMenu();
+      _loc6_.addStaticItem("XML not found");
+      _loc6_.addItem("Reload XML",this,this.loadXML,[true]);
+      return _loc6_;
    }
    function generateDateString()
    {
@@ -143,6 +144,10 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
    }
    function createAndShowPopupMenu(node)
    {
+      this.showPopupMenu(this.createPopupMenu(node));
+   }
+   function createPopupMenu(node)
+   {
       this.generateHourAndDate();
       var _loc3_ = this.api.ui.createPopupMenu();
       var _loc4_;
@@ -173,7 +178,7 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
          }
          node = node.nextSibling;
       }
-      this.showPopupMenu(_loc3_);
+      return _loc3_;
    }
    function initStartup(node)
    {

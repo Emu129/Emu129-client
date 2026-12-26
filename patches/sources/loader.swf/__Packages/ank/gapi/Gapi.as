@@ -364,6 +364,20 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       }
       return _loc3_;
    }
+   // Fenêtre qui contient ce clip
+   function getComponentAround(mcChild)
+   {
+      while(mcChild != undefined)
+      {
+         var mcLayer = mcChild._parent;
+         if(mcLayer == this._mcLayer_UI || (mcLayer == this._mcLayer_UI_Top || mcLayer == this._mcLayer_UI_Ultimate))
+         {
+            return mcChild;
+         }
+         mcChild = mcLayer;
+      }
+      return undefined;
+   }
    function callCloseOnLastUI(nIndex)
    {
       if(nIndex == undefined)

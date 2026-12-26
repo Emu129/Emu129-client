@@ -9,6 +9,7 @@ class dofus.utils.Api extends Object
    var _oNetwork;
    var _oSounds;
    var _oUI;
+   var _oRightClick;
    static var _oLastInstance;
    function Api()
    {
@@ -79,6 +80,7 @@ class dofus.utils.Api extends Object
       }
       this._oColors = _global.GAC;
       this._oConfig.languages = this._oLang.getConfigText("LANGUAGES_LIST");
+      this._oRightClick = new ank.gapi.controls.RightClick(this,dofus.DofusCore.getInstance().getTemporaryContainer());
    }
    function checkFileSize(sFile, nCheckID)
    {
