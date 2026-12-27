@@ -1,49 +1,43 @@
 class dofus.graphics.gapi.ui.GuildMemberInfos extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
-   var _bntRCanUseMountPark;
+   // Fiche d'un membre de la guilde, comme dans Dofus Retro (EMU129-144) : liste défilante des droits, noms de rang
+   // choisis par le meneur, personnage du membre
    var _btnCancel;
    var _btnClose;
+   var _btnEditGradeName;
    var _btnModify;
    var _btnPercentXP;
-   var _btnRBann;
-   var _btnRBoost;
-   var _btnRCanArrangeMountPark;
-   var _btnRCanManageOtherMount;
-   var _btnRCollect;
-   var _btnRDefendTax;
-   var _btnRHireTax;
-   var _btnRInvit;
-   var _btnROwnPercentXP;
-   var _btnRPercentXP;
-   var _btnRRank;
-   var _btnRRights;
+   var _btnResetAllRanks;
+   var _btnResetRank;
    var _cbRanks;
+   var _dgRights;
    var _lblPercentXP;
    var _lblPercentXPValue;
-   var _lblRBann;
-   var _lblRBoost;
-   var _lblRCanArrangeMountPark;
-   var _lblRCanManageOtherMount;
-   var _lblRCanUseMountPark;
-   var _lblRCollect;
-   var _lblRDefendTax;
-   var _lblRHireTax;
-   var _lblRInvit;
-   var _lblROwnPercentXP;
-   var _lblRPercentXP;
-   var _lblRRank;
-   var _lblRRights;
    var _lblRank;
    var _lblRankValue;
    var _lblRights;
+   var _mcBackground;
+   var _mcInteraction;
+   var _mcMask;
+   var _nPercentXP;
+   var _nRank;
+   var _nRights;
    var _oMember;
-   var _oMemberClone;
+   var _aRankNames;
+   var _svCharacterViewer;
    var _winBg;
    var addToQueue;
    var api;
    var gapi;
    var unloadThis;
    static var CLASS_NAME = "GuildMemberInfos";
+   static var BOSS_RANK = 1;
+   static var MAX_PERCENT_XP = 90;
+   static var MIN_RANK_NAME = 3;
+   static var MAX_RANK_NAME = 20;
+   static var RANK_NAME_CHARS = "a-z A-Z àáâãäåÀÁÂÃÄÅèéêëËÉÊÈìíîïÌÍÎÏðòóôõöøÐÒÓÔÕÖØùúûüÙÚÛÜýÿÝŸçÇñÑšŠžŽ'\\-";
+   // Droits dans l'ordre de la fenêtre, avec leur valeur dans le paquet
+   static var RIGHTS = [{name:"GUILD_RIGHTS_BOOST",value:2},{name:"GUILD_RIGHTS_RIGHTS",value:4},{name:"GUILD_RIGHTS_INVIT",value:8},{name:"GUILD_RIGHTS_BANN",value:16},{name:"GUILD_RIGHTS_PERCENTXP",value:32},{name:"GUILD_RIGHT_MANAGE_OWN_XP",value:256},{name:"GUILD_RIGHTS_RANK",value:64},{name:"GUILD_RIGHTS_HIRETAX",value:128},{name:"GUILD_RIGHTS_COLLECT",value:512},{name:"GUILD_RIGHTS_COLLECT_OWN",value:65536},{name:"GUILD_RIGHTS_DEFEND_TAX_PRIORITY",value:32768},{name:"GUILD_RIGHTS_MOUNT_PARK_USE",value:4096},{name:"GUILD_RIGHTS_MOUNT_PARK_ARRANGE",value:8192},{name:"GUILD_RIGHTS_GIVE_BACK_MEMBER_MOUNT",value:16384},{name:"GUILD_RIGHTS_EDIT_GUILD_NOTES",value:131072},{name:"GUILD_RIGHTS_EDIT_GUILD_INFOS",value:262144}];
    function GuildMemberInfos()
    {
       super();
@@ -51,43 +45,44 @@ class dofus.graphics.gapi.ui.GuildMemberInfos extends dofus.graphics.gapi.core.D
    function set member(oMember)
    {
       this._oMember = oMember;
-      this._oMemberClone = new Object();
-      this._oMemberClone.rank = this._oMember.rank;
-      this._oMemberClone.percentxp = this._oMember.percentxp;
-      this._oMemberClone.rights = new dofus.datacenter.GuildRights(this._oMember.rights.value);
+      this._nRank = oMember.rank;
+      this._nPercentXP = oMember.percentxp;
+      this._nRights = oMember.rights.value;
+      this._aRankNames = [];
    }
    function init()
    {
       super.init(false,CLASS_NAME);
    }
+   function callClose()
+   {
+      this.unloadThis();
+      return true;
+   }
+   function destroy()
+   {
+      this.api.datacenter.Player.guildInfos.removeEventListener("modelChanged",this);
+   }
    function createChildren()
    {
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
-      this.addToQueue({object:this,method:this.updateData});
+      this.addToQueue({object:this,method:this.initData});
       this._cbRanks._visible = false;
       this._btnPercentXP._visible = false;
+      var bBoss = this.api.datacenter.Player.guildInfos.playerRights.isBoss;
+      this._btnEditGradeName._visible = bBoss;
+      this._btnResetRank._visible = bBoss;
+      this._btnResetAllRanks._visible = bBoss;
    }
    function initTexts()
    {
+      this._winBg.title = this._oMember.name + " (" + this.api.lang.getText("LEVEL_SMALL") + " " + this._oMember.level + ")";
       this._btnCancel.label = this.api.lang.getText("CANCEL_SMALL");
-      this._btnModify.label = this.api.lang.getText("MODIFY");
+      this._btnModify.label = this.api.lang.getText("SAVE");
       this._lblRank.text = this.api.lang.getText("GUILD_RANK");
       this._lblPercentXP.text = this.api.lang.getText("PERCENT_XP_FULL");
       this._lblRights.text = this.api.lang.getText("RIGHTS");
-      this._lblRBoost.text = this.api.lang.getText("GUILD_RIGHTS_BOOST");
-      this._lblRRights.text = this.api.lang.getText("GUILD_RIGHTS_RIGHTS");
-      this._lblRInvit.text = this.api.lang.getText("GUILD_RIGHTS_INVIT");
-      this._lblRBann.text = this.api.lang.getText("GUILD_RIGHTS_BANN");
-      this._lblRPercentXP.text = this.api.lang.getText("GUILD_RIGHTS_PERCENTXP");
-      this._lblROwnPercentXP.text = this.api.lang.getText("GUILD_RIGHT_MANAGE_OWN_XP");
-      this._lblRRank.text = this.api.lang.getText("GUILD_RIGHTS_RANK");
-      this._lblRHireTax.text = this.api.lang.getText("GUILD_RIGHTS_HIRETAX");
-      this._lblRDefendTax.text = this.api.lang.getText("GUILD_RIGHTS_DEFENDTAX");
-      this._lblRCollect.text = this.api.lang.getText("GUILD_RIGHTS_COLLECT");
-      this._lblRCanUseMountPark.text = this.api.lang.getText("GUILD_RIGHTS_MOUNT_PARK_USE");
-      this._lblRCanArrangeMountPark.text = this.api.lang.getText("GUILD_RIGHTS_MOUNT_PARK_ARRANGE");
-      this._lblRCanManageOtherMount.text = this.api.lang.getText("GUILD_RIGHTS_MANAGE_OTHER_MOUNT");
    }
    function addListeners()
    {
@@ -95,279 +90,252 @@ class dofus.graphics.gapi.ui.GuildMemberInfos extends dofus.graphics.gapi.core.D
       this._btnCancel.addEventListener("click",this);
       this._btnModify.addEventListener("click",this);
       this._btnPercentXP.addEventListener("click",this);
+      this._btnEditGradeName.addEventListener("click",this);
+      this._btnResetRank.addEventListener("click",this);
+      this._btnResetAllRanks.addEventListener("click",this);
       this._cbRanks.addEventListener("itemSelected",this);
-      this._btnRBoost.addEventListener("click",this);
-      this._btnRRights.addEventListener("click",this);
-      this._btnRInvit.addEventListener("click",this);
-      this._btnRBann.addEventListener("click",this);
-      this._btnRPercentXP.addEventListener("click",this);
-      this._btnROwnPercentXP.addEventListener("click",this);
-      this._btnRRank.addEventListener("click",this);
-      this._btnRHireTax.addEventListener("click",this);
-      this._btnRDefendTax.addEventListener("click",this);
-      this._btnRCollect.addEventListener("click",this);
-      this._bntRCanUseMountPark.addEventListener("click",this);
-      this._btnRCanArrangeMountPark.addEventListener("click",this);
-      this._btnRCanManageOtherMount.addEventListener("click",this);
+      this.api.datacenter.Player.guildInfos.addEventListener("modelChanged",this);
+      this._mcInteraction.onRollOver = function()
+      {
+         this._parent.zoomCharacter(true);
+      };
+      this._mcInteraction.onRollOut = function()
+      {
+         this._parent.zoomCharacter(false);
+      };
+      this._mcInteraction.onRelease = function()
+      {
+         this._parent._svCharacterViewer.playNextAnim();
+      };
+   }
+   function initData()
+   {
+      this.showCharacter();
+      this.updateRights();
+      this.updateRanks();
+      this.updateData();
    }
    function updateData()
    {
-      this._winBg.title = this._oMember.name + " (" + this.api.lang.getText("LEVEL_SMALL") + " " + this._oMember.level + ")";
-      this._lblPercentXPValue.text = this._oMemberClone.percentxp + "%";
-      var _loc2_ = this.api.datacenter.Player.guildInfos.playerRights;
-      this._cbRanks.enabled = _loc2_.canManageRanks;
-      this._btnPercentXP._visible = _loc2_.canManageXPContitribution || _loc2_.canManageOwnXPContitribution;
-      var _loc3_ = this._oMemberClone.rights;
-      this._btnRBoost.selected = _loc3_.canManageBoost;
-      this._btnRRights.selected = _loc3_.canManageRights;
-      this._btnRInvit.selected = _loc3_.canInvite;
-      this._btnRBann.selected = _loc3_.canBann;
-      this._btnRPercentXP.selected = _loc3_.canManageXPContitribution;
-      this._btnRRank.selected = _loc3_.canManageRanks;
-      this._btnRHireTax.selected = _loc3_.canHireTaxCollector;
-      this._btnROwnPercentXP.selected = _loc3_.canManageOwnXPContitribution;
-      this._btnRCollect.selected = _loc3_.canCollect;
-      this._bntRCanUseMountPark.selected = _loc3_.canUseMountPark;
-      this._btnRCanArrangeMountPark.selected = _loc3_.canArrangeMountPark;
-      this._btnRCanManageOtherMount.selected = _loc3_.canManageOtherMount;
-      var _loc4_ = _loc2_.canManageRights && !_loc3_.isBoss;
-      this._btnRBoost.enabled = _loc4_;
-      this._btnRRights.enabled = _loc4_;
-      this._btnRInvit.enabled = _loc4_;
-      this._btnRBann.enabled = _loc4_;
-      this._btnRPercentXP.enabled = _loc4_;
-      this._btnRRank.enabled = _loc4_;
-      this._btnRHireTax.enabled = _loc4_;
-      this._btnROwnPercentXP.enabled = _loc4_;
-      this._btnRCollect.enabled = _loc4_;
-      this._bntRCanUseMountPark.enabled = _loc4_;
-      this._btnRCanArrangeMountPark.enabled = _loc4_;
-      this._btnRCanManageOtherMount.enabled = _loc4_;
-      this._btnModify.enabled = _loc2_.isBoss || (_loc2_.canManageRights || (_loc2_.canManageRanks || (_loc2_.canManageXPContitribution || _loc3_.canManageOwnXPContitribution)));
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      if(_loc2_.canManageRanks)
+      var oPlayerRights = this.api.datacenter.Player.guildInfos.playerRights;
+      var bOwn = this._oMember.id == this.api.datacenter.Player.ID;
+      this._lblPercentXPValue.text = this._nPercentXP + "%";
+      this._btnPercentXP._visible = oPlayerRights.isBoss || (oPlayerRights.canManageXPContitribution && !this._oMember.rights.isBoss || oPlayerRights.canManageOwnXPContitribution && bOwn);
+      this._btnModify.enabled = this.hasProfileChanged() || this.getRankNameChanges() != "";
+   }
+   function hasProfileChanged()
+   {
+      return this._nRank != this._oMember.rank || (this._nPercentXP != this._oMember.percentxp || this._nRights != this._oMember.rights.value);
+   }
+   function updateRights()
+   {
+      var oPlayerRights = this.api.datacenter.Player.guildInfos.playerRights;
+      var oRights = new dofus.datacenter.GuildRights(this._nRights);
+      var bEditable = oPlayerRights.canManageRights && (!oRights.isBoss && this._oMember.id != this.api.datacenter.Player.ID);
+      var eaRights = new ank.utils.ExtendedArray();
+      var i = 0;
+      while(i < RIGHTS.length)
       {
-         this._cbRanks._visible = true;
-         _loc5_ = this.api.lang.getRanks().slice();
-         _loc6_ = new ank.utils.ExtendedArray();
-         _loc5_.sortOn("o",Array.NUMERIC);
-         if(this.api.datacenter.Player.guildInfos.playerRights.isBoss)
-         {
-            _loc6_.push({label:_loc5_[0].n,id:_loc5_[0].i});
-            if(this._oMemberClone.rank == _loc5_[0].i)
-            {
-               this._cbRanks.selectedIndex = 0;
-            }
-         }
-         _loc7_ = 1;
-         while(_loc7_ < _loc5_.length)
-         {
-            _loc6_.push({label:_loc5_[_loc7_].n,id:_loc5_[_loc7_].i});
-            if(this._oMemberClone.rank == _loc5_[_loc7_].i)
-            {
-               this._cbRanks.selectedIndex = _loc6_.length - 1;
-            }
-            _loc7_ = _loc7_ + 1;
-         }
-         this._cbRanks.dataProvider = _loc6_;
+         eaRights.push({label:this.api.lang.getText(RIGHTS[i].name),value:RIGHTS[i].value,hasRight:oRights.has(RIGHTS[i].value),isEditable:bEditable});
+         i = i + 1;
       }
-      else
+      this._dgRights.dataProvider = eaRights;
+   }
+   function setRight(nValue, bHasRight)
+   {
+      this._nRights = !bHasRight ? this._nRights & ~nValue : this._nRights | nValue;
+      this.updateData();
+   }
+   function updateRanks()
+   {
+      var oPlayerRights = this.api.datacenter.Player.guildInfos.playerRights;
+      var bEditable = oPlayerRights.isBoss || oPlayerRights.canManageRanks && !this._oMember.rights.isBoss;
+      this._cbRanks._visible = bEditable;
+      this._lblRankValue._visible = !bEditable;
+      this._lblRankValue.text = this.getRankName(this._nRank);
+      if(!bEditable)
       {
-         this._lblRankValue.text = this.api.lang.getRankInfos(this._oMemberClone.rank).n;
+         return undefined;
       }
+      var aRanks = this.api.lang.getRanks().slice();
+      aRanks.sortOn("o",Array.NUMERIC);
+      var eaRanks = new ank.utils.ExtendedArray();
+      var nSelected = -1;
+      var i = 0;
+      while(i < aRanks.length)
+      {
+         // Seul le meneur peut céder sa place
+         var bBossRank = aRanks[i].i == BOSS_RANK;
+         if(!bBossRank || oPlayerRights.isBoss)
+         {
+            if(aRanks[i].i == this._nRank)
+            {
+               nSelected = eaRanks.length;
+            }
+            eaRanks.push({label:this.getRankName(aRanks[i].i),id:aRanks[i].i,icon:!bBossRank ? undefined : "GuildMemberCrown"});
+         }
+         i = i + 1;
+      }
+      this._cbRanks.dataProvider = eaRanks;
+      this._cbRanks.selectedIndex = nSelected;
+   }
+   function getRankName(nRank)
+   {
+      var sName = this._aRankNames[nRank];
+      if(sName == undefined)
+      {
+         return this.api.datacenter.Player.guildInfos.getRankName(nRank);
+      }
+      return sName != "0" ? sName : this.api.lang.getRankInfos(nRank).n;
+   }
+   // Paquet des noms changés : « rang;nom » séparés par des barres
+   function getRankNameChanges()
+   {
+      var oGuild = this.api.datacenter.Player.guildInfos;
+      var aChanges = [];
+      var i = 0;
+      while(i < this._aRankNames.length)
+      {
+         if(this._aRankNames[i] != undefined && this.getRankName(i) != oGuild.getRankName(i))
+         {
+            aChanges.push(i + ";" + this._aRankNames[i]);
+         }
+         i = i + 1;
+      }
+      return aChanges.join("|");
    }
    function setRank(nRank)
    {
-      this._oMemberClone.rank = nRank;
-      this._oMemberClone.rankOrder = this.api.lang.getRankInfos(nRank).o;
+      this._nRank = nRank;
+      this.updateRanks();
       this.updateData();
    }
-   function setBoss()
+   function showCharacter()
    {
-      this.api.kernel.showMessage(undefined,this.api.lang.getText("DO_U_GIVERIGHTS",[this._oMember.name]),"CAUTION_YESNO",{name:"GuildSetBoss",listener:this});
+      var oSprite = new ank.battlefield.datacenter.Sprite("viewer",ank.battlefield.mc.Sprite,dofus.Constants.CLIPS_PERSOS_PATH + this._oMember.gfx + ".swf",undefined,5);
+      oSprite.color1 = this._oMember.color1;
+      oSprite.color2 = this._oMember.color2;
+      oSprite.color3 = this._oMember.color3;
+      oSprite.accessories = this._oMember.accessories;
+      this._svCharacterViewer.useSingleLoader = true;
+      this._svCharacterViewer.spriteAnims = ["StaticF","StaticR","StaticL"];
+      this._svCharacterViewer.spriteData = oSprite;
+   }
+   function zoomCharacter(bZoomed)
+   {
+      var nSize = !bZoomed ? 50 : 70;
+      this._mcBackground._width = nSize;
+      this._mcBackground._height = nSize;
+      this._mcMask._width = nSize;
+      this._mcMask._height = nSize;
+      this._mcInteraction._width = nSize;
+      this._mcInteraction._height = nSize;
+      this._svCharacterViewer.zoom = !bZoomed ? 100 : 130;
+      this._svCharacterViewer._x = !bZoomed ? 190.75 : 200.75;
+      this._svCharacterViewer._y = !bZoomed ? -3.25 : 14.15;
+   }
+   function save()
+   {
+      var sRankNames = this.getRankNameChanges();
+      if(sRankNames != "")
+      {
+         this.api.network.Guild.editRankName(sRankNames);
+      }
+      if(this.hasProfileChanged())
+      {
+         this._oMember.rank = this._nRank;
+         this._oMember.rankOrder = this.api.lang.getRankInfos(this._nRank).o;
+         this._oMember.percentxp = this._nPercentXP;
+         this._oMember.rights.value = this._nRights;
+         this.api.network.Guild.changeMemberProfil(this._oMember);
+         this.api.datacenter.Player.guildInfos.setMembers();
+      }
+      this.callClose();
    }
    function itemSelected(oEvent)
    {
-      if(this._cbRanks.selectedItem.id == 1)
+      var nRank = this._cbRanks.selectedItem.id;
+      if(nRank == BOSS_RANK && this._oMember.rank != BOSS_RANK)
       {
-         this.setBoss();
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("DO_U_GIVERIGHTS",[this._oMember.name]),"CAUTION_YESNO",{name:"GuildSetBoss",listener:this});
+         // Le choix n'est gardé qu'une fois confirmé
+         this.updateRanks();
       }
       else
       {
-         this.setRank(this._cbRanks.selectedItem.id);
+         this.setRank(nRank);
       }
    }
    function click(oEvent)
    {
-      var _loc3_;
       switch(oEvent.target._name)
       {
          case "_btnCancel":
          case "_btnClose":
-            this.unloadThis();
+            this.callClose();
             break;
          case "_btnModify":
-            if(this._oMember.rank == this._oMemberClone.rank && (this._oMember.percentxp == this._oMemberClone.percentxp && this._oMember.rights.value == this._oMemberClone.rights.value))
-            {
-               return undefined;
-            }
-            this._oMember.rank = this._oMemberClone.rank;
-            this._oMember.rankOrder = this._oMemberClone.rankOrder;
-            this._oMember.percentxp = this._oMemberClone.percentxp;
-            this._oMember.rights.value = this._oMemberClone.rights.value;
-            this.api.network.Guild.changeMemberProfil(this._oMember);
-            this.api.datacenter.Player.guildInfos.setMembers();
-            this.unloadThis();
+            this.save();
             break;
          case "_btnPercentXP":
-            _loc3_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:this._oMember.percentxp,max:90,min:0});
-            _loc3_.addEventListener("validate",this);
+            this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:this._nPercentXP,max:MAX_PERCENT_XP,min:0,params:{targetType:"percentXP"}}).addEventListener("validate",this);
             break;
-         case "_btnRBoost":
-            if(this._btnRBoost.selected)
-            {
-               this._oMemberClone.rights.value |= 2;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 2;
-            }
+         case "_btnEditGradeName":
+            this.gapi.loadUIComponent("PopupText","PopupText",{value:this.getRankName(this._nRank),restrict:RANK_NAME_CHARS,maxChars:MAX_RANK_NAME,params:{targetType:"rankName"}}).addEventListener("validate",this);
             break;
-         case "_btnRRights":
-            if(this._btnRRights.selected)
-            {
-               this._oMemberClone.rights.value |= 4;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 4;
-            }
+         case "_btnResetRank":
+            this.api.kernel.showMessage(this.api.lang.getText("QUESTION"),this.api.lang.getText("DO_U_RESET_RANK"),"CAUTION_YESNO",{name:"GuildResetRank",listener:this});
             break;
-         case "_btnRInvit":
-            if(this._btnRInvit.selected)
-            {
-               this._oMemberClone.rights.value |= 8;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 8;
-            }
-            break;
-         case "_btnRBann":
-            if(this._btnRBann.selected)
-            {
-               this._oMemberClone.rights.value |= 16;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 16;
-            }
-            break;
-         case "_btnRPercentXP":
-            if(this._btnRPercentXP.selected)
-            {
-               this._oMemberClone.rights.value |= 32;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 32;
-            }
-            break;
-         case "_btnRRank":
-            if(this._btnRRank.selected)
-            {
-               this._oMemberClone.rights.value |= 64;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 64;
-            }
-            break;
-         case "_btnRHireTax":
-            if(this._btnRHireTax.selected)
-            {
-               this._oMemberClone.rights.value |= 128;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 128;
-            }
-            break;
-         case "_btnROwnPercentXP":
-            if(this._btnROwnPercentXP.selected)
-            {
-               this._oMemberClone.rights.value |= 256;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 256;
-            }
-            break;
-         case "_btnRCollect":
-            if(this._btnRCollect.selected)
-            {
-               this._oMemberClone.rights.value |= 512;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 512;
-            }
-            break;
-         case "_bntRCanUseMountPark":
-            if(this._bntRCanUseMountPark.selected)
-            {
-               this._oMemberClone.rights.value |= 4096;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 4096;
-            }
-            break;
-         case "_btnRCanArrangeMountPark":
-            if(this._btnRCanArrangeMountPark.selected)
-            {
-               this._oMemberClone.rights.value |= 8192;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 8192;
-            }
-            break;
-         case "_btnRCanManageOtherMount":
-            if(this._btnRCanManageOtherMount.selected)
-            {
-               this._oMemberClone.rights.value |= 16384;
-            }
-            else
-            {
-               this._oMemberClone.rights.value ^= 16384;
-            }
+         case "_btnResetAllRanks":
+            this.api.kernel.showMessage(this.api.lang.getText("QUESTION"),this.api.lang.getText("DO_U_RESET_ALL_RANKS"),"CAUTION_YESNO",{name:"GuildResetAllRanks",listener:this});
          default:
             return;
       }
    }
    function validate(oEvent)
    {
-      var _loc3_ = oEvent.value;
-      if(_global.isNaN(_loc3_))
+      if(oEvent.params.targetType == "rankName")
       {
-         return undefined;
+         // Les deux signes du paquet ne passent pas le filtre de saisie
+         if(oEvent.value.length >= MIN_RANK_NAME)
+         {
+            this._aRankNames[this._nRank] = oEvent.value;
+            this.updateRanks();
+         }
       }
-      if(_loc3_ > 90)
+      else if(oEvent.value >= 0 && !(oEvent.value > MAX_PERCENT_XP))
       {
-         return undefined;
+         this._nPercentXP = oEvent.value;
       }
-      if(_loc3_ < 0)
-      {
-         return undefined;
-      }
-      this._oMemberClone.percentxp = _loc3_;
       this.updateData();
    }
    function yes(oEvent)
    {
-      this.setRank(1);
+      switch(oEvent.target._name)
+      {
+         case "AskYesNoGuildResetRank":
+            this._aRankNames[this._nRank] = "0";
+            break;
+         case "AskYesNoGuildResetAllRanks":
+            var aRanks = this.api.lang.getRanks();
+            var i = 0;
+            while(i < aRanks.length)
+            {
+               this._aRankNames[aRanks[i].i] = "0";
+               i = i + 1;
+            }
+            break;
+         default:
+            this._nRank = BOSS_RANK;
+      }
+      this.updateRanks();
+      this.updateData();
+   }
+   function modelChanged(oEvent)
+   {
+      if(oEvent.eventName == "rank")
+      {
+         this.updateRanks();
+      }
    }
 }

@@ -52,6 +52,11 @@ class dofus.graphics.gapi.ui.GuildHouseRights extends dofus.graphics.gapi.core.D
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initData});
    }
+   function callClose()
+   {
+      this.unloadThis();
+      return true;
+   }
    function initTexts()
    {
       this._winBackground.title = this.api.lang.getText("GUILD_HOUSE");

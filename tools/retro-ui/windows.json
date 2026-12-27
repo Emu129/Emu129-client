@@ -1296,6 +1296,333 @@
       }
     },
     "EditSmall": {"source": 2647},
-    "GuildMemberCrown": {"source": 789}
+    "GuildMemberCrown": {"source": 789},
+    "UI_GuildRetro": {
+      "source": 1073,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "11": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "12": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "13": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "14": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "15": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none", "shadow": false}},
+        "19": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "20": {"name": "_lblValid", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "21": {"name": "_mcCaution"},
+        "24": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "25": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "26": {"params": {"backgroundDown": "ButtonSquareDown", "backgroundUp": "ButtonSquareUp", "enabled": false, "icon": "EditSmall", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "27": {"params": {"backgroundDown": "ButtonValidDown", "backgroundUp": "ButtonValidUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "28": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "29": {"params": {"u_160802": false, "border": false, "editable": false, "enabled": false, "html": true, "maxChars": 256, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": true, "styleName": "GuildNotesTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "30": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "31": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightVeryVeryExtraSmallLabel", "text": "", "wordWrap": false}},
+        "32": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "33": {"name": "_mcPlacer"}
+      }
+    },
+    "GuildMembersViewerRetro": {
+      "source": 311,
+      "places": {
+        "3": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "4": {"name": "_lblCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "_dgMembers", "params": {"cellRenderer": "GuildMemberRowRetro", "columnsProperties": ["", "gfx", "name", "rankOrder", "level", "achievementScore", "percentxp", "winxp", "state", "alignement"], "columnsWidths": [34, 19, 143, 117, 33, 43, 32, 91, 21, 25], "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownDataGrid", "titleHeight": 20}},
+        "6": {"name": "_lblShowOfflineMembers", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"name": "_btnShowOfflineMembers", "params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "WhiteCheckButton", "toggle": true}},
+        "8": {"name": "_lblSeeAvgMembersLvl", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "GuildMemberRowRetro": {
+      "source": 2427,
+      "places": {
+        "17": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "18": {"name": "_lblWinXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "19": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "20": {"name": "_ldrGuild", "params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "21": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "22": {"name": "_lblPercentXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "23": {"name": "_lblRank", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "24": {"params": {"backgroundDown": "ButtonSquareDown", "backgroundUp": "ButtonSquareUp", "enabled": true, "icon": "TreeDots", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "25": {"name": "_mcFight"},
+        "29": {"name": "_mcOffline"},
+        "32": {"name": "_ldrAlignement", "params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "33": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "GuildInformationsViewer": {
+      "source": 312,
+      "places": {
+        "5": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "6": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "11": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "12": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "13": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "14": {"params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": 2560, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": true, "styleName": "GuildInformationsTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "15": {"params": {"u_160802": false, "border": false, "editable": false, "enabled": false, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "WhiteRightMediumTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "16": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "QuestionMark", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    },
+    "GuildBoostsViewerRetro": {
+      "source": 316,
+      "places": {
+        "19": {"name": "_lblTaxSpells", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "20": {"name": "_lblTaxCharacteristics", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "21": {"name": "_lstSpells", "params": {"cellRenderer": "GuildBoostsSpellRetro", "enabled": true, "multipleSelection": false, "rowHeight": 30, "styleName": "SpellLightBrownList"}},
+        "22": {"name": "_lblLP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "23": {"name": "_lblLPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "24": {"name": "_lblBonus", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "25": {"name": "_lblBonusValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "26": {"name": "_lblBoostPP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "27": {"name": "_lblBoostPPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "28": {"name": "_lblBoostWisdom", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "29": {"name": "_lblBoostWisdomValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "30": {"name": "_lblBoostPod", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "31": {"name": "_lblBoostPodValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "32": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "33": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "34": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "35": {"name": "_lblBoostPointsValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallBoldLabel", "text": "", "wordWrap": false}},
+        "36": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "37": {"name": "_lblBoostPoints", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "38": {"name": "_lblBoostPop", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "39": {"name": "_lblBoostPopValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "40": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "41": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "GuildBoostsSpellRetro": {
+      "source": 2431,
+      "places": {
+        "3": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "4": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"params": {"backgroundDown": "ButtonPlusDown", "backgroundUp": "ButtonPlusUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "6": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}}
+      }
+    },
+    "TaxCollectorsViewerRetro": {
+      "source": 197,
+      "places": {
+        "5": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"name": "_lblCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "8": {"name": "_dgTaxCollectors", "params": {"cellRenderer": "TaxCollectorsItemRetro", "columnsProperties": ["sortState", "sortArea"], "columnsWidths": [25, 272, 30, 246], "enabled": false, "multipleSelection": false, "rowHeight": 40, "styleName": "LightBrownDataGrid", "titleHeight": 20}},
+        "9": {"name": "_lblHowDefend", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "TaxCollectorsItemRetro": {
+      "source": 2251,
+      "places": {
+        "5": {"name": "_mcFight"},
+        "9": {"name": "_mcBackButtons"},
+        "43": {"name": "_mcEnterFight"},
+        "48": {"name": "_mcCollect"},
+        "52": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "53": {"name": "_vcTimer", "params": {"enabled": true, "styleName": "OrangeVerticalChrono"}},
+        "54": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "55": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "56": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "57": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "58": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "59": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "60": {"params": {"backgroundDown": "ButtonJoinTaxCollectorDown", "backgroundUp": "ButtonJoinTaxCollectorUp", "enabled": true, "icon": "TaxDefenderIcon", "label": ".", "selected": false, "styleName": "none", "toggle": false}},
+        "61": {"name": "_lblAttackersCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "62": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "TransparentButton", "toggle": false}},
+        "63": {"name": "_lblArea", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftVeryExtraSmallLabel", "text": "", "wordWrap": false}},
+        "64": {"name": "_lblSubArea", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "65": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "BigStoreButton", "toggle": false}}
+      }
+    },
+    "GuildMountParkViewerRetro": {
+      "source": 310,
+      "places": {
+        "5": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"name": "_lblCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"name": "_dgMountParks", "params": {"cellRenderer": "MountParkRowRetro", "columnsProperties": ["sortArea", "minMax", "sortMounts"], "columnsWidths": [283, 50, 222], "enabled": false, "multipleSelection": false, "rowHeight": 40, "styleName": "LightBrownDataGrid", "titleHeight": 20}}
+      }
+    },
+    "UI_GuildMemberInfosRetro": {
+      "source": 1069,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "9": {"params": {"cellRenderer": "UI_MemberRightItem", "columnsProperties": ["right", "enabled"], "columnsWidths": [270, 35], "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "LightTitleBrownDataGrid", "titleHeight": 0}},
+        "10": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "11": {"name": "_lblRank", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "12": {"name": "_lblPercentXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "13": {"name": "_lblRights", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "Droits", "wordWrap": false}},
+        "14": {"name": "_lblRankValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "15": {"name": "_lblPercentXPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "16": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "17": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "18": {"params": {"backgroundDown": "ButtonSquareDown", "backgroundUp": "ButtonSquareUp", "enabled": true, "icon": "TreeDots", "label": "", "selected": false, "styleName": "SmallSquareButton", "toggle": false}},
+        "19": {"name": "_cbRanks", "params": {"background": "ComboBoxNormal", "u_16141a": "ButtonTransparentUp", "buttonBackgroundUp": "ButtonTransparentUp", "buttonIcon": "ComboBoxButtonNormalIcon", "u_16141d": 20, "cellRenderer": "DefaultCellRenderer", "enabled": true, "u_180d07": false, "u_181212": 0, "u_181213": 4, "u_181214": 0, "u_181215": 0, "u_181518": 4, "u_181519": 4, "u_181c01": "this._parent", "rowCount": 10, "rowHeight": 20, "styleName": "OrangeLeftComboBox"}},
+        "20": {"params": {"backgroundDown": "ButtonSquareDown", "backgroundUp": "ButtonSquareUp", "enabled": true, "icon": "EditSmall", "label": "", "selected": false, "styleName": "SmallSquareButton", "toggle": false}},
+        "21": {"params": {"backgroundDown": "ButtonSquareDown", "backgroundUp": "ButtonSquareUp", "enabled": true, "icon": "LoadSmall", "label": "", "selected": false, "styleName": "SmallSquareButton", "toggle": false}},
+        "22": {"params": {"backgroundDown": "ButtonSquareDown", "backgroundUp": "ButtonSquareUp", "enabled": true, "icon": "CrossSmall", "label": "", "selected": false, "styleName": "SmallSquareButton", "toggle": false}},
+        "23": {"name": "_mcBackground"},
+        "31": {"name": "_svCharacterViewer", "params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": false, "styleName": "none", "u_170d09": true, "allowAnimations": true, "zoom": 100, "enableBackground": false}},
+        "41": {"name": "_mcInteraction"}
+      }
+    },
+    "UI_MemberRightItem": {
+      "source": 149,
+      "places": {
+        "1": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "2": {"params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "WhiteCheckButton", "toggle": true}}
+      }
+    },
+    "UI_PopupText": {
+      "source": 758,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"params": {"centerScreen": false, "contentPath": "UI_PopupTextContent", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindowPopup", "title": ""}}
+      }
+    },
+    "UI_PopupTextContent": {
+      "source": 1708,
+      "places": {
+        "4": {"name": "_tiInput", "params": {"enabled": true, "html": false, "maxChars": 20, "restrict": "a-z A-Z", "styleName": "BrownLeftSmallLabel", "text": ""}},
+        "5": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "UI_PopupQuantityOk", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "Exclamation": {"source": 1017},
+    "TaxFightCaution": {
+      "source": 2246,
+      "places": {
+        "4": {"name": "_mcFight"}
+      }
+    },
+    "GuildSpellFrame": {
+      "source": 2430,
+      "places": {
+        "1": {"name": "_mcEdge"},
+        "3": {"name": "_mcEdge"},
+        "5": {"name": "_mcEdge"},
+        "7": {"name": "_mcEdge"}
+      }
+    },
+    "TaxDefenderIcon": {
+      "source": 2244,
+      "places": {
+        "3": {"name": "_ldrSprite", "params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": false, "styleName": "none"}},
+        "8": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    },
+    "MountParkRowRetro": {
+      "source": 2424,
+      "places": {
+        "7": {"name": "_btnTeleport", "params": {"backgroundDown": "ButtonEjectDown", "backgroundUp": "ButtonEjectUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "8": {"name": "_lblMounts", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "9": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "10": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "11": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "12": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "13": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "14": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "15": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "16": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "17": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "18": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "19": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "20": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "21": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "22": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "23": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "24": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "25": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "26": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "27": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "28": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "29": {"name": "_lblArea", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftVeryExtraSmallLabel", "text": "", "wordWrap": false}},
+        "30": {"name": "_lblSubArea", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "31": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "BigStoreButton", "toggle": false}}
+      }
+    },
+    "UI_MountGridBackground": {"source": 1895},
+    "UI_MyMountGridBackground": {"source": 1893},
+    "GuildHousesViewerRetro": {
+      "source": 315,
+      "places": {
+        "13": {"name": "_mcHouseIcon"},
+        "19": {"name": "_lstHouses", "params": {"cellRenderer": "GuildHouseRowRetro", "enabled": true, "multipleSelection": false, "rowHeight": 30, "styleName": "HousesLightBrownList"}},
+        "20": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "21": {"name": "_lblHouse", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "22": {"name": "_lblSkillsTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "23": {"name": "_lblRightsTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "24": {"name": "_lstSkills", "params": {"cellRenderer": "DefaultCellRenderer", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownListNoSelect"}},
+        "25": {"name": "_lstRights", "params": {"cellRenderer": "DefaultCellRenderer", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownListNoSelect"}},
+        "26": {"name": "_btnTeleport", "params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "27": {"name": "_lblCoordsTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "28": {"name": "_lblHouseCoords", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "29": {"name": "_lblOwnerTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "30": {"name": "_lblHouseOwner", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "33": {"name": "_lblSelectHouse", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "34": {"name": "_lblHouseName", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": true}}
+      }
+    },
+    "GuildHouseRowRetro": {
+      "source": 2429,
+      "places": {
+        "5": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "6": {"name": "_lblOwner", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "SpouseSheet": {
+      "source": 211,
+      "places": {
+        "1": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "6": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "Rejoindre", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "7": {"name": "_btnCompass", "params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "Rejoindre", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "8": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": true}},
+        "9": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "10": {"name": "_lblPosition", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "11": {"name": "_lblArea", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": true}},
+        "12": {"name": "_lblCoordinates", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "13": {"name": "_mcInFight"},
+        "19": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": false, "styleName": "default"}}
+      }
+    },
+    "UI_TaxCollectorStock": {
+      "source": 657,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "3": {"name": "_winInventory2", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "4": {"name": "_winInventory", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "5": {"name": "_winItemViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "6": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": false, "displayPrices": false, "filterAtStart": true}},
+        "28": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": false, "displayPrices": false, "filterAtStart": true}},
+        "50": {"name": "_itvItemViewer", "params": {"enabled": true, "styleName": "default", "destroyButton": false, "displayPrice": false, "showBaseEffects": false, "displayWidth": 316}},
+        "81": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "82": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "83": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "85": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "ButtonValidUp": {"source": 2730},
+    "ButtonValidUpFace": {
+      "source": 2729,
+      "places": {
+        "2": {"name": "bg_mc"},
+        "4": {"name": "edge_mc1"},
+        "6": {"name": "edge_mc2"},
+        "8": {"name": "edge_mc3"},
+        "10": {"name": "edge_mc4"}
+      }
+    },
+    "ButtonValidDown": {"source": 2732},
+    "ButtonValidDownFace": {
+      "source": 2731,
+      "places": {
+        "2": {"name": "bg_mc"},
+        "4": {"name": "edge_mc1"},
+        "6": {"name": "edge_mc2"},
+        "8": {"name": "edge_mc3"},
+        "10": {"name": "edge_mc4"}
+      }
+    },
+    "LoadSmall": {"source": 2505},
+    "CrossSmall": {"source": 1764}
   }
 }

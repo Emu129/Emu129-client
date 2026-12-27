@@ -2,6 +2,7 @@ class dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember e
 {
    var _btnBann;
    var _btnProfil;
+   var _lblAchievementScore;
    var _lblLevel;
    var _lblName;
    var _lblPercentXP;
@@ -9,13 +10,16 @@ class dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember e
    var _lblWinXP;
    var _ldrAlignement;
    var _ldrGuild;
+   var _mcCrown;
    var _mcFight;
    var _mcList;
    var _mcOffline;
    var _mcOver;
+   var _nRankX;
    var _oItem;
    var addToQueue;
    var ftgt = 150;
+   static var CROWN_WIDTH = 13;
    function GuildMembersViewerMember()
    {
       super();
@@ -31,13 +35,16 @@ class dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember e
       {
          this._oItem = oItem;
          _loc5_ = this._mcList.gapi.api.datacenter.Player.guildInfos.playerRights;
+         var sSeparator = this._mcList.gapi.api.lang.getConfigText("THOUSAND_SEPARATOR");
          this._lblName.text = oItem.name;
-         this._lblRank.text = this._mcList.gapi.api.lang.getRankInfos(oItem.rank).n;
+         this._lblRank.text = this._mcList.gapi.api.datacenter.Player.guildInfos.getRankName(oItem.rank);
          this._lblLevel.text = oItem.level;
          this._lblPercentXP.text = oItem.percentxp + "%";
-         this._lblWinXP.text = oItem.winxp;
+         this._lblWinXP.text = new ank.utils.ExtendedString(oItem.winxp).addMiddleChar(sSeparator,3);
+         this._lblAchievementScore.text = new ank.utils.ExtendedString(oItem.achievementScore).addMiddleChar(sSeparator,3);
+         this.showCrown(oItem.rights.isBoss);
          this._btnBann._visible = oItem.isLocalPlayer || _loc5_.canBann;
-         this._btnProfil._visible = oItem.isLocalPlayer || (_loc5_.canManageRights || (_loc5_.canManageXPContitribution || _loc5_.canManageRanks));
+         this._btnProfil._visible = true;
          this._ldrGuild.contentPath = dofus.Constants.GUILDS_MINI_PATH + oItem.gfx + ".swf";
          this._mcFight._visible = oItem.state == 2;
          this._mcOffline._visible = oItem.state == 0;
@@ -51,6 +58,8 @@ class dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember e
          this._lblLevel.text = "";
          this._lblPercentXP.text = "";
          this._lblWinXP.text = "";
+         this._lblAchievementScore.text = "";
+         this.showCrown(false);
          this._btnBann._visible = false;
          this._btnProfil._visible = false;
          this._ldrGuild.contentPath = "";
@@ -69,14 +78,38 @@ class dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember e
       this._mcFight._visible = false;
       this._mcOffline._visible = false;
    }
+   // Couronne devant le rang du meneur, comme dans Dofus Retro (EMU129-144)
+   function showCrown(bShow)
+   {
+      this._lblRank._x = this._nRankX + (!bShow ? 0 : CROWN_WIDTH);
+      if(bShow && this._mcCrown == undefined)
+      {
+         this.attachMovie("GuildMemberCrown","_mcCrown",100,{_x:this._nRankX + 7,_y:9});
+      }
+      this._mcCrown._visible = bShow;
+   }
    function createChildren()
    {
+      this._nRankX = this._lblRank._x;
       this.addToQueue({object:this,method:this.addListeners});
    }
    function addListeners()
    {
       this._btnBann.addEventListener("click",this);
       this._btnProfil.addEventListener("click",this);
+      // L'icône de combat propose de regarder le combat du membre
+      this._mcFight.onRollOver = function()
+      {
+         this._parent._mcList.gapi.showTooltip(this._parent._mcList.gapi.api.lang.getText("CLICK_TO_JOIN_AS_SPECTATOR"),this,-20);
+      };
+      this._mcFight.onRollOut = function()
+      {
+         this._parent._mcList.gapi.hideTooltip();
+      };
+      this._mcFight.onRelease = function()
+      {
+         this._parent._mcList.gapi.api.network.GameActions.watchPlayerFight(this._parent._oItem.id);
+      };
    }
    function click(oEvent)
    {
@@ -134,7 +167,11 @@ class dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember e
       var _loc10_;
       var _loc11_;
       var _loc12_;
-      if(_loc5_ > 0 && _loc6_ != 0)
+      if(_loc5_ > 0 && _loc6_ == 0)
+      {
+         _loc9_ += _loc5_ + " " + ank.utils.PatternDecoder.combine(_loc3_.lang.getText("MONTHS"),"m",_loc5_ == 1);
+      }
+      else if(_loc5_ > 0)
       {
          _loc10_ = ank.utils.PatternDecoder.combine(_loc3_.lang.getText("MONTHS"),"m",_loc5_ == 1);
          _loc11_ = ank.utils.PatternDecoder.combine(_loc3_.lang.getText("DAYS"),"m",_loc6_ == 1);

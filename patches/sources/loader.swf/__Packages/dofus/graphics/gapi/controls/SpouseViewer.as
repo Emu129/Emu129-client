@@ -42,6 +42,19 @@ class dofus.graphics.gapi.controls.SpouseViewer extends dofus.graphics.gapi.core
    {
       this._btnJoin.addEventListener("click",this);
       this._btnCompass.addEventListener("click",this);
+      // L'icône de combat propose de regarder le combat, comme dans Dofus Retro (EMU129-144)
+      this._mcInFight.onRollOver = function()
+      {
+         this._parent.gapi.showTooltip(this._parent.api.lang.getText("CLICK_TO_JOIN_AS_SPECTATOR"),this,-20);
+      };
+      this._mcInFight.onRollOut = function()
+      {
+         this._parent.gapi.hideTooltip();
+      };
+      this._mcInFight.onRelease = function()
+      {
+         this._parent.api.network.GameActions.watchPlayerFight(this._parent._oSpouse.id);
+      };
    }
    function initData()
    {

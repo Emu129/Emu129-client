@@ -24,6 +24,9 @@ class dofus.graphics.gapi.ui.CreateGuild extends dofus.graphics.gapi.core.DofusA
    static var CLASS_NAME = "CreateGuild";
    var _nBackColor = 14933949;
    var _nUpColor = 0;
+   static var DEFAULT_BACK_COLOR = 14933949;
+   static var DEFAULT_UP_COLOR = 0;
+   static var MAX_COLOR = 16777215;
    var _sCurrentTab = "Back";
    function CreateGuild()
    {
@@ -58,8 +61,9 @@ class dofus.graphics.gapi.ui.CreateGuild extends dofus.graphics.gapi.core.DofusA
          this._eaUps.push({iconFile:dofus.Constants.EMBLEMS_UP_PATH + _loc3_ + ".swf"});
          _loc3_ = _loc3_ + 1;
       }
-      this._nBackID = 1;
-      this._nUpID = 1;
+      // Le blason de départ est tiré au sort, comme dans Dofus Retro (EMU129-144)
+      this._nBackID = random(dofus.Constants.EMBLEM_BACKS_COUNT) + 1;
+      this._nUpID = random(dofus.Constants.EMBLEM_UPS_COUNT) + 1;
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.setTextFocus});
@@ -182,23 +186,65 @@ class dofus.graphics.gapi.ui.CreateGuild extends dofus.graphics.gapi.core.DofusA
             return;
       }
    }
+   // Maj sur la palette ouvre la saisie du code couleur, Ctrl remet la couleur de départ (EMU129-144)
    function change(oEvent)
    {
-      switch(this._sCurrentTab)
+      if(Key.isDown(Key.SHIFT))
       {
-         case "Back":
-            this._nBackColor = oEvent.value;
-            this.updateBack();
-            break;
-         case "Up":
-            this._nUpColor = oEvent.value;
-            this.updateUp();
-         default:
-            return;
+         this.askColorCode();
+      }
+      else if(Key.isDown(Key.CONTROL))
+      {
+         this.setColor(this._sCurrentTab != "Up" ? DEFAULT_BACK_COLOR : DEFAULT_UP_COLOR,true);
+      }
+      else
+      {
+         this.setColor(oEvent.value,false);
+      }
+   }
+   function setColor(nColor, bMovePicker)
+   {
+      if(this._sCurrentTab == "Up")
+      {
+         this._nUpColor = nColor;
+         this.updateUp();
+      }
+      else
+      {
+         this._nBackColor = nColor;
+         this.updateBack();
+      }
+      if(bMovePicker)
+      {
+         this._cpColors.setColor(nColor);
+      }
+   }
+   function askColorCode()
+   {
+      if(this.gapi.getUIComponent("PopupHexa") != undefined)
+      {
+         return undefined;
+      }
+      var sCode = (this._sCurrentTab != "Up" ? this._nBackColor : this._nUpColor).toString(16).toUpperCase();
+      while(sCode.length < 6)
+      {
+         sCode = "0" + sCode;
+      }
+      this.gapi.loadUIComponent("PopupHexa","PopupHexa",{value:sCode}).addEventListener("validate",this);
+   }
+   function validate(oEvent)
+   {
+      if(oEvent.value >= 0 && !(oEvent.value > MAX_COLOR))
+      {
+         this.setColor(oEvent.value,true);
       }
    }
    function selectItem(oEvent)
    {
+      if(oEvent.owner.selectedIndex == undefined)
+      {
+         return undefined;
+      }
       switch(this._sCurrentTab)
       {
          case "Back":

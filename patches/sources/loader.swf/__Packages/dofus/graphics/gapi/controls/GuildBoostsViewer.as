@@ -4,7 +4,6 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
    var _btnBoostPod;
    var _btnBoostPop;
    var _btnBoostWisdom;
-   var _btnHireTaxCollector;
    var _lblBonus;
    var _lblBonusValue;
    var _lblBoostPP;
@@ -21,7 +20,7 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
    var _lblLPValue;
    var _lblLevel;
    var _lblTaxCharacteristics;
-   var _lblTaxCount;
+   var _lblDescription;
    var _lblTaxSpells;
    var _lstSpells;
    var addToQueue;
@@ -44,7 +43,6 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
       this._btnBoostPod._visible = false;
       this._btnBoostPop._visible = false;
       this._btnBoostPP._visible = false;
-      this._btnHireTaxCollector._visible = false;
    }
    function addListeners()
    {
@@ -53,17 +51,14 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
       this._btnBoostWisdom.addEventListener("click",this);
       this._btnBoostPod.addEventListener("click",this);
       this._btnBoostPop.addEventListener("click",this);
-      this._btnHireTaxCollector.addEventListener("click",this);
       this._btnBoostPP.addEventListener("over",this);
       this._btnBoostWisdom.addEventListener("over",this);
       this._btnBoostPod.addEventListener("over",this);
       this._btnBoostPop.addEventListener("over",this);
-      this._btnHireTaxCollector.addEventListener("over",this);
       this._btnBoostPP.addEventListener("out",this);
       this._btnBoostWisdom.addEventListener("out",this);
       this._btnBoostPod.addEventListener("out",this);
       this._btnBoostPop.addEventListener("out",this);
-      this._btnHireTaxCollector.addEventListener("out",this);
    }
    function initTexts()
    {
@@ -76,8 +71,8 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
       this._lblBoostPoints.text = this.api.lang.getText("GUILD_BONUSPOINTS");
       this._lblLevel.text = this.api.lang.getText("LEVEL_SMALL");
       this._lblTaxSpells.text = this.api.lang.getText("GUILD_TAXSPELLS");
+      this._lblDescription.text = this.api.lang.getText("GUILD_RIGHTS_BOOST") + " " + this.api.lang.getText("OF") + " " + this.api.lang.getText("TAXCOLLECTOR").toLowerCase();
       this._lblTaxCharacteristics.text = this.api.lang.getText("GUILD_TAXCHARACTERISTICS");
-      this._btnHireTaxCollector.label = this.api.lang.getText("HIRE_TAXCOLLECTOR");
    }
    function updateData()
    {
@@ -89,7 +84,6 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
       this._lblBoostPPValue.text = _loc2_.taxPP + "";
       this._lblBoostWisdomValue.text = _loc2_.taxWisdom + "";
       this._lblBoostPopValue.text = _loc2_.taxPopulation + "";
-      this._lblTaxCount.text = this.api.lang.getText("GUILD_TAX_COUNT",[_loc2_.taxCount,_loc2_.taxCountMax]);
       this._lblBoostPointsValue.text = ank.utils.PatternDecoder.combine(this.api.lang.getText("POINTS",[_loc2_.boostPoints]),"m",_loc2_.boostPoints < 2);
       this._lstSpells.dataProvider = _loc2_.taxSpells;
       var _loc3_ = _loc2_.playerRights.canManageBoost && _loc2_.boostPoints > 0;
@@ -97,8 +91,6 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
       this._btnBoostPP._visible = _loc3_ && _loc2_.canBoost("p");
       this._btnBoostWisdom._visible = _loc3_ && _loc2_.canBoost("x");
       this._btnBoostPop._visible = _loc3_ && _loc2_.canBoost("c");
-      this._btnHireTaxCollector.enabled = _loc2_.playerRights.canHireTaxCollector && (_loc2_.taxCount < _loc2_.taxCountMax && !this.api.datacenter.Player.cantInteractWithTaxCollector);
-      this._btnHireTaxCollector._visible = true;
    }
    function itemSelected(oEvent)
    {
@@ -125,16 +117,6 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
             this.api.sounds.events.onGuildButtonClick();
             this.api.network.Guild.boostCharacteristic("c");
             break;
-         case "_btnHireTaxCollector":
-            _loc3_ = this.api.datacenter.Player;
-            if(_loc3_.guildInfos.taxcollectorHireCost < _loc3_.Kama)
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("DO_YOU_HIRE_TAXCOLLECTOR",[_loc3_.guildInfos.taxcollectorHireCost]),"CAUTION_YESNO",{name:"GuildTaxCollector",listener:this});
-            }
-            else
-            {
-               this.api.kernel.showMessage("undefined",this.api.lang.getText("NOT_ENOUGTH_RICH_TO_HIRE_TAX"),"ERROR_BOX");
-            }
          default:
             return;
       }
@@ -171,8 +153,6 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
             _loc10_ = this.api.lang.getGuildBoostsMax("c");
             this.gapi.showTooltip(this.api.lang.getText("COST") + " : " + _loc9_.cost + " " + this.api.lang.getText("POUR") + " " + _loc9_.count + " (max : " + _loc10_ + ")",oEvent.target,-20);
             break;
-         case "_btnHireTaxCollector":
-            this.gapi.showTooltip(this.api.lang.getText("COST") + " : " + this.api.datacenter.Player.guildInfos.taxcollectorHireCost + " " + this.api.lang.getText("KAMAS"),oEvent.target,-20);
          default:
             return;
       }
@@ -180,9 +160,5 @@ class dofus.graphics.gapi.controls.GuildBoostsViewer extends dofus.graphics.gapi
    function out(oEvent)
    {
       this.gapi.hideTooltip();
-   }
-   function yes(oEvent)
-   {
-      this.api.network.Guild.hireTaxCollector();
    }
 }

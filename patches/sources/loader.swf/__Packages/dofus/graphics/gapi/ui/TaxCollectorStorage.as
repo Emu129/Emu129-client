@@ -2,7 +2,7 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
 {
    var _btnClose;
    var _btnGetItem;
-   var _btnGetKamas;
+   var _btnGetAll;
    var _itvItemViewer;
    var _ldrArtwork;
    var _livInventory;
@@ -47,12 +47,11 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
       this._livInventory2.addEventListener("selectedItem",this);
       this._livInventory2.addEventListener("itemdblClick",this);
       this._btnGetItem.addEventListener("click",this);
-      this._btnGetKamas.addEventListener("click",this);
+      this._btnGetAll.addEventListener("click",this);
       this._btnClose.addEventListener("click",this);
       if(this._oData != undefined)
       {
          this._oData.addEventListener("modelChanged",this);
-         this._oData.addEventListener("kamaChanged",this);
       }
       else
       {
@@ -62,14 +61,13 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
    function initTexts()
    {
       this._btnGetItem.label = this.api.lang.getText("GET_ITEM");
+      this._btnGetAll.label = this.api.lang.getText("TRANSFERT_ALL");
       this._winInventory.title = this.api.datacenter.Player.data.name;
       this._winInventory2.title = this._oData.name;
    }
    function initData()
    {
       this._livInventory.dataProvider = this.api.datacenter.Player.Inventory;
-      this._livInventory.kamasProvider = this.api.datacenter.Player;
-      this._livInventory2.kamasProvider = this._oData;
       this._ldrArtwork.contentPath = dofus.Constants.ARTWORKS_BIG_PATH + this._oData.gfx + ".swf";
       this.modelChanged();
    }
@@ -84,18 +82,8 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
    }
    function setGetItemMode(bActive)
    {
-      var _loc3_ = false;
-      var _loc4_ = this.api.datacenter.Player.guildInfos.playerRights;
-      var _loc0_;
-      if((_loc0_ = this._oSelectedItem.superType) !== 9)
-      {
-         _loc3_ = _loc4_.canCollectObjects;
-      }
-      else
-      {
-         _loc3_ = _loc4_.canCollectResources;
-      }
-      this._btnGetItem._visible = bActive && _loc3_;
+      // Le bouton reste en place et s'éteint quand il n'y a rien à prendre, comme dans Dofus Retro (EMU129-144)
+      this._btnGetItem.enabled = bActive;
       this._mcBuyArrow._visible = bActive;
    }
    function askQuantity(nQuantity, oParams)
@@ -111,17 +99,6 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
       }
       nQuantity = Math.min(this._oSelectedItem.Quantity,nQuantity);
       this.api.network.Exchange.movementItem(false,this._oSelectedItem.ID,nQuantity);
-      this.hideItemViewer(true);
-      this.setGetItemMode(false);
-   }
-   function validateKamas(nQuantity)
-   {
-      if(nQuantity <= 0)
-      {
-         return undefined;
-      }
-      nQuantity = Math.min(this._oData.Kama,nQuantity);
-      this.api.network.Exchange.movementKama(- nQuantity);
       this.hideItemViewer(true);
       this.setGetItemMode(false);
    }
@@ -145,23 +122,12 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
       switch(oEvent.target._name)
       {
          case "_btnGetItem":
-            if(this._oSelectedItem.Quantity > 1)
-            {
-               this.askQuantity(this._oSelectedItem.Quantity,{type:"item"});
-            }
-            else
-            {
-               this.validateGetItem(1);
-            }
+            this.getItems();
             break;
-         case "_btnGetKamas":
-            if(this.api.datacenter.Player.guildInfos.playerRights.canCollect)
-            {
-               if(this._oData.Kama > 0)
-               {
-                  this.askQuantity(this._oData.Kama,{type:"kamas"});
-               }
-            }
+         case "_btnGetAll":
+            this.api.network.Exchange.moveWholeItems(this._oData.inventory,false);
+            this.hideItemViewer(true);
+            this.setGetItemMode(false);
             break;
          case "_btnClose":
             this.callClose();
@@ -173,14 +139,7 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
    {
       if(!Key.isDown(Key.CONTROL))
       {
-         if(this._oSelectedItem.Quantity > 1)
-         {
-            this.askQuantity(this._oSelectedItem.Quantity,{type:"item"});
-         }
-         else
-         {
-            this.validateGetItem(1);
-         }
+         this.getItems();
       }
       else
       {
@@ -215,13 +174,6 @@ class dofus.graphics.gapi.ui.TaxCollectorStorage extends dofus.graphics.gapi.cor
    }
    function validate(oEvent)
    {
-      switch(oEvent.target.params.type)
-      {
-         case "item":
-            this.validateGetItem(oEvent.value);
-            break;
-         case "kamas":
-            this.validateKamas(oEvent.value);
-      }
+      this.validateGetItem(oEvent.value);
    }
 }

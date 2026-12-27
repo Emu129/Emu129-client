@@ -1,6 +1,6 @@
 class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem extends ank.gapi.core.UIBasicComponent
 {
-   var _btnAttackers;
+   var _btnLocate;
    var _btnPlayer0;
    var _btnPlayer1;
    var _btnPlayer2;
@@ -9,13 +9,15 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
    var _btnPlayer5;
    var _btnPlayer6;
    var _btnState;
+   var _lblArea;
    var _lblAttackersCount;
    var _lblName;
-   var _lblPosition;
+   var _lblSubArea;
    var _mcBackButtons;
    var _mcCollect;
    var _mcEnterFight;
    var _mcFight;
+   var _mcIsMyTaxCollector;
    var _mcList;
    var _oItem;
    var _vcTimer;
@@ -38,7 +40,11 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       if(bUsed)
       {
          this._lblName.text = oItem.name;
-         this._lblPosition.text = oItem.position;
+         this._lblArea.text = oItem.areaName;
+         this._lblSubArea.text = oItem.subareaName;
+         this._btnLocate.label = "[" + oItem.coordinates + "]";
+         this._btnLocate._visible = true;
+         this._mcIsMyTaxCollector._visible = oItem.isMine;
          this.showStateIcon();
          if(!_global.isNaN(oItem.timer))
          {
@@ -62,21 +68,22 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
          }
          oItem.players.addEventListener("modelChanged",this);
          oItem.attackers.addEventListener("modelChanged",this);
-         this._btnAttackers.enabled = true;
          this.updateAttackers();
          this.updatePlayers();
       }
       else if(this._lblName.text != undefined)
       {
          this._lblName.text = "";
-         this._lblPosition.text = "";
+         this._lblArea.text = "";
+         this._lblSubArea.text = "";
+         this._btnLocate._visible = false;
+         this._mcIsMyTaxCollector._visible = false;
          this._mcFight._visible = false;
          this._mcEnterFight._visible = false;
          this._mcCollect._visible = false;
          this._btnState._visible = false;
          this.hideButtonsJoin();
          this._vcTimer.stopTimer();
-         this._btnAttackers.enabled = false;
          this._lblAttackersCount._visible = false;
       }
       else
@@ -92,7 +99,8 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       this._mcEnterFight._visible = false;
       this._mcCollect._visible = false;
       this._btnState._visible = false;
-      this._btnAttackers.enabled = false;
+      this._btnLocate._visible = false;
+      this._mcIsMyTaxCollector._visible = false;
       this._lblAttackersCount._visible = false;
    }
    function createChildren()
@@ -116,7 +124,17 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       this._btnPlayer4.addEventListener("over",this);
       this._btnPlayer5.addEventListener("over",this);
       this._btnPlayer6.addEventListener("over",this);
-      this._btnAttackers.addEventListener("over",this);
+      this._btnLocate.addEventListener("click",this);
+      this._btnLocate.addEventListener("over",this);
+      // Les attaquants se lisent en passant sur leur nombre (EMU129-144)
+      this._lblAttackersCount.onRollOver = function()
+      {
+         this._parent.showAttackers();
+      };
+      this._lblAttackersCount.onRollOut = function()
+      {
+         this._parent.out();
+      };
       this._btnState.addEventListener("over",this);
       this._btnPlayer0.addEventListener("out",this);
       this._btnPlayer1.addEventListener("out",this);
@@ -125,7 +143,7 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       this._btnPlayer4.addEventListener("out",this);
       this._btnPlayer5.addEventListener("out",this);
       this._btnPlayer6.addEventListener("out",this);
-      this._btnAttackers.addEventListener("out",this);
+      this._btnLocate.addEventListener("out",this);
       this._btnState.addEventListener("out",this);
       this._vcTimer.addEventListener("endTimer",this);
    }
@@ -166,6 +184,7 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
          _loc4_ = this["_btnPlayer" + _loc3_];
          _loc5_ = _loc2_[_loc3_];
          _loc4_.iconClip.data = _loc5_;
+         _loc4_.iconClip.icon = !_loc5_.isPriority ? "" : "Exclamation";
          _loc4_.params = {player:_loc5_};
          _loc3_ = _loc3_ + 1;
       }
@@ -175,6 +194,7 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       {
          _loc7_ = this["_btnPlayer" + _loc6_];
          _loc7_.iconClip.data = null;
+         _loc7_.iconClip.icon = "";
          _loc7_.params = new Object();
          _loc6_ = _loc6_ + 1;
       }
@@ -187,7 +207,6 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       {
          _loc2_ = this._oItem.attackers.length;
          this._lblAttackersCount.text = String(_loc2_);
-         this._btnAttackers._visible = _loc2_ > 0;
       }
       else
       {
@@ -200,143 +219,121 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerItem e
       this._mcFight._visible = this._oItem.state == 2;
       this._mcEnterFight._visible = this._oItem.state == 1;
       this._mcCollect._visible = this._oItem.state == 0;
+      // Le personnage sous l'icône marque les percepteurs du joueur : l'icône remonte pour lui laisser la place
+      var nOffset = !this._oItem.isMine ? 0 : -8;
+      this._mcCollect._y = 11.2 + nOffset;
+      this._mcEnterFight._y = 9.8 + nOffset;
+      this._mcFight._y = 14 + nOffset;
    }
    function click(oEvent)
    {
-      var _loc3_ = this._mcList.gapi.api;
-      if(_loc3_.datacenter.Player.cantInteractWithTaxCollector)
+      var oApi = this._mcList.gapi.api;
+      if(oEvent.target == this._btnLocate)
+      {
+         this._mcList.gapi.loadUIComponent("MapExplorer","MapExplorer",{mapID:this._oItem.mapID});
+         return undefined;
+      }
+      if(oApi.datacenter.Player.cantInteractWithTaxCollector)
       {
          return undefined;
       }
-      var _loc4_ = oEvent.target.params.player;
-      var _loc5_;
-      if(_loc4_ != undefined)
+      var oPlayer = oEvent.target.params.player;
+      if(oPlayer.id == oApi.datacenter.Player.ID)
       {
-         if(_loc4_.id == _loc3_.datacenter.Player.ID)
+         oApi.network.Guild.leaveTaxCollector(this._oItem.id);
+         return undefined;
+      }
+      var oGuild = oApi.datacenter.Player.guildInfos;
+      if(oGuild.isLocalPlayerDefender)
+      {
+         if(oPlayer == undefined && oGuild.defendedTaxCollectorID == this._oItem.id)
          {
-            _loc3_.network.Guild.leaveTaxCollector(this._oItem.id);
+            return undefined;
+         }
+         if(oGuild.defendedTaxCollectorID != this._oItem.id)
+         {
+            oApi.network.Guild.leaveTaxCollector(oGuild.defendedTaxCollectorID);
          }
       }
-      else
+      // Un défenseur prioritaire peut prendre la place d'un autre : le serveur en décide
+      oApi.network.Guild.joinTaxCollector(this._oItem.id,oPlayer.id);
+   }
+   function showAttackers()
+   {
+      var eaAttackers = this._oItem.attackers;
+      if(!this._lblAttackersCount._visible || !(eaAttackers.length > 0))
       {
-         _loc5_ = _loc3_.datacenter.Player.guildInfos;
-         if(_loc5_.isLocalPlayerDefender)
-         {
-            if(_loc5_.defendedTaxCollectorID != this._oItem.id)
-            {
-               _loc3_.network.Guild.leaveTaxCollector(_loc5_.defendedTaxCollectorID);
-               _loc3_.network.Guild.joinTaxCollector(this._oItem.id);
-            }
-         }
-         else
-         {
-            _loc3_.network.Guild.joinTaxCollector(this._oItem.id);
-         }
+         return undefined;
       }
+      var sNames = "";
+      var i = 0;
+      while(i < eaAttackers.length)
+      {
+         sNames += "\n" + eaAttackers[i].name + " (" + eaAttackers[i].level + ")";
+         i = i + 1;
+      }
+      this._mcList.gapi.showTooltip(this._mcList.gapi.api.lang.getText("ATTACKERS") + " :" + sNames,this._lblAttackersCount,40);
+   }
+   function getDateText(sKey, nTime)
+   {
+      var oLang = this._mcList.gapi.api.lang;
+      var dDate = new Date(nTime);
+      if(!(nTime > 0) || dDate.getFullYear() == 1970)
+      {
+         return "";
+      }
+      return "\n" + oLang.getText(sKey,[this.twoDigits(dDate.getDate()),this.twoDigits(dDate.getMonth() + 1),dDate.getFullYear() + oLang.getTimeZoneText().z,this.twoDigits(dDate.getHours()),this.twoDigits(dDate.getMinutes())]);
+   }
+   function twoDigits(nValue)
+   {
+      return (nValue < 10 ? "0" : "") + nValue;
+   }
+   function getStateText()
+   {
+      var oLang = this._mcList.gapi.api.lang;
+      var sText = oLang.getText(["TAX_IN_COLLECT","TAX_IN_ENTERFIGHT","TAX_IN_FIGHT"][this._oItem.state]);
+      if(!this._oItem.showMoreInfo)
+      {
+         return sText;
+      }
+      if(this._oItem.callerName != "?")
+      {
+         sText += "\n" + oLang.getText("OWNER_WORD") + " : " + this._oItem.callerName;
+      }
+      sText += this.getDateText("TAX_COLLECTOR_START_DATE",this._oItem.startDate);
+      if(this._oItem.lastHarvesterName != "?")
+      {
+         sText += "\n" + oLang.getText("LAST_HARVESTER_NAME") + " : " + this._oItem.lastHarvesterName;
+      }
+      sText += this.getDateText("TAX_COLLECTOR_LAST_DATE",this._oItem.lastHarvestDate);
+      if(this._oItem.isMine)
+      {
+         sText += "\n\n" + oLang.getText("TAXCOLLECTOR_IS_MINE");
+      }
+      return sText;
    }
    function over(oEvent)
    {
-      var _loc3_;
-      var _loc4_;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc9_;
-      var _loc10_;
-      var _loc11_;
-      var _loc12_;
-      var _loc13_;
-      var _loc14_;
-      var _loc15_;
-      var _loc16_;
+      var oLang = this._mcList.gapi.api.lang;
       switch(oEvent.target._name)
       {
-         case "_btnAttackers":
-            if(!this._lblAttackersCount._visible)
-            {
-               return undefined;
-            }
-            _loc3_ = this._oItem.attackers.length;
-            if(_loc3_ == 0)
-            {
-               return undefined;
-            }
-            _loc4_ = new String();
-            _loc5_ = 0;
-            while(_loc5_ < _loc3_)
-            {
-               _loc6_ = this._oItem.attackers[_loc5_];
-               _loc4_ += "\n" + _loc6_.name + " (" + _loc6_.level + ")";
-               _loc5_ = _loc5_ + 1;
-            }
-            this._mcList.gapi.showTooltip(this._mcList.gapi.api.lang.getText("ATTACKERS") + " : " + _loc4_,oEvent.target,40);
-            return;
+         case "_btnLocate":
+            this._mcList.gapi.showTooltip(oLang.getText("LOCATE"),oEvent.target,-20);
+            break;
          case "_btnState":
-            _loc7_ = new String();
-            switch(this._oItem.state)
-            {
-               case 0:
-                  _loc7_ = this._mcList.gapi.api.lang.getText("TAX_IN_COLLECT");
-                  break;
-               case 1:
-                  _loc7_ = this._mcList.gapi.api.lang.getText("TAX_IN_ENTERFIGHT");
-                  break;
-               case 2:
-                  _loc7_ = this._mcList.gapi.api.lang.getText("TAX_IN_FIGHT");
-            }
-            if(this._oItem.showMoreInfo)
-            {
-               if(this._oItem.callerName != "?")
-               {
-                  _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("OWNER_WORD") + " : " + this._oItem.callerName;
-               }
-               _loc8_ = new Date(this._oItem.startDate);
-               if(_loc8_.getFullYear() != 1970)
-               {
-                  _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("TAX_COLLECTOR_START_DATE",[_loc8_.getDay(),_loc8_.getMonth() + 1,_loc8_.getFullYear() + this._mcList.gapi.api.lang.getTimeZoneText().z,_loc8_.getHours(),_loc8_.getMinutes()]);
-               }
-               if(this._oItem.lastHarvesterName != "?")
-               {
-                  _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("LAST_HARVESTER_NAME") + " : " + this._oItem.lastHarvesterName;
-               }
-               _loc8_ = new Date(this._oItem.lastHarvestDate);
-               if(_loc8_.getFullYear() != 1970)
-               {
-                  _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("TAX_COLLECTOR_LAST_DATE",[_loc8_.getDay(),_loc8_.getMonth() + 1,_loc8_.getFullYear() + this._mcList.gapi.api.lang.getTimeZoneText().z,_loc8_.getHours(),_loc8_.getMinutes()]);
-               }
-               _loc9_ = new Date();
-               _loc10_ = this._oItem.nextHarvestDate - _loc9_.valueOf();
-               if(_loc10_ <= 0)
-               {
-                  _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("TAX_COLLECTOR_CAN_BE_HARVEST");
-               }
-               else
-               {
-                  _loc11_ = Math.floor(_loc10_ / 1000 / 60 / 60);
-                  _loc12_ = Math.floor(_loc10_ / 1000 / 60 - _loc11_ * 60);
-                  _loc13_ = _loc11_ + " " + ank.utils.PatternDecoder.combine(this._mcList.gapi.api.lang.getText("HOURS"),"m",_loc11_ == 1);
-                  if(_loc12_ == 0)
-                  {
-                     _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("TAX_COLLECTOR_CAN_BE_HARVEST_IN",[_loc13_,""]);
-                  }
-                  else
-                  {
-                     _loc14_ = this._mcList.gapi.api.lang.getText("AND") + " ";
-                     _loc15_ = _loc12_ + " " + ank.utils.PatternDecoder.combine(this._mcList.gapi.api.lang.getText("MINUTES"),"m",_loc12_ == 1);
-                     _loc7_ += "\n" + this._mcList.gapi.api.lang.getText("TAX_COLLECTOR_CAN_BE_HARVEST_IN",[_loc13_,_loc14_ + _loc15_]);
-                  }
-               }
-            }
-            this._mcList.gapi.showTooltip(_loc7_,oEvent.target,40);
-            return;
+            this._mcList.gapi.showTooltip(this.getStateText(),oEvent.target,40);
+            break;
          default:
-            _loc16_ = oEvent.target.params.player;
-            if(_loc16_ != undefined)
+            var oPlayer = oEvent.target.params.player;
+            if(oPlayer != undefined)
             {
-               this._mcList.gapi.showTooltip(_loc16_.name + " (" + _loc16_.level + ")",oEvent.target,-20);
+               var sText = oPlayer.name + " (" + oPlayer.level + ")";
+               if(oPlayer.isPriority)
+               {
+                  sText += "\n" + oLang.getText("PRIORITY_DEFENDER");
+               }
+               this._mcList.gapi.showTooltip(sText,oEvent.target,-20);
             }
-            return;
       }
    }
    function out(oEvent)

@@ -323,6 +323,11 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var DofusFps = {labelstyle:"WhiteCenterSmallLabel",backalpha:50,backcolor:0};
    static var BigStoreGrid = {scrollbarstyle:"BrownScrollBar",containerbackground:"UI_BigStoreContainerBackground",containerhighlight:"UI_BigStoreContainerHighlight",containerstyle:"BigStoreGridContainer",containermargin:5};
    static var BigStoreGridContainer = {labelstyle:"WhiteLeftSansLabel"};
+   static var GuildNotesTextArea = {font:"verdana",embedfonts:false,align:"left",size:9,color:5327420,scrollbarstyle:"BrownScrollBar"};
+   static var GuildInformationsTextArea = {font:"verdana",embedfonts:false,align:"left",size:10,color:5327420,scrollbarstyle:"BrownScrollBar"};
+   static var WhiteRightMediumTextArea = {font:"verdana",embedfonts:false,align:"right",size:10,color:16777215,scrollbarstyle:"BrownScrollBar"};
+   static var BrownRightVeryVeryExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"right",labelsize:7,labelcolor:5327420,labelbold:false,labelitalic:false};
+   static var BrownLeftVeryExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:8,labelcolor:5327420,labelbold:false,labelitalic:false};
    static var BrownRightSmallTextArea = {font:"Font1",embedfonts:true,align:"right",size:10,color:5327420,bold:false,italic:false,scrollbarstyle:"BrownScrollBar"};
    static var WhiteAllRoundStylizedRectangle = {cornerradius:{tl:5,tr:5,br:5,bl:5},bgcolor:16777215};
    function DofusStylePackage()

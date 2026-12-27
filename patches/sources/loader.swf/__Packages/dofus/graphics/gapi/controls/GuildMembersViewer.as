@@ -36,7 +36,7 @@ class dofus.graphics.gapi.controls.GuildMembersViewer extends dofus.graphics.gap
    }
    function initTexts()
    {
-      this._dgMembers.columnsNames = ["","",this.api.lang.getText("NAME_BIG"),this.api.lang.getText("GUILD_RANK"),this.api.lang.getText("LEVEL_SMALL"),this.api.lang.getText("PERCENT_XP"),this.api.lang.getText("WIN_XP"),""];
+      this._dgMembers.columnsNames = ["","",this.api.lang.getText("NAME_BIG"),this.api.lang.getText("GUILD_RANK"),this.api.lang.getText("LEVEL_SMALL"),this.api.lang.getText("ACHIEVEMENT_SHORT"),this.api.lang.getText("PERCENT_XP"),this.api.lang.getText("WIN_XP"),""];
       this._lblDescription.text = this.api.lang.getText("GUILD_MEMBERS_LIST");
       this._lblShowOfflineMembers.text = this.api.lang.getText("DISPLAY_OFFLINE_GUILD_MEMBERS");
    }

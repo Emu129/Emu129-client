@@ -66,4 +66,25 @@ class dofus.datacenter.GuildRights extends Object
    {
       return this.isBoss || (this._nRights & 0x4000) == 16384;
    }
+   // Droits ajoutés par Dofus Retro (EMU129-144)
+   function get canPriorityDefendTaxCollector()
+   {
+      return this.has(32768);
+   }
+   function get canCollectOwnTaxCollector()
+   {
+      return this.has(65536);
+   }
+   function get canEditGuildNotes()
+   {
+      return this.has(131072);
+   }
+   function get canEditGuildInformations()
+   {
+      return this.has(262144);
+   }
+   function has(nRight)
+   {
+      return this.isBoss || (this._nRights & nRight) == nRight;
+   }
 }

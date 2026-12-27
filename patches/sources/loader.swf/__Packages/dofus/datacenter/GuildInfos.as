@@ -7,6 +7,9 @@ class dofus.datacenter.GuildInfos extends Object
    var _eaTaxCollectors;
    var _eaTaxSpells;
    var _grPlayerRights;
+   var _grRanks;
+   var _oInformations;
+   var _oNote;
    var _nBackEmblemColor;
    var _nBackEmblemID;
    var _nBoostPoints;
@@ -39,6 +42,7 @@ class dofus.datacenter.GuildInfos extends Object
       this._eaMembers = new ank.utils.ExtendedArray();
       this._eaTaxCollectors = new ank.utils.ExtendedArray();
       this._eaMountParks = new ank.utils.ExtendedArray();
+      this._grRanks = new dofus.datacenter.GuildRanks();
    }
    function get name()
    {
@@ -148,6 +152,49 @@ class dofus.datacenter.GuildInfos extends Object
    {
       return this._nDefendedTaxCollectorID != undefined;
    }
+   // Note et page d'informations : texte, auteur et date du dernier changement (EMU129-144)
+   function get note()
+   {
+      return this._oNote;
+   }
+   function get informations()
+   {
+      return this._oInformations;
+   }
+   function setNote(sText, sAuthor, nDate)
+   {
+      this._oNote = {text:sText,author:sAuthor,date:this.formatDate(new Date(nDate))};
+      this.dispatchEvent({type:"modelChanged",eventName:"note"});
+   }
+   function setInformations(sText, sAuthor, nDate)
+   {
+      this._oInformations = {text:sText,author:sAuthor,date:this.formatDate(new Date(nDate))};
+      this.dispatchEvent({type:"modelChanged",eventName:"informations"});
+   }
+   function formatDate(dDate)
+   {
+      return this.twoDigits(dDate.getDate()) + "." + this.twoDigits(dDate.getMonth() + 1) + "." + dDate.getFullYear() + " " + this.twoDigits(dDate.getHours()) + ":" + this.twoDigits(dDate.getMinutes());
+   }
+   function twoDigits(nValue)
+   {
+      return (nValue < 10 ? "0" : "") + nValue;
+   }
+   function getRankName(nID)
+   {
+      return this._grRanks.getName(nID);
+   }
+   function setRankName(nID, sName)
+   {
+      this._grRanks.rename(nID,sName);
+      this.dispatchEvent({type:"modelChanged",eventName:"rank"});
+   }
+   // Mise à jour en cours de jeu : les fenêtres ouvertes suivent l'emblème et les droits
+   function update(sName, nBackEmblemID, nBackEmblemColor, nUpEmblemID, nUpEmblemColor, nPlayerRights)
+   {
+      this.initialize(sName,nBackEmblemID,nBackEmblemColor,nUpEmblemID,nUpEmblemColor,nPlayerRights);
+      this.dispatchEvent({type:"modelChanged",eventName:"identity"});
+      this.dispatchEvent({type:"rightsChanged"});
+   }
    function initialize(sName, nBackEmblemID, nBackEmblemColor, nUpEmblemID, nUpEmblemColor, nPlayerRights)
    {
       this._sName = sName;
@@ -176,10 +223,14 @@ class dofus.datacenter.GuildInfos extends Object
       this._eaMountParks = eaMountParks;
       this.dispatchEvent({type:"modelChanged",eventName:"mountParks"});
    }
-   function setBoosts(nTaxCount, nTaxCountMax, nLP, nBonusDamage, nPods, nPP, nSagesse, nPercepteur, nBoostPoints, nTaxHireCost, eaSpells)
+   function setTaxCollectorCount(nCount, nMaximum, nHireCost)
    {
-      this._nTaxCount = nTaxCount;
-      this._nTaxCountMax = nTaxCountMax;
+      this._nTaxCount = nCount;
+      this._nTaxCountMax = nMaximum;
+      this._nTaxHireCost = nHireCost;
+   }
+   function setBoosts(nLP, nBonusDamage, nPods, nPP, nSagesse, nPercepteur, nBoostPoints, eaSpells)
+   {
       this._nTaxLP = nLP;
       this._nTaxBonusDamage = nBonusDamage;
       this._nTaxPods = nPods;
@@ -187,7 +238,6 @@ class dofus.datacenter.GuildInfos extends Object
       this._nTaxSagesse = nSagesse;
       this._nTaxPercepteur = nPercepteur;
       this._nBoostPoints = nBoostPoints;
-      this._nTaxHireCost = nTaxHireCost;
       this._eaTaxSpells = eaSpells;
       this.dispatchEvent({type:"modelChanged",eventName:"boosts"});
    }

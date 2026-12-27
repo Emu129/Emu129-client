@@ -8,6 +8,7 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
    var _lstCombo;
    var _mcBack;
    var _mcComboBoxPopup;
+   var _mcIcon;
    var _nListHeight;
    var _nListWidth;
    var _nListX;
@@ -30,6 +31,9 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
    var _nListRightMargin = 4;
    var _nRowCount = 4;
    var _sMcListParent = "_root";
+   // Bas de l'écran de jeu : la liste ouverte s'arrête au-dessus de la barre du bas (EMU129-144)
+   static var MAX_BOTTOM_Y = 438;
+   static var ICON_OFFSET = 15;
    var _sCellRenderer = "DefaultCellRenderer";
    var _sButtonBackgroundUp = "ButtonComboBoxUp";
    var _sButtonBackgroundDown = "ButtonComboBoxDown";
@@ -273,18 +277,25 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
       var _loc3_ = this._nListLeftMargin;
       var _loc4_ = this.__height;
       this._nListWidth = this.__width - this._nListLeftMargin - this._nListRightMargin - 2;
-      this._nListHeight = Math.min(_loc2_,this._nRowCount) * this._nRowHeight + 1;
       var _loc5_ = {x:_loc3_,y:_loc4_};
       this.localToGlobal(_loc5_);
       this._nListX = _loc5_.x;
       this._nListY = _loc5_.y;
+      var nRows = Math.min(Math.min(_loc2_,this._nRowCount),Math.floor((MAX_BOTTOM_Y - this._nListY - 1) / this._nRowHeight));
+      this._nListHeight = Math.max(1,nRows) * this._nRowHeight + 1;
    }
    function clearDrawedList()
    {
       this._mcComboBoxPopup.removeMovieClip();
    }
+   // La liste vit hors du composant : elle se ferme avec lui (EMU129-144)
+   function onUnload()
+   {
+      this._mcComboBoxPopup.removeMovieClip();
+   }
    function drawList()
    {
+      this.calculateListSize();
       var _loc2_;
       var _loc3_;
       var _loc4_;
@@ -298,6 +309,11 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
          _loc4_ = _loc3_.replace("this",String(this));
          _loc2_ = eval(String(_loc4_));
       }
+      if(_loc2_ == _root && _global.API.ui != undefined)
+      {
+         // Dans l'interface, la liste a accès aux icônes des fenêtres
+         _loc2_ = _global.API.ui;
+      }
       if(_loc2_ == undefined)
       {
          _loc2_ = this._parent;
@@ -306,7 +322,8 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
       {
          _loc2_._mcComboBoxPopup.comboBox.removeList();
       }
-      this._mcComboBoxPopup = _loc2_.createEmptyMovieClip("_mcComboBoxPopup",_loc2_.getNextHighestDepth());
+      // Dans l'interface : au-dessus des fenêtres, sous les menus et les infobulles
+      this._mcComboBoxPopup = _loc2_.createEmptyMovieClip("_mcComboBoxPopup",_loc2_ == _global.API.ui ? 39 : _loc2_.getNextHighestDepth());
       this._mcComboBoxPopup.comboBox = this;
       this.drawRoundRect(this._mcComboBoxPopup,this._nListX,this._nListY,this._nListWidth,this._nListHeight,0,this.getStyle().listbordercolor);
       this._mcComboBoxPopup.attachMovie("List","_lstCombo",this._mcComboBoxPopup.getNextHighestDepth(),{styleName:this.getStyle().liststyle,rowHeight:this._nRowHeight,_x:this._nListX + 1,_y:this._nListY,_width:this._nListWidth - 2,_height:this._nListHeight - 1,dataProvider:this._eaDataProvider,selectedIndex:this._nSelectedIndex,cellRenderer:this._sCellRenderer});
@@ -337,6 +354,16 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
    function setLabel(sText)
    {
       this._lblCombo.text = sText != undefined ? sText : "";
+      var sIcon = this.selectedItem.icon;
+      this._mcIcon.removeMovieClip();
+      this._lblCombo._x = this._nLabelLeftMargin + (this._bButtonLeft ? this._nButtonWidth : 0) + (sIcon == undefined ? 0 : ICON_OFFSET);
+      if(sIcon != undefined)
+      {
+         this.attachMovie(sIcon,"_mcIcon",100);
+         var oBounds = this._mcIcon.getBounds(this._mcIcon);
+         this._mcIcon._x = this._lblCombo._x - ICON_OFFSET / 2 - (oBounds.xMin + oBounds.xMax) / 2;
+         this._mcIcon._y = this._lblCombo._y + 9 - (oBounds.yMin + oBounds.yMax) / 2;
+      }
    }
    function getSelectedItemText()
    {

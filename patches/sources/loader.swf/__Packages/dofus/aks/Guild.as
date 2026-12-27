@@ -38,6 +38,29 @@ class dofus.aks.Guild extends dofus.aks.Handler
    {
       this.aks.send("gIM",true);
    }
+   // Onglet Informations, comme dans Dofus Retro (EMU129-144)
+   function getInformationsGuild()
+   {
+      this.aks.send("gII",true);
+   }
+   function editNote(sNote)
+   {
+      this.aks.send("gEN" + this.oneLine(sNote),false,undefined,true);
+   }
+   function editInfos(sInfos)
+   {
+      this.aks.send("gEI" + this.oneLine(sInfos),false,undefined,true);
+   }
+   // Un saut de ligne « \n » terminerait le message envoyé au serveur
+   function oneLine(sText)
+   {
+      return String(sText).split("\n").join("\r");
+   }
+   // sRanks : « rang;nom » séparés par des barres, le nom 0 remet celui d'origine
+   function editRankName(sRanks)
+   {
+      this.aks.send("gER" + sRanks,false);
+   }
    function getInfosBoosts()
    {
       this.aks.send("gIB",true);
@@ -83,9 +106,10 @@ class dofus.aks.Guild extends dofus.aks.Handler
    {
       this.aks.send("gH");
    }
-   function joinTaxCollector(nTaxID)
+   // nDefenderID : défenseur dont on prend la place, -1 pour une place libre (EMU129-144)
+   function joinTaxCollector(nTaxID, nDefenderID)
    {
-      this.aks.send("gTJ" + nTaxID,false);
+      this.aks.send("gTJ" + nTaxID + "|" + (nDefenderID == undefined ? -1 : nDefenderID),false);
    }
    function leaveTaxCollector(nTaxID, nID)
    {
@@ -145,7 +169,7 @@ class dofus.aks.Guild extends dofus.aks.Handler
       }
       else
       {
-         this.api.datacenter.Player.guildInfos.initialize(_loc4_,_loc5_,_loc6_,_loc7_,_loc8_,_loc9_);
+         this.api.datacenter.Player.guildInfos.update(_loc4_,_loc5_,_loc6_,_loc7_,_loc8_,_loc9_);
       }
    }
    function onInfosGeneral(sExtraData)
@@ -157,6 +181,11 @@ class dofus.aks.Guild extends dofus.aks.Handler
       var _loc7_ = Number(_loc3_[3]);
       var _loc8_ = Number(_loc3_[4]);
       this.api.datacenter.Player.guildInfos.setGeneralInfos(_loc4_,_loc5_,_loc6_,_loc7_,_loc8_);
+      // La note peut contenir des barres : elle va jusqu'au bout du paquet (EMU129-144)
+      if(_loc3_.length > 7)
+      {
+         this.api.datacenter.Player.guildInfos.setNote(_loc3_.slice(7).join("|"),_loc3_[6],Number(_loc3_[5]));
+      }
    }
    function onInfosMembers(sExtraData)
    {
@@ -189,6 +218,7 @@ class dofus.aks.Guild extends dofus.aks.Handler
             _loc8_.alignement = Number(_loc7_[9]);
             _loc8_.lastConnection = Number(_loc7_[10]);
             _loc8_.isLocalPlayer = _loc8_.id == this.api.datacenter.Player.ID;
+            this.readMemberLook(_loc8_,_loc7_);
             if(_loc9_)
             {
                _loc5_.members.push(_loc8_);
@@ -244,17 +274,15 @@ class dofus.aks.Guild extends dofus.aks.Handler
       else
       {
          _loc3_ = sExtraData.split("|");
-         _loc4_ = Number(_loc3_[0]);
-         _loc5_ = Number(_loc3_[1]);
-         _loc6_ = Number(_loc3_[2]);
-         _loc7_ = Number(_loc3_[3]);
-         _loc8_ = Number(_loc3_[4]);
-         _loc9_ = Number(_loc3_[5]);
-         _loc10_ = Number(_loc3_[6]);
-         _loc11_ = Number(_loc3_[7]);
-         _loc12_ = Number(_loc3_[8]);
-         _loc13_ = Number(_loc3_[9]);
-         _loc3_.splice(0,10);
+         // Les percepteurs posés et leur prix arrivent avec leur liste, comme dans Dofus Retro (EMU129-144)
+         _loc6_ = Number(_loc3_[0]);
+         _loc7_ = Number(_loc3_[1]);
+         _loc8_ = Number(_loc3_[2]);
+         _loc9_ = Number(_loc3_[3]);
+         _loc10_ = Number(_loc3_[4]);
+         _loc11_ = Number(_loc3_[5]);
+         _loc12_ = Number(_loc3_[6]);
+         _loc3_.splice(0,7);
          _loc14_ = 0;
          while(_loc14_ < _loc3_.length)
          {
@@ -271,7 +299,7 @@ class dofus.aks.Guild extends dofus.aks.Handler
             _loc15_.push(new dofus.datacenter.Spell(_loc17_,_loc18_));
             _loc16_ = _loc16_ + 1;
          }
-         this.api.datacenter.Player.guildInfos.setBoosts(_loc5_,_loc4_,_loc6_,_loc7_,_loc8_,_loc9_,_loc10_,_loc11_,_loc12_,_loc13_,_loc15_);
+         this.api.datacenter.Player.guildInfos.setBoosts(_loc6_,_loc7_,_loc8_,_loc9_,_loc10_,_loc11_,_loc12_,_loc15_);
       }
    }
    function onInfosMountPark(sExtraData)
@@ -293,9 +321,9 @@ class dofus.aks.Guild extends dofus.aks.Handler
          _loc7_ = _loc3_[_loc6_].split(";");
          _loc8_ = Number(_loc7_[0]);
          _loc9_ = Number(_loc7_[1]);
-         _loc10_ = Number(_loc7_[2]);
+         _loc10_ = Number(_loc7_[2].split(",")[1]);
          _loc11_ = new dofus.datacenter.MountPark(0,-1,_loc9_,_loc10_,this.api.datacenter.Player.guildInfos.name);
-         _loc11_.map = _loc8_;
+         this.readLocation(_loc11_,_loc8_);
          _loc11_.mounts = new ank.utils.ExtendedArray();
          if(_loc7_[3] != "")
          {
@@ -305,11 +333,14 @@ class dofus.aks.Guild extends dofus.aks.Handler
             {
                _loc14_ = new dofus.datacenter.Mount(Number(_loc12_[_loc13_]));
                _loc14_.name = _loc12_[_loc13_ + 1] != "" ? _loc12_[_loc13_ + 1] : this.api.lang.getText("NO_NAME");
-               _loc14_.ownerName = _loc12_[_loc13_ + 2];
+               _loc14_.isMine = _loc12_[_loc13_ + 2] == "1";
+               _loc14_.ownerName = _loc12_[_loc13_ + 3];
+               _loc14_.sex = Number(_loc12_[_loc13_ + 4]);
                _loc11_.mounts.push(_loc14_);
-               _loc13_ += 3;
+               _loc13_ += 5;
             }
          }
+         _loc11_.sortMounts = _loc11_.mounts.length;
          _loc5_.push(_loc11_);
          _loc6_ = _loc6_ + 1;
       }
@@ -339,8 +370,11 @@ class dofus.aks.Guild extends dofus.aks.Handler
          _loc3_ = sExtraData.charAt(0) == "+";
          _loc4_ = sExtraData.substr(1).split("|");
          _loc5_ = this.api.datacenter.Player.guildInfos;
-         _loc6_ = 0;
-         while(_loc6_ < _loc4_.length)
+         // En tête : percepteurs posés, maximum et prix d'une embauche (EMU129-144)
+         _loc7_ = _loc4_[0].split(";");
+         _loc5_.setTaxCollectorCount(Number(_loc7_[0]),Number(_loc7_[1]),Number(_loc7_[2]));
+         _loc6_ = 1;
+         while(_loc6_ < _loc4_.length && _loc4_[_loc6_] != "")
          {
             _loc7_ = _loc4_[_loc6_].split(";");
             _loc8_ = new Object();
@@ -349,10 +383,8 @@ class dofus.aks.Guild extends dofus.aks.Handler
             {
                _loc9_ = _loc5_.taxCollectors.length == 0;
                _loc10_ = _global.parseInt(_loc7_[2],36);
-               _loc11_ = this.api.lang.getMapText(_loc10_).x;
-               _loc12_ = this.api.lang.getMapText(_loc10_).y;
                _loc8_.name = this.api.lang.getFullNameText(_loc7_[1].split(","));
-               _loc8_.position = this.api.kernel.MapsServersManager.getMapName(_loc10_) + " (" + _loc11_ + ", " + _loc12_ + ")";
+               this.readLocation(_loc8_,_loc10_);
                _loc8_.state = Number(_loc7_[3]);
                _loc8_.timer = Number(_loc7_[4]);
                _loc8_.maxTimer = Number(_loc7_[5]);
@@ -367,6 +399,7 @@ class dofus.aks.Guild extends dofus.aks.Handler
                   _loc8_.lastHarvesterName = _loc13_[4] != "" ? _loc13_[4] : "?";
                   _loc8_.lastHarvestDate = _global.parseInt(_loc13_[5],10);
                   _loc8_.nextHarvestDate = _global.parseInt(_loc13_[6],10);
+                  _loc8_.isMine = _loc13_[7] == String(this.api.datacenter.Player.ID);
                }
                else
                {
@@ -376,7 +409,9 @@ class dofus.aks.Guild extends dofus.aks.Handler
                   _loc8_.lastHarvesterName = "?";
                   _loc8_.lastHarvestDate = -1;
                   _loc8_.nextHarvestDate = -1;
+                  _loc8_.isMine = false;
                }
+               _loc8_.sortState = _loc8_.state * 2 + (!_loc8_.isMine ? 0 : 1);
                _loc8_.players = new ank.utils.ExtendedArray();
                _loc8_.attackers = new ank.utils.ExtendedArray();
                if(_loc9_)
@@ -440,6 +475,7 @@ class dofus.aks.Guild extends dofus.aks.Handler
                _loc11_.color1 = _global.parseInt(_loc10_[4],36);
                _loc11_.color2 = _global.parseInt(_loc10_[5],36);
                _loc11_.color3 = _global.parseInt(_loc10_[6],36);
+               _loc11_.isPriority = _loc10_[7] == "1";
                _loc12_ = _loc8_.players.findFirstItem("id",_loc11_.id);
                if(_loc12_.index != -1)
                {
@@ -581,6 +617,48 @@ class dofus.aks.Guild extends dofus.aks.Handler
          this.api.datacenter.Player.guildInfos.setHouses(_loc5_);
       }
    }
+   // Page d'informations de la guilde : date, auteur et texte (EMU129-144)
+   function onInfos(sExtraData)
+   {
+      var aInfos = sExtraData.split("|");
+      this.api.datacenter.Player.guildInfos.setInformations(aInfos.slice(2).join("|"),aInfos[1],Number(aInfos[0]));
+   }
+   function onRankNameChange(sExtraData)
+   {
+      var oGuild = this.api.datacenter.Player.guildInfos;
+      var aRanks = sExtraData.split("|");
+      var i = 0;
+      while(i < aRanks.length)
+      {
+         var aRank = aRanks[i].split(";");
+         oGuild.setRankName(Number(aRank[0]),aRank[1]);
+         i = i + 1;
+      }
+   }
+   // Où se trouve un percepteur ou un enclos : zone, sous-zone et coordonnées (EMU129-144)
+   function readLocation(oTarget, nMapID)
+   {
+      var oMap = this.api.lang.getMapText(nMapID);
+      var sSubArea = this.api.lang.getMapSubAreaText(oMap.sa).n;
+      oTarget.mapID = nMapID;
+      oTarget.areaName = this.api.lang.getMapAreaText(this.api.lang.getMapAreaInfos(oMap.sa).areaID).n;
+      oTarget.subareaName = sSubArea.substr(0,2) != "//" ? sSubArea : sSubArea.substr(2);
+      oTarget.coordinates = oMap.x + ", " + oMap.y;
+      oTarget.sortArea = oTarget.areaName + oTarget.subareaName;
+   }
+   // Apparence d'un membre pour sa fiche : couleurs, équipement visible, points de succès
+   function readMemberLook(oMember, aFields)
+   {
+      if(aFields[12] != undefined)
+      {
+         var aColors = aFields[12].split(",");
+         oMember.color1 = aColors[0];
+         oMember.color2 = aColors[1];
+         oMember.color3 = aColors[2];
+         this.api.kernel.CharactersManager.setSpriteAccessories(oMember,aFields[13]);
+      }
+      oMember.achievementScore = aFields[14] == undefined ? 0 : Number(aFields[14]);
+   }
    function onRequestLocal(sExtraData)
    {
       this.api.kernel.showMessage(this.api.lang.getText("GUILD"),this.api.lang.getText("YOU_INVIT_B_IN_GUILD",[sExtraData]),"INFO_CANCEL",{name:"Guild",listener:this,params:{spriteID:this.api.datacenter.Player.ID}});
@@ -703,7 +781,11 @@ class dofus.aks.Guild extends dofus.aks.Handler
    function onHireTaxCollector(bSuccess, sExtraData)
    {
       var _loc4_;
-      if(!bSuccess)
+      if(bSuccess)
+      {
+         this.getInfosTaxCollector();
+      }
+      else
       {
          _loc4_ = sExtraData.charAt(0);
          switch(_loc4_)
@@ -796,7 +878,7 @@ class dofus.aks.Guild extends dofus.aks.Handler
                _loc14_ = _loc14_ + 1;
             }
             _loc13_ += ".";
-            this.api.kernel.showMessage(undefined,this.api.lang.getText("TAXCOLLECTOR_RECOLTED",[_loc5_,_loc9_,_loc10_,_loc13_]),"GUILD_CHAT");
+            this.api.kernel.showMessage(undefined,this.api.lang.getText("TAXCOLLECTOR_RECOLTED",[_loc5_,_loc9_,_loc10_,_loc13_,new ank.utils.ExtendedString(_loc3_[6]).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3)]),"GUILD_CHAT");
          default:
             return;
       }

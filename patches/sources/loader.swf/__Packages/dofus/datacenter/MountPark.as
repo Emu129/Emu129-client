@@ -1,11 +1,18 @@
 class dofus.datacenter.MountPark extends Object
 {
+   var areaName;
+   var coordinates;
    var guildEmblem;
    var guildName;
    var items;
+   var mapID;
+   var mounts;
    var owner;
    var price;
    var size;
+   var sortArea;
+   var sortMounts;
+   var subareaName;
    function MountPark(nOwner, nPrice, nSize, nItems, sGuildName, oGuildEmblem)
    {
       super();

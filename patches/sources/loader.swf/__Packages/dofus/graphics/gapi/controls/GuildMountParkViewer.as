@@ -23,7 +23,7 @@ class dofus.graphics.gapi.controls.GuildMountParkViewer extends dofus.graphics.g
    }
    function initTexts()
    {
-      this._dgMountParks.columnsNames = [this.api.lang.getText("LOCALISATION"),this.api.lang.getText("MOUTPARK_ITEM"),this.api.lang.getText("MOUNTS")];
+      this._dgMountParks.columnsNames = [this.api.lang.getText("MOUNT_PARK"),"Max.",this.api.lang.getText("MOUNTS")];
       this._lblDescription.text = this.api.lang.getText("GUILD_MOUNTPARKS_LIST");
    }
    function updateData(eaMountParks)

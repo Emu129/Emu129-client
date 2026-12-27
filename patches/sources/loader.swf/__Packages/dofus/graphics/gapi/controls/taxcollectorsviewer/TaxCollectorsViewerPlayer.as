@@ -1,5 +1,6 @@
 class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerPlayer extends ank.gapi.core.UIBasicComponent
 {
+   var _ldrIcon;
    var _ldrSprite;
    var _oData;
    var addToQueue;
@@ -14,6 +15,11 @@ class dofus.graphics.gapi.controls.taxcollectorsviewer.TaxCollectorsViewerPlayer
          this._oData = oData;
          this.addToQueue({object:this,method:this.setSprite});
       }
+   }
+   // Icône du défenseur prioritaire (EMU129-144)
+   function set icon(sSymbol)
+   {
+      this._ldrIcon.contentPath = sSymbol;
    }
    function init()
    {

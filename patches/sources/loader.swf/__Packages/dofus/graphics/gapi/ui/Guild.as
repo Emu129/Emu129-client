@@ -1,20 +1,27 @@
 class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
+   var _bEditingNote;
+   var _btnCancel;
    var _btnClose;
+   var _btnEdit;
+   var _btnSave;
    var _btnTabBoosts;
    var _btnTabGuildHouses;
+   var _btnTabInformations;
    var _btnTabMembers;
    var _btnTabMountParks;
    var _btnTabTaxCollectors;
    var _eEmblem;
    var _lblLevel;
    var _lblValid;
-   var _lblXP;
+   var _lblLastModified;
    var _mcCaution;
+   var _mcEditMode;
    var _mcPlacer;
    var _mcTabViewer;
    var _parent;
    var _pbXP;
+   var _taGuildNote;
    var _winBg;
    var _y;
    var addToQueue;
@@ -26,6 +33,7 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
    var unloadThis;
    var value;
    static var CLASS_NAME = "Guild";
+   static var MAX_LEVEL = 200;
    var _sCurrentTab = "Members";
    function Guild()
    {
@@ -44,6 +52,8 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
       this.gapi.unloadUIComponent("GuildMemberInfos");
       this.gapi.hideTooltip();
       this.api.datacenter.Player.guildInfos.removeEventListener("modelChanged",this);
+      this.api.datacenter.Player.guildInfos.removeEventListener("rightsChanged",this);
+      this.gapi.getUIComponent("Banner").chatAutoFocus = true;
       this.checkIfLocalPlayerIsDefender();
       if(this._sCurrentTab == "TaxCollectors")
       {
@@ -60,7 +70,9 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initData});
+      this.addToQueue({object:this.api.network.Guild,method:this.api.network.Guild.getInfosGeneral});
       this.addToQueue({object:this,method:this.setCurrentTab,params:[this._sCurrentTab]});
+      this._lblLastModified._visible = false;
       this._mcPlacer._visible = false;
       this._mcCaution._visible = this._lblValid._visible = false;
    }
@@ -71,7 +83,7 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
       this._btnTabTaxCollectors.label = this.api.lang.getText("GUILD_TAXCOLLECTORS");
       this._btnTabMountParks.label = this.api.lang.getText("MOUNT_PARK");
       this._btnTabGuildHouses.label = this.api.lang.getText("HOUSES_WORD");
-      this._lblXP.text = this.api.lang.getText("EXPERIMENT");
+      this._btnTabInformations.label = this.api.lang.getText("INFORMATIONS");
    }
    function addListeners()
    {
@@ -81,6 +93,14 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
       this._btnTabTaxCollectors.addEventListener("click",this);
       this._btnTabMountParks.addEventListener("click",this);
       this._btnTabGuildHouses.addEventListener("click",this);
+      this._btnTabInformations.addEventListener("click",this);
+      this._btnEdit.addEventListener("click",this);
+      this._btnSave.addEventListener("click",this);
+      this._btnCancel.addEventListener("click",this);
+      this.api.datacenter.Player.guildInfos.addEventListener("rightsChanged",this);
+      this._taGuildNote._tText.restrict = dofus.Constants.CHAT_ALLOWED_CHARACTERS;
+      this.setNoteEditor(false);
+      this.rightsChanged();
       this.api.datacenter.Player.guildInfos.addEventListener("modelChanged",this);
       this._pbXP.addEventListener("over",this);
       this._pbXP.addEventListener("out",this);
@@ -94,7 +114,34 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
       this._eEmblem.upID = _loc3_.upID;
       this._eEmblem.upColor = _loc3_.upColor;
       this._winBg.title = this.api.lang.getText("GUILD") + " \'" + _loc2_.name + "\'";
-      this.api.network.Guild.getInfosGeneral();
+   }
+   function rightsChanged(oEvent)
+   {
+      this._btnEdit.enabled = this.api.datacenter.Player.guildInfos.playerRights.canEditGuildNotes;
+   }
+   function updateNote()
+   {
+      var oNote = this.api.datacenter.Player.guildInfos.note;
+      this._taGuildNote.text = oNote.text;
+      this._lblLastModified.text = this.api.lang.getText("MESSAGE_EDITED",[oNote.date,oNote.author]);
+      this._lblLastModified._visible = oNote.author != undefined && oNote.author != "";
+   }
+   // Note de la guilde : écrite sur place par ceux qui en ont le droit (EMU129-144)
+   function setNoteEditor(bEditing)
+   {
+      this.gapi.getUIComponent("Banner").chatAutoFocus = !bEditing;
+      this._bEditingNote = bEditing;
+      this._taGuildNote.html = !bEditing;
+      this._taGuildNote.editable = bEditing;
+      this._taGuildNote.enabled = bEditing;
+      this._mcEditMode._visible = bEditing;
+      this._btnSave._visible = bEditing;
+      this._btnCancel._visible = bEditing;
+      this._btnEdit._visible = !bEditing;
+      if(bEditing)
+      {
+         Selection.setFocus(this._taGuildNote._tText);
+      }
    }
    function updateCurrentTabInformations()
    {
@@ -102,25 +149,29 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
       switch(this._sCurrentTab)
       {
          case "Members":
-            this.attachMovie("GuildMembersViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.attachMovie("GuildMembersViewerRetro","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
             this.api.datacenter.Player.guildInfos.members.removeAll();
             this.api.network.Guild.getInfosMembers();
             break;
+         case "Informations":
+            this.attachMovie("GuildInformationsViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.api.network.Guild.getInformationsGuild();
+            break;
          case "Boosts":
-            this.attachMovie("GuildBoostsViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.attachMovie("GuildBoostsViewerRetro","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
             this.api.network.Guild.getInfosBoosts();
             break;
          case "TaxCollectors":
-            this.attachMovie("TaxCollectorsViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.attachMovie("TaxCollectorsViewerRetro","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
             this.api.datacenter.Player.guildInfos.taxCollectors.removeAll();
             this.api.network.Guild.getInfosTaxCollector();
             break;
          case "MountParks":
-            this.attachMovie("GuildMountParkViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.attachMovie("GuildMountParkViewerRetro","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
             this.api.network.Guild.getInfosMountPark();
             break;
          case "GuildHouses":
-            this.attachMovie("GuildHousesViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.attachMovie("GuildHousesViewerRetro","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
             this.api.network.Guild.getInfosGuildHouses();
          default:
             return;
@@ -159,6 +210,20 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
             break;
          case "_btnTabMembers":
             this.setCurrentTab("Members");
+            break;
+         case "_btnTabInformations":
+            this.setCurrentTab("Informations");
+            break;
+         case "_btnEdit":
+            this.setNoteEditor(true);
+            break;
+         case "_btnCancel":
+            this.setNoteEditor(false);
+            this.updateNote();
+            break;
+         case "_btnSave":
+            this.api.network.Guild.editNote(this._taGuildNote.text);
+            this.setNoteEditor(false);
             break;
          case "_btnTabBoosts":
             if(this.api.datacenter.Player.guildInfos.isValid)
@@ -229,16 +294,8 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
             _loc3_ = this.api.datacenter.Player.guildInfos;
             this._lblLevel.text = this.api.lang.getText("LEVEL") + " " + _loc3_.level;
             this._pbXP.minimum = _loc3_.xpmin;
-            this._pbXP.maximum = _loc3_.xpmax;
+            this._pbXP.maximum = _loc3_.level != MAX_LEVEL ? _loc3_.xpmax : -1;
             this._pbXP.value = _loc3_.xp;
-            this._pbXP.onRollOver = function()
-            {
-               this._parent.gapi.showTooltip(this.value + " / " + this.maximum,this,-20);
-            };
-            this._pbXP.onRollOut = function()
-            {
-               this._parent.gapi.hideTooltip();
-            };
             if(_loc3_.isValid)
             {
                this._y = 0;
@@ -255,6 +312,22 @@ class dofus.graphics.gapi.ui.Guild extends dofus.graphics.gapi.core.DofusAdvance
                this._lblValid.text = this.api.lang.getText("GUILD_INVALID_INFOS");
             }
             break;
+         case "identity":
+            this.initData();
+            break;
+         case "note":
+            if(!this._bEditingNote)
+            {
+               this.updateNote();
+            }
+            break;
+         case "informations":
+            if(this._sCurrentTab == "Informations")
+            {
+               this._mcTabViewer.updateData();
+            }
+            break;
+         case "rank":
          case "members":
             if(this._sCurrentTab == "Members")
             {
