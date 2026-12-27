@@ -31,7 +31,7 @@ class dofus.graphics.gapi.ui.spells.SpellsItem extends ank.gapi.core.UIBasicComp
          oItem.sortLevel = oItem.level;
          _loc5_ = this._mcList._parent._parent.api;
          this._lblName.text = oItem.name;
-         this._lblLevel.text = _loc5_.lang.getText("LEVEL") + " " + oItem.level;
+         this._lblLevel.text = _loc5_.lang.getText("LEVEL_SMALL") + " " + oItem.level;
          this._lblRange.text = (oItem.rangeMin == 0 ? "" : oItem.rangeMin + "-") + oItem.rangeMax + " " + _loc5_.lang.getText("RANGE");
          this._lblAP.text = oItem.apCost + " " + _loc5_.lang.getText("AP");
          this._ldrIcon.contentPath = oItem.iconFile;

@@ -298,8 +298,7 @@ class dofus.graphics.gapi.controls.SpellFullInfosViewer extends dofus.graphics.g
                {
                   break;
                }
-               _loc3_.type = _loc0_ = 180;
-               if(_loc0_)
+               if(_loc3_.type == 180)
                {
                   _loc5_ = new ank.utils.ExtendedArray();
                   _loc6_ = this.api.datacenter.Player.data;

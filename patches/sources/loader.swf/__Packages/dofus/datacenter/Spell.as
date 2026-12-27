@@ -86,6 +86,11 @@ class dofus.datacenter.Spell extends Object
    {
       return this._oSpellText.n;
    }
+   // Le nom sans accents ni majuscules, pour la recherche (EMU129-140)
+   function get searchText()
+   {
+      return dofus.utils.TextSearch.normalize(this.name);
+   }
    function get description()
    {
       return this._oSpellText.d;

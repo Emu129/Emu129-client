@@ -109,6 +109,25 @@ class dofus.managers.SpellsManager
       var _loc12_;
       var _loc13_;
       var _loc14_;
+      var _loc15_;
+      var _loc5_;
+      var _loc6_;
+      var _loc8_;
+      // La limite par cible passe avant les autres raisons (Dofus Retro, EMU129-140)
+      _loc15_ = this._aSpellsCountByPlayer.length;
+      while((_loc15_ = _loc15_ - 1) >= 0)
+      {
+         _loc5_ = this._aSpellsCountByPlayer[_loc15_];
+         _loc6_ = _loc5_.spell;
+         if(_loc6_.ID == nSpellID)
+         {
+            _loc8_ = _loc6_.launchCountByPlayerTurn;
+            if(_loc5_.spriteOnID == nSpriteOnID && this._oSpellsCountByPlayer_Counter[_loc5_.spriteOnID + "|" + nSpellID] >= _loc8_)
+            {
+               return {can:false,type:"CANT_ON_THIS_PLAYER"};
+            }
+         }
+      }
       if(_loc9_.needStates)
       {
          _loc11_ = _loc9_.requiredStates;
@@ -134,9 +153,7 @@ class dofus.managers.SpellsManager
             _loc14_ = _loc14_ + 1;
          }
       }
-      var _loc15_ = this._aSpellsDelay.length;
-      var _loc5_;
-      var _loc6_;
+      _loc15_ = this._aSpellsDelay.length;
       while((_loc15_ = _loc15_ - 1) >= 0)
       {
          _loc5_ = this._aSpellsDelay[_loc15_];
@@ -171,21 +188,6 @@ class dofus.managers.SpellsManager
          if(this.api.datacenter.Player.SummonedCreatures >= _loc16_)
          {
             return {can:false,type:"CANT_SUMMON_MORE_CREATURE",params:[_loc16_]};
-         }
-      }
-      _loc15_ = this._aSpellsCountByPlayer.length;
-      var _loc8_;
-      while((_loc15_ = _loc15_ - 1) >= 0)
-      {
-         _loc5_ = this._aSpellsCountByPlayer[_loc15_];
-         _loc6_ = _loc5_.spell;
-         if(_loc6_.ID == nSpellID)
-         {
-            _loc8_ = _loc6_.launchCountByPlayerTurn;
-            if(_loc5_.spriteOnID == nSpriteOnID && this._oSpellsCountByPlayer_Counter[_loc5_.spriteOnID + "|" + nSpellID] >= _loc8_)
-            {
-               return {can:false,type:"CANT_ON_THIS_PLAYER"};
-            }
          }
       }
       _loc15_ = this._aSpellsCountByTurn.length;
@@ -242,7 +244,7 @@ class dofus.managers.SpellsManager
             }
             return false;
          }
-         return this.checkCanLaunchSpell(oSpell.ID,cellToData.spriteOnID);
+         return cellToData.movement != 0 && this.checkCanLaunchSpell(oSpell.ID,cellToData.spriteOnID);
       }
       return false;
    }

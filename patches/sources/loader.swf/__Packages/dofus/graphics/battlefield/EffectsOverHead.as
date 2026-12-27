@@ -59,13 +59,13 @@ class dofus.graphics.battlefield.EffectsOverHead extends MovieClip
    {
       var _loc3_ = mc.getDepth();
       var _loc4_ = this._aEffectsQty[_loc3_].effect;
-      var _loc5_ = mc.attachMovie("Icon_" + _loc4_.characteristic,"icon_mc",10);
+      var _loc5_ = mc.attachMovie("Icon_" + _loc4_.iconID,"icon_mc",10);
       _loc5_.__proto__ = dofus.graphics.battlefield.EffectIcon.prototype;
       var _loc6_ = dofus.graphics.battlefield.EffectIcon(_loc5_);
       _loc6_.initialize(_loc4_.operator,this._aEffectsQty[_loc3_].qty);
       if(this._aEffectsQty[_loc3_].qty > 1)
       {
-         _loc5_ = mc.attachMovie("Icon_" + _loc4_.characteristic,"icon_mc_multiple",5,{_x:3,_y:3});
+         _loc5_ = mc.attachMovie("Icon_" + _loc4_.iconID,"icon_mc_multiple",5,{_x:3,_y:3});
          _loc5_.__proto__ = dofus.graphics.battlefield.EffectIcon.prototype;
          _loc6_ = dofus.graphics.battlefield.EffectIcon(_loc5_);
          _loc6_.initialize(_loc4_.operator,this._aEffectsQty[_loc3_].qty);

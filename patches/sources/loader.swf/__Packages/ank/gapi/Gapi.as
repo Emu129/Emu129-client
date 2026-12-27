@@ -20,6 +20,7 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    var pmPopupMenu;
    static var MAX_DELAY_CURSOR = 250;
    // Grandes fenêtres derrière lesquelles Dofus Retro cache les personnages de la carte (option « Dissimuler les joueurs… »)
+   static var WINDOW_SYMBOLS = {};
    static var COVERING_INSTANCES = {Craft:true,Storage:true,BigStoreSell:true,BigStoreBuy:true,SecureCraft:true,CrafterList:true,MapExplorer:true};
    static var CURSOR_MAX_SIZE = 40;
    static var CURSOR_CENTER = [-20,-20];
@@ -325,7 +326,9 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       {
          _loc11_ = this._mcLayer_UI;
       }
-      var _loc12_ = _loc11_.attachMovie("UI_" + sLink,sInstanceName,_loc11_.getNextHighestDepth(),oComponentParams);
+      // Une fenêtre reprise de Dofus Retro garde son nom et change de symbole (EMU129-140)
+      var sSymbol = "UI_" + (WINDOW_SYMBOLS[sLink] == undefined ? sLink : WINDOW_SYMBOLS[sLink]);
+      var _loc12_ = _loc11_.attachMovie(sSymbol,sInstanceName,_loc11_.getNextHighestDepth(),oComponentParams);
       this._oUIComponentsList[sInstanceName] = _loc12_;
       this._eaUIComponentsInstances.push({name:sInstanceName});
       if(COVERING_INSTANCES[sInstanceName])

@@ -56,7 +56,7 @@ class dofus.graphics.gapi.ui.playerinfos.PlayerInfosEffectsItem extends dofus.gr
    }
    function initialization(oEvent)
    {
-      var _loc3_ = this._ldrIcon.content.attachMovie("Icon_" + this._oItem.characteristic,"_mcIcon",10,{operator:this._oItem.operator});
+      var _loc3_ = this._ldrIcon.content.attachMovie("Icon_" + this._oItem.iconID,"_mcIcon",10,{operator:this._oItem.operator});
       _loc3_.__proto__ = dofus.graphics.battlefield.EffectIcon.prototype;
       var _loc4_ = dofus.graphics.battlefield.EffectIcon(_loc3_);
       _loc4_.initialize(this._oItem.operator,1);

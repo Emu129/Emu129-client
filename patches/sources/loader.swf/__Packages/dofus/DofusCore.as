@@ -107,6 +107,13 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("UI_Characteristics",dofus.graphics.gapi.ui.Characteristics);
       Object.registerClass("UI_PopupQuantityWithDescription",dofus.graphics.gapi.ui.PopupQuantityWithDescription);
       Object.registerClass("SquareEmblem",dofus.graphics.gapi.controls.SquareEmblem);
+      Object.registerClass("UI_SpellBook",dofus.graphics.gapi.ui.Spells);
+      Object.registerClass("SpellBookItem",dofus.graphics.gapi.ui.spells.SpellsItem);
+      Object.registerClass("UI_SpellSheet",dofus.graphics.gapi.ui.SpellInfos);
+      Object.registerClass("SpellSheet",dofus.graphics.gapi.controls.SpellFullInfosViewer);
+      Object.registerClass("SpellSheetItem",dofus.graphics.gapi.controls.spellfullinfosvieweritem.SpellFullInfosViewerItem);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Spells = "SpellBook";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.SpellInfos = "SpellSheet";
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();

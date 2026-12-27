@@ -8,7 +8,7 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
    var _lblSpellType;
    var _mcSpellFullInfosPlacer;
    var _nSelectedSpellType;
-   var _sbvSpellBoostViewer;
+   var _isSearch;
    var _sfivSpellFullInfosViewer;
    var _winBackground;
    var addToQueue;
@@ -19,6 +19,9 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
    static var CLASS_NAME = "Spells";
    static var TAB_LIST = ["Guild","Water","Fire","Earth","Air"];
    static var TAB_TITLE_LIST = ["SPELL_TAB_GUILD_TITLE","SPELL_TAB_WATER_TITLE","SPELL_TAB_FIRE_TITLE","SPELL_TAB_EARTH_TITLE","SPELL_TAB_AIR_TITLE"];
+   // Filtres qui ne correspondent pas à un type de sort
+   static var FILTER_ALL = -2;
+   static var FILTER_UPGRADABLE = -1;
    function Spells()
    {
       super();
@@ -34,17 +37,23 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function callClose()
    {
+      // Échap ferme la fiche avant la fenêtre (Dofus Retro, EMU129-140)
+      if(this._sfivSpellFullInfosViewer.spell != undefined)
+      {
+         this.showDetails(false);
+         return true;
+      }
       this.unloadThis();
       return true;
    }
    function createChildren()
    {
-      this._nSelectedSpellType = 0;
+      this._nSelectedSpellType = FILTER_ALL;
+      this._isSearch = new dofus.graphics.gapi.controls.inventory.ItemSearch(this,this.api,this._cbType,this._cbType._x,this._cbType._y,100);
       this._mcSpellFullInfosPlacer._visible = false;
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
-      this.hideSpellBoostViewer(true);
    }
    function addListeners()
    {
@@ -54,6 +63,7 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
       this._dgSpells.addEventListener("itemDrag",this);
       this._dgSpells.addEventListener("itemSelected",this);
       this._cbType.addEventListener("itemSelected",this);
+      this._isSearch.addListeners();
       this.api.datacenter.Player.addEventListener("bonusSpellsChanged",this);
       this.api.datacenter.Player.Spells.addEventListener("modelChanged",this);
    }
@@ -68,14 +78,36 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
       this._lblBonusTitle.text = this.api.lang.getText("SPELL_BOOST_POINT");
       this._lblSpellType.text = this.api.lang.getText("SPELL_TYPE");
       var _loc2_ = new ank.utils.ExtendedArray();
-      _loc2_.push({label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),type:-2});
+      _loc2_.push({label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),type:FILTER_ALL});
+      _loc2_.push({label:this.api.lang.getText("UPGRADABLE"),type:FILTER_UPGRADABLE});
       _loc2_.push({label:this.api.lang.getText("SPELL_TAB_GUILD"),type:0});
       _loc2_.push({label:this.api.lang.getText("SPELL_TAB_WATER"),type:1});
       _loc2_.push({label:this.api.lang.getText("SPELL_TAB_FIRE"),type:2});
       _loc2_.push({label:this.api.lang.getText("SPELL_TAB_EARTH"),type:3});
       _loc2_.push({label:this.api.lang.getText("SPELL_TAB_AIR"),type:4});
       this._cbType.dataProvider = _loc2_;
-      this._cbType.selectedIndex = 1;
+      this._cbType.selectedIndex = 0;
+   }
+   // La recherche a changé
+   function refreshSearch()
+   {
+      this.updateSpells();
+   }
+   function isShown(oSpell)
+   {
+      if(oSpell.classID == -1 || !this._isSearch.accepts(oSpell))
+      {
+         return false;
+      }
+      switch(this._nSelectedSpellType)
+      {
+         case FILTER_ALL:
+            return true;
+         case FILTER_UPGRADABLE:
+            return this.canBoost(oSpell);
+         default:
+            return oSpell.classID == this._nSelectedSpellType;
+      }
    }
    function updateSpells()
    {
@@ -85,7 +117,7 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
       for(var k in _loc2_)
       {
          _loc4_ = _loc2_[k];
-         if(_loc4_.classID != -1 && (_loc4_.classID == this._nSelectedSpellType || this._nSelectedSpellType == -2))
+         if(this.isShown(_loc4_))
          {
             _loc3_.push(_loc4_);
          }
@@ -111,14 +143,30 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
                _loc9_ = _loc9_ + 1;
             }
             _loc10_ = new dofus.datacenter.Spell(_loc7_,1);
-            if(!_loc8_ && (_loc10_.classID == this._nSelectedSpellType || this._nSelectedSpellType == -2))
+            // Un sort pas encore appris n'est pas améliorable
+            if(!_loc8_ && this._nSelectedSpellType != FILTER_UPGRADABLE && this.isShown(_loc10_))
             {
                _loc3_.push(_loc10_);
             }
             _loc6_ = _loc6_ + 1;
          }
       }
-      _loc3_.sortOn("_minPlayerLevel",Array.NUMERIC);
+      // Comme dans Dofus Retro : les sorts de classe d'abord, puis par niveau d'obtention
+      var oClassSpells = {};
+      var aClassSpells = this.api.lang.getClassText(this.api.datacenter.Player.Guild).s;
+      var i = 0;
+      while(i < aClassSpells.length)
+      {
+         oClassSpells[aClassSpells[i]] = true;
+         i = i + 1;
+      }
+      i = 0;
+      while(i < _loc3_.length)
+      {
+         _loc3_[i].sortBreed = oClassSpells[_loc3_[i].ID] ? 0 : 1;
+         i = i + 1;
+      }
+      _loc3_.sortOn(["sortBreed","_minPlayerLevel"],[Array.NUMERIC,Array.NUMERIC]);
       this._dgSpells.dataProvider = _loc3_;
    }
    function updateBonus(nValue)
@@ -126,20 +174,12 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
       this._lblBonus.text = nValue != undefined ? String(nValue) : String(this.api.datacenter.Player.BonusPointsSpell);
       this.updateSpells();
    }
-   function hideSpellBoostViewer(bHide, oSpell)
-   {
-      this._sbvSpellBoostViewer._visible = !bHide;
-      if(oSpell != undefined)
-      {
-         this._sbvSpellBoostViewer.spell = oSpell;
-      }
-   }
    function showDetails(bShow)
    {
       this._sfivSpellFullInfosViewer.removeMovieClip();
       if(bShow)
       {
-         this.attachMovie("SpellFullInfosViewer","_sfivSpellFullInfosViewer",this.getNextHighestDepth(),{_x:this._mcSpellFullInfosPlacer._x,_y:this._mcSpellFullInfosPlacer._y});
+         this.attachMovie("SpellSheet","_sfivSpellFullInfosViewer",this.getNextHighestDepth(),{_x:this._mcSpellFullInfosPlacer._x,_y:this._mcSpellFullInfosPlacer._y});
          this._sfivSpellFullInfosViewer.addEventListener("close",this);
       }
    }
@@ -155,7 +195,6 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
             this.api.kernel.showMessage(undefined,this.api.lang.getText("LEVEL_NEED_TO_BOOST",[_loc3_.minPlayerLevel]),"ERROR_BOX");
             return false;
          }
-         this.hideSpellBoostViewer(true);
          this.api.network.Spells.boost(oSpell.ID);
          this._sfivSpellFullInfosViewer.spell = _loc3_;
          return true;
@@ -186,7 +225,7 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
       var _loc0_;
       if((_loc0_ = oEvent.target._name) === "_btnClose")
       {
-         this.callClose();
+         this.unloadThis();
       }
    }
    function itemDrag(oEvent)
@@ -249,6 +288,5 @@ class dofus.graphics.gapi.ui.Spells extends dofus.graphics.gapi.core.DofusAdvanc
          case "updateAll":
       }
       this.updateSpells();
-      this.hideSpellBoostViewer(true);
    }
 }

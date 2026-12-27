@@ -54,78 +54,9 @@ class dofus.graphics.gapi.controls.itemviewer.ItemViewerItem extends ank.gapi.co
                this.showButton(true,"ItemViewerUseHand");
                this._btn.addEventListener("click",this);
             }
-            if(oItem.element != undefined)
+            if(oItem.iconName.length > 0)
             {
-               switch(oItem.element)
-               {
-                  case "W":
-                     this.showLoader(true,"IconWaterDommage");
-                     break;
-                  case "F":
-                     this.showLoader(true,"IconFireDommage");
-                     break;
-                  case "E":
-                     this.showLoader(true,"IconEarthDommage");
-                     break;
-                  case "A":
-                     this.showLoader(true,"IconAirDommage");
-                     break;
-                  case "N":
-                     this.showLoader(true,"IconNeutralDommage");
-               }
-            }
-            else
-            {
-               switch(Number(oItem.characteristic))
-               {
-                  case 13:
-                     this.showLoader(true,"IconWaterBonus");
-                     break;
-                  case 35:
-                     this.showLoader(true,"IconWater");
-                     break;
-                  case 15:
-                     this.showLoader(true,"IconFireBonus");
-                     break;
-                  case 34:
-                     this.showLoader(true,"IconFire");
-                     break;
-                  case 10:
-                     this.showLoader(true,"IconEarthBonus");
-                     break;
-                  case 33:
-                     this.showLoader(true,"IconEarth");
-                     break;
-                  case 14:
-                     this.showLoader(true,"IconAirBonus");
-                     break;
-                  case 36:
-                     this.showLoader(true,"IconAir");
-                     break;
-                  case 37:
-                     this.showLoader(true,"IconNeutral");
-                     break;
-                  case 1:
-                     this.showLoader(true,"Star");
-                     break;
-                  case 11:
-                     this.showLoader(true,"IconVita");
-                     break;
-                  case 12:
-                     this.showLoader(true,"IconWisdom");
-                     break;
-                  case 44:
-                     this.showLoader(true,"IconInit");
-                     break;
-                  case 48:
-                     this.showLoader(true,"IconPP");
-                     break;
-                  case 2:
-                     this.showLoader(true,"KamaSymbol");
-                     break;
-                  case 23:
-                     this.showLoader(true,"IconMP");
-               }
+               this.showLoader(true,oItem.iconName);
             }
          }
          else
