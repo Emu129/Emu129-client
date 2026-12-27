@@ -400,7 +400,6 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       var _loc15_ = 0;
       var _loc16_;
       var _loc17_;
-      var _loc18_;
       var _loc19_;
       var _loc20_;
       while(_loc14_.length > _loc15_)
@@ -735,7 +734,6 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       var _loc15_;
       var _loc16_;
       var _loc17_;
-      var _loc18_;
       var _loc19_;
       var _loc20_;
       var _loc21_;
@@ -1293,7 +1291,6 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       var _loc15_;
       var _loc16_;
       var _loc17_;
-      var _loc18_;
       var _loc19_;
       var _loc20_;
       var _loc21_;
@@ -1488,7 +1485,6 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       var _loc15_;
       var _loc16_;
       var _loc17_;
-      var _loc18_;
       switch(_loc12_)
       {
          case 5:
@@ -1508,26 +1504,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
             _loc17_ = new dofus.datacenter.Character("enclos",ank.battlefield.mc.Sprite,"",_loc4_.num,0,0);
             this.api.datacenter.Sprites.addItemAt("enclos",_loc17_);
             this.api.gfx.addSprite("enclos");
-            if(_loc16_.isPublic)
-            {
-               this.addSpriteOverHeadItem("enclos","text",dofus.graphics.battlefield.TextOverHead,[this.api.lang.getText("MOUNTPARK_PUBLIC"),"",dofus.Constants.OVERHEAD_TEXT_CHARACTER]);
-            }
-            else if(_loc16_.hasNoOwner)
-            {
-               this.addSpriteOverHeadItem("enclos","text",dofus.graphics.battlefield.TextOverHead,[this.api.lang.getText("MOUNTPARK_TO_BUY",[_loc16_.price,_loc16_.size,_loc16_.items]),"",dofus.Constants.OVERHEAD_TEXT_CHARACTER]);
-            }
-            else
-            {
-               if(_loc16_.price > 0)
-               {
-                  _loc18_ = this.api.lang.getText("MOUNTPARK_PRIVATE_TO_BUY",[_loc16_.price]);
-               }
-               else
-               {
-                  _loc18_ = this.api.lang.getText("MOUNTPARK_PRIVATE");
-               }
-               this.addSpriteOverHeadItem("enclos","text",dofus.graphics.battlefield.GuildOverHead,[_loc16_.guildName,_loc18_,_loc16_.guildEmblem]);
-            }
+            this.addSpriteOverHeadItem("enclos","text",dofus.graphics.battlefield.MountParkOverHead,[_loc16_]);
          default:
             return;
       }

@@ -29,6 +29,23 @@ class dofus.graphics.gapi.controls.SearchField
       this._tiSearch.addEventListener("change",this);
       this._tiSearch.setFocus();
    }
+   // Le champ peut partager sa place avec un filtre : caché, il oublie sa recherche
+   function show(bShow)
+   {
+      this._tiSearch._visible = bShow;
+      if(bShow)
+      {
+         this._tiSearch.setFocus();
+      }
+      else
+      {
+         this._tiSearch.text = "";
+         this.change();
+         this._lblPlaceholder._visible = false;
+         return undefined;
+      }
+      this._lblPlaceholder._visible = this._tiSearch.text.length == 0;
+   }
    function get isActive()
    {
       return this._sQuery.length >= MIN_CHARACTERS;

@@ -299,7 +299,13 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       this._mcInteraction.trackAsMenu = true;
       this.attachMovie("Loader","_ldrContent",20,{scaleContent:true});
       this._ldrContent.move(this._nMargin,this._nMargin);
+      this._ldrContent.addEventListener("complete",this);
       this.createEmptyMovieClip("_mcLabelBackground",29);
+   }
+   // L'image est arrivée : la fenêtre peut la colorer (monture, EMU129-145)
+   function complete(oEvent)
+   {
+      this.dispatchEvent({type:"onContentLoaded",content:this._ldrContent.content});
    }
    function size()
    {
