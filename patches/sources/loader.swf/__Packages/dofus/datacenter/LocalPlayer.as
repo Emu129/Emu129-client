@@ -75,6 +75,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
       this.initialize(oAPI);
    }
    var _oHuntMatchmakingStatus;
+   var Achievements;
    function initialize(oAPI)
    {
       super.initialize(oAPI);
@@ -86,6 +87,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    {
       this.SpellsManager = new dofus.managers.SpellsManager(this);
       this.InteractionsManager = new dofus.managers.InteractionsManager(this,this.api);
+      this.Achievements = new dofus.managers.AchievementsManager();
       this.Inventory = new ank.utils.ExtendedArray();
       this.InventoryShortcuts = new ank.utils.ExtendedObject();
       this.ItemSets = new ank.utils.ExtendedObject();

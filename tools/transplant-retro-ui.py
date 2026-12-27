@@ -338,7 +338,7 @@ def main():
                     target = copy(place['character']) if 'character' in place else None
                     inner.append(build_place(place, target, override.get('name', place.get('name')),
                                              override.get('params')))
-                elif inner_code in (0, 1, 28):
+                elif inner_code in (0, 1, 28, 43):
                     inner.append([inner_code, inner_data])
                 elif inner_code == 12 and character in scriptless:
                     continue

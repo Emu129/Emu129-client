@@ -120,6 +120,10 @@ class ank.gapi.controls.RightClick
          this.api.ui.getComponentAround(mcTarget).createMountPopupMenu(oContent);
          return true;
       }
+      if(this.api.ui.getUIComponent("Achievements").onRightClick() == true)
+      {
+         return true;
+      }
       if(this.api.ui.getUIComponent("MapExplorer").onRightClick() == true)
       {
          return true;

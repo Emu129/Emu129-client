@@ -78,6 +78,7 @@ class dofus.aks.Chat extends dofus.aks.Handler
          }
       }
       sMessage = this.api.kernel.ChatManager.encodeMonsters(sMessage,oParams.monsters);
+      sMessage = this.api.kernel.ChatManager.encodeAchievements(sMessage,oParams.achievements);
       var _loc16_ = _loc6_;
       if(_loc16_.length > dofus.Constants.MAX_DATA_LENGTH)
       {
@@ -236,6 +237,7 @@ class dofus.aks.Chat extends dofus.aks.Handler
       }
       _loc6_ = this.api.kernel.ChatManager.parseInlinePos(_loc6_);
       _loc6_ = this.api.kernel.ChatManager.parseInlineMonsters(_loc6_);
+      _loc6_ = this.api.kernel.ChatManager.parseInlineAchievements(_loc6_);
       var _loc12_;
       var _loc13_;
       var _loc14_;

@@ -126,7 +126,7 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
          _loc15_ = 0;
          while(_loc15_ < this._oData.challenges.length)
          {
-            _loc14_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("FightChallengeIcon","fci" + _loc15_,this.getNextHighestDepth(),{challenge:this._oData.challenges[_loc15_],displayUiOnClick:false,displayTextField:false}));
+            _loc14_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("ChallengeIcon","fci" + _loc15_,this.getNextHighestDepth(),{challenge:this._oData.challenges[_loc15_],displayUiOnClick:this._oData.challenges[_loc15_].canOpenAchievement == true,displayTextField:false}));
             var _temp_2 = _loc14_;
             _loc14_._height = _loc0_ = 17;
             _temp_2._width = _loc0_;

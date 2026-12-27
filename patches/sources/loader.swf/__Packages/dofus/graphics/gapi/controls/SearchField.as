@@ -5,13 +5,18 @@ class dofus.graphics.gapi.controls.SearchField
    var _lblPlaceholder;
    var _mcOwner;
    var _oApi;
+   var _nMinimum;
+   var _sPlaceholder;
    var _sQuery;
    var _tiSearch;
    static var MIN_CHARACTERS = 2;
    static var PLACEHOLDER_WIDTH = 130;
    static var PLACEHOLDER_HEIGHT = 16;
-   function SearchField(mcOwner, oApi, tiSearch)
+   // nMinimum et sPlaceholder (clé du texte d'attente) sont facultatifs
+   function SearchField(mcOwner, oApi, tiSearch, nMinimum, sPlaceholder)
    {
+      this._nMinimum = nMinimum == undefined ? MIN_CHARACTERS : nMinimum;
+      this._sPlaceholder = sPlaceholder == undefined ? "NAME_MINIMUM_CHARACTERS" : sPlaceholder;
       this._mcOwner = mcOwner;
       this._oApi = oApi;
       this._tiSearch = tiSearch;
@@ -19,15 +24,18 @@ class dofus.graphics.gapi.controls.SearchField
       tiSearch.restrict = dofus.graphics.gapi.controls.inventory.ItemSearch.ALLOWED_CHARACTERS;
       mcOwner.attachMovie("Label","_lblPlaceholder" + tiSearch._name,mcOwner.getNextHighestDepth(),{_x:tiSearch._x,_y:tiSearch._y,styleName:"GreyLeftSmallLabel"});
       this._lblPlaceholder = mcOwner["_lblPlaceholder" + tiSearch._name];
-      this._lblPlaceholder.setSize(PLACEHOLDER_WIDTH,PLACEHOLDER_HEIGHT);
+      this._lblPlaceholder.setSize(sPlaceholder == undefined ? PLACEHOLDER_WIDTH : tiSearch._width,PLACEHOLDER_HEIGHT);
       // Posé sur le champ, il laisse passer la souris
    }
    // À appeler quand la fenêtre ajoute ses écouteurs
-   function addListeners()
+   function addListeners(bNoFocus)
    {
-      this._lblPlaceholder.text = this._oApi.lang.getText("NAME_MINIMUM_CHARACTERS",[MIN_CHARACTERS]);
+      this._lblPlaceholder.text = ank.utils.PatternDecoder.combine(this._oApi.lang.getText(this._sPlaceholder,[this._nMinimum]),"n",this._nMinimum < 2);
       this._tiSearch.addEventListener("change",this);
-      this._tiSearch.setFocus();
+      if(!bNoFocus)
+      {
+         this._tiSearch.setFocus();
+      }
    }
    // Le champ peut partager sa place avec un filtre : caché, il oublie sa recherche
    function show(bShow)
@@ -48,11 +56,22 @@ class dofus.graphics.gapi.controls.SearchField
    }
    function get isActive()
    {
-      return this._sQuery.length >= MIN_CHARACTERS;
+      return this._sQuery.length >= this._nMinimum;
+   }
+   // Vide le champ sans prévenir la fenêtre
+   function clear()
+   {
+      this._sQuery = "";
+      this._tiSearch.text = "";
+      this._lblPlaceholder._visible = true;
    }
    function accepts(sText)
    {
-      return !this.isActive || dofus.utils.TextSearch.normalize(sText).indexOf(this._sQuery) != -1;
+      return this.acceptsNormalized(dofus.utils.TextSearch.normalize(sText));
+   }
+   function acceptsNormalized(sText)
+   {
+      return !this.isActive || sText.indexOf(this._sQuery) != -1;
    }
    // Les éléments de la liste dont le texte correspond ; fnText rend le texte d'un élément
    function filter(eaItems, fnText)

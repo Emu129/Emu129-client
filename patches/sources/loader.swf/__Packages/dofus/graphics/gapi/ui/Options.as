@@ -96,6 +96,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
          {type:"check",option:"SeeAllSpell",text:"UI_OPTION_SEEALLSPELL",inverted:true},
          {type:"check",option:"TimestampInChat",text:"OPTION_USE_CHATTIMESTAMP"},
          {type:"check",option:"ViewDicesDammages",text:"OPTION_VIEW_DICES_DAMMAGES"},
+         {type:"check",option:"DisplayAchievementButton",text:"OPTION_ACHIEVEMENTBUTTON"},
          {type:"check",option:"BannerLayoutLocked",text:"LOCK_BANNER_LAYOUT"},
          {type:"buttons",buttons:[{name:"ResetBanner",text:"RESET_BANNER_LAYOUT",x:10,width:145}]},
          {type:"title",text:"MISC_WORD"},
@@ -150,7 +151,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       ]
    };
    // Contrôles du symbole Audio de core.swf
-   static var SOUND_CHECKS = {_btnMuteMusic:"AudioMusicMute",_btnMuteSounds:"AudioEffectMute",_btnMuteEnvironment:"AudioEnvMute",_btnGuildMessageSound:"GuildMessageSound",_btnStartTurnSound:"StartTurnSound"};
+   static var SOUND_CHECKS = {_btnMuteMusic:"AudioMusicMute",_btnMuteSounds:"AudioEffectMute",_btnMuteEnvironment:"AudioEnvMute",_btnGuildMessageSound:"GuildMessageSound",_btnStartTurnSound:"StartTurnSound",_btnAchievementSound:"AchievementSound"};
    static var SOUND_SLIDERS = {_vsMusic:"AudioMusicVol",_vsSounds:"AudioEffectVol",_vsEnvironment:"AudioEnvVol"};
    static var SOUND_TEXTS = {_lblMusic:"MUSICS",_lblSounds:"SOUNDS",_lblEnvironment:"ENVIRONMENT",_lblGuildMessageSound:"OPTION_GUILDMESSAGESOUND",_lblStartTurnSound:"OPTION_STARTTURNSOUND"};
    function Options()
@@ -291,6 +292,9 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       {
          tab[label].text = this.api.lang.getText(SOUND_TEXTS[label]);
       }
+      // Absent du symbole du 1.29 (EMU129-62)
+      this.createControl("Button","_btnAchievementSound",tab._btnStartTurnSound._x,2 * tab._btnStartTurnSound._y - tab._btnGuildMessageSound._y,CHECK_SIZE,CHECK_SIZE,{styleName:"WhiteCheckButton",backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",toggle:true,radio:false,label:"",icon:""});
+      this.createLabel("_lblAchievementSound",tab._lblStartTurnSound._x,2 * tab._lblStartTurnSound._y - tab._lblGuildMessageSound._y,LABEL_WIDTH,"BrownLeftSmallLabel",this.api.lang.getText("OPTION_ACHIEVEMENTSOUND"));
       for(var check in SOUND_CHECKS)
       {
          this._oRows[SOUND_CHECKS[check]] = {type:"check",option:SOUND_CHECKS[check],control:tab[check]};

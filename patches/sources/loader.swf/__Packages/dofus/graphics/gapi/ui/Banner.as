@@ -555,7 +555,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    {
       this.addToQueue({object:this._oGauge,method:this._oGauge.update});
    }
-   function toggleMoreWindow(sWindow)
+   function toggleMoreWindow(sWindow, oParams)
    {
       this.api.sounds.events.onBannerRoundButtonClick();
       if(this._oData.isMutant)
@@ -571,7 +571,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       }
       else
       {
-         this.gapi.loadUIAutoHideComponent(sWindow,sWindow);
+         this.gapi.loadUIAutoHideComponent(sWindow,sWindow,oParams);
       }
    }
    function showMoreButtons(bShow)
@@ -1528,6 +1528,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             {
                this.addToQueue({object:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow,method:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow.openForItem,params:[_loc4_]});
             }
+            break;
+         case "viewAchievement":
+            this.addToQueue({object:dofus.graphics.gapi.ui.Achievements,method:dofus.graphics.gapi.ui.Achievements.open,params:[Number(_loc3_[1])]});
             break;
          case "viewBestiary":
             this.addToQueue({object:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow,method:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow.openForMonster,params:[Number(_loc3_[1])]});

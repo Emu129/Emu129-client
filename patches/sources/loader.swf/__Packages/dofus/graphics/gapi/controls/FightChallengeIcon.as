@@ -1,6 +1,8 @@
 class dofus.graphics.gapi.controls.FightChallengeIcon extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _ldr;
+   // Fond coloré : orange pour un challenge, vert pour l'épreuve d'un succès
+   var _ldrBackground;
    var _ldrState;
    var _parent;
    var addToQueue;
@@ -38,9 +40,10 @@ class dofus.graphics.gapi.controls.FightChallengeIcon extends dofus.graphics.gap
    }
    function initCpt()
    {
+      this._ldrBackground.contentPath = dofus.Constants.FIGHT_CHALLENGE_PATH + "0.swf";
       this._ldr.contentPath = this.challenge.iconPath;
       this.update();
-      if(this.displayTextField && this._txtBonus == undefined)
+      if(this.displayTextField && !this.challenge.isTrial && this._txtBonus == undefined)
       {
          this.addBonusText();
       }
@@ -62,11 +65,30 @@ class dofus.graphics.gapi.controls.FightChallengeIcon extends dofus.graphics.gap
       }
       this.onRollOver = this.virtualEvent(this,"over",this);
       this.onRollOut = this.virtualEvent(this,"out",this);
+      this._ldrBackground.addEventListener("initialization",this);
+   }
+   function initialization(oEvent)
+   {
+      var oColor = new Color(this._ldrBackground.content.background);
+      oColor.setRGB(!this.challenge.isTrial ? 15631400 : 10808616);
    }
    function onEventRelease(oApi, attachTarget, placer, challenge)
    {
       return function()
       {
+         if(challenge.isTrial)
+         {
+            // Épreuve d'un succès : sa fiche (EMU129-62)
+            if(!challenge.canOpenAchievement)
+            {
+               oApi.kernel.showMessage(undefined,oApi.lang.getText("CANT_OPEN_ACHIEVEMENT_MERGED"),"INFO_CHAT");
+            }
+            else
+            {
+               dofus.graphics.gapi.ui.Achievements.open(challenge.achievementIDs[0]);
+            }
+            return undefined;
+         }
          if(attachTarget.FightChallengeViewer.challenge === challenge)
          {
             MovieClip(attachTarget.FightChallengeViewer).removeMovieClip();
@@ -82,11 +104,25 @@ class dofus.graphics.gapi.controls.FightChallengeIcon extends dofus.graphics.gap
    {
       var _loc3_ = this.api.lang.getFightChallenge(this.challenge.id);
       var _loc4_ = "<b>" + _loc3_.n + "</b>\n\n";
+      if(this.challenge.isTrial)
+      {
+         _loc4_ += this.challenge.achievementNames + "\n";
+      }
       _loc4_ += this.challenge.description + "\n\n";
-      _loc4_ += this.api.lang.getText("LOOT");
-      _loc4_ += " : <b>+" + (Number(this.challenge.teamDropBonus) + Number(this.challenge.basicDropBonus)) + "%</b>\n";
-      _loc4_ += this.api.lang.getText("WORD_XP");
-      _loc4_ += " : <b>+" + (Number(this.challenge.teamXpBonus) + Number(this.challenge.basicXpBonus)) + "%</b>\n";
+      if(this.challenge.isTrial)
+      {
+         if(this.challenge.canOpenAchievement)
+         {
+            _loc4_ += this.api.lang.getText("CLICK_TO_OPEN_THIS_CHALLENGE_ACHIEVEMENT") + "\n";
+         }
+      }
+      else
+      {
+         _loc4_ += this.api.lang.getText("LOOT");
+         _loc4_ += " : <b>+" + (Number(this.challenge.teamDropBonus) + Number(this.challenge.basicDropBonus)) + "%</b>\n";
+         _loc4_ += this.api.lang.getText("WORD_XP");
+         _loc4_ += " : <b>+" + (Number(this.challenge.teamXpBonus) + Number(this.challenge.basicXpBonus)) + "%</b>\n";
+      }
       _loc4_ += this.api.lang.getText("STATE") + " : ";
       switch(this.challenge.state)
       {

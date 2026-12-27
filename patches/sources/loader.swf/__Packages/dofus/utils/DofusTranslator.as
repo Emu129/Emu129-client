@@ -658,6 +658,54 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
    {
       return this.getValueFromSOXtra("FC")[nID];
    }
+   function getAchievements()
+   {
+      return this.getValueFromSOXtra("AC");
+   }
+   function getAchievement(nID)
+   {
+      return this.getValueFromSOXtra("AC")[nID];
+   }
+   function getAchievementCategories()
+   {
+      return this.getValueFromSOXtra("ACC");
+   }
+   function getAchievementCategory(nID)
+   {
+      return this.getValueFromSOXtra("ACC")[nID];
+   }
+   function getAchievementDescription(nTypeID)
+   {
+      return this.getValueFromSOXtra("ACT")[nTypeID];
+   }
+   function getAchievementObjective(nID)
+   {
+      return this.getValueFromSOXtra("ACO")[nID];
+   }
+   // Premier succès du donjon où l'on se trouve : celui dont la carte est celle du gardien, sinon celui de la zone
+   function getDungeonAchievement(nSubareaID, nMapID)
+   {
+      var oDungeons = this.getValueFromSOXtra("DU");
+      var nAchievementID;
+      for(var sID in oDungeons)
+      {
+         var oDungeon = oDungeons[sID];
+         if(oDungeon.sba == nSubareaID && oDungeon.a.length > 0)
+         {
+            nAchievementID = oDungeon.a[0];
+            var i = 0;
+            while(i < oDungeon.bm.length)
+            {
+               if(oDungeon.bm[i] == nMapID)
+               {
+                  return nAchievementID;
+               }
+               i = i + 1;
+            }
+         }
+      }
+      return nAchievementID;
+   }
    function getTitle(nID)
    {
       return this.getValueFromSOXtra("PT")[nID];
