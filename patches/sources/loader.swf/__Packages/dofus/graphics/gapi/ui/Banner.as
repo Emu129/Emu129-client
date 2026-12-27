@@ -18,6 +18,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    var _btnSpells;
    var _btnStatsJob;
    var _cChat;
+   var _oWidescreenPanel;
    var _ccChrono;
    var _hHeart;
    var _lastKeyIsShortcut;
@@ -88,6 +89,21 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    function get illustration()
    {
       return this._mcXtra;
+   }
+   // La mini carte du cercle, et celle qui remplace le chat dans l'affichage 16/9
+   function updateMapFlags()
+   {
+      this._mcXtra.updateFlags();
+      this._oWidescreenPanel.map.updateFlags();
+   }
+   function updateMapHints()
+   {
+      this._mcXtra.updateHints();
+      this._oWidescreenPanel.map.updateHints();
+   }
+   function updateDisplayStyle()
+   {
+      this._oWidescreenPanel.update();
    }
    function get illustrationType()
    {
@@ -440,6 +456,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    function initData()
    {
       this._oGauge = new dofus.graphics.gapi.ui.banner.BannerGauge(this);
+      this._oWidescreenPanel = new dofus.graphics.gapi.ui.banner.WidescreenPanel(this);
       switch(this.api.kernel.OptionsManager.getOption("BannerIllustrationMode"))
       {
          case "artwork":

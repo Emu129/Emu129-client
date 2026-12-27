@@ -8,6 +8,7 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    var _mcLayer_UI_Ultimate;
    var _nLastSetCursorTimer;
    var _nScreenHeight;
+   var sideWidth;
    var _nScreenWidth;
    var _oAPI;
    var _oUIComponentsList;
@@ -58,6 +59,11 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       this.createEmptyMovieClip("_mcLayer_Cursor",50).cacheAsBitmap = _global.CONFIG.cacheAsBitmap["GAPI/Cursor"];
       this._oUIComponentsList = new Object();
       this._eaUIComponentsInstances = new ank.utils.ExtendedArray();
+   }
+   // Place gagnée à droite pour une infobulle ou un menu demandé dans le panneau à côté du jeu (affichage 16/9)
+   function getSideWidth(nX)
+   {
+      return nX > this.screenWidth && this.sideWidth != undefined ? this.sideWidth : 0;
    }
    function setScreenSize(nWidth, nHeight)
    {
