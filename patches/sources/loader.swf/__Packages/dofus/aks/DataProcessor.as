@@ -327,9 +327,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                         this.aks.GameActions.onActionsFinish(sData.substr(3));
                         break;
                      default:
-                        if(this.aks.GameActions.hasElement(sData.substr(2)))
+                        if(this.aks.GameActions.isGrouped(sData.substr(2)))
                         {
-                           this.aks.GameActions.onLifeChanged(sData.substr(2));
+                           this.aks.GameActions.onGroupedAction(sData.substr(2));
                         }
                         else
                         {
@@ -1109,6 +1109,12 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                   break;
                default:
                   this.defaultProcessAction(sType,sAction,bError,sData);
+            }
+            break;
+         case "Y":
+            if(sAction == "d")
+            {
+               this.aks.Chat.onDicesRolled(sData.substr(2));
             }
          default:
             return;

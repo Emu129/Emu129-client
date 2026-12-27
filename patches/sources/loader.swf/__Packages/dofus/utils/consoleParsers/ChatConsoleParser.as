@@ -46,7 +46,7 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
             case "HELP":
             case "H":
             case "?":
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("COMMANDS_HELP"),"INFO_CHAT");
+               this.showCommandResult(this.api.lang.getText("COMMANDS_HELP"));
                break;
             case "VERSION":
             case "VER":
@@ -57,7 +57,36 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
                _loc7_ += "(c) ANKAMA GAMES\n";
                _loc7_ += "Flash player " + System.capabilities.version + "\n";
                _loc7_ += "--------------------------------------------------------------";
-               this.api.kernel.showMessage(undefined,_loc7_,"INFO_CHAT");
+               this.showCommandResult(_loc7_);
+               break;
+            case "S":
+               this.api.network.Chat.send(_loc5_.join(" "),"*",oParams);
+               break;
+            case "ROLL":
+               this.rollDices("/" + _loc6_.toLowerCase(),String(_loc5_[0]).toLowerCase());
+               break;
+            case "AUTOSCROLL":
+               switch(_loc5_[0])
+               {
+                  case "enable":
+                  case "on":
+                     dofus.graphics.gapi.ui.Banner(this.api.ui.getUIComponent("Banner")).setChatAutoScroll(true);
+                     this.showCommandResult("Défilement automatique du chat réactivé");
+                     break;
+                  case "disable":
+                  case "off":
+                     dofus.graphics.gapi.ui.Banner(this.api.ui.getUIComponent("Banner")).setChatAutoScroll(false);
+                     this.showCommandResult("Défilement automatique du chat désactivé");
+                     break;
+                  default:
+                     this.api.kernel.showMessage(undefined,this.api.lang.getText("SYNTAX_ERROR",["/autoscroll [enable|on|disable|off]"]),"ERROR_CHAT");
+               }
+               break;
+            case "TACTIC":
+               if(this.api.datacenter.Game.isFight)
+               {
+                  this.api.ui.getUIComponent("FightOptionButtons").toggleTacticMode();
+               }
                break;
             case "T":
                this.api.network.Chat.send(_loc5_.join(" "),"#",oParams);
@@ -168,25 +197,25 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
             case "GOD":
             case "GODMODE":
                _loc10_ = ["Bill","Tyn","Nyx","Lichen","Simsoft"];
-               this.api.kernel.showMessage(undefined,_loc10_[Math.floor(Math.random() * _loc10_.length)],"INFO_CHAT");
+               this.showCommandResult(_loc10_[Math.floor(Math.random() * _loc10_.length)]);
                break;
             case "APING":
-               this.api.kernel.showMessage(undefined,"Average ping : " + this.api.network.getAveragePing() + "ms (on " + this.api.network.getAveragePingPacketsCount() + " packets)","INFO_CHAT");
+               this.showCommandResult("Average ping : " + this.api.network.getAveragePing() + "ms (on " + this.api.network.getAveragePingPacketsCount() + " packets)");
                break;
             case "MAPID":
-               this.api.kernel.showMessage(undefined,"MAP ID : " + this.api.datacenter.Map.id,"INFO_CHAT");
+               this.showCommandResult("MAP ID : " + this.api.datacenter.Map.id);
                if(this.api.datacenter.Player.isAuthorized)
                {
-                  this.api.kernel.showMessage(undefined,"Area : " + this.api.datacenter.Map.area,"INFO_CHAT");
-                  this.api.kernel.showMessage(undefined,"Sub area : " + this.api.datacenter.Map.subarea,"INFO_CHAT");
-                  this.api.kernel.showMessage(undefined,"Super Area : " + this.api.datacenter.Map.superarea,"INFO_CHAT");
+                  this.showCommandResult("Area : " + this.api.datacenter.Map.area);
+                  this.showCommandResult("Sub area : " + this.api.datacenter.Map.subarea);
+                  this.showCommandResult("Super Area : " + this.api.datacenter.Map.superarea);
                }
                break;
             case "CELLID":
-               this.api.kernel.showMessage(undefined,"CELL ID : " + this.api.datacenter.Player.data.cellNum,"INFO_CHAT");
+               this.showCommandResult("CELL ID : " + this.api.datacenter.Player.data.cellNum);
                break;
             case "TIME":
-               this.api.kernel.showMessage(undefined,this.api.kernel.NightManager.date + " - " + this.api.kernel.NightManager.time,"INFO_CHAT");
+               this.showCommandResult(this.api.kernel.NightManager.date + " - " + this.api.kernel.NightManager.time);
                break;
             case "LIST":
             case "PLAYERS":
@@ -204,7 +233,7 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
                      _loc11_.push("- " + _loc12_[k].name);
                   }
                }
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("PLAYERS_LIST") + " :\n" + _loc11_.join("\n"),"INFO_CHAT");
+               this.showCommandResult(this.api.lang.getText("PLAYERS_LIST") + " :\n" + _loc11_.join("\n"));
                break;
             case "KICK":
                if(!this.api.datacenter.Game.isFight || this.api.datacenter.Game.isRunning)
@@ -232,7 +261,7 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
                }
                break;
             case "SPECTATOR":
-            case "S":
+            case "SPEC":
                if(!this.api.datacenter.Game.isRunning || this.api.datacenter.Game.isSpectator)
                {
                   this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_DO_COMMAND_HERE",[_loc6_]),"ERROR_CHAT");
@@ -374,6 +403,28 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
       {
          this.api.network.Chat.send(sCmd,"*",oParams);
       }
+   }
+   function showCommandResult(sText)
+   {
+      // Visible même quand le canal d'informations est masqué
+      this.api.kernel.ChatManager.addText(sText,dofus.managers.ChatManager.COMMANDS_CHAT_COLOR,false);
+   }
+   function rollDices(sCommand, sDices)
+   {
+      // 6, 2d6, ou g2d6 pour montrer le résultat à la guilde
+      var _loc4_ = "*";
+      if(sDices.charAt(0) == "g")
+      {
+         _loc4_ = "%";
+         sDices = sDices.substr(1);
+      }
+      var _loc5_ = sDices.indexOf("d") != -1 ? sDices.split("d") : ["1",sDices];
+      if(_loc5_.length != 2 || (_loc5_[0] == "" || (_loc5_[1] == "" || (_global.isNaN(Number(_loc5_[0])) || _global.isNaN(Number(_loc5_[1]))))))
+      {
+         this.showCommandResult(this.api.lang.getText("CHAT_COMMAND_INVALID",[sCommand]) + "\n- " + this.api.lang.getText("DICE_HELP_1",[sCommand]) + "\n- " + this.api.lang.getText("DICE_HELP_2",[sCommand]) + "\n- " + this.api.lang.getText("DICE_HELP_3",[sCommand]));
+         return undefined;
+      }
+      this.api.network.Chat.rollDices(Number(_loc5_[0]),Number(_loc5_[1]),_loc4_);
    }
    function pushWhisper(sCmd)
    {

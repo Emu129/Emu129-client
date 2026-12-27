@@ -22,6 +22,7 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
    static var _nCloseTime = 0;
    static var CLICK_DURATION = 300;
    var _bOver = false;
+   var _bPressedSinceShown = false;
    var _bCloseOnMouseUp = true;
    function PopupMenu()
    {
@@ -252,8 +253,17 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
    {
       this._bOver = false;
    }
+   function onMouseDown()
+   {
+      this._bPressedSinceShown = true;
+   }
    function onMouseUp()
    {
+      // Ruffle suit un lien du texte dès l'appui : le relâchement de ce même clic ne doit pas fermer le menu qu'il ouvre
+      if(!this._bPressedSinceShown)
+      {
+         return undefined;
+      }
       if(!this._bOver && this._bCloseOnMouseUp)
       {
          this.remove();
