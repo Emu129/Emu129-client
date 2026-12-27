@@ -49,6 +49,12 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
    }
    function set contentData(oContentData)
    {
+      // La case sous la souris change de contenu : le survol suit, comme dans Dofus Retro (EMU129-150)
+      var bChangedUnderMouse = _cRollOver == this && (oContentData != this._oContentData && this._mcInteraction.hitTest(_root._xmouse,_root._ymouse));
+      if(bChangedUnderMouse)
+      {
+         this.dispatchEvent({type:"out"});
+      }
       this._oContentData = oContentData;
       if(this._oContentData.params != undefined)
       {
@@ -73,6 +79,10 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       else
       {
          this.label = "";
+      }
+      if(bChangedUnderMouse)
+      {
+         this.dispatchEvent({type:"over"});
       }
    }
    // Petite image en bas à droite (favori, objet d'apparat), comme dans Dofus Retro. Le chargeur n'est créé que pour

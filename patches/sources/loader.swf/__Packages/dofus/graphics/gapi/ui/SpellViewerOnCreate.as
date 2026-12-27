@@ -1,6 +1,7 @@
 class dofus.graphics.gapi.ui.SpellViewerOnCreate extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _alpha;
+   var _bExpanded = false;
    var _bhClose;
    var _btnClose;
    var _lbViewSpell;
@@ -17,6 +18,7 @@ class dofus.graphics.gapi.ui.SpellViewerOnCreate extends dofus.graphics.gapi.cor
    var _y;
    var addToQueue;
    var gapi;
+   var initialized;
    var onEnterFrame;
    var onRelease;
    var unloadThis;
@@ -33,6 +35,11 @@ class dofus.graphics.gapi.ui.SpellViewerOnCreate extends dofus.graphics.gapi.cor
    function set breed(n)
    {
       this._nBreed = n;
+      if(this.initialized)
+      {
+         this.initText();
+         this.initData();
+      }
    }
    function init()
    {
@@ -124,6 +131,7 @@ class dofus.graphics.gapi.ui.SpellViewerOnCreate extends dofus.graphics.gapi.cor
          this._parent._mcBgViewAllSpell1._visible = false;
          this._parent._mcBgViewAllSpell2._visible = false;
          this._parent._lbViewSpell._visible = false;
+         this._parent._bExpanded = true;
          delete this.onRelease;
       };
       var _loc2_ = 0;
@@ -148,7 +156,7 @@ class dofus.graphics.gapi.ui.SpellViewerOnCreate extends dofus.graphics.gapi.cor
          _loc5_ = this["_ctr" + _loc4_];
          _loc5_.contentPath = _loc2_ + _loc3_[_loc4_] + ".swf";
          _loc5_.params = {spellID:_loc3_[_loc4_]};
-         _loc5_._alpha = _loc4_ >= 3 ? 0 : 100;
+         _loc5_._alpha = this._bExpanded || _loc4_ < 3 ? 100 : 0;
          _loc4_ = _loc4_ + 1;
       }
       this.showSpellInfo(_loc3_[0],1);

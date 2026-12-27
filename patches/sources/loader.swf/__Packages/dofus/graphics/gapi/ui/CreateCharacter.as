@@ -8,6 +8,8 @@ class dofus.graphics.gapi.ui.CreateCharacter extends dofus.graphics.gapi.core.Do
    var _lblCharacterColors;
    var _lblCharacterName;
    var _lblClassName;
+   var _lblCopyright;
+   var _target;
    var _lblHistoryButton;
    var _lblSpellButton;
    var _lblTitle;
@@ -175,6 +177,10 @@ class dofus.graphics.gapi.ui.CreateCharacter extends dofus.graphics.gapi.core.Do
       this._csColors.addEventListener("over",this);
       this._csColors.addEventListener("out",this);
       this._csBreedSelection.addEventListener("change",this);
+      ank.utils.MouseEvents.addListener(this);
+      // Les raccourcis du joueur ne sont sinon chargés qu'à l'entrée en jeu.
+      this.api.kernel.KeyManager.onSetChange(this.api.kernel.OptionsManager.getOption("ShortcutSet"));
+      this.api.kernel.KeyManager.addShortcutsListener("onShortcut",this);
    }
    function setupRestriction()
    {
@@ -202,6 +208,10 @@ class dofus.graphics.gapi.ui.CreateCharacter extends dofus.graphics.gapi.core.Do
       this._btnValidate.label = this.api.lang.getText("VALIDATE");
       this._lblHistoryButton.text = this.api.lang.getText("HISTORY_CLASS_WORD");
       this._lblSpellButton.text = this.api.lang.getText("SPELLS_SHORTCUT");
+      this._lblClassName._y = 297;
+      this._lblClassName.setSize(204,25);
+      var dNow = new Date();
+      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT",[dNow.getUTCFullYear()]);
    }
    function initComponent()
    {
@@ -291,6 +301,8 @@ class dofus.graphics.gapi.ui.CreateCharacter extends dofus.graphics.gapi.core.Do
       }
       this._nBreed = nClassID;
       this._nSex = nSex;
+      this.api.ui.getUIComponent("HistoryViewerOnCreate").breed = nClassID;
+      this.api.ui.getUIComponent("SpellViewerOnCreate").breed = nClassID;
    }
    function showColorPosition(nIndex)
    {
@@ -504,5 +516,36 @@ class dofus.graphics.gapi.ui.CreateCharacter extends dofus.graphics.gapi.core.Do
          default:
             return;
       }
+   }
+   // Comme dans Dofus Retro : molette et raccourcis « précédent » et « suivant ».
+   function onMouseWheel(nDelta, mc)
+   {
+      if(Key.isDown(Key.CONTROL) && !Key.isDown(Key.SHIFT))
+      {
+         return undefined;
+      }
+      if(mc == undefined || String(mc._target).indexOf(this._target) != -1)
+      {
+         this.slideBreed(nDelta <= 0 ? 1 : -1);
+      }
+   }
+   function onShortcut(sShortcut)
+   {
+      if(Selection.getFocus() != null)
+      {
+         return undefined;
+      }
+      if(sShortcut == "CODE_PREVIOUS")
+      {
+         this.slideBreed(-1);
+      }
+      else if(sShortcut == "CODE_NEXT")
+      {
+         this.slideBreed(1);
+      }
+   }
+   function slideBreed(nOffset)
+   {
+      this._csBreedSelection.slide(nOffset);
    }
 }

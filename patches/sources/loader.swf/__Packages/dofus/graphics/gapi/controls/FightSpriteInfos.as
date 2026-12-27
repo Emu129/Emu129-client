@@ -17,6 +17,8 @@ class dofus.graphics.gapi.controls.FightSpriteInfos extends dofus.graphics.gapi.
    var api;
    static var CLASS_NAME = "FightSpriteInfos";
    static var STATE_COUNT = 5;
+   // Caractéristiques des effets, dans l'ordre des résistances reçues : neutre, terre, feu, eau, air, esquives PA et PM
+   static var RESISTANCE_CHARACTERISTICS = [37,33,34,35,36,27,28];
    static var ELEMENTS = ["Neutral","Earth","Fire","Water","Air"];
    static var STATES_ICON_FILE = dofus.Constants.CLIPS_PATH + "statesicons.swf";
    function FightSpriteInfos()
@@ -110,9 +112,30 @@ class dofus.graphics.gapi.controls.FightSpriteInfos extends dofus.graphics.gapi.
    {
       this.showStates();
    }
+   // Avec les effets en cours sur le combattant, comme dans Dofus Retro (EMU129-150)
+   function getResistances()
+   {
+      var aValues = this._oSprite.resistances.concat();
+      var aEffects = this._oSprite.EffectsManager.getEffects();
+      var i = 0;
+      while(i < aEffects.length)
+      {
+         var j = 0;
+         while(j < RESISTANCE_CHARACTERISTICS.length)
+         {
+            if(aEffects[i].characteristic == RESISTANCE_CHARACTERISTICS[j])
+            {
+               aValues[j] = Number(aValues[j]) + Number(aEffects[i].getParamWithOperator(1));
+            }
+            j++;
+         }
+         i++;
+      }
+      return aValues;
+   }
    function showResistances()
    {
-      var _loc2_ = this._oSprite.resistances;
+      var _loc2_ = this.getResistances();
       // Seuls les personnages ont des résistances fixes (EMU129-61)
       var _loc3_ = this._oSprite.fixedResistances;
       var _loc4_ = _loc3_.length == ELEMENTS.length && this.api.kernel.OptionsManager.getOption("ShowFixRes");

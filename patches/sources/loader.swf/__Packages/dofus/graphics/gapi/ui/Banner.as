@@ -467,6 +467,23 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          this.displayMovableBar(this.api.kernel.OptionsManager.getOption("MovableBar") && (!this.api.kernel.OptionsManager.getOption("HideSpellBar") || this.api.datacenter.Game.isFight));
       }
    }
+   // Raccourci ou Maj + clic : directement sur les percepteurs, comme dans Dofus Retro (EMU129-150)
+   function openGuild(sTab)
+   {
+      if(this._oData.guildInfos == undefined)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("UI_ONLY_FOR_GUILD"),"ERROR_CHAT");
+      }
+      else if(sTab == "TaxCollectors" && !this._oData.guildInfos.isValid)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("NOT_ENOUGHT_MEMBERS_IN_GUILD"),"ERROR_CHAT");
+      }
+      else
+      {
+         this.showSmileysEmotesPanel(false);
+         this.gapi.loadUIAutoHideComponent("Guild","Guild",{currentTab:sTab});
+      }
+   }
    function setChatFocus()
    {
       Selection.setFocus(this._txtConsole);
@@ -857,6 +874,27 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
                this.click({target:this._btnMount});
                _loc3_ = false;
             }
+            break;
+         case "MOUNT_INVENTORY":
+            if(this.api.kernel.OptionsManager.getOption("BannerShortcuts") && this._oData.mount != undefined)
+            {
+               this.api.network.Exchange.request(15);
+               _loc3_ = false;
+            }
+            break;
+         case "GUILD_TAX_COLLECTOR":
+            if(this.api.kernel.OptionsManager.getOption("BannerShortcuts"))
+            {
+               this.openGuild("TaxCollectors");
+               _loc3_ = false;
+            }
+            break;
+         case "CONQUEST_AND_HUNT":
+            if(this.api.kernel.OptionsManager.getOption("BannerShortcuts"))
+            {
+               this.click({target:this._btnPvP});
+               _loc3_ = false;
+            }
       }
       this._lastKeyIsShortcut = _loc3_;
       return _loc3_;
@@ -916,15 +954,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
                this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_U_ARE_MUTANT"),"ERROR_CHAT");
                return undefined;
             }
-            if(this._oData.guildInfos != undefined)
-            {
-               this.showSmileysEmotesPanel(false);
-               this.gapi.loadUIAutoHideComponent("Guild","Guild",{currentTab:"Members"});
-            }
-            else
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("UI_ONLY_FOR_GUILD"),"ERROR_CHAT");
-            }
+            this.openGuild("Members");
             return;
          case "_btnStatsJob":
             this.api.sounds.events.onBannerRoundButtonClick();
@@ -1180,6 +1210,12 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       if(this._oButtons.getPosition(oEvent.target._name) != undefined)
       {
          this.showMoreButtons(false);
+      }
+      if(oEvent.target._name == "_btnGuild" && Key.isDown(Key.SHIFT) && !this._oData.isMutant)
+      {
+         this.api.sounds.events.onBannerRoundButtonClick();
+         this.openGuild("TaxCollectors");
+         return undefined;
       }
       if(oEvent.target._name != "_btnStatsJob" || this._oData.isMutant)
       {

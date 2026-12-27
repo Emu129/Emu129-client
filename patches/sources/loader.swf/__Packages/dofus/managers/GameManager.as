@@ -185,6 +185,33 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
       }
       this.api.datacenter.Player.InteractionsManager.setState(this.api.datacenter.Game.isFight);
    }
+   // Ce que le joueur a gagné, écrit sous « Combat terminé », comme dans Dofus Retro (EMU129-150)
+   function showFightGains(oResults)
+   {
+      var aPlayers = oResults.playerResults;
+      var i = 0;
+      while(i < aPlayers.length)
+      {
+         if(aPlayers[i].id == this.api.datacenter.Player.ID)
+         {
+            this.showFightGain("INFOS_8",aPlayers[i].winxp);
+            this.showFightGain("INFOS_45",aPlayers[i].kama);
+            this.showFightGain("FIGHT_GUILD_XP",aPlayers[i].guildxp);
+            this.showFightGain("FIGHT_MOUNT_XP",aPlayers[i].mountxp);
+            return undefined;
+         }
+         i++;
+      }
+   }
+   function showFightGain(sTextKey, nValue)
+   {
+      nValue = Number(nValue);
+      if(nValue > 0)
+      {
+         var sValue = new ank.utils.ExtendedString(nValue).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+         this.api.kernel.showMessage(undefined," - " + ank.utils.PatternDecoder.combine(this.api.lang.getText(sTextKey,[sValue]),null,nValue <= 1),"INFO_CHAT");
+      }
+   }
    function terminateFight()
    {
       this.api.sounds.events.onGameEnd();
@@ -194,6 +221,7 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
       {
          var _loc3_ = "<b><a href='asfunction:onHref,showFightResults," + _loc2_.id + "'>" + this.api.lang.getText("FIGHT_END") + "</a></b>";
          this.api.kernel.showMessage(undefined,this.api.lang.getText("OPEN_WINDOW",[this.api.lang.getText("GAME_END"),_loc3_]),"INFO_CHAT");
+         this.showFightGains(_loc2_);
       }
       else
       {
@@ -905,6 +933,21 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
          _loc3_ = _loc3_ + 1;
       }
    }
+   // Ctrl + clic sur une case où plusieurs joueurs se superposent : les choisir par leur nom (Dofus Retro, EMU129-150)
+   function showStackedPlayersMenu(nCellNum)
+   {
+      var oSpritesOn = this.api.gfx.mapHandler.getCellData(nCellNum).allSpritesOn;
+      var oMenu = this.api.ui.createPopupMenu();
+      for(var sID in oSpritesOn)
+      {
+         var oSprite = this.api.datacenter.Sprites.getItemAt(sID);
+         if(oSpritesOn[sID] && (oSprite instanceof dofus.datacenter.Character || oSprite instanceof dofus.datacenter.Mutant && oSprite.showIsPlayer))
+         {
+            oMenu.addItem(oSprite.name + " >>",this,this.showPlayerPopupMenu,[oSprite,undefined]);
+         }
+      }
+      oMenu.show(_root._xmouse,_root._ymouse,true);
+   }
    function showPlayerPopupMenu(oSpriteData, sPlayerName, oPartyItem, bNoFriendsInvite, bNoGuildInvite, sUniqId, bShowJoinFriend)
    {
       var _loc9_ = null;
@@ -945,7 +988,14 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
       var _loc23_;
       var _loc24_;
       var _loc25_;
-      // Panel admin : Maj + clic, ou Ctrl + clic. Sur Mac, Ctrl + clic est le clic droit du système : le navigateur
+      // Maj + clic : lui écrire en privé, comme dans Dofus Retro (EMU129-150)
+      if(Key.isDown(Key.SHIFT) && _loc14_ != this.api.datacenter.Player.Name)
+      {
+         this.api.ui.getUIComponent("Banner").txtConsole = "/w " + _loc14_ + " ";
+         this.api.ui.getUIComponent("Banner").placeCursorAtTheEnd();
+         return undefined;
+      }
+      // Panel admin : Ctrl + clic, ou Maj + clic sur soi-même. Sur Mac, Ctrl + clic est le clic droit du système : le navigateur
       // l'envoie à Ruffle comme un clic gauche avec Ctrl enfoncé. Cmd n'a pas de code de touche sous Flash.
       if(this.api.datacenter.Player.isAuthorized && (Key.isDown(Key.SHIFT) || Key.isDown(Key.CONTROL)))
       {

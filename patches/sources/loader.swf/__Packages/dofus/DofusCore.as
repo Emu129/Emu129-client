@@ -204,6 +204,7 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       ank.gapi.Gapi.WINDOW_SYMBOLS.GuildMemberInfos = "GuildMemberInfosRetro";
       ank.gapi.Gapi.WINDOW_SYMBOLS.TaxCollectorStorage = "TaxCollectorStock";
       ank.gapi.Gapi.WINDOW_SYMBOLS.CrafterCard = "ArtisanCard";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Quests = "QuestBookWindow";
       Object.registerClass("UI_Encyclopedia",dofus.graphics.gapi.ui.Encyclopedia);
       Object.registerClass("UI_EncyclopediaDetailsWindow",dofus.graphics.gapi.ui.EncyclopediaDetailsWindow);
       Object.registerClass("EncyclopediaFilterList",dofus.graphics.gapi.controls.encyclopedia.filters.FilterList);
@@ -251,6 +252,13 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("AchievementObjectiveProgressBarItem",dofus.graphics.gapi.ui.achievements.ObjectiveProgress);
       Object.registerClass("AchievementObjectiveProgressBarDetailsItem",dofus.graphics.gapi.ui.achievements.ObjectiveProgress);
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
+      Object.registerClass("UI_QuestBookWindow",dofus.graphics.gapi.ui.Quests);
+      Object.registerClass("UI_QuestRow",dofus.graphics.gapi.ui.quests.QuestsQuestItem);
+      Object.registerClass("UI_QuestRewardRow",dofus.graphics.gapi.ui.quests.QuestsStepRewardItem);
+      Object.registerClass("QuestStepSheet",dofus.graphics.gapi.controls.QuestStepViewer);
+      Object.registerClass("QuestStepsSheet",dofus.graphics.gapi.controls.QuestStepListViewer);
+      Object.registerClass("UI_CodePad",dofus.graphics.gapi.ui.KeyCode);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.KeyCode = "CodePad";
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();
       dofus.aks.Exchange.installHandlers();
