@@ -8,6 +8,12 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
    var _btnZoomMinous;
    var _btnZoomPlus;
    var _aHintClusters;
+   // Cases à colorier, demandées par l'encyclopédie (EMU129-147), et le monde où elles sont
+   var _aHighlightedMaps;
+   var _nHighlightedSuperArea;
+   // Où ouvrir la carte quand ces cases sont dans un autre monde que le joueur
+   var _oInitialPosition;
+   var _nOverSubareaID;
    var _dmMap;
    var _lblArea;
    var _lblAreaName;
@@ -42,6 +48,9 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
    static var FILTER_CONQUEST_ID = 5;
    // La grille prend la place 0, que la lang laisse libre dans les catégories de repères
    static var FILTER_GRID_ID = 0;
+   static var HIGHLIGHT_COLOR = 2913791;
+   static var HIGHLIGHT_ALPHA = 30;
+   static var HIGHLIGHT_ZOOM = 40;
    function MapExplorer()
    {
       super();
@@ -157,7 +166,7 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
    }
    function destroy()
    {
-      if(!this.isDungeonMapDisplayed)
+      if(!this.isDungeonMapDisplayed && this._aHighlightedMaps == undefined)
       {
          this.api.datacenter.Basics.mapExplorer_zoom = this._mnMap.zoom;
       }
@@ -265,7 +274,7 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
       this.api.network.Conquest.worldInfosJoin();
       this._btnDungeon.enabled = this.dungeon != undefined;
       // Ouverte pour montrer une carte précise, la fenêtre montre toujours le monde
-      if(this.dungeon != undefined && this._dmMap == undefined)
+      if(this.dungeon != undefined && this._dmMap == undefined && this._aHighlightedMaps == undefined)
       {
          this._btnDungeon.selected = true;
          this.initDungeonMap();
@@ -282,8 +291,41 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
          this._dmMap = this.api.datacenter.Map;
       }
       this._lblArea._visible = false;
-      this.showMapSuperArea(this._dmMap.superarea);
+      if(this._aHighlightedMaps != undefined)
+      {
+         this.showHighlightedMaps();
+         return undefined;
+      }
+      this.showMapSuperArea(this.displayedSuperArea);
       this._mnMap.zoom = this.api.datacenter.Basics.mapExplorer_zoom;
+   }
+   function get displayedSuperArea()
+   {
+      return this._aHighlightedMaps == undefined ? this._dmMap.superarea : this._nHighlightedSuperArea;
+   }
+   // Clic droit sur un territoire : ses monstres
+   function onRightClick()
+   {
+      if(this._nOverSubareaID == undefined)
+      {
+         return false;
+      }
+      var oMenu = this.api.ui.createPopupMenu();
+      oMenu.addStaticItem(this.api.lang.getMapSubAreaName(this._nOverSubareaID));
+      oMenu.addItem(this.api.lang.getText("ENCYCLOPEDIA_BESTIARY"),dofus.graphics.gapi.ui.Encyclopedia,dofus.graphics.gapi.ui.Encyclopedia.openForSubarea,[this._nOverSubareaID]);
+      oMenu.show(_root._xmouse,_root._ymouse);
+      return true;
+   }
+   function showHighlightedMaps()
+   {
+      this._mnMap.zoom = HIGHLIGHT_ZOOM;
+      this.showMapSuperArea(this._nHighlightedSuperArea);
+      this._mnMap.highlightMaps("highlightedMaps",this._aHighlightedMaps,HIGHLIGHT_COLOR,HIGHLIGHT_ALPHA);
+      if(this._oInitialPosition != undefined)
+      {
+         this._mnMap.clear("rectangle");
+         this._mnMap.setMapPosition(this._oInitialPosition.x,this._oInitialPosition.y);
+      }
    }
    function showMapSuperArea(nSuperAreaID)
    {
@@ -350,7 +392,7 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
       while(i < aHints.length)
       {
          var oHint = new dofus.datacenter.Hint(aHints[i]);
-         if(oHint.superAreaID == this._dmMap.superarea && oHint.y != undefined)
+         if(oHint.superAreaID == this.displayedSuperArea && oHint.y != undefined)
          {
             this._mnMap.addXtraClip(oHint.gfx,sLayer,oHint.x,oHint.y).oHint = oHint;
          }
@@ -690,8 +732,9 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
       var _loc8_;
       if(!this.isDungeonMapDisplayed)
       {
-         _loc3_ = this.api.kernel.AreasManager.getAreaIDFromCoordinates(oEvent.coordinates.x,oEvent.coordinates.y,this._dmMap.superarea);
-         _loc4_ = this.api.kernel.AreasManager.getSubAreaIDFromCoordinates(oEvent.coordinates.x,oEvent.coordinates.y,this._dmMap.superarea);
+         _loc3_ = this.api.kernel.AreasManager.getAreaIDFromCoordinates(oEvent.coordinates.x,oEvent.coordinates.y,this.displayedSuperArea);
+         _loc4_ = this.api.kernel.AreasManager.getSubAreaIDFromCoordinates(oEvent.coordinates.x,oEvent.coordinates.y,this.displayedSuperArea);
+         this._nOverSubareaID = _loc4_;
          if(_loc4_ != undefined)
          {
             var sArea = this.api.lang.getMapAreaText(_loc3_).n;
@@ -723,6 +766,7 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
    }
    function outMap(oEvent)
    {
+      delete this._nOverSubareaID;
       if(!this.isDungeonMapDisplayed)
       {
          this._mnMap.removeAreaClip();

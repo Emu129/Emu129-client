@@ -246,6 +246,26 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
       mcSpot._y = nYMin * this.virtualHPage - nMargin;
       mcSpot._alpha = nAlpha;
    }
+   // Un calque de couleur sur ces cases, qui suit la carte quand on la déplace ou qu'on la grossit (EMU129-147)
+   function highlightMaps(sLayer, aMaps, nColor, nAlpha)
+   {
+      var mcLayer = this.createXtraLayer(sLayer);
+      mcLayer._alpha = nAlpha;
+      mcLayer.beginFill(nColor);
+      var i = 0;
+      while(i < aMaps.length)
+      {
+         var nX = aMaps[i].x * this._nWPage;
+         var nY = aMaps[i].y * this._nHPage;
+         mcLayer.moveTo(nX,nY);
+         mcLayer.lineTo(nX + this._nWPage,nY);
+         mcLayer.lineTo(nX + this._nWPage,nY + this._nHPage);
+         mcLayer.lineTo(nX,nY + this._nHPage);
+         mcLayer.lineTo(nX,nY);
+         i = i + 1;
+      }
+      mcLayer.endFill();
+   }
    function removeAreaClip()
    {
       this._ldrMap.content._mcSubarea.removeMovieClip();

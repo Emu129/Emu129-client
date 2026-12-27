@@ -93,6 +93,16 @@ class ank.gapi.controls.RightClick
          mcTarget = ank.gapi.controls.list.SelectableRow.getRollOver();
          oContent = mcTarget.item;
       }
+      var mcWindow = this.api.ui.getComponentAround(mcTarget);
+      if(mcWindow == this.api.ui.getUIComponent("Encyclopedia") && mcWindow != undefined)
+      {
+         oContent = mcWindow.getRowContent(oContent);
+      }
+      if(oContent.isMonster)
+      {
+         dofus.graphics.gapi.ui.Encyclopedia.showMonsterMenu(oContent.id);
+         return true;
+      }
       if(oContent instanceof dofus.datacenter.Item)
       {
          if(Key.isDown(Key.CONTROL))
@@ -108,6 +118,10 @@ class ank.gapi.controls.RightClick
       if(oContent instanceof dofus.datacenter.Mount)
       {
          this.api.ui.getComponentAround(mcTarget).createMountPopupMenu(oContent);
+         return true;
+      }
+      if(this.api.ui.getUIComponent("MapExplorer").onRightClick() == true)
+      {
          return true;
       }
       var oBanner = this.api.ui.getUIComponent("Banner");

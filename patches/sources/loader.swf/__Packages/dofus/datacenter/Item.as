@@ -227,6 +227,10 @@ class dofus.datacenter.Item extends Object
    {
       return this._oUnicInfos.et == true;
    }
+   function get isQuest()
+   {
+      return this.superType == 14;
+   }
    function get isHidden()
    {
       return this._oUnicInfos.h == true;
@@ -636,6 +640,23 @@ class dofus.datacenter.Item extends Object
       }
    }
    // Range les effets selon leur priorité, sans changer l'ordre de ceux qui ont la même
+   // Nom, niveau et effets, puis un texte au choix (Dofus Retro, EMU129-147)
+   function showDetailedTooltip(mcTarget, sBottomText)
+   {
+      var sText = this.name + " - " + this.api.lang.getText("LEVEL_SMALL") + " " + this.level + "\n";
+      var aEffects = this.baseEffects;
+      var i = 0;
+      while(i < aEffects.length)
+      {
+         sText += "\n" + aEffects[i].description;
+         i = i + 1;
+      }
+      if(sBottomText != undefined)
+      {
+         sText += (aEffects.length != 0 ? "\n\n" : "\n") + sBottomText;
+      }
+      this.api.ui.showTooltip(sText,mcTarget,-20,undefined,this.style + "ToolTip");
+   }
    static function sortByPriority(aEffects)
    {
       var i = 1;

@@ -1,5 +1,7 @@
+// Emu129 (EMU129-147) : le groupe garde le numéro de ses monstres, pour les montrer dans l'encyclopédie
 class dofus.datacenter.MonsterGroup extends ank.battlefield.datacenter.Sprite
 {
+   var _aIDList;
    var _aLevelsList;
    var _aNamesList;
    var _nBonusValue;
@@ -20,6 +22,7 @@ class dofus.datacenter.MonsterGroup extends ank.battlefield.datacenter.Sprite
    {
       this._aNamesList = new Array();
       var _loc3_ = value.split(",");
+      this._aIDList = _loc3_;
       var _loc4_ = 0;
       var _loc5_;
       while(_loc4_ < _loc3_.length)
@@ -32,6 +35,23 @@ class dofus.datacenter.MonsterGroup extends ank.battlefield.datacenter.Sprite
          }
          _loc4_ = _loc4_ + 1;
       }
+   }
+   function get monsterIDs()
+   {
+      return this._aIDList;
+   }
+   function get isInEncyclopedia()
+   {
+      var i = 0;
+      while(i < this._aIDList.length)
+      {
+         if(dofus.utils.BestiaryData.exists(this._aIDList[i]))
+         {
+            return true;
+         }
+         i = i + 1;
+      }
+      return false;
    }
    function get name()
    {

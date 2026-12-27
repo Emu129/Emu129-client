@@ -1490,8 +1490,11 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             }
             else
             {
-               this.addToQueue({object:this.api.ui,method:this.api.ui.loadUIComponent,params:["ItemViewer","ItemViewer",{item:_loc4_},{bAlwaysOnTop:true}]});
+               this.addToQueue({object:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow,method:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow.openForItem,params:[_loc4_]});
             }
+            break;
+         case "viewBestiary":
+            this.addToQueue({object:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow,method:dofus.graphics.gapi.ui.EncyclopediaDetailsWindow.openForMonster,params:[Number(_loc3_[1])]});
             break;
          case "updateCompass":
             this.api.kernel.GameManager.updateCompass(Number(_loc3_[1]),Number(_loc3_[2]));
