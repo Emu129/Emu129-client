@@ -240,6 +240,10 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    {
       this._ccChrono.stopTimer();
    }
+   function setChatAutoScroll(bAutoScroll)
+   {
+      this._cChat.isAutoScrollingEnabled = bAutoScroll;
+   }
    function setChatText(sText)
    {
       this._cChat.setText(sText);
@@ -754,6 +758,11 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             }
             break;
          case "AUTOCOMPLETE":
+            // La console complète ses propres commandes
+            if(this.gapi.getUIComponent("Debug").isCommandLineFocused)
+            {
+               break;
+            }
             _loc8_ = new Array();
             _loc9_ = this.api.datacenter.Sprites.getItems();
             for(var k in _loc9_)
@@ -1460,6 +1469,12 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             {
                this.addToQueue({object:this.api.kernel.GameManager,method:this.api.kernel.GameManager.showPlayerPopupMenu,params:[undefined,_loc3_[1]]});
             }
+            break;
+         case "ShowMessagePopupMenu":
+            this.addToQueue({object:this.api.kernel.GameManager,method:this.api.kernel.GameManager.showMessagePopupMenu,params:[_loc3_[1],_loc3_[2],_global.unescape(_loc3_[3])]});
+            break;
+         case "highlightSprite":
+            this.api.kernel.GameManager.highlightFighters(_loc3_.slice(1));
             break;
          case "ShowItemViewer":
             _loc4_ = this.api.kernel.ChatManager.getItemFromBuffer(Number(_loc3_[1]));

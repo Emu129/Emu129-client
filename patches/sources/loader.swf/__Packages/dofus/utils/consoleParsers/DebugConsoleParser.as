@@ -1,5 +1,7 @@
 class dofus.utils.consoleParsers.DebugConsoleParser extends dofus.utils.consoleParsers.AbstractConsoleParser
 {
+   // Pour /HELP et la touche de complétion
+   static var COMMANDS = ["TOGGLESPRITES","INFOS","ZOOM","TIMERSCOUNT","VARS","MOUNT","SCALE","ANIM","C","D","PING","MAPID","CELLID","TIME","CACHE","REBOOT","FPS","UI","DEBUG","ASKOK","ASKOK2","MOVIECLIP","LOS","CLEARCELL","CELLINFO","LANGFILE","POINTSPRITE","LISTSPRITES","LISTPICTOS","POINTPICTO","SAVETHEWORLD","STOPSAVETHEWORLD","NEXTSAVE","SOMAPLAY","VERIFYIDENTITY","MONSTER","HELP"];
    function DebugConsoleParser(oAPI)
    {
       super();
@@ -8,6 +10,10 @@ class dofus.utils.consoleParsers.DebugConsoleParser extends dofus.utils.consoleP
    function initialize(oAPI)
    {
       super.initialize(oAPI);
+   }
+   function getCommandNames()
+   {
+      return COMMANDS.concat(dofus.utils.consoleParsers.SearchCommands.getNames()).sort();
    }
    function process(sCmd)
    {
@@ -335,7 +341,15 @@ class dofus.utils.consoleParsers.DebugConsoleParser extends dofus.utils.consoleP
                   }
                }
                break;
+            case "HELP":
+               this.api.kernel.showMessage(undefined,"/" + this.getCommandNames().join(", /"),"DEBUG_LOG");
+               break;
             default:
+               if(dofus.utils.consoleParsers.SearchCommands.isCommand(_loc5_))
+               {
+                  this.api.kernel.showMessage(undefined,dofus.utils.consoleParsers.SearchCommands.search(this.api,_loc5_,_loc4_.join(" ")),"DEBUG_LOG");
+                  break;
+               }
                this.api.kernel.showMessage(undefined,this.api.lang.getText("UNKNOW_COMMAND",[_loc5_]),"DEBUG_ERROR");
          }
       }

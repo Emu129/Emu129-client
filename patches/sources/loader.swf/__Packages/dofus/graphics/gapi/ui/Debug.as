@@ -79,6 +79,8 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
    }
    function destroy()
    {
+      // Ce qui était tapé revient à la réouverture
+      this.api.datacenter.Basics.debugCommandLine = this._tiCommandLine.text;
       this.gapi.getUIComponent("Banner").chatAutoFocus = true;
    }
    function callClose()
@@ -118,7 +120,7 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
    }
    function initCommand()
    {
-      this._tiCommandLine.text = this._sCommand;
+      this._tiCommandLine.text = this._sCommand != undefined ? this._sCommand : (this.api.datacenter.Basics.debugCommandLine != undefined ? this.api.datacenter.Basics.debugCommandLine : "");
       this.initFocus();
       this.addToQueue({objet:this,method:this.placeCursorAtTheEnd});
    }
@@ -162,12 +164,27 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
       var _loc5_;
       switch(sShortcut)
       {
+         case "AUTOCOMPLETE":
+            if(this._tiCommandLine.focused)
+            {
+               this.completeCommand();
+               _loc3_ = false;
+            }
+            break;
          case "HISTORY_UP":
+            if(!this._tiCommandLine.focused)
+            {
+               break;
+            }
             this._tiCommandLine.text = this.api.kernel.DebugConsole.getHistoryUp().value;
             this.addToQueue({object:this,method:this.placeCursorAtTheEnd});
             _loc3_ = false;
             break;
          case "HISTORY_DOWN":
+            if(!this._tiCommandLine.focused)
+            {
+               break;
+            }
             this._tiCommandLine.text = this.api.kernel.DebugConsole.getHistoryDown().value;
             this.addToQueue({object:this,method:this.placeCursorAtTheEnd});
             _loc3_ = false;
@@ -181,7 +198,7 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
          case "ACCEPT_CURRENT_DIALOG":
             if(this._tiCommandLine.focused)
             {
-               _loc5_ = this._tiCommandLine.text;
+               _loc5_ = this.trimCommand(this._tiCommandLine.text);
                if(_loc5_.length == 0)
                {
                   return true;
@@ -199,6 +216,44 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
             _loc3_ = false;
       }
       return _loc3_;
+   }
+   function get isCommandLineFocused()
+   {
+      return this._tiCommandLine.focused;
+   }
+   function trimCommand(sCommand)
+   {
+      // ExtendedString.trim retire aussi les espaces du milieu
+      while(sCommand.charAt(0) == " ")
+      {
+         sCommand = sCommand.substr(1);
+      }
+      while(sCommand.length > 0 && sCommand.charAt(sCommand.length - 1) == " ")
+      {
+         sCommand = sCommand.substr(0,sCommand.length - 1);
+      }
+      return sCommand;
+   }
+   function completeCommand()
+   {
+      if(this._tiCommandLine.text.charAt(0) != "/")
+      {
+         return undefined;
+      }
+      var _loc2_ = this.api.kernel.DebugConsole.autoCompletion(this.api.kernel.DebugConsole.getCommandNames(),this._tiCommandLine.text.substr(1));
+      if(!_loc2_.isFull)
+      {
+         if(_loc2_.list == undefined || _loc2_.list.length == 0)
+         {
+            this.api.sounds.events.onError();
+         }
+         else
+         {
+            this.api.ui.showTooltip(_loc2_.list.sort().join(", "),0,520);
+         }
+      }
+      this._tiCommandLine.text = "/" + _loc2_.result + (!_loc2_.isFull ? "" : " ");
+      this.addToQueue({object:this,method:this.placeCursorAtTheEnd});
    }
    function click(oEvent)
    {

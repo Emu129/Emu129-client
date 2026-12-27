@@ -872,6 +872,39 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
          _loc7_.show(_root._xmouse,_root._ymouse,true);
       }
    }
+   function showMessagePopupMenu(sPlayerName, sUniqId, sMessage)
+   {
+      var _loc5_ = this.api.ui.createPopupMenu();
+      _loc5_.addItem(sPlayerName + " >>",this,this.showPlayerPopupMenu,!sUniqId.length ? [undefined,sPlayerName] : [undefined,sPlayerName,null,null,null,sUniqId,this.api.datacenter.Player.isAuthorized],true);
+      _loc5_.addItem(this.api.lang.getText("COPY"),System,System.setClipboard,[sMessage],true);
+      _loc5_.show(_root._xmouse,_root._ymouse,true);
+   }
+   function highlightFighters(aSpriteIds)
+   {
+      // Un drapeau sur la case de chaque combattant nommé dans le message, vu de ce joueur seul
+      if(!this.api.datacenter.Game.isRunning)
+      {
+         return undefined;
+      }
+      var _loc3_ = 0;
+      var _loc4_;
+      var _loc5_;
+      while(_loc3_ < aSpriteIds.length)
+      {
+         _loc4_ = this.api.datacenter.Sprites.getItemAt(aSpriteIds[_loc3_]);
+         if(_loc4_ != undefined && (_loc4_.isVisible && (!_loc4_.isClear && _loc4_.cellNum != undefined)))
+         {
+            _loc5_ = new ank.battlefield.datacenter.VisualEffect();
+            _loc5_.file = dofus.Constants.CLIPS_PATH + "flag.swf";
+            _loc5_.bInFrontOfSprite = true;
+            _loc5_.bTryToBypassContainerColor = true;
+            this.api.gfx.spriteLaunchVisualEffect(_loc4_.id,_loc5_,_loc4_.cellNum,11,undefined,undefined,undefined,true);
+            // Le lancer tourne le combattant vers la case visée : la sienne, donc il reprend sa direction
+            _loc4_.sequencer.addAction(false,this.api.gfx,this.api.gfx.setSpriteDirection,[_loc4_.id,_loc4_.direction]);
+         }
+         _loc3_ = _loc3_ + 1;
+      }
+   }
    function showPlayerPopupMenu(oSpriteData, sPlayerName, oPartyItem, bNoFriendsInvite, bNoGuildInvite, sUniqId, bShowJoinFriend)
    {
       var _loc9_ = null;

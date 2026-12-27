@@ -4,6 +4,7 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    var _aItemsBuffer;
    var _aMessages;
    var _aMessagesBuffer;
+   var _oFightMessages;
    var _nMessageCounterInfo;
    var _oCensorDictionnary;
    var api;
@@ -18,6 +19,9 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var TYPE_TRADE = 7;
    static var TYPE_MEETIC = 8;
    static var TYPE_ADMIN = 9;
+   static var TYPE_GAME_EVENTS = 10;
+   static var COMMANDS_CHAT_COLOR = "009901";
+   static var GAME_EVENTS_CHAT_COLOR = "A3005A";
    static var MAX_ALL_LENGTH = 150;
    static var MAX_INFOS_LENGTH = 50;
    static var MAX_VISIBLE = 30;
@@ -26,8 +30,8 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var MAX_ITEM_BUFFER_LENGTH = 75;
    static var MAX_POS_REPLACE = 6;
    static var ADMIN_BUFFER_MULTIPLICATOR = 5;
-   static var HTML_NB_PASS_MAX = 50;
-   var _aVisibleTypes = [true,true,true,true,true,true,true,true,true,true];
+   static var HTML_NB_PASS_MAX = 300;
+   var _aVisibleTypes = [true,true,true,true,true,true,true,true,true,true,true];
    var _nItemsBufferIDs = 0;
    var _bFirstErrorCatched = false;
    var _bUseInWordCensor = false;
@@ -52,8 +56,13 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
       this._aMessagesBuffer = new Array();
       this._nItemsBufferIDs = 0;
       this._aBlacklist = new Array();
+      this._oFightMessages = new dofus.managers.chat.FightMessages(oAPI);
       this.updateRigth();
       this.clear();
+   }
+   function get fightMessages()
+   {
+      return this._oFightMessages;
    }
    function updateRigth()
    {
@@ -376,6 +385,14 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
             break;
          case dofus.Constants.ADMIN_CHAT_COLOR:
             _loc7_ = TYPE_ADMIN;
+            _loc8_ = true;
+            break;
+         case COMMANDS_CHAT_COLOR:
+            _loc7_ = TYPE_ADMIN;
+            _loc8_ = false;
+            break;
+         case GAME_EVENTS_CHAT_COLOR:
+            _loc7_ = TYPE_GAME_EVENTS;
             _loc8_ = true;
             break;
          default:

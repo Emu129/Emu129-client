@@ -10,6 +10,7 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
    var _btnFilter6;
    var _btnFilter7;
    var _btnFilter8;
+   var _btnFilter10;
    var _btnOpenClose;
    var _btnSitDown;
    var _btnSmileys;
@@ -59,6 +60,14 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
       this._y -= _loc3_ * OPEN_OFFSET;
       this._bOpened = !bOpen;
    }
+   function get isAutoScrollingEnabled()
+   {
+      return this._txtChat.isAutoScrollingEnabled;
+   }
+   function set isAutoScrollingEnabled(bAutoScrolling)
+   {
+      this._txtChat.isAutoScrollingEnabled = bAutoScrolling;
+   }
    function setText(sText)
    {
       this._txtChat.text = sText;
@@ -98,59 +107,37 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
          }
          _loc3_ = _loc3_ + 1;
       }
+      // Le canal Évènement de Dofus Retro prend la place du canal Rencontres, qui passe à gauche des autres
+      this.attachMovie("Button","_btnFilter10",this.getNextHighestDepth(),{_x:this._btnFilter8._x,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"EventCheckButton"});
+      this._btnFilter8._x = this._btnFilter0._x - 14;
       this.addToQueue({object:this,method:this.addListeners});
       this.hideSmileys(true);
    }
    function addListeners()
    {
-      this._btnOpenClose.addEventListener("click",this);
-      this._btnSmileys.addEventListener("click",this);
-      this._btnFilter0.addEventListener("click",this);
-      this._btnFilter1.addEventListener("click",this);
-      this._btnFilter2.addEventListener("click",this);
-      this._btnFilter3.addEventListener("click",this);
-      this._btnFilter4.addEventListener("click",this);
-      this._btnFilter5.addEventListener("click",this);
-      this._btnFilter6.addEventListener("click",this);
-      this._btnFilter7.addEventListener("click",this);
-      this._btnFilter8.addEventListener("click",this);
-      this._btnSitDown.addEventListener("click",this);
-      this._btnOpenClose.addEventListener("over",this);
-      this._btnSmileys.addEventListener("over",this);
-      this._btnFilter0.addEventListener("over",this);
-      this._btnFilter1.addEventListener("over",this);
-      this._btnFilter2.addEventListener("over",this);
-      this._btnFilter3.addEventListener("over",this);
-      this._btnFilter4.addEventListener("over",this);
-      this._btnFilter5.addEventListener("over",this);
-      this._btnFilter6.addEventListener("over",this);
-      this._btnFilter7.addEventListener("over",this);
-      this._btnFilter8.addEventListener("over",this);
-      this._btnSitDown.addEventListener("over",this);
-      this._btnOpenClose.addEventListener("out",this);
-      this._btnSmileys.addEventListener("out",this);
-      this._btnFilter0.addEventListener("out",this);
-      this._btnFilter1.addEventListener("out",this);
-      this._btnFilter2.addEventListener("out",this);
-      this._btnFilter3.addEventListener("out",this);
-      this._btnFilter4.addEventListener("out",this);
-      this._btnFilter5.addEventListener("out",this);
-      this._btnFilter6.addEventListener("out",this);
-      this._btnFilter7.addEventListener("out",this);
-      this._btnFilter8.addEventListener("out",this);
-      this._btnSitDown.addEventListener("out",this);
+      var _loc2_ = [this._btnOpenClose,this._btnSmileys,this._btnSitDown];
+      var _loc3_ = 0;
+      while(_loc3_ <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      {
+         if(this["_btnFilter" + _loc3_] != undefined)
+         {
+            _loc2_.push(this["_btnFilter" + _loc3_]);
+            this["_btnFilter" + _loc3_].selected = this.api.datacenter.Basics.chat_type_visible[_loc3_] == true;
+            this.api.kernel.ChatManager.setTypeVisible(_loc3_,this["_btnFilter" + _loc3_].selected);
+         }
+         _loc3_ = _loc3_ + 1;
+      }
+      _loc3_ = 0;
+      while(_loc3_ < _loc2_.length)
+      {
+         _loc2_[_loc3_].addEventListener("click",this);
+         _loc2_[_loc3_].addEventListener("over",this);
+         _loc2_[_loc3_].addEventListener("out",this);
+         _loc3_ = _loc3_ + 1;
+      }
       this._sSmileys.addEventListener("selectSmiley",this);
       this._sSmileys.addEventListener("selectEmote",this);
       this._txtChat.addEventListener("href",this);
-      var _loc2_ = this._btnFilter0;
-      var _loc3_ = 0;
-      while(_loc2_ != undefined)
-      {
-         _loc2_.selected = this.api.datacenter.Basics.chat_type_visible[_loc3_] == true;
-         this.api.kernel.ChatManager.setTypeVisible(_loc3_,_loc2_.selected);
-         _loc3_ = _loc3_ + 1;
-         _loc2_ = this["_btnFilter" + _loc3_];
-      }
       this.api.kernel.ChatManager.setTypeVisible(1,true);
       this.api.kernel.ChatManager.refresh();
    }

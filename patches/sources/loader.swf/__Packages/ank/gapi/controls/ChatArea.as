@@ -22,6 +22,9 @@ class ank.gapi.controls.ChatArea extends ank.gapi.core.UIBasicComponent
    var _bUseMouseWheel = true;
    var _bInvalidateMaxScrollStop = false;
    var _nPreviousMaxscroll = 1;
+   // Place dans le texte, rendue après chaque message quand le joueur est remonté lire (Dofus Retro)
+   var _nScrollPosition = 1;
+   var _bAutoScrolling = true;
    function ChatArea()
    {
       super();
@@ -61,6 +64,14 @@ class ank.gapi.controls.ChatArea extends ank.gapi.core.UIBasicComponent
    function get text()
    {
       return this._tText.text;
+   }
+   function get isAutoScrollingEnabled()
+   {
+      return this._bAutoScrolling;
+   }
+   function set isAutoScrollingEnabled(bAutoScrolling)
+   {
+      this._bAutoScrolling = bAutoScrolling;
    }
    function get htmlText()
    {
@@ -194,12 +205,17 @@ class ank.gapi.controls.ChatArea extends ank.gapi.core.UIBasicComponent
          this._tText._width = this.__width - this._sbVertical._width - 3 - this._nScrollBarMargin;
          this._tText._x = this._sScrollBarSide != "right" ? this._sbVertical._width + this._nScrollBarMargin : 0;
       }
+      // La place est lue avant de régler la barre, qui l'envoie à son tour
+      var _loc2_ = this._nScrollPosition;
       this.setScrollBarPosition();
-      if(Math.abs(this._nPreviousMaxscroll - this._tText.scroll) < STOP_SCROLL_LENGTH || this._bInvalidateMaxScrollStop)
+      if(this._bAutoScrolling && Math.abs(this._nPreviousMaxscroll - _loc2_) < STOP_SCROLL_LENGTH || this._bInvalidateMaxScrollStop)
       {
-         this._tText.scroll = this._tText.maxscroll;
+         _loc2_ = this._tText.maxscroll;
       }
       this._bInvalidateMaxScrollStop = false;
+      this._tText.scroll = _loc2_;
+      this._nScrollPosition = _loc2_;
+      this._sbVertical.scrollPosition = _loc2_;
    }
    function setScrollBarPosition()
    {
@@ -243,6 +259,7 @@ class ank.gapi.controls.ChatArea extends ank.gapi.core.UIBasicComponent
       if(oEvent.target == this._sbVertical)
       {
          this._tText.scroll = oEvent.target.scrollPosition;
+         this._nScrollPosition = this._tText.scroll;
       }
    }
    function onHref(sParams)

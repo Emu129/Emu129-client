@@ -2,8 +2,6 @@ class dofus.aks.GameActions extends dofus.aks.Handler
 {
    var aks;
    var api;
-   // Neutre, terre, feu, eau, air : les couleurs de Dofus Retro
-   static var ELEMENT_COLORS = ["7D7D7D","AB5703","FF0000","1F8EFE","4FB24F"];
    function GameActions(oAKS, oAPI)
    {
       super.initialize(oAKS,oAPI);
@@ -1246,44 +1244,25 @@ class dofus.aks.GameActions extends dofus.aks.Handler
          this.refuseChallenge(oEvent.params.spriteID);
       }
    }
-   function onLifeChanged(sExtraData)
+   function isGrouped(sExtraData)
    {
-      // core.swf redéfinit onActions : les points de vie, que le serveur envoie avec un élément, passent donc par ici
+      return dofus.managers.chat.FightMessages.getKind(Number(sExtraData.split(";")[1])) != undefined && this.api.datacenter.Game.isFight;
+   }
+   function onGroupedAction(sExtraData)
+   {
+      // core.swf redéfinit onActions : il joue l'action, et le message qu'il donne au chat part aux messages regroupés
       var _loc3_ = sExtraData.split(";");
       var _loc4_ = _loc3_[3].split(",");
       var _loc5_ = this.api.datacenter.Sprites.getItemAt(_loc4_[0]);
-      var _loc6_ = Number(_loc4_[1]);
-      var _loc7_ = this.api.datacenter.Game.currentPlayerID;
-      if(!this.api.datacenter.Game.isFight || _loc7_ == undefined)
+      var type = Number(_loc3_[1]);
+      var messages = this.api.kernel.ChatManager.fightMessages;
+      var entry = {id:_loc5_.id,name:_loc5_.name,value:Number(_loc4_[1]),element:(_loc4_[2] == undefined ? undefined : Number(_loc4_[2])),sex:(_loc5_.sex != 1 ? "m" : "f")};
+      this.api.kernel.showMessage = function(sTitle, sMessage, sType)
       {
-         _loc7_ = _loc3_[2];
-      }
-      var _loc8_ = this.api.datacenter.Sprites.getItemAt(_loc7_);
-      var _loc9_ = _loc8_.sequencer;
-      var _loc10_ = this.api.ui.getUIComponent("Timeline").timelineControl;
-      _loc9_.addAction(false,this.api.kernel,this.api.kernel.showMessage,[undefined,this.api.lang.getText(_loc6_ >= 0 ? "WIN_LP" : "LOST_LP",[_loc5_.name,this.getDamageText(Math.abs(_loc6_),_loc4_[2])]),"INFO_FIGHT_CHAT"]);
-      _loc9_.addAction(false,_loc5_,_loc5_.updateLP,[_loc6_]);
-      _loc9_.addAction(false,_loc10_,_loc10_.updateCharacters);
-      _loc8_.GameActionsManager.end(_loc7_ == this.api.datacenter.Player.ID);
-      if(!_loc9_.isPlaying())
-      {
-         _loc9_.execute(true);
-      }
-   }
-   function hasElement(sExtraData)
-   {
-      var _loc3_ = sExtraData.split(";");
-      var _loc4_ = _loc3_[3].split(",");
-      return _loc3_[0] == "" && (_loc3_[1] == "100" && (_loc4_.length == 3 && Number(_loc4_[1]) != 0));
-   }
-   function getDamageText(nDamage, sElement)
-   {
-      // Dégâts à la couleur de leur élément, que le serveur envoie comme Dofus Retro (EMU129-61)
-      var _loc4_ = sElement != undefined ? ELEMENT_COLORS[Number(sElement)] : undefined;
-      if(_loc4_ == undefined || !this.api.kernel.OptionsManager.getOption("SeeDamagesColor"))
-      {
-         return String(nDamage);
-      }
-      return "<font color=\"#" + _loc4_ + "\">" + nDamage + "</font>";
+         entry.text = sMessage.substr(("<b>" + entry.name + "</b> : ").length);
+         messages.add(type,entry);
+      };
+      this.onActions(sExtraData);
+      delete this.api.kernel.showMessage;
    }
 }

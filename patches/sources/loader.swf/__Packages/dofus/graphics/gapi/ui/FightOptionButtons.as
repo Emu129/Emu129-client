@@ -118,6 +118,10 @@ class dofus.graphics.gapi.ui.FightOptionButtons extends dofus.graphics.gapi.core
          _loc4_ = _loc4_ + 1;
       }
    }
+   function toggleTacticMode()
+   {
+      this._btnTactic.selected = this.api.network.Game.cambiarModoTactico();
+   }
    function click(oEvent)
    {
       switch(oEvent.target)
@@ -144,7 +148,7 @@ class dofus.graphics.gapi.ui.FightOptionButtons extends dofus.graphics.gapi.core
             this.api.gfx.refreshCreatureMode();
             break;
          case this._btnTactic:
-            this._btnTactic.selected = this.api.network.Game.cambiarModoTactico();
+            this.toggleTacticMode();
          default:
             return;
       }

@@ -8,6 +8,11 @@ class dofus.aks.Chat extends dofus.aks.Handler
    }
    function send(sMessage, sDest, oParams)
    {
+      // Un spectateur ne parle qu'aux autres spectateurs
+      if(this.api.datacenter.Game.isSpectator && sDest == "*")
+      {
+         sDest = "#";
+      }
       if(sDest.toLowerCase() == this.api.datacenter.Player.Name.toLowerCase())
       {
          this.api.kernel.showMessage(undefined,this.api.lang.getText("CANT_WISP_YOURSELF"),"ERROR_CHAT");
@@ -115,6 +120,9 @@ class dofus.aks.Chat extends dofus.aks.Handler
             break;
          case 8:
             _loc4_ = "^";
+            break;
+         case 10:
+            _loc4_ = "e";
       }
       this.aks.send("cC" + (!bSubscribe ? "-" : "+") + _loc4_,true);
    }
@@ -171,6 +179,9 @@ class dofus.aks.Chat extends dofus.aks.Handler
             case "@":
                _loc6_ = 9;
                break;
+            case "e":
+               _loc6_ = 10;
+               break;
             default:
                continue;
          }
@@ -207,6 +218,11 @@ class dofus.aks.Chat extends dofus.aks.Handler
       var _loc8_ = _loc5_[0];
       var _loc9_ = _loc5_[3];
       var _loc10_ = !(_loc5_[4] != undefined && (_loc5_[4].length > 0 && _loc5_[4] != "")) ? null : _loc5_[4];
+      if(_loc4_ == "e")
+      {
+         this.onGameEvent(_loc6_);
+         return undefined;
+      }
       if(this.api.kernel.ChatManager.isBlacklisted(_loc7_))
       {
          return undefined;
@@ -233,12 +249,12 @@ class dofus.aks.Chat extends dofus.aks.Handler
             {
                return undefined;
             }
-            _loc6_ = this.api.lang.getText("FROM") + " <i>" + this.getLinkName(_loc7_,_loc10_) + "</i> : " + _loc6_;
+            _loc6_ = this.api.lang.getText("FROM") + " <i>" + this.getLinkName(_loc7_,_loc10_) + "</i> : " + this.getMessageLink(_loc7_,_loc10_,this.api.lang.getText("FROM") + " ",_loc5_[2],_loc6_);
             this.api.kernel.Console.pushWhisper("/w " + _loc7_ + " ");
             break;
          case "T":
             _loc12_ = "WHISP_CHAT";
-            _loc6_ = this.api.lang.getText("TO_DESTINATION") + " " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = this.api.lang.getText("TO_DESTINATION") + " " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,this.api.lang.getText("TO_DESTINATION") + " ",_loc5_[2],_loc6_);
             break;
          case "#":
             if(this.api.datacenter.Game.isFight)
@@ -252,36 +268,36 @@ class dofus.aks.Chat extends dofus.aks.Handler
                {
                   _loc13_ = "(" + this.api.lang.getText("TEAM") + ")";
                }
-               _loc6_ = _loc13_ + " " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+               _loc6_ = _loc13_ + " " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,_loc13_ + " ",_loc5_[2],_loc6_);
             }
             break;
          case "%":
             _loc12_ = "GUILD_CHAT_SOUND";
-            _loc6_ = "(" + this.api.lang.getText("GUILD") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("GUILD") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("GUILD") + ") ",_loc5_[2],_loc6_);
             break;
          case "$":
             _loc12_ = "PARTY_CHAT";
-            _loc6_ = "(" + this.api.lang.getText("PARTY") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("PARTY") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("PARTY") + ") ",_loc5_[2],_loc6_);
             break;
          case "!":
             _loc12_ = "PVP_CHAT";
-            _loc6_ = "(" + this.api.lang.getText("ALIGNMENT") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("ALIGNMENT") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("ALIGNMENT") + ") ",_loc5_[2],_loc6_);
             break;
          case "?":
             _loc12_ = "RECRUITMENT_CHAT";
-            _loc6_ = "(" + this.api.lang.getText("RECRUITMENT") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("RECRUITMENT") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("RECRUITMENT") + ") ",_loc5_[2],_loc6_);
             break;
          case ":":
             _loc12_ = "TRADE_CHAT";
-            _loc6_ = "(" + this.api.lang.getText("TRADE") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("TRADE") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("TRADE") + ") ",_loc5_[2],_loc6_);
             break;
          case "^":
             _loc12_ = "MEETIC_CHAT";
-            _loc6_ = "(" + this.api.lang.getText("MEETIC") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("MEETIC") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("MEETIC") + ") ",_loc5_[2],_loc6_);
             break;
          case "@":
             _loc12_ = "ADMIN_CHAT";
-            _loc6_ = "(" + this.api.lang.getText("PRIVATE_CHANNEL") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+            _loc6_ = "(" + this.api.lang.getText("PRIVATE_CHANNEL") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("PRIVATE_CHANNEL") + ") ",_loc5_[2],_loc6_);
             break;
          default:
             _loc14_ = _loc6_.charAt(0) == dofus.Constants.EMOTE_CHAR && (_loc6_.charAt(1) == dofus.Constants.EMOTE_CHAR && (_loc6_.charAt(_loc6_.length - 1) == dofus.Constants.EMOTE_CHAR && _loc6_.charAt(_loc6_.length - 2) == dofus.Constants.EMOTE_CHAR));
@@ -338,10 +354,39 @@ class dofus.aks.Chat extends dofus.aks.Handler
                   this.api.gfx.addSpriteBubble(_loc8_,this.api.kernel.ChatManager.applyInputCensorship(_loc6_));
                }
                _loc12_ = "MESSAGE_CHAT";
-               _loc6_ = this.getLinkName(_loc7_,_loc10_) + " : " + _loc6_;
+               _loc6_ = this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"",_loc5_[2],_loc6_);
             }
       }
       this.api.kernel.showMessage(undefined,_loc6_,_loc12_,undefined,_loc10_);
+   }
+   function onGameEvent(sEvent)
+   {
+      // <numéro du texte EVENT_n>;<paramètre>,<paramètre>…
+      var _loc3_ = sEvent.split(";");
+      var _loc4_ = "(" + this.api.lang.getText("GAME_EVENTS_CHANNEL") + ") : " + this.api.lang.getText("EVENT_" + _loc3_[0],_loc3_[1].split(","));
+      this.api.kernel.ChatManager.addText(_loc4_,dofus.managers.ChatManager.GAME_EVENTS_CHAT_COLOR,false);
+   }
+   function rollDices(nCount, nFaces, sChannel)
+   {
+      this.aks.send("Yd" + nCount + "|" + nFaces + "|" + sChannel);
+   }
+   function onDicesRolled(sExtraData)
+   {
+      // E|texte|limite, ou K|id|nom|nombre de dés|faces|résultat[|nom du canal]
+      var _loc3_ = sExtraData.split("|");
+      if(_loc3_[0] == "E")
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText(_loc3_[1],[_loc3_[2]]),"ERROR_CHAT");
+         return undefined;
+      }
+      var _loc4_ = _loc3_[6] == undefined ? "" : "(" + this.api.lang.getText(_loc3_[6]) + ") ";
+      this.api.kernel.showMessage(undefined,_loc4_ + this.api.lang.getText("DICE_LAUNCH_RESULT",[this.getLinkName(_loc3_[2]),_loc3_[3],_loc3_[4],_loc3_[5]]),"INFO_CHAT");
+   }
+   function getMessageLink(sName, sUniqId, sChannel, sMessage, sHtml)
+   {
+      // Un clic sur le message ouvre un menu qui le copie : le lien porte le texte tel qu'il sera copié
+      var _loc7_ = "[" + this.api.kernel.NightManager.time + "] " + sChannel + sName + " : " + sMessage;
+      return "<a href=\'asfunction:onHref,ShowMessagePopupMenu," + sName + "," + (sUniqId == undefined ? "" : sUniqId) + "," + _global.escape(_loc7_) + "\'>" + sHtml + "</a>";
    }
    function getLinkName(sName, sUniqId, bNoBold)
    {
