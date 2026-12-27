@@ -7,12 +7,15 @@ class dofus.graphics.gapi.ui.party.PartyItem extends dofus.graphics.gapi.core.Do
    var _mcBack;
    var _mcFollow;
    var _mcHealth;
+   var _mcCrown;
    var _oSprite;
    var _parent;
    var _visible;
    var addToQueue;
    var gapi;
    var initialized;
+   static var CROWN_X = 12.8;
+   static var CROWN_Y = -4.3;
    function PartyItem()
    {
       super();
@@ -30,6 +33,15 @@ class dofus.graphics.gapi.ui.party.PartyItem extends dofus.graphics.gapi.core.Do
       this._bIsFollowing = bIsFollowing;
       this._mcFollow._visible = bIsFollowing;
    }
+   function set isLeader(bIsLeader)
+   {
+      // Couronne du chef de groupe, comme dans Dofus Retro (EMU129-144)
+      if(bIsLeader && this._mcCrown == undefined)
+      {
+         this.attachMovie("GuildMemberCrown","_mcCrown",this.getNextHighestDepth(),{_x:CROWN_X,_y:CROWN_Y});
+      }
+      this._mcCrown._visible = bIsLeader;
+   }
    function get isInGroup(bIsInGroup)
    {
       return this._bIsInGroup;
@@ -46,9 +58,11 @@ class dofus.graphics.gapi.ui.party.PartyItem extends dofus.graphics.gapi.core.Do
    }
    function setData(oSprite)
    {
-      if(this.doReload(oSprite))
+      var bReload = this.doReload(oSprite);
+      // Le niveau, l'initiative et la prospection changent aussi sans nouvelle apparence (EMU129-144)
+      this._oSprite = oSprite;
+      if(bReload)
       {
-         this._oSprite = oSprite;
          if(this.initialized)
          {
             this.updateData();
@@ -155,7 +169,12 @@ class dofus.graphics.gapi.ui.party.PartyItem extends dofus.graphics.gapi.core.Do
    {
       var _loc3_ = this._oSprite.life.split(",");
       this._mcHealth._yscale = _loc3_[0] / _loc3_[1] * 100;
-      this.gapi.showTooltip(this._oSprite.name + "\n" + this.api.lang.getText("LEVEL") + " : " + this._oSprite.level + "\n" + this.api.lang.getText("LIFEPOINTS") + " : " + _loc3_[0] + " / " + _loc3_[1],oEvent.target,30);
+      var sTooltip = "<b>" + this._oSprite.name + "</b>\n";
+      sTooltip += this.api.lang.getText("LEVEL") + " : <b>" + this._oSprite.level + "</b>\n";
+      sTooltip += this.api.lang.getText("LIFEPOINTS") + " : " + _loc3_[0] + " / " + _loc3_[1] + "\n";
+      sTooltip += this.api.lang.getText("INITIATIVE") + " : <b>" + this._oSprite.initiative + "</b>\n";
+      sTooltip += this.api.lang.getText("DISCERNMENT") + " : <b>" + this._oSprite.prospection + "</b>";
+      this.gapi.showTooltip(sTooltip,oEvent.target,30);
    }
    function out(oEvent)
    {
@@ -208,6 +227,7 @@ class dofus.graphics.gapi.ui.party.PartyItem extends dofus.graphics.gapi.core.Do
                pm.addItem(this.api.lang.getText("PARTY_FOLLOW_HIM_ALL"),this.api.network.Party,this.api.network.Party.followAll,[false,this._oSprite.id]);
             }
             pm.addItem(this.api.lang.getText("KICK_FROM_PARTY"),this.api.network.Party,this.api.network.Party.leave,[this._oSprite.id]);
+            pm.addItem(this.api.lang.getText("PROMOTE_PARTY_MEMBER"),this.api.network.Party,this.api.network.Party.promote,[this._oSprite.id]);
          }
       }
    }

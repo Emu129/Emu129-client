@@ -156,6 +156,11 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       ank.gapi.Gapi.WINDOW_SYMBOLS.ForgemagusCraft = "ForgeWorkshop";
       ank.gapi.Gapi.WINDOW_SYMBOLS.SecureCraft = "SharedWorkshop";
       ank.gapi.Gapi.WINDOW_SYMBOLS.CrafterList = "ArtisanList";
+      Object.registerClass("UI_FriendsRetro",dofus.graphics.gapi.ui.Friends);
+      Object.registerClass("UI_FriendsRetroConnected",dofus.graphics.gapi.ui.friends.FriendsConnectedItem);
+      Object.registerClass("UI_FriendsRetroDisconnected",dofus.graphics.gapi.ui.friends.FriendsDisconnectedItem);
+      Object.registerClass("UI_EditSocialNote",dofus.graphics.gapi.ui.EditSocialNote);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Friends = "FriendsRetro";
       ank.gapi.Gapi.WINDOW_SYMBOLS.CrafterCard = "ArtisanCard";
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();

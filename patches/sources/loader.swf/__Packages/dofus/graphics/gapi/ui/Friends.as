@@ -26,6 +26,8 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
    var gapi;
    var unloadThis;
    static var CLASS_NAME = "Friends";
+   static var FRIEND_TYPE = 1;
+   static var ENEMY_TYPE = 2;
    var _sCurrentTab = "Friends";
    function Friends()
    {
@@ -162,7 +164,6 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
       this.addToQueue({object:this,method:this.setTextFocus});
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.setCurrentTab,params:[this._sCurrentTab]});
-      this.api.network.Friends.getFriendsList();
       this._mcSpousePlacer._visible = false;
    }
    function initTexts()
@@ -173,7 +174,7 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
             this._winBg.title = this.api.lang.getText("ENEMIES");
             this._lblAddFriend.text = this.api.lang.getText("ADD_AN_ENEMY");
             this._lblInfo.text = this.api.lang.getText("FRIENDS_INFO_ENEMIES");
-            this._dgOnLine.columnsNames = ["",this.api.lang.getText("ACCOUNT") + " (" + this.api.lang.getText("NAME") + ")",this.api.lang.getText("LEVEL"),"",""];
+            this._dgOnLine.columnsNames = ["",this.api.lang.getText("PSEUDONYM"),this.api.lang.getText("LEVEL"),"",""];
             this._dgOffLine._visible = true;
             this._lblOffLine._visible = this._dgOffLine._visible;
             this._lblOnLine._visible = this._dgOffLine._visible;
@@ -182,7 +183,7 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
             this._winBg.title = this.api.lang.getText("FRIENDS");
             this._lblAddFriend.text = this.api.lang.getText("ADD_A_FRIEND");
             this._lblInfo.text = this.api.lang.getText("FRIENDS_INFO_FRIENDS");
-            this._dgOnLine.columnsNames = ["",this.api.lang.getText("ACCOUNT") + " (" + this.api.lang.getText("NAME") + ")",this.api.lang.getText("LEVEL"),"",""];
+            this._dgOnLine.columnsNames = ["",this.api.lang.getText("PSEUDONYM"),this.api.lang.getText("LEVEL"),"",""];
             this._dgOffLine._visible = true;
             this._lblOffLine._visible = this._dgOffLine._visible;
             this._lblOnLine._visible = this._dgOffLine._visible;
@@ -191,7 +192,7 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
             this._winBg.title = this.api.lang.getText("IGNORED");
             this._lblAddFriend.text = this.api.lang.getText("ADD_A_IGNORED");
             this._lblInfo.text = this.api.lang.getText("FRIENDS_INFO_IGNORE");
-            this._dgOnLine.columnsNames = ["",this.api.lang.getText("NAME").substr(0,1).toUpperCase() + this.api.lang.getText("NAME").substr(1),"",""];
+            this._dgOnLine.columnsNames = ["",this.api.lang.getText("PSEUDONYM"),"","",""];
             this._dgOffLine._visible = false;
             this._lblOffLine._visible = this._dgOffLine._visible;
             this._lblOnLine._visible = this._dgOffLine._visible;
@@ -201,7 +202,7 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
       this._btnTabIgnore.label = this.api.lang.getText("IGNORED");
       this._lblHelp.text = this.api.lang.getText("IGNORED_DESC");
       this._lblTitleInfo.text = this.api.lang.getText("INFORMATIONS");
-      this._dgOffLine.columnsNames = [this.api.lang.getText("ACCOUNT")];
+      this._dgOffLine.columnsNames = [this.api.lang.getText("PSEUDO_DOFUS_SIMPLE")];
       this._lblOnLine.text = this.api.lang.getText("ONLINE");
       this._lblOffLine.text = this.api.lang.getText("OFFLINE");
       this._btnAdd.label = this.api.lang.getText("ADD");
@@ -223,6 +224,8 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
       this._btnShowFriendsWarning.addEventListener("out",this);
       this._dgOnLine.addEventListener("itemSelected",this);
       this._dgOnLine.addEventListener("itemdblClick",this);
+      this._dgOnLine.addEventListener("itemRollOver",this);
+      this._dgOnLine.addEventListener("itemRollOut",this);
       this.api.kernel.KeyManager.addShortcutsListener("onShortcut",this);
    }
    function initData()
@@ -333,6 +336,18 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
    function itemdblClick(oEvent)
    {
       this.api.kernel.GameManager.askPrivateMessage(oEvent.row.item.name);
+   }
+   function itemRollOver(oEvent)
+   {
+      // Les joueurs ignorés n'ont ni compte ni note (EMU129-144)
+      if(this._sCurrentTab != "Ignore")
+      {
+         oEvent.row.cellRenderer_mc.over(oEvent);
+      }
+   }
+   function itemRollOut(oEvent)
+   {
+      oEvent.row.cellRenderer_mc.out(oEvent);
    }
    function over(oEvent)
    {

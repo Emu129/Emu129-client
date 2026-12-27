@@ -26,6 +26,10 @@ class dofus.aks.Enemies extends dofus.aks.Handler
       }
       this.aks.send("iD" + sName);
    }
+   function editSocialNote(sAccountName, sNote)
+   {
+      this.aks.send("iN" + sAccountName + "|" + sNote);
+   }
    function onAddEnemy(bSuccess, sExtraData)
    {
       var _loc4_;
@@ -122,7 +126,11 @@ class dofus.aks.Enemies extends dofus.aks.Handler
    {
       var _loc3_ = sData.split(";");
       var _loc4_ = new Object();
-      _loc4_.account = String(_loc3_[0]);
+      // compte,note : la note personnelle, comme dans Dofus Retro (EMU129-144)
+      var aAccount = String(_loc3_[0]).split(",");
+      _loc4_.account = String(aAccount.shift());
+      _loc4_.note = aAccount.join(",");
+      _loc4_.type = dofus.graphics.gapi.ui.Friends.ENEMY_TYPE;
       if(_loc3_[1] != undefined)
       {
          switch(_loc3_[1])
@@ -143,6 +151,7 @@ class dofus.aks.Enemies extends dofus.aks.Handler
          _loc4_.guild = _loc3_[5];
          _loc4_.sex = _loc3_[6];
          _loc4_.gfxID = _loc3_[7];
+         _loc4_.id = _loc3_[9];
       }
       else
       {

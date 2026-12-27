@@ -42,6 +42,11 @@ class dofus.aks.GameActions extends dofus.aks.Handler
          this.sendActions(903,[nChallengeID,sSpriteID]);
       }
    }
+   function watchPlayerFight(sSpriteID)
+   {
+      // Le combat où se trouve ce joueur, comme dans Dofus Retro (EMU129-144)
+      this.sendActions(976,[0,sSpriteID]);
+   }
    function attack(sSpriteID)
    {
       this.sendActions(906,[sSpriteID]);

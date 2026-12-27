@@ -4,6 +4,7 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
    var _btnBlockJoinerExceptParty;
    var _btnOpenClose;
    var _mcInfo;
+   var _nInitiativeTotal;
    var _nLvlTotal;
    var _nProspectionTotal;
    var _piMember0;
@@ -151,6 +152,7 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
       var _loc3_ = 0;
       this._nLvlTotal = 0;
       this._nProspectionTotal = 0;
+      this._nInitiativeTotal = 0;
       var _loc5_ = false;
       var _loc6_;
       var _loc7_;
@@ -174,10 +176,12 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
             }
             _loc8_.setData(_loc7_);
             _loc8_.isFollowing = _loc7_.id == this._sFollowID;
+            _loc8_.isLeader = _loc7_ != undefined && _loc7_.id == this._sLeaderID;
             if(_loc8_.isInGroup)
             {
                this._nLvlTotal += _loc7_.level;
                this._nProspectionTotal += _loc7_.prospection;
+               this._nInitiativeTotal += _loc7_.initiative;
             }
             _loc6_ = _loc6_ + 1;
          }
@@ -186,9 +190,10 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
          {
             _loc9_ = false;
             _loc10_ = 0;
-            while(_loc10_ < dofus.Constants.MEMBERS_COUNT_IN_PARTY - 1)
+            // Le dernier membre est rafraîchi lui aussi (EMU129-144)
+            while(_loc10_ < dofus.Constants.MEMBERS_COUNT_IN_PARTY)
             {
-               if(this._aMembers[_loc10_].initiative < this._aMembers[_loc10_ + 1].initiative)
+               if(this._aMembers[_loc10_ + 1] != undefined && this._aMembers[_loc10_].initiative < this._aMembers[_loc10_ + 1].initiative)
                {
                   _loc11_ = this._aMembers[_loc10_];
                   this._aMembers[_loc10_] = this._aMembers[_loc10_ + 1];
@@ -199,6 +204,7 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
                _loc12_._visible = !this._btnOpenClose.selected;
                _loc12_.setData(this._aMembers[_loc10_]);
                _loc12_.isFollowing = this._aMembers[_loc10_].id == this._sFollowID;
+               _loc12_.isLeader = this._aMembers[_loc10_] != undefined && this._aMembers[_loc10_].id == this._sLeaderID;
                if(_loc12_.isInGroup)
                {
                   _loc4_ = _loc12_;
@@ -247,7 +253,7 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
             this.gapi.showTooltip(this.api.lang.getText("PARTY_OPEN_CLOSE"),oEvent.target,20);
             break;
          case this._mcInfo:
-            this.gapi.showTooltip("<b>" + this.api.lang.getText("INFORMATIONS") + "</b>\n" + this.api.lang.getText("TOTAL_LEVEL") + " : " + this._nLvlTotal + "\n" + this.api.lang.getText("TOTAL_DISCERNMENT") + " : " + this._nProspectionTotal,oEvent.target,20);
+            this.gapi.showTooltip("<b>" + this.api.lang.getText("INFORMATIONS") + "</b>\n" + this.api.lang.getText("TOTAL_LEVEL") + " : <b>" + this._nLvlTotal + "</b>\n" + this.api.lang.getText("TOTAL_INITIATIVE") + " : <b>" + this._nInitiativeTotal + "</b>\n" + this.api.lang.getText("TOTAL_DISCERNMENT") + " : <b>" + this._nProspectionTotal + "</b>",oEvent.target,20);
             break;
          case this._btnBlockJoinerExceptParty:
             this.gapi.showTooltip(this.api.lang.getText("FIGHT_OPTION_BLOCKJOINEREXCEPTPARTY"),oEvent.target,20);

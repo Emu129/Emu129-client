@@ -1,5 +1,6 @@
 class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.UIBasicComponent
 {
+   var _btnEdit;
    var _btnRemove;
    var _lblLevel;
    var _lblName;
@@ -9,6 +10,7 @@ class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.
    var _mcList;
    var _oItem;
    var addToQueue;
+   var api;
    function FriendsConnectedItem()
    {
       super();
@@ -22,14 +24,8 @@ class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.
       if(bUsed)
       {
          this._oItem = oItem;
-         if(oItem.account != undefined && !this._mcList._parent._parent.api.config.isStreaming)
-         {
-            this._lblName.text = oItem.account + " (" + oItem.name + ")";
-         }
-         else
-         {
-            this._lblName.text = oItem.name;
-         }
+         // Le compte et la note sont dans l'infobulle (EMU129-144)
+         this._lblName.text = oItem.name;
          if(oItem.level != undefined)
          {
             this._lblLevel.text = oItem.level;
@@ -49,6 +45,7 @@ class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.
             this._ldrAlignement.contentPath = "";
          }
          this._btnRemove._visible = true;
+         this._btnEdit._visible = oItem.type != undefined;
       }
       else if(this._lblName.text != undefined)
       {
@@ -58,6 +55,7 @@ class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.
          this._mcFight._visible = false;
          this._ldrGuild.contentPath = "";
          this._btnRemove._visible = false;
+         this._btnEdit._visible = false;
       }
    }
    function init()
@@ -65,6 +63,8 @@ class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.
       super.init(false);
       this._mcFight._visible = false;
       this._btnRemove._visible = false;
+      this._btnEdit._visible = false;
+      this.api = this._mcList.gapi.api;
    }
    function createChildren()
    {
@@ -73,16 +73,66 @@ class dofus.graphics.gapi.ui.friends.FriendsConnectedItem extends ank.gapi.core.
    function addListeners()
    {
       this._btnRemove.addEventListener("click",this);
+      this._btnRemove.addEventListener("over",this);
+      this._btnRemove.addEventListener("out",this);
+      this._btnEdit.addEventListener("click",this);
+      this._btnEdit.addEventListener("over",this);
+      this._btnEdit.addEventListener("out",this);
+      var ref = this;
+      this._mcFight.onRollOver = function()
+      {
+         ref.over({target:this});
+      };
+      this._mcFight.onRollOut = function()
+      {
+         ref.out({target:this});
+      };
+      this._mcFight.onRelease = function()
+      {
+         ref.click({target:this});
+      };
    }
    function click(oEvent)
    {
-      if(this._oItem.account != undefined)
+      switch(oEvent.target)
       {
-         this._mcList._parent._parent.removeFriend("*" + this._oItem.account);
+         case this._mcFight:
+            this.api.network.GameActions.watchPlayerFight(this._oItem.id);
+            break;
+         case this._btnEdit:
+            dofus.graphics.gapi.ui.friends.SocialNote.edit(this.api,this._oItem,this);
+            break;
+         default:
+            this._mcList._parent._parent.removeFriend(this._oItem.account == undefined ? this._oItem.name : "*" + this._oItem.account);
       }
-      else
+   }
+   function over(oEvent)
+   {
+      var sTooltip;
+      var mcAnchor = oEvent.target;
+      switch(oEvent.target)
       {
-         this._mcList._parent._parent.removeFriend(this._oItem.name);
+         case this._mcFight:
+            sTooltip = this.api.lang.getText("CLICK_TO_JOIN_AS_SPECTATOR");
+            break;
+         case this._btnRemove:
+            sTooltip = this.api.lang.getText("REMOVE_PLAYER_FROM_LIST");
+            break;
+         case this._btnEdit:
+            sTooltip = this.api.lang.getText("EDIT_PERSONAL_NOTE");
+            break;
+         default:
+            sTooltip = dofus.graphics.gapi.ui.friends.SocialNote.getTooltip(this.api,this._oItem);
+            mcAnchor = this;
       }
+      this.api.ui.showTooltip(sTooltip,mcAnchor,20);
+   }
+   function out(oEvent)
+   {
+      this.api.ui.hideTooltip();
+   }
+   function save(oEvent)
+   {
+      dofus.graphics.gapi.ui.friends.SocialNote.store(this.api,this._oItem,oEvent.text);
    }
 }

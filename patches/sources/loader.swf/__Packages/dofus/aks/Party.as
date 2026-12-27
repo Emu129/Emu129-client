@@ -34,6 +34,11 @@ class dofus.aks.Party extends dofus.aks.Handler
    {
       this.aks.send("PG" + (!bStop ? "+" : "-") + sSpriteID);
    }
+   function promote(sSpriteID)
+   {
+      // Le chef laisse sa place à un autre membre (EMU129-144)
+      this.aks.send("PL" + sSpriteID);
+   }
    function onInvite(bSuccess, sExtraData)
    {
       var _loc4_;
