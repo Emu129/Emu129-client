@@ -36,6 +36,8 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
       this._nY = oBanner._btnStatsJob._y;
       this._mcPanel = oBanner.createEmptyMovieClip("_mcMoreButtons",oBanner.getNextHighestDepth());
       this.createButtons();
+      this.api.datacenter.Player.addEventListener("huntMatchmakingStatusChanged",this);
+      this.huntMatchmakingStatusChanged({status:this.api.datacenter.Player.huntMatchmakingStatus});
       this.reload();
       Mouse.addListener(this);
    }
@@ -70,6 +72,26 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
       this._btnMore._x = this._nX + BUTTONS_IN_BAR * (BUTTON_SIZE + BUTTON_MARGIN);
       this._btnMore._y = this._nY;
       this._btnMore.addEventListener("click",this);
+   }
+   // Le bouton de conquête change de fond pendant une recherche de traque, puis clignote une fois la cible trouvée (EMU129-146)
+   function huntMatchmakingStatusChanged(oEvent)
+   {
+      var sState = "";
+      if(oEvent.status.isActive)
+      {
+         sState = !oEvent.status.isTargetFound ? "InSearch" : "WaitResponse";
+      }
+      this._banner._btnPvP.backgroundDown = "ButtonBannerRound" + sState + "Down";
+      this._banner._btnPvP.backgroundUp = "ButtonBannerRound" + sState + "Up";
+   }
+   function getPvPTooltip()
+   {
+      var sTooltip = this.api.lang.getText("CONQUEST_WORD") + " " + this.api.lang.getText("AND") + " " + this.api.lang.getText("HUNT");
+      if(this.api.datacenter.Player.huntMatchmakingStatus.isTargetFound)
+      {
+         sTooltip += "\n\n" + this.api.lang.getText("HUNT_LOOKING_FOR_TARGET_HURRY_UP_ALIGN_" + this.api.datacenter.Player.alignment.index);
+      }
+      return sTooltip;
    }
    function createButton(sName, sIcon)
    {

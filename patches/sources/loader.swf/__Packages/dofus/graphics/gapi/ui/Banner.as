@@ -1238,6 +1238,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          case "_btnInventory":
             sText = this.api.lang.getText("YOUR_INVENTORY") + "\n\n" + this.api.lang.getText("PLAYER_WEIGHT",[this.formatNumber(this._oData.currentWeight),this.formatNumber(this._oData.maxWeight)]);
             break;
+         case "_btnPvP":
+            sText = this._oButtons.getPvPTooltip();
+            break;
          default:
             this.coreOver(oEvent);
             return undefined;
@@ -1451,6 +1454,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       var _loc4_;
       switch(_loc3_[0])
       {
+         case "HunterAcceptPvPHunt":
+            this.api.network.Game.acceptHunt();
+            break;
          case "OpenGuildTaxCollectors":
             this.addToQueue({object:this.gapi,method:this.gapi.loadUIAutoHideComponent,params:["Guild","Guild",{currentTab:"TaxCollectors"},{bStayIfPresent:true}]});
             break;

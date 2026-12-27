@@ -272,6 +272,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                      case "P":
                         this.aks.Game.onPVP(sData.substr(3),false);
                         break;
+                     case "h":
+                        this.aks.Game.onHuntInfos(sData.substr(3));
+                        break;
                      default:
                         this.defaultProcessAction(sType,sAction,bError,sData);
                   }

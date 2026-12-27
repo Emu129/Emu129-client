@@ -102,7 +102,7 @@ class dofus.graphics.gapi.ui.Conquest extends dofus.graphics.gapi.core.DofusAdva
    }
    function initTexts()
    {
-      this._lblTitle.text = this.api.lang.getText("CONQUEST_WORD");
+      this._lblTitle.text = this.api.lang.getText("CONQUEST_WORD") + " " + this.api.lang.getText("AND") + " " + this.api.lang.getText("HUNT");
       this._lblGrade.text = this.api.lang.getText("RANK");
       this._lblBalance.text = this.api.lang.getText("BALANCE_WORD");
       this._btnTabStats.label = this.api.lang.getText("STATS");
@@ -144,7 +144,7 @@ class dofus.graphics.gapi.ui.Conquest extends dofus.graphics.gapi.core.DofusAdva
       switch(this._sCurrentTab)
       {
          case "Stats":
-            this.attachMovie("ConquestStatsViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+            this.attachMovie("ConquestHuntViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
             break;
          case "Zones":
             this.attachMovie("ConquestZonesViewer","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
@@ -198,9 +198,13 @@ class dofus.graphics.gapi.ui.Conquest extends dofus.graphics.gapi.core.DofusAdva
             {
                _loc3_ += this._sBalanceDescription;
             }
-            if(this._nAreaBalance != undefined && (!_global.isNaN(this._nAreaBalance) && this._nAreaBalance > 0))
+            if(this._nWorldBalance != undefined && !_global.isNaN(this._nWorldBalance))
             {
-               _loc3_ += "\n\n" + this.api.lang.getText("CONQUEST_ZONE_BALANCE") + ": " + this._nAreaBalance + "%";
+               _loc3_ += "\n\n" + this.api.lang.getText("CONQUEST_WORLD_BALANCE") + ": " + this._nWorldBalance + "%";
+            }
+            if(this._nAreaBalance != undefined && !_global.isNaN(this._nAreaBalance))
+            {
+               _loc3_ += "\n" + this.api.lang.getText("CONQUEST_ZONE_BALANCE") + ": " + this._nAreaBalance + "%";
             }
             this.gapi.showTooltip(_loc3_,oEvent.target,-20);
          default:

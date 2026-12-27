@@ -103,7 +103,6 @@ class dofus.graphics.gapi.controls.ConquestZonesViewer extends dofus.graphics.ga
       var _loc2_ = this.api.datacenter.Conquest.worldDatas;
       this._lblGotAreas.text = ank.utils.PatternDecoder.combine(this.api.lang.getText("CONQUEST_POSSESSED_WORD"),"f",false) + " : " + _loc2_.ownedAreas + " / " + _loc2_.possibleAreas + " / " + _loc2_.totalAreas;
       this._lblGotVillages.text = ank.utils.PatternDecoder.combine(this.api.lang.getText("CONQUEST_POSSESSED_WORD"),"m",false) + " : " + _loc2_.ownedVillages + " / " + _loc2_.totalVillages;
-      this.refreshAreaList();
       this._lstVillages.dataProvider = _loc2_.villages;
       var _loc3_ = new ank.utils.ExtendedArray();
       var _loc4_ = this.api.lang.getAlignments();
@@ -120,6 +119,8 @@ class dofus.graphics.gapi.controls.ConquestZonesViewer extends dofus.graphics.ga
       _loc3_.push({label:this.api.lang.getText("CONQUEST_ALL_AREAS"),value:FILTER_ALL_AREAS});
       this._cbFilter.dataProvider = _loc3_;
       this._cbFilter.selectedIndex = _loc3_.findFirstItem("value",this.api.kernel.OptionsManager.getOption("ConquestFilter")).index;
+      // Une fois le filtre choisi : la liste se remplissait avant, sans en tenir compte (EMU129-146)
+      this.refreshAreaList();
    }
    function over(event)
    {

@@ -105,6 +105,7 @@ class dofus.graphics.gapi.controls.ConquestJoinViewer extends dofus.graphics.gap
    {
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
+      this.addToQueue({object:this,method:this.initData});
       var _loc2_ = 0;
       while(_loc2_ < TEAM_COUNT)
       {
@@ -154,6 +155,13 @@ class dofus.graphics.gapi.controls.ConquestJoinViewer extends dofus.graphics.gap
       this._lblReservists.text = this.api.lang.getText("CONQUEST_JOIN_RESERVISTS");
       this._lblJoinFight.text = this.api.lang.getText("CONQUEST_JOIN_FIGHT");
       this._lblJoinFightDetails.text = this.api.lang.getText("LOADING");
+      this._lblAttackersTitle.text = this.api.lang.getText("ATTACKERS");
+   }
+   // Les défenseurs et les attaquants déjà connus, dès l'ouverture (Dofus Retro, EMU129-146)
+   function initData()
+   {
+      this._lblAttackersCount.text = String(this.api.datacenter.Conquest.attackers.length);
+      this.updatePlayers();
    }
    function updatePlayers()
    {
@@ -200,9 +208,6 @@ class dofus.graphics.gapi.controls.ConquestJoinViewer extends dofus.graphics.gap
    }
    function updateAttackers()
    {
-      this._lblAttackersCount._visible = true;
-      this._lblAttackersTitle._visible = true;
-      this._lblAttackersTitle.text = this.api.lang.getText("ATTACKERS");
       var _loc2_ = this.api.datacenter.Conquest.attackers.length;
       this._lblAttackersCount.text = String(_loc2_);
       this._btnAttackers._visible = _loc2_ > 0;
@@ -323,10 +328,6 @@ class dofus.graphics.gapi.controls.ConquestJoinViewer extends dofus.graphics.gap
       }
       else
       {
-         if(!this._lblAttackersCount._visible)
-         {
-            return undefined;
-         }
          _loc3_ = this.api.datacenter.Conquest.attackers.length;
          if(_loc3_ == 0)
          {

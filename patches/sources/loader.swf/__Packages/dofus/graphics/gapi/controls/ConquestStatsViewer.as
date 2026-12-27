@@ -6,7 +6,15 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
    var _lblBonusTitle;
    var _lblDishonour;
    var _lblHonour;
-   var _lblInfos;
+   var _btnInformation;
+   var _btnStartHunt;
+   var _btnToggleHuntFinder;
+   var _lblBadLevel;
+   var _lblCommander;
+   var _lblCommanderName;
+   var _lblHunt;
+   var _mcCharacter;
+   var _mcHuntShield;
    var _lblMalusTitle;
    var _lblType;
    var _lstBonuses;
@@ -18,11 +26,13 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
    var _parent;
    var _pbDishonour;
    var _pbHonour;
-   var _txtInfos;
    var addToQueue;
    var api;
    var gapi;
    static var CLASS_NAME = "ConquestStatsViewer";
+   // La recherche de traque remplace le texte d'aide, passé dans l'infobulle du « ? » (Dofus Retro, EMU129-146)
+   static var HUNT_LEVEL = 50;
+   static var MERCENARY_ALIGNMENT = 3;
    function ConquestStatsViewer()
    {
       super();
@@ -33,6 +43,8 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
    }
    function createChildren()
    {
+      // Le personnage a une image par camp : sans arrêt, elles défileraient
+      this._mcCharacter.gotoAndStop(1);
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initData});
@@ -47,6 +59,15 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
       this._btnDisgraceSanction.addEventListener("out",this);
       this.api.datacenter.Player.addEventListener("rankChanged",this);
       this.api.datacenter.Conquest.addEventListener("bonusChanged",this);
+      this._btnInformation.addEventListener("over",this);
+      this._btnInformation.addEventListener("out",this);
+      if(this.canHunt)
+      {
+         this._btnToggleHuntFinder.addEventListener("click",this);
+         this._btnStartHunt.addEventListener("click",this);
+         this.api.datacenter.Player.addEventListener("huntMatchmakingStatusChanged",this);
+         this.api.datacenter.Player.addEventListener("alignmentChanged",this);
+      }
       var ref = this;
       this._mcBonusInteractivity.onRollOver = function()
       {
@@ -73,13 +94,78 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
       this._lblType.text = this.api.lang.getText("TYPE");
       this._lblBonusTitle.text = this.api.lang.getText("BONUS");
       this._lblMalusTitle.text = this.api.lang.getText("MALUS");
-      this._lblInfos.text = this.api.lang.getText("INFORMATIONS");
-      this._txtInfos.text = this.api.lang.getText("RANK_SYSTEM_INFO");
+      this._lblHunt.text = this.api.lang.getText("HUNT_FINDER");
+      this._mcHuntShield._visible = !this.canHunt;
+      if(this.canHunt)
+      {
+         this._lblCommander.text = this.api.lang.getText("YOUR_COMMANDER");
+         this._btnStartHunt.label = this.api.lang.getText("HUNT_START_BUTTON");
+         this.updateHuntButtons();
+      }
+      else
+      {
+         this._btnStartHunt._visible = false;
+         this._btnToggleHuntFinder._visible = false;
+         this._lblBadLevel.text = this.api.lang.getText("LEVEL_NEED_TO_BOOST",[HUNT_LEVEL]);
+      }
+   }
+   function get canHunt()
+   {
+      return this.api.datacenter.Player.Level >= HUNT_LEVEL;
+   }
+   function updateHuntButtons()
+   {
+      var oStatus = this.api.datacenter.Player.huntMatchmakingStatus;
+      this._btnStartHunt._visible = oStatus.isTargetFound == true;
+      this._btnToggleHuntFinder._visible = !this._btnStartHunt._visible;
+      this._btnToggleHuntFinder.label = this.api.lang.getText(oStatus.isActive != true ? "HUNT_START_FINDER" : "HUNT_STOP_FINDER");
+   }
+   function huntMatchmakingStatusChanged(oEvent)
+   {
+      this.updateHuntButtons();
+   }
+   function alignmentChanged(oEvent)
+   {
+      var nAlignment = oEvent.alignment.index;
+      if(nAlignment == 0 || nAlignment == MERCENARY_ALIGNMENT)
+      {
+         this._mcCharacter.gotoAndStop(1);
+         this._lblCommanderName.text = "-";
+      }
+      else
+      {
+         this._mcCharacter.gotoAndStop(nAlignment + 1);
+         this._lblCommanderName.text = this.api.lang.getText("COMMANDER_ALIGN_" + nAlignment);
+      }
+   }
+   function searchHunt()
+   {
+      if(this.api.datacenter.Game.isFight)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("ERROR_91"),"ERROR_CHAT");
+         return undefined;
+      }
+      if(!this.api.datacenter.Player.rank.enable)
+      {
+         this.api.network.Game.enabledPVPMode(true);
+      }
+      this.api.network.Game.toggleHuntSearch();
+   }
+   function yes(oEvent)
+   {
+      if(oEvent.target._name == "AskYesNoToggleHuntFinder")
+      {
+         this.searchHunt();
+      }
    }
    function initData()
    {
       this.api.network.Conquest.getAlignedBonus();
       this.rankChanged({rank:this.api.datacenter.Player.rank});
+      if(this.canHunt)
+      {
+         this.alignmentChanged({alignment:this.api.datacenter.Player.alignment});
+      }
    }
    function updateBonus()
    {
@@ -111,8 +197,8 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
       {
          this._parent.gapi.hideTooltip();
       };
-      this._pbDishonour.value = this._oRank.disgrace;
       this._pbDishonour.maximum = this.api.lang.getMaxDisgracePoints();
+      this._pbDishonour.value = this._oRank.disgrace;
       this._mcDishonour.onRollOver = function()
       {
          this._parent.gapi.showTooltip(new ank.utils.ExtendedString(this._parent._oRank.disgrace).addMiddleChar(this._parent.api.lang.getConfigText("THOUSAND_SEPARATOR"),3) + " / " + new ank.utils.ExtendedString(this._parent._pbDishonour.maximum).addMiddleChar(this._parent.api.lang.getConfigText("THOUSAND_SEPARATOR"),3),this,-10);
@@ -122,12 +208,12 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
          this._parent.gapi.hideTooltip();
       };
       var _loc4_;
-      if(this._oRank.enable && this._lblInfos.text != undefined)
+      if(this._oRank.enable && this._lblHunt.text != undefined)
       {
          _loc4_ = this.api.datacenter.Player.alignment.index;
          this._btnTogglePvP.label = this.api.lang.getText("DISABLE_PVP_SHORT");
       }
-      else if(this._lblInfos.text != undefined)
+      else if(this._lblHunt.text != undefined)
       {
          this._btnTogglePvP.label = this.api.lang.getText("ENABLE_PVP_SHORT");
       }
@@ -137,11 +223,28 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
    {
       switch(oEvent.target)
       {
+         case this._btnStartHunt:
+            this.api.network.Game.acceptHunt();
+            break;
+         case this._btnToggleHuntFinder:
+            if(this.api.datacenter.Player.rank.enable)
+            {
+               this.api.network.Game.toggleHuntSearch();
+            }
+            else
+            {
+               this.api.kernel.showMessage(undefined,this.api.lang.getText("DO_U_ATTACK_WHEN_PVP_DISABLED"),"CAUTION_YESNO",{name:"ToggleHuntFinder",listener:this});
+            }
+            break;
          case this._btnDisgraceSanction:
             this.api.kernel.GameManager.showDisgraceSanction();
             break;
          case this._btnTogglePvP:
-            if(this.api.datacenter.Player.rank.enable)
+            if(this.api.datacenter.Game.isFight)
+            {
+               this.api.kernel.showMessage(undefined,this.api.lang.getText("ERROR_91"),"ERROR_CHAT");
+            }
+            else if(this.api.datacenter.Player.rank.enable)
             {
                this.api.network.Game.askDisablePVPMode();
             }
@@ -162,6 +265,9 @@ class dofus.graphics.gapi.controls.ConquestStatsViewer extends dofus.graphics.ga
             break;
          case this._btnDisgraceSanction:
             this.gapi.showTooltip(this.api.lang.getText("DISGRACE_SANCTION_TOOLTIP"),this._btnDisgraceSanction,-20);
+            break;
+         case this._btnInformation:
+            this.gapi.showTooltip(this.api.lang.getText("RANK_SYSTEM_INFO"),this._btnInformation,-20);
             break;
          case this._mcBonusInteractivity:
             this.gapi.showTooltip(this.api.lang.getText("CONQUEST_STATS_BONUS"),this._mcBonusInteractivity,-70);

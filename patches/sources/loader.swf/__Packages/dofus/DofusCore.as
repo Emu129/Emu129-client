@@ -189,6 +189,11 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("MountViewerEffects",dofus.graphics.gapi.controls.mountviewer.MountViewerEffects);
       Object.registerClass("MountStorageRow",dofus.graphics.gapi.ui.mountstorage.MountStorageMountItem);
       Object.registerClass("EquippedMountViewer",dofus.graphics.gapi.controls.EquippedMountViewer);
+      Object.registerClass("ButtonBannerRoundInSearchDown",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonBannerRoundInSearchUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonBannerRoundWaitResponseDown",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonBannerRoundWaitResponseUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ConquestHuntViewer",dofus.graphics.gapi.controls.ConquestStatsViewer);
       Object.registerClass("UI_MountStorageRetro",dofus.graphics.gapi.ui.MountStorage);
       Object.registerClass("UI_MountRetro",dofus.graphics.gapi.ui.Mount);
       Object.registerClass("UI_MountViewerRetro",dofus.graphics.gapi.ui.MountViewer);

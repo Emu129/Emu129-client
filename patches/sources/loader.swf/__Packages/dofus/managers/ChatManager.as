@@ -297,6 +297,9 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
       }
       return sText;
    }
+   // Messages de la recherche de traque (Dofus Retro, EMU129-146)
+   static var HUNT_CHAT_COLOR = "EB420C";
+   static var HUNT_FOUND_ID = "HUNT_FOUND";
    function addText(sText, sColor, bSound, sUniqId)
    {
       if(bSound == undefined)
@@ -390,6 +393,13 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
          case COMMANDS_CHAT_COLOR:
             _loc7_ = TYPE_ADMIN;
             _loc8_ = false;
+            break;
+         case HUNT_CHAT_COLOR:
+            _loc7_ = TYPE_ERRORS;
+            if(sUniqId == HUNT_FOUND_ID && bSound && this.api.kernel.XTRA_LANG_FILES_LOADED)
+            {
+               this.api.sounds.events.getAudioManager().playEffect(this.api.lang.getEffectFromKeyname("START_FIGHT"));
+            }
             break;
          case GAME_EVENTS_CHAT_COLOR:
             _loc7_ = TYPE_GAME_EVENTS;

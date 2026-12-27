@@ -1,7 +1,7 @@
 {
   "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136), et depuis les fenêtres de tous les tickets de l’Epic EMU129-130. Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
-  "scriptless": [1954, 2025, 2034, 2041],
+  "scriptless": [1954, 2025, 2034, 2041, 345, 349, 357, 364, 371, 382, 389, 396, 409, 418, 422, 427, 430, 434, 438, 444, 455, 461, 468, 476, 484, 485],
   "symbols": {
     "UI_TitleAndOrnament": {
       "source": 579,
@@ -1807,6 +1807,37 @@
         "7": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
       }
     },
-    "FarmIcon": {"source": 814}
+    "FarmIcon": {"source": 814},
+    "ConquestHuntViewer": {
+      "source": 488,
+      "places": {
+        "11": {"name": "_mcCharacter"},
+        "108": {"name": "_lblHonour", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "109": {"name": "_lblDishonour", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "110": {"name": "_lblBonus", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "111": {"name": "_pbDishonour", "params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "112": {"name": "_mcDishonour"},
+        "114": {"name": "_pbHonour", "params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "115": {"name": "_mcHonour"},
+        "117": {"name": "_lstBonuses", "params": {"cellRenderer": "ConquestStatsViewerItem", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownListNoSelect"}},
+        "118": {"name": "_lblType", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallBoldLabel", "text": "", "wordWrap": false}},
+        "119": {"name": "_lblBonusTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallBoldLabel", "text": "", "wordWrap": false}},
+        "120": {"name": "_btnTogglePvP", "params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "121": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "122": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "HelpWithBack", "label": "", "selected": false, "styleName": "FilterButton", "toggle": false}},
+        "123": {"name": "_mcBonusInteractivity"},
+        "125": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "HelpWithBack", "label": "", "selected": false, "styleName": "FilterButton", "toggle": false}},
+        "126": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "127": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "128": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "129": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumLabel", "text": "", "wordWrap": false}},
+        "130": {"name": "_mcHuntShield"},
+        "132": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "ButtonBannerRoundInSearchDown": {"source": 2979},
+    "ButtonBannerRoundInSearchUp": {"source": 2976},
+    "ButtonBannerRoundWaitResponseDown": {"source": 2970},
+    "ButtonBannerRoundWaitResponseUp": {"source": 2967}
   }
 }
