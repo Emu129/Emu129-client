@@ -1,3 +1,4 @@
+// La carte d'un artisan (EMU129-143) : son nom, son métier et son niveau à côté de son portrait, comme dans Dofus Retro
 class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _bInit;
@@ -7,22 +8,17 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
    var _btnLocate;
    var _btnNotFree;
    var _btnPrivateMessage;
-   var _btnRessourcesNeeded;
    var _lbNotFree;
    var _lblCoord;
    var _lblCoordValue;
    var _lblFreeIfFailed;
    var _lblJob;
-   var _lblJobLevel;
    var _lblJobLevelValue;
    var _lblJobOptions;
-   var _lblJobValue;
    var _lblLocalization;
    var _lblMinSlots;
    var _lblMinSlotsValue;
    var _lblName;
-   var _lblNameValue;
-   var _lblRessourcesNeeded;
    var _lblSubarea;
    var _lblSubareaValue;
    var _lblWorkshop;
@@ -51,6 +47,11 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
    {
       super.init(false,CLASS_NAME);
    }
+   function callClose()
+   {
+      this.unloadThis();
+      return true;
+   }
    function createChildren()
    {
       this.addToQueue({object:this,method:this.initTexts});
@@ -63,9 +64,6 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
       this._btnClose2.label = this.api.lang.getText("CLOSE");
       this._btnPrivateMessage.label = this.api.lang.getText("WISPER_MESSAGE");
       this._btnLocate.label = this.api.lang.getText("LOCATE");
-      this._lblName.text = this.api.lang.getText("NAME_BIG");
-      this._lblJob.text = this.api.lang.getText("CRAFT");
-      this._lblJobLevel.text = this.api.lang.getText("JOB_LEVEL");
       this._lblLocalization.text = this.api.lang.getText("LOCALISATION");
       this._lblSubarea.text = this.api.lang.getText("SUBAREA");
       this._lblWorkshop.text = this.api.lang.getText("IN_WORKSHOP");
@@ -73,7 +71,6 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
       this._lblJobOptions.text = this.api.lang.getText("JOB_OPTIONS");
       this._lbNotFree.text = this.api.lang.getText("NOT_FREE");
       this._lblFreeIfFailed.text = this.api.lang.getText("FREE_IF_FAILED");
-      this._lblRessourcesNeeded.text = this.api.lang.getText("CRAFT_RESSOURCES_NEEDED");
       this._lblMinSlots.text = this.api.lang.getText("MIN_ITEM_IN_RECEIPT");
    }
    function addListeners()
@@ -95,9 +92,9 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
          this._ldrSprite.forceNextLoad();
          this._ldrSprite.contentPath = this._oCrafter.gfxFile != undefined ? this._oCrafter.gfxFile : "";
          this.api.colors.addSprite(this._ldrSprite,this._oCrafter);
-         this._lblNameValue.text = this._oCrafter.name;
-         this._lblJobValue.text = this._oCrafter.job.name;
-         this._lblJobLevelValue.text = this._oCrafter.job.level.toString();
+         this._lblName.text = this._oCrafter.name;
+         this._lblJob.text = this._oCrafter.job.name;
+         this._lblJobLevelValue.text = this.api.lang.getText("LEVEL_SMALL") + " " + this.api.lang.getText("JOB") + " : " + this._oCrafter.job.level;
          this._lblSubareaValue.text = this._oCrafter.subarea != undefined ? this._oCrafter.subarea : this.api.lang.getText("OUTSIDE_WORKSHOP");
          this._lblWorkshopValue.text = !this._oCrafter.inWorkshop ? this.api.lang.getText("NO") : this.api.lang.getText("YES");
          _loc3_ = this._oCrafter.coord;
@@ -105,15 +102,14 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
          _loc4_ = this._oCrafter.job.options;
          this._btnNotFree.selected = _loc4_.isNotFree;
          this._btnFreeIfFailed.selected = _loc4_.isFreeIfFailed;
-         this._btnRessourcesNeeded.selected = _loc4_.ressourcesNeeded;
          this._lblMinSlotsValue.text = _loc4_.minSlots.toString();
          _loc2_ = this._oCrafter.subarea != undefined;
       }
       else
       {
          this._ldrSprite.contentPath = "";
-         this._lblNameValue.text = "-";
-         this._lblJobValue.text = "-";
+         this._lblName.text = "-";
+         this._lblJob.text = "-";
          this._lblJobLevelValue.text = "-";
          this._lblSubareaValue.text = "-";
          this._lblWorkshopValue.text = "-";
@@ -121,7 +117,6 @@ class dofus.graphics.gapi.ui.CrafterCard extends dofus.graphics.gapi.core.DofusA
          this._lblMinSlotsValue.text = "-";
          this._btnNotFree.selected = false;
          this._btnFreeIfFailed.selected = false;
-         this._btnRessourcesNeeded.selected = false;
          this._lblMinSlotsValue.text = "-";
          _loc2_ = false;
       }

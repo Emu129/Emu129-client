@@ -1,3 +1,4 @@
+// Fiche d'un métier du 1.29 ; ses recettes se montrent dans la liste de Dofus Retro (EMU129-143)
 class dofus.graphics.gapi.controls.JobViewer extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _btnTabCharacteristics;
@@ -107,7 +108,7 @@ class dofus.graphics.gapi.controls.JobViewer extends dofus.graphics.gapi.core.Do
       var _loc3_;
       if(bShow)
       {
-         _loc3_ = this.attachMovie("CraftViewer","_cvCraftViewer",20);
+         _loc3_ = this.attachMovie("RecipeViewer","_cvCraftViewer",20);
          _loc3_._x = this._mcPlacer._x;
          _loc3_._y = this._mcPlacer._y;
          _loc3_.job = this._oJob;

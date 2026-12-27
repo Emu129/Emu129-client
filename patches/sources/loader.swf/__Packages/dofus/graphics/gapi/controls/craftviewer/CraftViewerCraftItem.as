@@ -1,3 +1,5 @@
+// Une recette de la liste (EMU129-143) : la bulle du nom ne reste plus sur les lignes vides, et l'objet fabriqué a la
+// sienne, comme dans Dofus Retro
 class dofus.graphics.gapi.controls.craftviewer.CraftViewerCraftItem extends ank.gapi.core.UIBasicComponent
 {
    var _ctrItemIcon;
@@ -53,6 +55,7 @@ class dofus.graphics.gapi.controls.craftviewer.CraftViewerCraftItem extends ank.
          {
             this._parent.click({target:{_name:"_lblItemIcon"}});
          };
+         this._mcTooltip._visible = true;
          if(oItem.skill != undefined)
          {
             this._lblSkill.text = "(" + oItem.skill.description + " " + this._mcList._parent.api.lang.getText("ON") + " " + oItem.skill.interactiveObject + ")";
@@ -82,6 +85,7 @@ class dofus.graphics.gapi.controls.craftviewer.CraftViewerCraftItem extends ank.
          this._ctrItemIcon._visible = false;
          this._lblItemName.text = "";
          this._lblSkill.text = "";
+         this._mcTooltip._visible = false;
          _loc10_ = 0;
          while(_loc10_ < 8)
          {
@@ -118,6 +122,8 @@ class dofus.graphics.gapi.controls.craftviewer.CraftViewerCraftItem extends ank.
          _loc2_ = _loc2_ + 1;
       }
       this._ctrItemIcon.addEventListener("click",this);
+      this._ctrItemIcon.addEventListener("over",this);
+      this._ctrItemIcon.addEventListener("out",this);
    }
    function setContainerContentData(nIndex, oItem)
    {

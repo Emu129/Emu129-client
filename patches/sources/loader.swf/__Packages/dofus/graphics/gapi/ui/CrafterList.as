@@ -73,9 +73,15 @@ class dofus.graphics.gapi.ui.CrafterList extends dofus.graphics.gapi.core.DofusA
    {
       this.updateJobs();
    }
+   // Les artisans du premier métier sont montrés d'emblée, comme dans Dofus Retro (EMU129-143)
    function updateJobs()
    {
       this._cbJobs.dataProvider = this._eaJobs;
+      if(this._eaJobs.length > 0)
+      {
+         this._cbJobs.selectedIndex = 0;
+         this.api.network.Exchange.getCrafterForJob(this._cbJobs.selectedItem.id);
+      }
    }
    function updateCrafters()
    {

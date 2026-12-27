@@ -1,16 +1,14 @@
+// La forgemagie de Dofus Retro (EMU129-143) : grande fiche de l'objet, sac filtré sur les runes, recherche, bulles, et le
+// raccourci de fusion
 class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _aGarbageMemory;
    var _bIsLooping;
    var _bMakeAll;
    var _btnClose;
-   var _btnFilterEquipement;
-   var _btnFilterNonEquipement;
-   var _btnFilterRessoureces;
    var _btnLoop;
    var _btnOneShot;
-   var _btnSelectedFilterButton;
-   var _cbTypes;
+   var _btnSearch;
    var _cgDistant;
    var _cgGrid;
    var _cgLocal;
@@ -21,32 +19,25 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
    var _eaDistantDataProvider;
    var _eaLocalDataProvider;
    var _itvItemViewer;
-   var _lblFilter;
    var _lblItemTitle;
-   var _lblKama;
    var _lblNewObject;
    var _lblRuneTitle;
    var _lblSignatureTitle;
    var _lblSkill;
-   var _mcPlacer;
    var _nForgemagusItemType;
    var _nMaxItem;
    var _nSkillId;
+   var _oBag;
    var _winInventory;
    var _winItemViewer;
    var addToQueue;
    var api;
    var gapi;
    static var CLASS_NAME = "ForgemagusCraft";
-   static var FILTER_EQUIPEMENT = [false,true,true,true,true,true,false,true,true,false,true,true,true,true,false];
-   static var FILTER_NONEQUIPEMENT = [false,false,false,false,false,false,true,false,false,false,false,false,false,false,false];
-   static var FILTER_RESSOURECES = [false,false,false,false,false,false,false,false,false,true,false,false,false,false,false];
    static var GRID_CONTAINER_WIDTH = 38;
    static var TYPES_ALLOWED_AS_COMPONENT = [26,78];
    static var ITEMS_ALLOWED_AS_SIGNATURE = [7508];
    var _bInvalidateDistant = false;
-   var _aSelectedSuperTypes = FILTER_RESSOURECES;
-   var _nSelectedTypeID = 0;
    var _nCurrentQuantity = 1;
    function ForgemagusCraft()
    {
@@ -91,6 +82,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
    }
    function destroy()
    {
+      this._oBag.destroy();
       this.gapi.hideTooltip();
       this.api.datacenter.Basics.aks_exchange_isForgemagus = false;
    }
@@ -102,15 +94,20 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
    function createChildren()
    {
       this._bMakeAll = false;
-      this._mcPlacer._visible = false;
+      this._oBag = new dofus.graphics.gapi.ui.craft.CraftBag(this,this.api,CLASS_NAME,"_btnFilterRunes");
       this.addToQueue({object:this,method:this.addListeners});
-      this._btnSelectedFilterButton = this._btnFilterRessoureces;
       this.addToQueue({object:this,method:this.initData});
       this.hideItemViewer(true);
       this.addToQueue({object:this,method:this.initTexts});
    }
    function addListeners()
    {
+      this._oBag.addListeners();
+      this._oBag.addItemTooltips(this._cgGrid);
+      this.addContainerTooltips(this._ctrItem);
+      this.addContainerTooltips(this._ctrRune);
+      this.addContainerTooltips(this._ctrSignature);
+      this.api.kernel.KeyManager.addShortcutsListener("onShortcut",this);
       this._cgGrid.addEventListener("dblClickItem",this);
       this._cgGrid.addEventListener("dropItem",this);
       this._cgGrid.addEventListener("dragItem",this);
@@ -132,27 +129,14 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
       this._ctrRune.addEventListener("drop",this);
       this._ctrRune.addEventListener("click",this);
       this._cgDistant.addEventListener("selectItem",this);
-      this._btnFilterEquipement.addEventListener("click",this);
-      this._btnFilterNonEquipement.addEventListener("click",this);
-      this._btnFilterRessoureces.addEventListener("click",this);
-      this._btnFilterEquipement.addEventListener("over",this);
-      this._btnFilterNonEquipement.addEventListener("over",this);
-      this._btnFilterRessoureces.addEventListener("over",this);
-      this._btnFilterEquipement.addEventListener("out",this);
-      this._btnFilterNonEquipement.addEventListener("out",this);
-      this._btnFilterRessoureces.addEventListener("out",this);
       this._btnClose.addEventListener("click",this);
       this._btnOneShot.addEventListener("click",this);
       this._btnLoop.addEventListener("click",this);
       this.api.datacenter.Exchange.addEventListener("localKamaChange",this);
       this.api.datacenter.Exchange.addEventListener("distantKamaChange",this);
-      this.api.datacenter.Player.addEventListener("kamaChanged",this);
-      this.addToQueue({object:this,method:this.kamaChanged,params:[{value:this.api.datacenter.Player.Kama}]});
-      this._cbTypes.addEventListener("itemSelected",this);
    }
    function initTexts()
    {
-      this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
       this._winInventory.title = this.api.datacenter.Player.data.name;
       this._lblNewObject.text = this.api.lang.getText("CRAFTED_ITEM");
       this._lblSkill.text = this.api.lang.getText("SKILL") + " : " + this.api.lang.getSkillText(this._nSkillId).d;
@@ -174,53 +158,12 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
       {
          return undefined;
       }
-      var _loc2_ = this.api.datacenter.Basics[CLASS_NAME + "_subfilter_" + this._btnSelectedFilterButton._name];
-      this._nSelectedTypeID = _loc2_ != undefined ? _loc2_ : 0;
-      var _loc3_ = new ank.utils.ExtendedArray();
-      var _loc4_ = new ank.utils.ExtendedArray();
-      var _loc5_ = new Object();
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      for(var k in this._eaDataProvider)
-      {
-         _loc6_ = this._eaDataProvider[k];
-         _loc7_ = _loc6_.position;
-         if(_loc7_ == -1 && this._aSelectedSuperTypes[_loc6_.superType])
-         {
-            if(_loc6_.type == this._nSelectedTypeID || this._nSelectedTypeID == 0)
-            {
-               _loc3_.push(_loc6_);
-            }
-            _loc8_ = _loc6_.type;
-            if(_loc5_[_loc8_] != true)
-            {
-               _loc4_.push({label:this.api.lang.getItemTypeText(_loc8_).n,id:_loc8_});
-               _loc5_[_loc8_] = true;
-            }
-         }
-      }
-      _loc4_.sortOn("label");
-      _loc4_.splice(0,0,{label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),id:0});
-      this._cbTypes.dataProvider = _loc4_;
-      this.setType(this._nSelectedTypeID);
-      this._cgGrid.dataProvider = _loc3_;
+      this._cgGrid.dataProvider = this._oBag.filter(this._eaDataProvider);
    }
-   function setType(nTypeID)
+   function addContainerTooltips(ctrItem)
    {
-      var _loc3_ = this._cbTypes.dataProvider;
-      var _loc4_ = 0;
-      while(_loc4_ < _loc3_.length)
-      {
-         if(_loc3_[_loc4_].id == nTypeID)
-         {
-            this._cbTypes.selectedIndex = _loc4_;
-            return undefined;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this._nSelectedTypeID = 0;
-      this._cbTypes.selectedIndex = this._nSelectedTypeID;
+      ctrItem.addEventListener("over",this);
+      ctrItem.addEventListener("out",this);
    }
    function updateLocalData()
    {
@@ -511,10 +454,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
       this.updateData();
       this.updateDistantData();
    }
-   function kamaChanged(oEvent)
-   {
-      this._lblKama.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
-   }
    function modelChanged(oEvent)
    {
       switch(oEvent.target)
@@ -560,19 +499,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
    }
    function over(oEvent)
    {
-      switch(oEvent.target)
-      {
-         case this._btnFilterEquipement:
-            this.api.ui.showTooltip(this.api.lang.getText("EQUIPEMENT"),oEvent.target,-20);
-            break;
-         case this._btnFilterNonEquipement:
-            this.api.ui.showTooltip(this.api.lang.getText("NONEQUIPEMENT"),oEvent.target,-20);
-            break;
-         case this._btnFilterRessoureces:
-            this.api.ui.showTooltip(this.api.lang.getText("RESSOURECES"),oEvent.target,-20);
-         default:
-            return;
-      }
+      this._oBag.overItem(oEvent);
    }
    function out(oEvent)
    {
@@ -580,22 +507,68 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
    }
    function onCraftLoopEnd()
    {
-      this._bIsLooping = false;
+      this.setLooping(false);
       this._nCurrentQuantity = 1;
-      this._btnLoop.label = this.api.lang.getText("APPLY_MULTIPLE_RUNES");
-      this._btnOneShot.enabled = true;
+      this.updateData();
+      this.updateLocalData();
    }
-   function repeatCraft()
+   function onCraftLoopStart()
    {
-      var _loc2_ = this._ctrRune.contentData.Quantity - 1;
-      if(_loc2_ <= 1)
+      this.setLooping(true);
+   }
+   function onCraftLoop(nDone)
+   {
+   }
+   // Pendant une série, seul l'arrêt reste possible
+   function setLooping(bLooping)
+   {
+      this._bIsLooping = bLooping;
+      this._btnLoop.label = this.api.lang.getText(!bLooping ? "APPLY_MULTIPLE_RUNES" : "STOP_WORD");
+      this._btnOneShot.enabled = !bLooping;
+      this._btnSearch.enabled = !bLooping;
+      if(bLooping)
+      {
+         this._oBag.closeSearch();
+      }
+   }
+   // Toutes les runes posées, l'une après l'autre
+   function mergeAll()
+   {
+      if(this._bIsLooping)
+      {
+         this.api.network.Exchange.stopRepeatCraft();
+         return undefined;
+      }
+      if(this.checkIsBaka())
       {
          return undefined;
       }
-      this._bIsLooping = true;
-      this.api.network.Exchange.repeatCraft(_loc2_);
-      this._btnLoop.label = this.api.lang.getText("STOP_WORD");
-      this._btnOneShot.enabled = false;
+      var nRemaining = this._ctrRune.contentData.Quantity - 1;
+      this.recordGarbage();
+      this.setReady();
+      if(nRemaining > 0)
+      {
+         this.api.network.Exchange.repeatCraft(nRemaining);
+         this.setLooping(true);
+      }
+   }
+   function mergeOnce()
+   {
+      if(this._bIsLooping || this.checkIsBaka())
+      {
+         return undefined;
+      }
+      this.recordGarbage();
+      this.setReady();
+   }
+   function onShortcut(sShortcut)
+   {
+      if(sShortcut != "MERGE_RUNE" || this.gapi.getUIComponent("PopupQuantity") != undefined)
+      {
+         return true;
+      }
+      this.mergeOnce();
+      return false;
    }
    function checkIsBaka()
    {
@@ -614,26 +587,10 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
             this.callClose();
             return;
          case this._btnOneShot:
-            if(this.checkIsBaka())
-            {
-               return undefined;
-            }
-            this.recordGarbage();
-            this.setReady();
+            this.mergeOnce();
             return;
          case this._btnLoop:
-            if(this._bIsLooping)
-            {
-               this.api.network.Exchange.stopRepeatCraft();
-               return undefined;
-            }
-            if(this.checkIsBaka())
-            {
-               return undefined;
-            }
-            this.recordGarbage();
-            this.setReady();
-            this.addToQueue({object:this,method:this.repeatCraft});
+            this.mergeAll();
             return;
          case this._ctrItem:
          case this._ctrRune:
@@ -652,33 +609,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
                this.hideItemViewer(false);
                this._itvItemViewer.itemData = oEvent.target.contentData;
             }
-            return;
-         default:
-            if(oEvent.target != this._btnSelectedFilterButton)
-            {
-               this._btnSelectedFilterButton.selected = false;
-               this._btnSelectedFilterButton = oEvent.target;
-               switch(oEvent.target._name)
-               {
-                  case "_btnFilterEquipement":
-                     this._aSelectedSuperTypes = FILTER_EQUIPEMENT;
-                     this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
-                     break;
-                  case "_btnFilterNonEquipement":
-                     this._aSelectedSuperTypes = FILTER_NONEQUIPEMENT;
-                     this._lblFilter.text = this.api.lang.getText("NONEQUIPEMENT");
-                     break;
-                  case "_btnFilterRessoureces":
-                     this._aSelectedSuperTypes = FILTER_RESSOURECES;
-                     this._lblFilter.text = this.api.lang.getText("RESSOURECES");
-               }
-               this.updateData(true);
-            }
-            else
-            {
-               oEvent.target.selected = true;
-            }
-            return;
       }
    }
    function dblClick(oEvent)
@@ -698,7 +628,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
          return undefined;
       }
       this.gapi.removeCursor();
-      if(_loc3_.position == -2)
+      if(_loc3_.position == -2 || this._bIsLooping)
       {
          return undefined;
       }
@@ -782,7 +712,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
    function dblClickItem(oEvent)
    {
       var _loc3_ = oEvent.target.contentData;
-      if(_loc3_ == undefined)
+      if(_loc3_ == undefined || this._bIsLooping)
       {
          return undefined;
       }
@@ -844,6 +774,10 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
          return undefined;
       }
       this.gapi.removeCursor();
+      if(this._bIsLooping)
+      {
+         return undefined;
+      }
       var _loc4_ = oEvent.target._parent._parent._name;
       switch(_loc4_)
       {
@@ -908,16 +842,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
             this._nCurrentQuantity = _loc3_;
          default:
             return;
-      }
-   }
-   function itemSelected(oEvent)
-   {
-      var _loc0_;
-      if((_loc0_ = oEvent.target._name) === "_cbTypes")
-      {
-         this._nSelectedTypeID = this._cbTypes.selectedItem.id;
-         this.api.datacenter.Basics[CLASS_NAME + "_subfilter_" + this._btnSelectedFilterButton._name] = this._nSelectedTypeID;
-         this.updateData();
       }
    }
 }

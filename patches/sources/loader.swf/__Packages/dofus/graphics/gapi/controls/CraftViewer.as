@@ -1,22 +1,28 @@
+// Liste des recettes de Dofus Retro (EMU129-143) : recherche, tranche de niveaux, recettes réalisables seulement,
+// nombre d'ingrédients. Les filtres sont retenus pour chaque métier.
 class dofus.graphics.gapi.controls.CraftViewer extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
-   var _btnSlot0;
-   var _btnSlot1;
-   var _btnSlot2;
-   var _btnSlot3;
-   var _btnSlot4;
-   var _btnSlot5;
-   var _btnSlot6;
-   var _btnSlot7;
-   var _lblCrafts;
-   var _lblFilter;
+   var _btnCraftableOnly;
+   var _btnResetFilters;
+   var _lblFilter1;
+   var _lblFilter2;
+   var _lblFilterTitle;
+   var _lblLevel;
+   var _lblLevelBis;
    var _lblNoCraft;
+   var _lblPlaceholder;
    var _lstCrafts;
+   var _oFilter;
    var _oJob;
    var _parent;
+   var _tiLvlMax;
+   var _tiLvlMin;
+   var _tiSearch;
    var addToQueue;
    var api;
+   var attachMovie;
    var gapi;
+   var getNextHighestDepth;
    static var CLASS_NAME = "CraftViewer";
    function CraftViewer()
    {
@@ -25,13 +31,14 @@ class dofus.graphics.gapi.controls.CraftViewer extends dofus.graphics.gapi.core.
    function set job(oJob)
    {
       this._oJob = oJob;
+      this._oFilter = dofus.graphics.gapi.controls.craftviewer.RecipeFilter.of(oJob.id);
       this.addToQueue({object:this,method:this.layoutContent});
    }
    function set skill(oSkill)
    {
-      var _loc3_ = new ank.utils.ExtendedArray();
-      _loc3_.push(oSkill);
-      this.job = new dofus.datacenter.Job(-1,_loc3_);
+      var eaSkills = new ank.utils.ExtendedArray();
+      eaSkills.push(oSkill);
+      this.job = new dofus.datacenter.Job(this.api.datacenter.Player.currentJobID,eaSkills);
    }
    function init()
    {
@@ -40,80 +47,75 @@ class dofus.graphics.gapi.controls.CraftViewer extends dofus.graphics.gapi.core.
    function createChildren()
    {
       this._lstCrafts._visible = false;
+      this.attachMovie("Label","_lblPlaceholder",this.getNextHighestDepth(),{_x:this._tiSearch._x,_y:this._tiSearch._y + 2,styleName:"GreyLeftSmallLabel"});
+      this._lblPlaceholder.setSize(200,18);
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initTexts});
    }
    function addListeners()
    {
-      this._btnSlot0.addEventListener("click",this);
-      this._btnSlot1.addEventListener("click",this);
-      this._btnSlot2.addEventListener("click",this);
-      this._btnSlot3.addEventListener("click",this);
-      this._btnSlot4.addEventListener("click",this);
-      this._btnSlot5.addEventListener("click",this);
-      this._btnSlot6.addEventListener("click",this);
-      this._btnSlot7.addEventListener("click",this);
-      this._btnSlot0.addEventListener("over",this);
-      this._btnSlot1.addEventListener("over",this);
-      this._btnSlot2.addEventListener("over",this);
-      this._btnSlot3.addEventListener("over",this);
-      this._btnSlot4.addEventListener("over",this);
-      this._btnSlot5.addEventListener("over",this);
-      this._btnSlot6.addEventListener("over",this);
-      this._btnSlot7.addEventListener("over",this);
-      this._btnSlot0.addEventListener("out",this);
-      this._btnSlot1.addEventListener("out",this);
-      this._btnSlot2.addEventListener("out",this);
-      this._btnSlot3.addEventListener("out",this);
-      this._btnSlot4.addEventListener("out",this);
-      this._btnSlot5.addEventListener("out",this);
-      this._btnSlot6.addEventListener("out",this);
-      this._btnSlot7.addEventListener("out",this);
+      var i = 0;
+      while(i < dofus.graphics.gapi.controls.craftviewer.RecipeFilter.MAX_SLOTS)
+      {
+         this.listenToButton(this["_btnSlot" + i]);
+         i = i + 1;
+      }
+      this.listenToButton(this._btnCraftableOnly);
+      this.listenToButton(this._btnResetFilters);
+      this._tiSearch.addEventListener("change",this);
+      this._tiLvlMin.addEventListener("change",this);
+      this._tiLvlMax.addEventListener("change",this);
+   }
+   function listenToButton(btn)
+   {
+      btn.addEventListener("click",this);
+      btn.addEventListener("over",this);
+      btn.addEventListener("out",this);
    }
    function initTexts()
    {
-      this._lblCrafts.text = this.api.lang.getText("RECEIPTS");
-      this._lblFilter.text = this.api.lang.getText("FILTER");
+      this._tiSearch.restrict = dofus.graphics.gapi.controls.inventory.ItemSearch.ALLOWED_CHARACTERS;
+      this._tiSearch.text = this._oFilter.query;
+      this._lblPlaceholder.text = this.api.lang.getText("SEARCH");
+      this._lblPlaceholder._visible = this._oFilter.query.length == 0;
+      this._lblFilterTitle.text = this.api.lang.getText("FILTER");
+      this._lblLevel.text = this.api.lang.getText("LEVEL");
+      this._lblLevelBis.text = this.api.lang.getText("TO_RANGE");
+      this._lblFilter1.text = this.api.lang.getText("CRAFTABLE");
+      this._lblFilter2.text = this.api.lang.getText("CRAFT_COMPOSANT");
+      this._tiLvlMin.text = String(this._oFilter.minLevel);
+      this._tiLvlMax.text = String(this._oFilter.maxLevel);
    }
    function layoutContent()
    {
-      var _loc2_ = this.api.datacenter.Basics.craftViewer_filter;
-      this._btnSlot0.selected = _loc2_[0];
-      this._btnSlot1.selected = _loc2_[1];
-      this._btnSlot2.selected = _loc2_[2];
-      this._btnSlot3.selected = _loc2_[3];
-      this._btnSlot4.selected = _loc2_[4];
-      this._btnSlot5.selected = _loc2_[5];
-      this._btnSlot6.selected = _loc2_[6];
-      this._btnSlot7.selected = _loc2_[7];
       if(this._oJob == undefined)
       {
          return undefined;
       }
-      var _loc3_ = this._oJob.crafts;
-      var _loc4_ = new ank.utils.ExtendedArray();
-      var _loc5_ = 0;
-      var _loc6_;
-      while(_loc5_ < _loc3_.length)
+      var i = 0;
+      while(i < dofus.graphics.gapi.controls.craftviewer.RecipeFilter.MAX_SLOTS)
       {
-         _loc6_ = _loc3_[_loc5_];
-         if(_loc2_[_loc6_.itemsCount - 1])
+         this["_btnSlot" + i].selected = this._oFilter.slots[i];
+         i = i + 1;
+      }
+      this._btnCraftableOnly.selected = this._oFilter.craftableOnly;
+      var eaCrafts = this._oJob.crafts;
+      var eaShown = new ank.utils.ExtendedArray();
+      var j = 0;
+      while(j < eaCrafts.length)
+      {
+         if(this._oFilter.accepts(eaCrafts[j],this.api.datacenter.Player))
          {
-            _loc4_.push(_loc6_);
+            eaShown.push(eaCrafts[j]);
          }
-         _loc5_ = _loc5_ + 1;
+         j = j + 1;
       }
-      if(_loc4_.length != 0)
+      this._lstCrafts._visible = eaShown.length != 0;
+      this._lblNoCraft.text = eaShown.length != 0 ? "" : this.api.lang.getText("NO_CRAFT_AVAILABLE");
+      if(eaShown.length != 0)
       {
-         this._lstCrafts._visible = true;
-         _loc4_.bubbleSortOn("itemsCount",Array.DESCENDING);
-         this._lstCrafts.dataProvider = _loc4_;
-         this._lblNoCraft.text = "";
-      }
-      else
-      {
-         this._lstCrafts._visible = false;
-         this._lblNoCraft.text = this.api.lang.getText("NO_CRAFT_AVAILABLE");
+         eaShown.sort(dofus.graphics.gapi.controls.craftviewer.RecipeFilter.compare);
+         this._lstCrafts.dataProvider = eaShown;
       }
    }
    function craftItem(oItem)
@@ -122,18 +124,58 @@ class dofus.graphics.gapi.controls.CraftViewer extends dofus.graphics.gapi.core.
    }
    function click(oEvent)
    {
-      var _loc3_ = this.api.datacenter.Basics.craftViewer_filter;
-      var _loc4_ = Number(oEvent.target._name.substr(8));
-      _loc3_[_loc4_] = oEvent.target.selected;
+      switch(oEvent.target)
+      {
+         case this._btnCraftableOnly:
+            this._oFilter.craftableOnly = oEvent.target.selected;
+            break;
+         case this._btnResetFilters:
+            this._oFilter.reset();
+            this.initTexts();
+            break;
+         default:
+            this._oFilter.slots[this.slotOf(oEvent.target)] = oEvent.target.selected;
+      }
       this.layoutContent();
+   }
+   function slotOf(btn)
+   {
+      return Number(btn._name.substr(8));
    }
    function over(oEvent)
    {
-      var _loc3_ = Number(oEvent.target._name.substr(8)) + 1;
-      this.gapi.showTooltip(this.api.lang.getText("CRAFT_SLOT_FILTER",[_loc3_]),oEvent.target,-20);
+      var sText;
+      switch(oEvent.target)
+      {
+         case this._btnCraftableOnly:
+            sText = this.api.lang.getText("CRAFT_ONLY_POSSIBLE_FILTER");
+            break;
+         case this._btnResetFilters:
+            sText = this.api.lang.getText("FILTER_RESET");
+            break;
+         default:
+            sText = this.api.lang.getText("CRAFT_SLOT_FILTER",[this.slotOf(oEvent.target) + 1]);
+      }
+      this.gapi.showTooltip(sText,oEvent.target,-20);
    }
    function out(oEvent)
    {
       this.gapi.hideTooltip();
+   }
+   function change(oEvent)
+   {
+      var RecipeFilter = dofus.graphics.gapi.controls.craftviewer.RecipeFilter;
+      var sQuery = this._tiSearch.text;
+      var nMin = RecipeFilter.readLevel(this._tiLvlMin.text,RecipeFilter.MIN_LEVEL);
+      var nMax = RecipeFilter.readLevel(this._tiLvlMax.text,RecipeFilter.MAX_LEVEL);
+      this._lblPlaceholder._visible = sQuery.length == 0;
+      if(sQuery == this._oFilter.query && nMin == this._oFilter.minLevel && nMax == this._oFilter.maxLevel)
+      {
+         return undefined;
+      }
+      this._oFilter.query = sQuery;
+      this._oFilter.minLevel = nMin;
+      this._oFilter.maxLevel = nMax;
+      this.layoutContent();
    }
 }

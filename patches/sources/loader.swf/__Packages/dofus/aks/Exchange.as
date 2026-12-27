@@ -1,9 +1,10 @@
 class dofus.aks.Exchange extends dofus.aks.Handler
 {
-   var _nItemsToCraft;
    var _nTargetID;
    var aks;
    var api;
+   // Briser un objet, au concasseur de Munster (EMU129-143)
+   static var CRUSHER_SKILL = 181;
    function Exchange(oAKS, oAPI)
    {
       super.initialize(oAKS,oAPI);
@@ -191,13 +192,50 @@ class dofus.aks.Exchange extends dofus.aks.Handler
    }
    function repeatCraft(nHowManyTimes)
    {
-      this._nItemsToCraft = nHowManyTimes;
       this.aks.send("EMR" + nHowManyTimes,false);
       this.api.datacenter.Basics.isCraftLooping = true;
    }
    function stopRepeatCraft()
    {
       this.aks.send("EMr",false);
+   }
+   // Combien de fois faire la recette posée (EMU129-143)
+   function setQuantity(nQuantity)
+   {
+      this.aks.send("Ec" + nQuantity,true);
+   }
+   // L'artisan signe, ou non, ce qu'il fabrique pour un client
+   function markCraft(bMarked)
+   {
+      this.aks.send("Em" + (!bMarked ? "0" : "1"),true);
+   }
+   // La fenêtre d'atelier ouverte : la sienne, ou celle que l'on partage avec un client
+   function get craftWindow()
+   {
+      switch(this.api.datacenter.Basics.aks_exchange_echangeType)
+      {
+         case 3:
+            return this.api.ui.getUIComponent("Craft");
+         case 12:
+         case 13:
+            return this.api.ui.getUIComponent("SecureCraft");
+         default:
+            return undefined;
+      }
+   }
+   function onCraftQuantity(sExtraData)
+   {
+      this.craftWindow.onQuantityChange(Number(sExtraData));
+   }
+   function onCraftMark(sExtraData)
+   {
+      this.craftWindow.onMarkChange(sExtraData == "1");
+   }
+   function onCraftLoopStart(sExtraData)
+   {
+      this.api.datacenter.Basics.isCraftLooping = true;
+      this.craftWindow.onCraftLoopStart();
+      this.api.kernel.showMessage(undefined,this.api.lang.getText("CRAFT_LOOP_START",[sExtraData]),"INFO_CHAT");
    }
    function onRequest(bSuccess, sExtraData)
    {
@@ -422,7 +460,11 @@ class dofus.aks.Exchange extends dofus.aks.Handler
                _loc4_ = _loc6_.split(";");
                _loc10_ = Number(_loc4_[0]);
                _loc11_ = Number(_loc4_[1]);
-               if(_global.API.lang.getSkillForgemagus(_loc11_) > 0)
+               if(_loc11_ == CRUSHER_SKILL)
+               {
+                  this.api.ui.loadUIComponent("Decraft","Craft",{skillId:_loc11_,maxItem:_loc10_});
+               }
+               else if(_global.API.lang.getSkillForgemagus(_loc11_) > 0)
                {
                   this.api.ui.loadUIComponent("ForgemagusCraft","Craft",{skillId:_loc11_,maxItem:_loc10_});
                }
@@ -491,7 +533,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
             _loc16_ = Number(_loc4_[1]);
             this.api.ui.unloadUIComponent("AskYesNoIgnoreExchange");
             this.api.ui.unloadUIComponent("AskCancelExchange");
-            this.api.ui.loadUIComponent("SecureCraft","SecureCraft",{skillId:_loc16_,maxItem:_loc15_});
+            this.api.ui.loadUIComponent("SecureCraft","SecureCraft",{skillId:_loc16_,maxItem:_loc15_,jobLevel:Number(_loc4_[2])});
             break;
          case 14:
             _loc17_ = new ank.utils.ExtendedArray();
@@ -668,16 +710,9 @@ class dofus.aks.Exchange extends dofus.aks.Handler
          this.api.datacenter.Exchange.clearLocalGarbage();
       }
       var _loc4_ = this.api.datacenter.Basics.aks_exchange_echangeType;
-      var _loc5_;
-      if(_loc4_ == 12 || _loc4_ == 13)
+      if((_loc4_ == 12 || _loc4_ == 13) && !this.api.datacenter.Basics.isCraftLooping)
       {
-         _loc5_ = this.api.datacenter.Exchange;
-         _loc5_.clearDistantGarbage();
-         _loc5_.clearPayGarbage();
-         _loc5_.clearPayIfSuccessGarbage();
-         _loc5_.payKama = 0;
-         _loc5_.payIfSuccessKama = 0;
-         this.api.ui.getUIComponent("SecureCraft").updateInventory();
+         this.api.ui.getUIComponent("SecureCraft").reset();
       }
       var _loc6_ = !this.api.datacenter.Basics.aks_exchange_isForgemagus;
       var _loc7_;
@@ -739,8 +774,9 @@ class dofus.aks.Exchange extends dofus.aks.Handler
    }
    function onCraftLoop(sExtraData)
    {
-      var _loc3_ = Number(sExtraData);
-      this.api.kernel.showMessage(undefined,this.api.lang.getText("CRAFT_LOOP_PROCESS",[this._nItemsToCraft - _loc3_ + 1,this._nItemsToCraft + 1]),"INFO_CHAT");
+      var aProgress = sExtraData.split(";");
+      this.api.kernel.showMessage(undefined,this.api.lang.getText("CRAFT_LOOP_PROCESS",aProgress),"INFO_CHAT");
+      this.craftWindow.onCraftLoop(Number(aProgress[0]));
    }
    function onCraftLoopEnd(sExtraData)
    {
@@ -763,7 +799,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
       }
       this.api.kernel.showMessage(undefined,_loc4_,"INFO_CHAT");
       this.api.kernel.showMessage(this.api.lang.getText("CRAFT"),_loc4_,"ERROR_BOX");
-      this.api.ui.getUIComponent("Craft").onCraftLoopEnd();
+      this.craftWindow.onCraftLoopEnd();
       if(!this.api.datacenter.Basics.aks_exchange_isForgemagus)
       {
          this.api.datacenter.Exchange.clearLocalGarbage();

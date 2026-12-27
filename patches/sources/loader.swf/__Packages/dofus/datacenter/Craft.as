@@ -1,7 +1,6 @@
 class dofus.datacenter.Craft extends Object
 {
    var _aItems;
-   var _nDifficulty;
    var _oCraftItem;
    var _oSkill;
    var api;
@@ -31,9 +30,18 @@ class dofus.datacenter.Craft extends Object
    {
       return this.craftItem.level;
    }
+   // Au niveau 100, plus aucune recette n'est un défi, comme dans Dofus Retro (EMU129-143)
    function get difficulty()
    {
-      return this._nDifficulty;
+      if(this._aItems.length < Number(this._oSkill.param1) - 4)
+      {
+         return 1;
+      }
+      if(this._aItems.length < Number(this._oSkill.param1) - 2 || this.api.datacenter.Player.Jobs.findFirstItem("id",this._oSkill.job).item.level == 100)
+      {
+         return 2;
+      }
+      return 3;
    }
    function initialize(nID, oSkill)
    {
@@ -54,18 +62,6 @@ class dofus.datacenter.Craft extends Object
             this._aItems.push(_loc6_);
             _loc5_ = _loc5_ + 1;
          }
-      }
-      if(this._aItems.length < Number(this._oSkill.param1) - 4)
-      {
-         this._nDifficulty = 1;
-      }
-      else if(this._aItems.length < Number(this._oSkill.param1) - 2)
-      {
-         this._nDifficulty = 2;
-      }
-      else
-      {
-         this._nDifficulty = 3;
       }
    }
 }

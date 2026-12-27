@@ -1,93 +1,91 @@
+// L'atelier partagé de Dofus Retro (EMU129-143) : le client pose tous les ingrédients, choisit combien d'objets il
+// commande et ce qu'il paie pour chacun ; l'artisan choisit de signer, ou non, avec ses runes de signature
 class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
-   var _aGarbageMemory;
    var _bFiligraneVisible;
-   var _bPayMode;
+   var _bIsLooping;
    var _btnClose;
    var _btnCraft;
-   var _btnFilterEquipement;
-   var _btnFilterNonEquipement;
-   var _btnFilterRessoureces;
-   var _btnPay;
+   var _btnMarked;
    var _btnPayIfSuccessKama;
    var _btnPayKama;
    var _btnPrivateMessage;
-   var _btnPrivateMessagePay;
-   var _btnSelectedFilterButton;
+   var _btnQuantity;
    var _btnValidate;
-   var _btnValidatePay;
-   var _cbTypes;
    var _cgCoop;
    var _cgDistant;
    var _cgGrid;
    var _cgLocal;
-   var _cgPay;
-   var _cgPayIfSuccess;
+   var _ctrMarkRuneDistant;
+   var _ctrMarkRuneLocal;
    var _ctrPreview;
    var _cvCraftViewer;
    var _eaCoopDataProvider;
    var _eaDataProvider;
    var _eaDistantDataProvider;
    var _eaLocalDataProvider;
-   var _eaPayDataProvider;
-   var _eaPayIfSuccessDataProvider;
    var _eaReadyDataProvider;
    var _itvItemViewer;
-   var _lblFilter;
    var _lblKama;
    var _lblNewObject;
    var _lblPay;
    var _lblPayIfSuccess;
    var _lblPayIfSuccessKama;
+   var _lblPayIfSuccessKamaTotal;
    var _lblPayKama;
+   var _lblPayKamaTotal;
+   var _lblQty1;
+   var _lblQty2;
    var _lblSkill;
-   var _mcArrow;
-   var _mcBlinkPay;
-   var _mcBlinkPayIfSuccess;
    var _mcFiligrane;
-   var _mcPayHighlight;
-   var _mcPayIfSuccessHighlight;
-   var _mcPayIfSuccessKama;
-   var _mcPayKama;
    var _mcPlacer;
+   var _mcPods;
    var _nForgemagusItemType;
-   var _nKamaPayment;
-   var _nKamaPaymentIfSuccess;
+   var _nJobLevel;
    var _nMaxItem;
-   var _nPayBar;
    var _nSkillId;
+   var _oBag;
    var _parent;
-   var _sCurrentDragSource;
-   var _sCurrentDragTarget;
+   var _symbolKama;
+   var _txtUseMarkRune;
    var _winCoop;
    var _winCraftViewer;
+   var _winCrafter;
+   var _winCustomer;
    var _winDistant;
    var _winInventory;
    var _winItemViewer;
-   var _winLocal;
+   var _winMarked;
    var _winPay;
    var addToQueue;
+   var api;
    var attachMovie;
+   var createEmptyMovieClip;
    var gapi;
    var getNextHighestDepth;
    var setMovieClipTransform;
    static var CLASS_NAME = "SecureCraft";
-   static var FILTER_EQUIPEMENT = [false,true,true,true,true,true,false,true,true,false,true,true,true,true,false];
-   static var FILTER_NONEQUIPEMENT = [false,false,false,false,false,false,true,false,false,false,false,false,false,false,false];
-   static var FILTER_RESSOURECES = [false,false,false,false,false,false,false,false,false,true,false,false,false,false,false];
    static var READY_COLOR = {ra:70,rb:0,ga:70,gb:0,ba:70,bb:0};
    static var NON_READY_COLOR = {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0};
    static var GRID_CONTAINER_WIDTH = 33;
+   static var VISIBLE_CONTAINERS = 8;
    static var DELAY_BEFORE_VALIDATE = 3000;
-   static var FILTER_TYPE_ONLY_USEFUL = 10000;
+   static var SIGNATURE_RUNE = 7508;
+   // Payer de toute façon, ou seulement si la fabrication réussit
+   static var PAY = 1;
+   static var PAY_IF_SUCCESS = 2;
    var _bInvalidateCoop = false;
-   var _aSelectedSuperTypes = FILTER_RESSOURECES;
-   var _nSelectedTypeID = 0;
-   var _nLastRegenerateTimer = 0;
-   static var NAME_GENERATION_DELAY = 1000;
+   var _nAskedPayment = 1;
+   var _nCurrentQuantity = 1;
+   var _nKamaPayment = 0;
+   var _nKamaPaymentIfSuccess = 0;
    function SecureCraft()
    {
       super();
+   }
+   function set jobLevel(nJobLevel)
+   {
+      this._nJobLevel = Number(nJobLevel);
    }
    function set maxItem(nMaxItem)
    {
@@ -104,49 +102,35 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
    }
    function set dataProvider(eaDataProvider)
    {
-      this._eaDataProvider.removeEventListener("modelChange",this);
+      this._eaDataProvider.removeEventListener("modelChanged",this);
       this._eaDataProvider = eaDataProvider;
       this._eaDataProvider.addEventListener("modelChanged",this);
       this.modelChanged({target:this._eaDataProvider});
    }
    function set localDataProvider(eaLocalDataProvider)
    {
-      this._eaLocalDataProvider.removeEventListener("modelChange",this);
+      this._eaLocalDataProvider.removeEventListener("modelChanged",this);
       this._eaLocalDataProvider = eaLocalDataProvider;
       this._eaLocalDataProvider.addEventListener("modelChanged",this);
       this.modelChanged({target:this._eaLocalDataProvider});
    }
    function set distantDataProvider(eaDistantDataProvider)
    {
-      this._eaDistantDataProvider.removeEventListener("modelChange",this);
+      this._eaDistantDataProvider.removeEventListener("modelChanged",this);
       this._eaDistantDataProvider = eaDistantDataProvider;
       this._eaDistantDataProvider.addEventListener("modelChanged",this);
       this.modelChanged({target:this._eaDistantDataProvider});
    }
    function set coopDataProvider(eaCoopDataProvider)
    {
-      this._eaCoopDataProvider.removeEventListener("modelChange",this);
+      this._eaCoopDataProvider.removeEventListener("modelChanged",this);
       this._eaCoopDataProvider = eaCoopDataProvider;
       this._eaCoopDataProvider.addEventListener("modelChanged",this);
       this.modelChanged({target:this._eaCoopDataProvider});
    }
-   function set payDataProvider(eaPayDataProvider)
-   {
-      this._eaPayDataProvider.removeEventListener("modelChange",this);
-      this._eaPayDataProvider = eaPayDataProvider;
-      this._eaPayDataProvider.addEventListener("modelChanged",this);
-      this.modelChanged({target:this._eaPayDataProvider});
-   }
-   function set payIfSuccessDataProvider(eaPayIfSuccessDataProvider)
-   {
-      this._eaPayIfSuccessDataProvider.removeEventListener("modelChange",this);
-      this._eaPayIfSuccessDataProvider = eaPayIfSuccessDataProvider;
-      this._eaPayIfSuccessDataProvider.addEventListener("modelChanged",this);
-      this.modelChanged({target:this._eaPayIfSuccessDataProvider});
-   }
    function set readyDataProvider(eaReadyDataProvider)
    {
-      this._eaReadyDataProvider.removeEventListener("modelChange",this);
+      this._eaReadyDataProvider.removeEventListener("modelChanged",this);
       this._eaReadyDataProvider = eaReadyDataProvider;
       this._eaReadyDataProvider.addEventListener("modelChanged",this);
       this.modelChanged();
@@ -157,6 +141,8 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
    }
    function destroy()
    {
+      ank.utils.Timer.removeTimer(this,"securecraft");
+      this._oBag.destroy();
       this.gapi.hideTooltip();
    }
    function callClose()
@@ -166,98 +152,123 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
    }
    function createChildren()
    {
+      this._bIsLooping = false;
       this._mcPlacer._visible = false;
+      this._oBag = new dofus.graphics.gapi.ui.craft.CraftBag(this,this.api,CLASS_NAME,"_btnFilterRessoureces");
+      this._btnPayKama = this.createPayButton("_btnPayKama",this._lblPayKama,PAY);
+      this._btnPayIfSuccessKama = this.createPayButton("_btnPayIfSuccessKama",this._lblPayIfSuccessKama,PAY_IF_SUCCESS);
       this._winCraftViewer.swapDepths(this.getNextHighestDepth());
       this.showPreview(undefined,false);
       this.showCraftViewer(false);
-      this.addToQueue({object:this,method:this.addListeners});
-      this._btnSelectedFilterButton = this._btnFilterRessoureces;
-      this.addToQueue({object:this,method:this.saveGridMaxSize});
-      this.addToQueue({object:this,method:this.initData});
       this.hideItemViewer(true);
+      this.showRole();
+      this.addToQueue({object:this,method:this.addListeners});
+      this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.initGridWidth});
-      this.api.datacenter.Player.addEventListener("kamaChanged",this);
+   }
+   // Champ de kamas du client : un clic demande la somme
+   function createPayButton(sName, lblKama, nPayment)
+   {
+      var mcButton = this.createEmptyMovieClip(sName,this.getNextHighestDepth());
+      mcButton.beginFill(16777215,18);
+      mcButton.moveTo(lblKama._x,lblKama._y - 1);
+      mcButton.lineTo(lblKama._x + 70,lblKama._y - 1);
+      mcButton.lineTo(lblKama._x + 70,lblKama._y + 17);
+      mcButton.lineTo(lblKama._x,lblKama._y + 17);
+      mcButton.endFill();
+      mcButton.payment = nPayment;
+      mcButton.onRelease = function()
+      {
+         this._parent.askKamaQuantity(this.payment);
+      };
+      return mcButton;
+   }
+   // Le client voit son sac et la case de signature de l'artisan ; l'artisan voit les ingrédients du client
+   function showRole()
+   {
+      var bClient = this.isClient;
+      this._winInventory._visible = bClient;
+      this._cgGrid._visible = bClient;
+      this._lblKama._visible = bClient;
+      this._symbolKama._visible = bClient;
+      this._mcPods._visible = bClient;
+      this._oBag.setVisible(bClient);
+      this._cgLocal._visible = bClient;
+      this._winCustomer._visible = bClient;
+      this._winMarked._visible = bClient;
+      this._ctrMarkRuneDistant._visible = bClient;
+      this._btnPayKama._visible = bClient;
+      this._btnPayIfSuccessKama._visible = bClient;
+      this._btnQuantity._visible = bClient;
+      this._winCrafter._visible = !bClient;
+      this._ctrMarkRuneLocal._visible = !bClient;
+      this._txtUseMarkRune._visible = !bClient;
+      this._btnMarked._visible = !bClient;
+      this._winDistant._visible = !bClient;
+      this._cgDistant._visible = !bClient;
    }
    function addListeners()
    {
-      this._cgGrid.addEventListener("dblClickItem",this);
-      this._cgGrid.addEventListener("dropItem",this);
-      this._cgGrid.addEventListener("dragItem",this);
-      this._cgGrid.addEventListener("selectItem",this);
-      this._cgLocal.addEventListener("dblClickItem",this);
-      this._cgLocal.addEventListener("dropItem",this);
-      this._cgLocal.addEventListener("dragItem",this);
-      this._cgLocal.addEventListener("selectItem",this);
-      this._cgDistant.addEventListener("selectItem",this);
-      this._cgCoop.addEventListener("selectItem",this);
-      this._btnFilterEquipement.addEventListener("click",this);
-      this._btnFilterNonEquipement.addEventListener("click",this);
-      this._btnFilterRessoureces.addEventListener("click",this);
-      this._btnFilterEquipement.addEventListener("over",this);
-      this._btnFilterNonEquipement.addEventListener("over",this);
-      this._btnFilterRessoureces.addEventListener("over",this);
-      this._btnFilterEquipement.addEventListener("out",this);
-      this._btnFilterNonEquipement.addEventListener("out",this);
-      this._btnFilterRessoureces.addEventListener("out",this);
+      if(this.isClient)
+      {
+         this._oBag.addListeners();
+      }
+      this.listenToGrid(this._cgGrid,true);
+      this.listenToGrid(this._cgLocal,true);
+      this.listenToGrid(this._cgDistant,false);
+      this.listenToGrid(this._cgCoop,false);
       this._btnClose.addEventListener("click",this);
-      this.api.datacenter.Exchange.addEventListener("localKamaChange",this);
-      this.api.datacenter.Exchange.addEventListener("distantKamaChange",this);
-      this.api.datacenter.Exchange.addEventListener("payKamaChange",this);
-      this.api.datacenter.Exchange.addEventListener("payIfSuccessKamaChange",this);
+      this._btnQuantity.addEventListener("click",this);
       this._btnValidate.addEventListener("click",this);
       this._btnCraft.addEventListener("click",this);
       this._btnPrivateMessage.addEventListener("click",this);
-      this._btnPay.addEventListener("click",this);
+      this._btnMarked.addEventListener("click",this);
+      this.api.datacenter.Exchange.addEventListener("payKamaChange",this);
+      this.api.datacenter.Exchange.addEventListener("payIfSuccessKamaChange",this);
       this._mcFiligrane.onRollOver = function()
       {
-         this._parent.over({target:this});
+         this._parent.showPreviewName();
       };
       this._mcFiligrane.onRollOut = function()
       {
-         this._parent.out({target:this});
+         this._parent.gapi.hideTooltip();
       };
-      this._cbTypes.addEventListener("itemSelected",this);
-      this._cgPay.addEventListener("selectItem",this);
-      this._cgPayIfSuccess.addEventListener("selectItem",this);
-      this._btnPrivateMessagePay.addEventListener("click",this);
-      this._btnValidatePay.addEventListener("click",this);
-      if(this.isClient)
+   }
+   function listenToGrid(cgItems, bMovable)
+   {
+      this._oBag.addItemTooltips(cgItems);
+      cgItems.addEventListener("selectItem",this);
+      if(bMovable)
       {
-         this._cgPay.addEventListener("dblClickItem",this);
-         this._cgPay.addEventListener("dropItem",this);
-         this._cgPayIfSuccess.addEventListener("dblClickItem",this);
-         this._cgPayIfSuccess.addEventListener("dropItem",this);
+         cgItems.addEventListener("dblClickItem",this);
+         cgItems.addEventListener("dropItem",this);
+         cgItems.addEventListener("dragItem",this);
       }
-      this._mcPayIfSuccessHighlight.onRelease = function()
-      {
-         this._parent.switchPayBar(2);
-      };
-      this._mcPayHighlight.onRelease = function()
-      {
-         this._parent.switchPayBar(1);
-      };
    }
    function initTexts()
    {
-      this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
-      this._winInventory.title = this.api.datacenter.Player.data.name;
-      this._winDistant.title = this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Exchange.distantPlayerID).name;
+      var sPlayer = this.api.datacenter.Player.data.name;
+      var sPartner = this.partnerName;
+      this._winInventory.title = sPlayer;
+      this._winCrafter.title = sPlayer;
+      this._winDistant.title = sPartner;
+      this._winMarked.title = sPartner;
+      this._winPay.title = this.api.lang.getText("ORDER");
+      this._winCraftViewer.title = this.api.lang.getText("RECEIPTS_FROM_JOB");
       this._btnValidate.label = this.api.lang.getText("COMBINE");
-      this._btnValidatePay.label = this.api.lang.getText("VALIDATE");
       this._btnCraft.label = this.api.lang.getText("RECEIPTS");
       this._btnPrivateMessage.label = this.api.lang.getText("WISPER_MESSAGE");
-      this._btnPrivateMessagePay.label = this.api.lang.getText("WISPER_MESSAGE");
-      this._btnPay.label = this.api.lang.getText("PAY");
       this._lblNewObject.text = this.api.lang.getText("CRAFTED_ITEM");
-      this._winCraftViewer.title = this.api.lang.getText("RECEIPTS_FROM_JOB");
-      this._lblSkill.text = this.api.lang.getText("SKILL") + " : " + this.api.lang.getSkillText(this._nSkillId).d;
-      this._winDistant.title = this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Exchange.distantPlayerID).name;
-      this._lblKama.text = new ank.utils.ExtendedString(this.api.datacenter.Player.Kama).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
-      this._mcPayKama._visible = this.isClient;
-      this._mcPayIfSuccessKama._visible = this.isClient;
+      this._lblSkill.text = this.api.lang.getText("SKILL") + " : " + this.api.lang.getSkillText(this._nSkillId).d + " (" + this.api.lang.getText("LEVEL") + " : " + this._nJobLevel + ")";
       this._lblPay.text = this.api.lang.getText("PAY");
       this._lblPayIfSuccess.text = this.api.lang.getText("GRANT_IF_SUCCESS");
+      this._txtUseMarkRune.text = this.api.lang.getText("USE_MARKED_RUNE_IN_CRAFT");
+      this.showOrder();
+   }
+   function get partnerName()
+   {
+      return this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Exchange.distantPlayerID).name;
    }
    function initData()
    {
@@ -265,21 +276,15 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
       this.localDataProvider = this.api.datacenter.Exchange.localGarbage;
       this.distantDataProvider = this.api.datacenter.Exchange.distantGarbage;
       this.coopDataProvider = this.api.datacenter.Exchange.coopGarbage;
-      this.payDataProvider = this.api.datacenter.Exchange.payGarbage;
-      this.payIfSuccessDataProvider = this.api.datacenter.Exchange.payIfSuccessGarbage;
       this.readyDataProvider = this.api.datacenter.Exchange.readyStates;
-      this.switchToPayMode(false);
-      this.switchPayBar(1);
+      this.showSignature(false);
       this.showPreview(undefined,false);
    }
    function updateInventory()
    {
       this.api.datacenter.Exchange.inventory = this.api.datacenter.Player.Inventory.clone();
       this.dataProvider = this.api.datacenter.Exchange.inventory;
-      this.switchToPayMode(false);
-   }
-   function saveGridMaxSize()
-   {
+      this.showSignature(this._btnMarked.selected);
    }
    function initGridWidth()
    {
@@ -287,154 +292,78 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
       {
          this._nMaxItem = 9;
       }
-      this._cgLocal.visibleColumnCount = this._nMaxItem;
-      this._cgDistant.visibleColumnCount = this._nMaxItem;
-      var _loc2_ = GRID_CONTAINER_WIDTH * this._nMaxItem;
-      this._cgLocal.setSize(_loc2_);
-      this._cgLocal._x = this._winLocal._x + this._winLocal.width - _loc2_ - 10;
-      this._cgDistant.setSize(_loc2_);
+      var nColumns = Math.min(VISIBLE_CONTAINERS,this._nMaxItem);
+      var nWidth = GRID_CONTAINER_WIDTH * nColumns;
+      this._cgLocal.visibleColumnCount = nColumns;
+      this._cgDistant.visibleColumnCount = nColumns;
+      this._cgLocal.setSize(nWidth);
+      this._cgLocal._x = this._winCustomer._x + this._winCustomer.width - nWidth - 10;
+      this._cgDistant.setSize(nWidth);
       this._cgDistant._x = this._winDistant._x + 10;
    }
    function updateData()
    {
-      var _loc2_ = this.api.datacenter.Basics[CLASS_NAME + "_subfilter_" + this._btnSelectedFilterButton._name];
-      this._nSelectedTypeID = _loc2_ != undefined ? _loc2_ : 0;
-      var _loc3_ = new ank.utils.ExtendedArray();
-      var _loc4_ = new ank.utils.ExtendedArray();
-      var _loc5_ = new Object();
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc9_;
-      for(var k in this._eaDataProvider)
+      if(this.isClient)
       {
-         _loc6_ = this._eaDataProvider[k];
-         _loc7_ = _loc6_.position;
-         if(_loc7_ == -1 && this._aSelectedSuperTypes[_loc6_.superType])
-         {
-            if(_loc6_.type == this._nSelectedTypeID || this._nSelectedTypeID == 0)
-            {
-               _loc8_ = 0;
-               if(this._sCurrentDragTarget == "_cgPay")
-               {
-                  _loc8_ = this.getQtyIn(this._eaPayIfSuccessDataProvider,_loc6_.unicID);
-               }
-               else if(this._sCurrentDragTarget == "_cgPayIfSuccess")
-               {
-                  _loc8_ = this.getQtyIn(this._eaPayDataProvider,_loc6_.unicID);
-               }
-               else if(this._sCurrentDragTarget == "_cgGrid")
-               {
-                  if(this._sCurrentDragSource == "_cgPay")
-                  {
-                     _loc8_ = this.getQtyIn(this._eaPayIfSuccessDataProvider,_loc6_.unicID);
-                  }
-                  else if(this._sCurrentDragSource == "_cgPayIfSuccess")
-                  {
-                     _loc8_ = this.getQtyIn(this._eaPayDataProvider,_loc6_.unicID);
-                  }
-               }
-               _loc6_.Quantity -= _loc8_;
-               _loc3_.push(_loc6_);
-            }
-            else if(this._nSelectedTypeID == FILTER_TYPE_ONLY_USEFUL && this.api.kernel.GameManager.isItemUseful(_loc6_.unicID,this._nSkillId,this._nMaxItem))
-            {
-               _loc3_.push(_loc6_);
-            }
-            _loc9_ = _loc6_.type;
-            if(_loc5_[_loc9_] != true)
-            {
-               _loc4_.push({label:this.api.lang.getItemTypeText(_loc9_).n,id:_loc9_});
-               _loc5_[_loc9_] = true;
-            }
-         }
-      }
-      _loc4_.sortOn("label");
-      _loc4_.splice(0,0,{label:this.api.lang.getText("TYPE_FILTER_ONLY_USEFUL"),id:FILTER_TYPE_ONLY_USEFUL});
-      _loc4_.splice(0,0,{label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),id:0});
-      this._cbTypes.dataProvider = _loc4_;
-      this.setType(this._nSelectedTypeID);
-      this._cgGrid.dataProvider = _loc3_;
-   }
-   function getQtyIn(eaFrom, nItemID)
-   {
-      for(var qtc in eaFrom)
-      {
-         if(eaFrom[qtc].unicID == nItemID)
-         {
-            return eaFrom[qtc].Quantity;
-         }
+         this._cgGrid.dataProvider = this._oBag.filter(this._eaDataProvider,this.isUseful);
       }
    }
-   function setType(nTypeID)
+   function isUseful(oItem)
    {
-      var _loc3_ = this._cbTypes.dataProvider;
-      var _loc4_ = 0;
-      while(_loc4_ < _loc3_.length)
-      {
-         if(_loc3_[_loc4_].id == nTypeID)
-         {
-            this._cbTypes.selectedIndex = _loc4_;
-            return undefined;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this._nSelectedTypeID = 0;
-      this._cbTypes.selectedIndex = this._nSelectedTypeID;
+      return this.api.kernel.GameManager.isItemUseful(oItem.unicID,this._nSkillId,this._nMaxItem);
    }
    function updateLocalData()
    {
       this._cgLocal.dataProvider = this._eaLocalDataProvider;
       this._bInvalidateCoop = true;
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
-   }
-   function updateCoopData()
-   {
-      this._cgCoop.dataProvider = this._eaCoopDataProvider;
-      this._mcFiligrane._visible = this._bFiligraneVisible = this._eaCoopDataProvider == undefined;
-      var _loc2_ = this._cgCoop.getContainer(0).contentData;
-      if(_loc2_ != undefined)
-      {
-         this.hideItemViewer(false);
-         this._itvItemViewer.itemData = _loc2_;
-      }
-   }
-   function updatePayData()
-   {
-      this._cgPay.dataProvider = this._eaPayDataProvider;
-      this.switchToPayMode(true);
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
-   }
-   function updatePayIfSuccessData()
-   {
-      this._cgPayIfSuccess.dataProvider = this._eaPayIfSuccessDataProvider;
-      this.switchToPayMode(true);
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
+      this.delayValidation();
    }
    function updateDistantData()
    {
       this._cgDistant.dataProvider = this._eaDistantDataProvider;
       this._bInvalidateCoop = true;
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
+      this.delayValidation();
+   }
+   function updateCoopData()
+   {
+      this._cgCoop.dataProvider = this._eaCoopDataProvider;
+      this._mcFiligrane._visible = this._bFiligraneVisible = this._eaCoopDataProvider == undefined;
+      var oCrafted = this._cgCoop.getContainer(0).contentData;
+      if(oCrafted != undefined)
+      {
+         this.hideItemViewer(false);
+         this._itvItemViewer.itemData = oCrafted;
+      }
    }
    function updateReadyState()
    {
-      var _loc2_ = !this._eaReadyDataProvider[0] ? NON_READY_COLOR : READY_COLOR;
-      this.setMovieClipTransform(this._winLocal,_loc2_);
-      this.setMovieClipTransform(this._btnValidate,_loc2_);
-      this.setMovieClipTransform(this._cgLocal,_loc2_);
-      _loc2_ = !this._eaReadyDataProvider[1] ? NON_READY_COLOR : READY_COLOR;
-      this.setMovieClipTransform(this._winDistant,_loc2_);
-      this.setMovieClipTransform(this._cgDistant,_loc2_);
+      var oOwnColor = !this._eaReadyDataProvider[0] ? NON_READY_COLOR : READY_COLOR;
+      var oPartnerColor = !this._eaReadyDataProvider[1] ? NON_READY_COLOR : READY_COLOR;
+      this.colorAll([this._winCrafter,this._ctrMarkRuneLocal,this._btnMarked,this._winCustomer,this._btnValidate,this._cgLocal],oOwnColor);
+      this.colorAll([this._winMarked,this._ctrMarkRuneDistant,this._winDistant,this._cgDistant],oPartnerColor);
+   }
+   function colorAll(aClips, oColor)
+   {
+      var i = 0;
+      while(i < aClips.length)
+      {
+         this.setMovieClipTransform(aClips[i],oColor);
+         i = i + 1;
+      }
+   }
+   // Chaque changement laisse à l'autre le temps de le voir avant de valider
+   function delayValidation()
+   {
+      if(this._bIsLooping)
+      {
+         return undefined;
+      }
+      this.hideButtonValidate(true);
+      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
    }
    function hideButtonValidate(bHide)
    {
-      var _loc3_ = !bHide ? NON_READY_COLOR : READY_COLOR;
-      this.setMovieClipTransform(this._btnValidate,_loc3_);
+      this.setMovieClipTransform(this._btnValidate,!bHide ? NON_READY_COLOR : READY_COLOR);
       this._btnValidate.enabled = !bHide;
    }
    function hideItemViewer(bHide)
@@ -444,36 +373,11 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
    }
    function validateDrop(sToGrid, oItem, nValue)
    {
-      if(nValue < 1 || nValue == undefined)
+      if(!this.isClient || this._bIsLooping || nValue == undefined || nValue < 1)
       {
          return undefined;
       }
-      if(nValue > oItem.Quantity)
-      {
-         nValue = oItem.Quantity;
-      }
-      this._sCurrentDragTarget = sToGrid;
-      switch(sToGrid)
-      {
-         case "_cgGrid":
-            if(!this._bPayMode)
-            {
-               this.api.network.Exchange.movementItem(false,oItem.ID,nValue);
-            }
-            else
-            {
-               this.api.network.Exchange.movementPayItem(this._nPayBar,false,oItem.ID,nValue);
-            }
-            break;
-         case "_cgLocal":
-            this.api.network.Exchange.movementItem(true,oItem.ID,nValue);
-            break;
-         case "_cgPay":
-            this.api.network.Exchange.movementPayItem(1,true,oItem.ID,nValue);
-            break;
-         case "_cgPayIfSuccess":
-            this.api.network.Exchange.movementPayItem(2,true,oItem.ID,nValue);
-      }
+      this.api.network.Exchange.movementItem(sToGrid == "_cgLocal",oItem.ID,Math.min(nValue,oItem.Quantity));
       if(this._bInvalidateCoop)
       {
          this.api.datacenter.Exchange.clearCoopGarbage();
@@ -506,73 +410,14 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
    }
    function showCraftViewer(bShow)
    {
-      var _loc3_;
+      this._cvCraftViewer.removeMovieClip();
       if(bShow)
       {
-         _loc3_ = this.attachMovie("CraftViewer","_cvCraftViewer",this.getNextHighestDepth());
-         _loc3_._x = this._mcPlacer._x;
-         _loc3_._y = this._mcPlacer._y;
-         _loc3_.skill = new dofus.datacenter.Skill(this._nSkillId,this._nMaxItem);
-      }
-      else
-      {
-         this._cvCraftViewer.removeMovieClip();
+         this._cvCraftViewer = this.attachMovie("RecipeViewer","_cvCraftViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
+         this._cvCraftViewer.skill = new dofus.datacenter.Skill(this._nSkillId,this._nMaxItem);
       }
       this._winCraftViewer._visible = bShow;
       this._btnCraft.selected = bShow;
-   }
-   function recordGarbage()
-   {
-      this._aGarbageMemory = new Array();
-      var _loc2_ = 0;
-      var _loc3_;
-      while(_loc2_ < this._eaLocalDataProvider.length)
-      {
-         _loc3_ = this._eaLocalDataProvider[_loc2_];
-         this._aGarbageMemory.push({id:_loc3_.ID,quantity:_loc3_.Quantity});
-         _loc2_ = _loc2_ + 1;
-      }
-   }
-   function cleanGarbage()
-   {
-      var _loc2_ = 0;
-      var _loc3_;
-      while(_loc2_ < this._eaLocalDataProvider.length)
-      {
-         _loc3_ = this._eaLocalDataProvider[_loc2_];
-         this.api.network.Exchange.movementItem(false,_loc3_.ID,_loc3_.Quantity);
-         _loc2_ = _loc2_ + 1;
-      }
-   }
-   function recallGarbageMemory()
-   {
-      if(this._aGarbageMemory == undefined || this._aGarbageMemory.length == 0)
-      {
-         return undefined;
-      }
-      this.cleanGarbage();
-      var _loc2_ = 0;
-      var _loc3_;
-      var _loc4_;
-      while(_loc2_ < this._aGarbageMemory.length)
-      {
-         _loc3_ = this._aGarbageMemory[_loc2_];
-         _loc4_ = this._eaDataProvider.findFirstItem("ID",_loc3_.id);
-         if(_loc4_.index != -1)
-         {
-            if(_loc4_.item.Quantity < _loc3_.quantity)
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("CRAFT_NOT_ENOUGHT",[_loc4_.item.name]),"ERROR_BOX",{name:"NotEnougth"});
-               return undefined;
-            }
-            this.api.network.Exchange.movementItem(true,_loc4_.item.ID,_loc3_.quantity);
-         }
-         else
-         {
-            this.api.kernel.showMessage(undefined,this.api.lang.getText("CRAFT_NO_RESOURCE"),"ERROR_BOX",{name:"NotEnougth"});
-         }
-         _loc2_ = _loc2_ + 1;
-      }
    }
    function showPreview(item, b)
    {
@@ -597,100 +442,17 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
          this.showPreview(undefined,false);
       }
    }
+   function showPreviewName()
+   {
+      if(this._mcFiligrane.itemName != undefined)
+      {
+         this.gapi.showTooltip(this._mcFiligrane.itemName,this._ctrPreview,-22);
+      }
+   }
    function getTotalCraftInventory()
    {
       var _loc2_ = this.api.kernel.GameManager;
       return _loc2_.mergeUnicItemInInventory(_loc2_.mergeTwoInventory(this._eaLocalDataProvider,this._eaDistantDataProvider));
-   }
-   function switchToPayMode(bShow)
-   {
-      if(bShow == undefined && this._bPayMode == undefined)
-      {
-         return undefined;
-      }
-      if(bShow == undefined)
-      {
-         this._bPayMode = !this._bPayMode;
-      }
-      else
-      {
-         if(this._bPayMode == bShow)
-         {
-            return undefined;
-         }
-         this._bPayMode = bShow;
-      }
-      this.gapi.removeCursor();
-      this._winLocal._visible = !this._bPayMode;
-      this._cgLocal._visible = !this._bPayMode;
-      this._btnPrivateMessage._visible = !this._bPayMode;
-      this._winDistant._visible = !this._bPayMode;
-      this._cgDistant._visible = !this._bPayMode;
-      this._btnPay._visible = !this._bPayMode;
-      this._winCoop._visible = !this._bPayMode;
-      this._lblNewObject._visible = !this._bPayMode;
-      this._mcFiligrane._visible = !this._bPayMode ? this._bFiligraneVisible : false;
-      this._ctrPreview._visible = !this._bPayMode ? this._bFiligraneVisible : false;
-      this._cgCoop._visible = !this._bPayMode;
-      this._btnCraft._visible = !this._bPayMode;
-      this._btnValidate._visible = !this._bPayMode;
-      this._mcArrow._visible = !this._bPayMode;
-      this._winPay._visible = this._bPayMode;
-      this._btnPrivateMessagePay._visible = this._bPayMode;
-      this._btnValidatePay._visible = this._bPayMode;
-      this._winItemViewer._y = !this._bPayMode ? 56 : 83;
-      this._itvItemViewer._y = !this._bPayMode ? 60 : 87;
-      this._mcBlinkPay._visible = this._bPayMode;
-      this._cgPay._visible = this._bPayMode;
-      this._lblPayKama._visible = this._bPayMode;
-      this._mcPayKama._visible = this._bPayMode;
-      this._lblPay._visible = this._bPayMode;
-      this._btnPayKama._visible = this._bPayMode && this.isClient;
-      this._mcBlinkPayIfSuccess._visible = this._bPayMode;
-      this._cgPayIfSuccess._visible = this._bPayMode;
-      this._lblPayIfSuccessKama._visible = this._bPayMode;
-      this._mcPayIfSuccessKama._visible = this._bPayMode;
-      this._lblPayIfSuccess._visible = this._bPayMode;
-      this._btnPayIfSuccessKama._visible = this._bPayMode && this.isClient;
-      this.switchPayBar();
-   }
-   function switchPayBar(nPayBar)
-   {
-      if(nPayBar != undefined)
-      {
-         this._nPayBar = nPayBar;
-      }
-      this._mcPayHighlight._visible = this._bPayMode && this.isClient;
-      this._mcPayIfSuccessHighlight._visible = this._bPayMode && this.isClient;
-      this._mcPayHighlight._alpha = this._nPayBar != 1 ? 0 : 100;
-      this._mcPayIfSuccessHighlight._alpha = this._nPayBar != 2 ? 0 : 100;
-      if(this.isClient)
-      {
-         if(this._nPayBar == 1)
-         {
-            this._cgPayIfSuccess.removeEventListener("dragItem",this);
-            this._cgPay.addEventListener("dragItem",this);
-         }
-         else
-         {
-            this._cgPay.removeEventListener("dragItem",this);
-            this._cgPayIfSuccess.addEventListener("dragItem",this);
-         }
-      }
-   }
-   function validateKama(nQuantity)
-   {
-      if(nQuantity > this.api.datacenter.Player.Kama)
-      {
-         nQuantity = this.api.datacenter.Player.Kama;
-      }
-      this.api.network.Exchange.movementPayKama(this._nPayBar,nQuantity);
-   }
-   function askKamaQuantity(nPayBar)
-   {
-      this.switchPayBar(nPayBar);
-      var _loc3_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:this.api.datacenter.Exchange.localKama,max:this.api.datacenter.Player.Kama,params:{targetType:"kama"}});
-      _loc3_.addEventListener("validate",this);
    }
    function canUseItemInCraft(oItem)
    {
@@ -727,116 +489,153 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
       }
       return true;
    }
-   function validCraft()
-   {
-      this.showCraftViewer(false);
-      this.recordGarbage();
-      this.setReady();
-   }
    function isNotForgemagus()
    {
       return _global.isNaN(this._nForgemagusItemType);
    }
    function addCraft(nTargetItemId)
    {
-      if(this._nLastRegenerateTimer + NAME_GENERATION_DELAY >= getTimer())
+      if(this.isClient && !this._bIsLooping)
+      {
+         dofus.graphics.gapi.ui.craft.RecipePlacer.place(this.api,this._nSkillId,nTargetItemId,this._eaDataProvider,this._eaLocalDataProvider);
+      }
+   }
+   function validCraft()
+   {
+      this.showCraftViewer(false);
+      this.setReady();
+   }
+   // --- La commande : combien d'objets, et le paiement de chacun
+   function formatKamas(nKamas)
+   {
+      return new ank.utils.ExtendedString(nKamas).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+   }
+   function showOrder()
+   {
+      this._btnQuantity.label = this.api.lang.getText("QUANTITY_SMALL") + ": " + this._nCurrentQuantity;
+      this._lblQty1.text = String(this._nCurrentQuantity);
+      this._lblQty2.text = String(this._nCurrentQuantity);
+      this._lblPayKama.text = this.formatKamas(this._nKamaPayment);
+      this._lblPayIfSuccessKama.text = this.formatKamas(this._nKamaPaymentIfSuccess);
+      this._lblPayKamaTotal.text = this.formatKamas(this._nKamaPayment * this._nCurrentQuantity);
+      this._lblPayIfSuccessKamaTotal.text = this.formatKamas(this._nKamaPaymentIfSuccess * this._nCurrentQuantity);
+      if(this.isClient)
+      {
+         this._lblKama.text = this.formatKamas(this.api.datacenter.Player.Kama - (this._nKamaPayment + this._nKamaPaymentIfSuccess) * this._nCurrentQuantity);
+      }
+   }
+   function askKamaQuantity(nPayment)
+   {
+      if(this._bIsLooping)
       {
          return undefined;
       }
-      this.api.network.Account.getRandomCharacterName();
-      this._nLastRegenerateTimer = getTimer();
-      var _loc3_ = this.api.lang.getSkillText(this._nSkillId).cl;
-      var _loc4_ = 0;
-      var _loc5_;
-      var _loc6_;
-      var _loc8_;
-      var _loc9_;
-      var _loc10_;
-      var _loc11_;
-      var _loc12_;
-      var _loc13_;
-      var _loc7_;
-      var _loc14_;
-      var _loc16_;
-      var _loc18_;
-      var _loc15_;
-      var _loc17_;
-      var _loc19_;
-      while(_loc4_ < _loc3_.length)
+      this._nAskedPayment = nPayment;
+      var nCurrent = nPayment != PAY ? this._nKamaPaymentIfSuccess : this._nKamaPayment;
+      var nOther = nPayment != PAY ? this._nKamaPayment : this._nKamaPaymentIfSuccess;
+      var nMax = Math.floor(this.api.datacenter.Player.Kama / this._nCurrentQuantity) - nOther;
+      var mcPopup = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:nCurrent,min:0,max:Math.max(0,nMax),params:{targetType:"kama"}});
+      mcPopup.addEventListener("validate",this);
+   }
+   function payKamaChange(oEvent)
+   {
+      this._nKamaPayment = !_global.isNaN(oEvent.value) ? Number(oEvent.value) : 0;
+      this.showOrder();
+      this.delayValidation();
+   }
+   function payIfSuccessKamaChange(oEvent)
+   {
+      this._nKamaPaymentIfSuccess = !_global.isNaN(oEvent.value) ? Number(oEvent.value) : 0;
+      this.showOrder();
+      this.delayValidation();
+   }
+   function askQuantity()
+   {
+      var mcPopup = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:this._nCurrentQuantity,max:this.getMaxQuantity(),params:{targetType:"repeat"}});
+      mcPopup.addEventListener("validate",this);
+   }
+   // Autant que le permettent les kamas et les ingrédients : ceux qui sont posés comptent pour une fois
+   function getMaxQuantity()
+   {
+      var nKamas = this._nKamaPayment + this._nKamaPaymentIfSuccess;
+      var nMax = nKamas != 0 ? Math.floor(this.api.datacenter.Player.Kama / nKamas) : 9999;
+      var i = 0;
+      while(i < this._eaLocalDataProvider.length)
       {
-         _loc5_ = _loc3_[_loc4_];
-         if(nTargetItemId == _loc5_)
+         var oPlaced = this._eaLocalDataProvider[i];
+         var oLeft = this._eaDataProvider.findFirstItem("ID",oPlaced.ID);
+         nMax = Math.min(nMax,1 + (oLeft.index == -1 ? 0 : Math.floor(oLeft.item.Quantity / oPlaced.Quantity)));
+         i = i + 1;
+      }
+      return this._eaLocalDataProvider.length != 0 ? Math.max(1,nMax) : 1;
+   }
+   function onQuantityChange(nQuantity)
+   {
+      this._nCurrentQuantity = nQuantity;
+      this.showOrder();
+      this.delayValidation();
+   }
+   // --- La signature : l'artisan montre sa rune, le client voit si elle sert
+   function onMarkChange(bMarked)
+   {
+      this.showSignature(bMarked);
+      this.delayValidation();
+   }
+   function showSignature(bMarked)
+   {
+      this._btnMarked.selected = bMarked;
+      var eaRune = new ank.utils.ExtendedArray();
+      if(this.isClient)
+      {
+         if(bMarked)
          {
-            _loc6_ = this.api.lang.getCraftText(_loc5_);
-            _loc8_ = 0;
-            _loc9_ = new Array();
-            _loc10_ = 0;
-            while(_loc10_ < _loc6_.length)
-            {
-               _loc11_ = _loc6_[_loc10_];
-               _loc12_ = _loc11_[0];
-               _loc13_ = _loc11_[1];
-               _loc7_ = false;
-               _loc14_ = 0;
-               while(_loc14_ < this._eaDataProvider.length)
-               {
-                  if(_loc12_ == this._eaDataProvider[_loc14_].unicID)
-                  {
-                     if(_loc13_ <= this._eaDataProvider[_loc14_].Quantity)
-                     {
-                        _loc8_ = _loc8_ + 1;
-                        _loc7_ = true;
-                        _loc9_.push({item:this._eaDataProvider[_loc14_],qty:_loc13_});
-                        break;
-                     }
-                  }
-                  _loc14_ = _loc14_ + 1;
-               }
-               if(!_loc7_)
-               {
-                  break;
-               }
-               _loc10_ = _loc10_ + 1;
-            }
-            if(_loc7_ && _loc6_.length == _loc8_)
-            {
-               _loc16_ = new Array();
-               _loc18_ = 0;
-               while(_loc18_ < this._cgLocal.dataProvider.length)
-               {
-                  _loc15_ = this._cgLocal.dataProvider[_loc18_];
-                  _loc17_ = _loc15_.Quantity;
-                  if(!(_loc17_ < 1 || _loc17_ == undefined))
-                  {
-                     _loc16_.push({Add:false,ID:_loc15_.ID,Quantity:_loc17_});
-                  }
-                  _loc18_ = _loc18_ + 1;
-               }
-               _loc19_ = 0;
-               while(_loc19_ < _loc9_.length)
-               {
-                  _loc15_ = _loc9_[_loc19_].item;
-                  _loc17_ = _loc9_[_loc19_].qty;
-                  if(!(_loc17_ < 1 || _loc17_ == undefined))
-                  {
-                     _loc16_.push({Add:true,ID:_loc15_.ID,Quantity:_loc17_});
-                  }
-                  _loc19_ = _loc19_ + 1;
-               }
-               this.api.network.Exchange.movementItems(_loc16_);
-            }
-            else
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("DONT_HAVE_ALL_INGREDIENT"),"ERROR_BOX");
-            }
-            break;
+            eaRune.push(new dofus.datacenter.Item(0,SIGNATURE_RUNE,1));
          }
-         _loc4_ = _loc4_ + 1;
+         this._ctrMarkRuneDistant.dataProvider = eaRune;
+         return undefined;
+      }
+      var oRune = this.api.datacenter.Player.Inventory.findFirstItem("unicID",SIGNATURE_RUNE);
+      if(oRune.index != -1)
+      {
+         eaRune.push(oRune.item);
+      }
+      this._ctrMarkRuneLocal.dataProvider = eaRune;
+   }
+   // --- Les séries, menées par le serveur
+   function onCraftLoopStart()
+   {
+      this.setLooping(true);
+   }
+   function onCraftLoop(nDone)
+   {
+      this.updateData();
+   }
+   function onCraftLoopEnd()
+   {
+      this.setLooping(false);
+      this.reset();
+   }
+   function setLooping(bLooping)
+   {
+      this._bIsLooping = bLooping;
+      this._btnValidate.label = this.api.lang.getText(!bLooping ? "COMBINE" : "STOP_WORD");
+      this._btnQuantity.enabled = !bLooping;
+      this._btnMarked.enabled = !bLooping;
+      if(bLooping)
+      {
+         ank.utils.Timer.removeTimer(this,"securecraft");
+         this.hideButtonValidate(false);
       }
    }
-   function kamaChanged(oEvent)
+   function reset()
    {
-      this._lblKama.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+      var oExchange = this.api.datacenter.Exchange;
+      oExchange.clearDistantGarbage();
+      oExchange.payKama = 0;
+      oExchange.payIfSuccessKama = 0;
+      this._nCurrentQuantity = 1;
+      this.showOrder();
+      this.updateInventory();
    }
    function modelChanged(oEvent)
    {
@@ -862,12 +661,6 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
             this.updateCoopData();
             this.updatePreview();
             return;
-         case this._eaPayDataProvider:
-            this.updatePayData();
-            return;
-         case this._eaPayIfSuccessDataProvider:
-            this.updatePayIfSuccessData();
-            return;
          case this._eaReadyDataProvider:
             this.updateReadyState();
             return;
@@ -876,217 +669,105 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
             this.updateLocalData();
             this.updateDistantData();
             this.updateCoopData();
-            this.updatePayData();
-            this.updatePayIfSuccessData();
             this.updatePreview();
             return;
       }
    }
-   function over(oEvent)
+   function click(oEvent)
    {
-      switch(oEvent.target._name)
+      switch(oEvent.target)
       {
-         case "_btnFilterEquipement":
-            this.api.ui.showTooltip(this.api.lang.getText("EQUIPEMENT"),oEvent.target,-20);
-            break;
-         case "_btnFilterNonEquipement":
-            this.api.ui.showTooltip(this.api.lang.getText("NONEQUIPEMENT"),oEvent.target,-20);
-            break;
-         case "_btnFilterRessoureces":
-            this.api.ui.showTooltip(this.api.lang.getText("RESSOURECES"),oEvent.target,-20);
-            break;
-         case "_mcFiligrane":
-            if(this._mcFiligrane.itemName != undefined)
-            {
-               this.gapi.showTooltip(this._mcFiligrane.itemName,this._ctrPreview,-22);
-            }
+         case this._btnClose:
+            this.callClose();
+            return;
+         case this._btnPrivateMessage:
+            this.api.kernel.GameManager.askPrivateMessage(this.partnerName);
+            return;
+         case this._btnValidate:
+            this.validateOrStop();
+            return;
+         case this._btnMarked:
+            this.api.network.Exchange.markCraft(this._btnMarked.selected);
+            return;
+         case this._btnQuantity:
+            this.askQuantity();
+            return;
+         case this._btnCraft:
+            this.showCraftViewer(oEvent.target.selected);
          default:
             return;
       }
    }
-   function out(oEvent)
+   function validateOrStop()
    {
-      this.api.ui.hideTooltip();
-   }
-   function click(oEvent)
-   {
-      if(oEvent.target == this._btnClose)
+      if(this._bIsLooping)
       {
-         this.callClose();
+         this.api.network.Exchange.stopRepeatCraft();
          return undefined;
       }
-      var _loc3_;
-      if(oEvent.target == this._btnValidate)
+      var nResult = this.api.kernel.GameManager.analyseReceipts(this.getTotalCraftInventory(),this._nSkillId,this._nMaxItem);
+      if(nResult == undefined && this.isNotForgemagus() && this.api.kernel.OptionsManager.getOption("AskForWrongCraft"))
       {
-         _loc3_ = this.api.kernel.GameManager.analyseReceipts(this.getTotalCraftInventory(),this._nSkillId,this._nMaxItem);
-         if(_loc3_ == undefined && (this.api.kernel.OptionsManager.getOption("AskForWrongCraft") && this.isNotForgemagus()))
-         {
-            this.api.kernel.showMessage(this.api.lang.getText("INFORMATIONS"),this.api.lang.getText("WRONG_CRAFT_CONFIRM"),"CAUTION_YESNO",{name:"confirmWrongCraft",listener:this});
-         }
-         else
-         {
-            this.validCraft();
-         }
+         this.api.kernel.showMessage(this.api.lang.getText("INFORMATIONS"),this.api.lang.getText("WRONG_CRAFT_CONFIRM"),"CAUTION_YESNO",{name:"confirmWrongCraft",listener:this});
          return undefined;
       }
-      if(oEvent.target == this._btnCraft)
-      {
-         this.showCraftViewer(oEvent.target.selected);
-         return undefined;
-      }
-      if(oEvent.target == this._btnPrivateMessage || oEvent.target == this._btnPrivateMessagePay)
-      {
-         this.api.kernel.GameManager.askPrivateMessage(this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Exchange.distantPlayerID).name);
-      }
-      if(oEvent.target == this._btnPay || oEvent.target == this._btnValidatePay)
-      {
-         this._sCurrentDragSource = undefined;
-         this._sCurrentDragTarget = undefined;
-         this.switchToPayMode();
-      }
-      if(oEvent.target != this._btnSelectedFilterButton)
-      {
-         this._btnSelectedFilterButton.selected = false;
-         this._btnSelectedFilterButton = oEvent.target;
-         switch(oEvent.target._name)
-         {
-            case "_btnFilterEquipement":
-               this._aSelectedSuperTypes = FILTER_EQUIPEMENT;
-               this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
-               break;
-            case "_btnFilterNonEquipement":
-               this._aSelectedSuperTypes = FILTER_NONEQUIPEMENT;
-               this._lblFilter.text = this.api.lang.getText("NONEQUIPEMENT");
-               break;
-            case "_btnFilterRessoureces":
-               this._aSelectedSuperTypes = FILTER_RESSOURECES;
-               this._lblFilter.text = this.api.lang.getText("RESSOURECES");
-         }
-         this.updateData(true);
-      }
-      else
-      {
-         oEvent.target.selected = true;
-      }
+      this.validCraft();
    }
    function dblClickItem(oEvent)
    {
-      var _loc3_ = oEvent.target.contentData;
-      if(_loc3_ == undefined)
+      var oItem = oEvent.target.contentData;
+      if(oItem == undefined)
       {
          return undefined;
       }
-      var _loc4_ = !Key.isDown(Key.CONTROL) ? 1 : _loc3_.Quantity;
-      var _loc5_ = oEvent.owner._name;
-      this._sCurrentDragSource = _loc5_;
-      var _loc6_;
-      switch(_loc5_)
+      var nQuantity = !Key.isDown(Key.CONTROL) ? 1 : oItem.Quantity;
+      if(oEvent.owner == this._cgLocal)
       {
-         case "_cgGrid":
-            if(!this.canDropInGarbage(_loc3_))
-            {
-               return undefined;
-            }
-            if(!this.canUseItemInCraft(_loc3_))
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("WRONG_ITEM_TYPE"),"ERROR_CHAT");
-               return undefined;
-            }
-            if(!this._bPayMode)
-            {
-               _loc6_ = "_cgLocal";
-            }
-            else
-            {
-               if(!this.isClient)
-               {
-                  return undefined;
-               }
-               _loc6_ = this._nPayBar != 1 ? "_cgPayIfSuccess" : "_cgPay";
-            }
-            break;
-         case "_cgLocal":
-            _loc6_ = "_cgGrid";
-            break;
-         case "_cgPay":
-            this.switchPayBar(1);
-            _loc6_ = "_cgGrid";
-            break;
-         case "_cgPayIfSuccess":
-            this.switchPayBar(2);
-            _loc6_ = "_cgGrid";
+         this.validateDrop("_cgGrid",oItem,nQuantity);
       }
-      this.validateDrop(_loc6_,_loc3_,_loc4_);
+      else if(this.canPlace(oItem))
+      {
+         this.validateDrop("_cgLocal",oItem,nQuantity);
+      }
+   }
+   function canPlace(oItem)
+   {
+      if(!this.canUseItemInCraft(oItem))
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("WRONG_ITEM_TYPE"),"ERROR_CHAT");
+         return false;
+      }
+      return this.canDropInGarbage(oItem);
    }
    function dragItem(oEvent)
    {
       this.gapi.removeCursor();
-      if(oEvent.target.contentData == undefined)
+      if(oEvent.target.contentData != undefined && this.isClient)
       {
-         return undefined;
+         this.gapi.setCursor(oEvent.target.contentData);
       }
-      this._sCurrentDragSource = oEvent.target._parent._parent._name;
-      this.gapi.setCursor(oEvent.target.contentData);
    }
    function dropItem(oEvent)
    {
-      var _loc3_ = this.gapi.getCursor();
-      if(_loc3_ == undefined)
+      var oItem = this.gapi.getCursor();
+      if(oItem == undefined)
       {
          return undefined;
       }
       this.gapi.removeCursor();
-      var _loc4_ = oEvent.target._parent._parent._name;
-      switch(_loc4_)
+      var sTarget = oEvent.target._parent._parent._name;
+      var bPlacing = sTarget == "_cgLocal";
+      if(oItem.position == (!bPlacing ? -1 : -2) || bPlacing && !this.canPlace(oItem))
       {
-         case "_cgGrid":
-            if(!this._bPayMode)
-            {
-               if(_loc3_.position == -1)
-               {
-                  return undefined;
-               }
-            }
-            break;
-         case "_cgLocal":
-            if(_loc3_.position == -2)
-            {
-               return undefined;
-            }
-            if(!this.canUseItemInCraft(_loc3_))
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("WRONG_ITEM_TYPE"),"ERROR_CHAT");
-               return undefined;
-            }
-            if(!this.canDropInGarbage(_loc3_))
-            {
-               return undefined;
-            }
-            break;
-         case "_cgPay":
-            if(this._sCurrentDragSource == "_cgPay" || this._sCurrentDragSource == "_cgPayIfSuccess")
-            {
-               return undefined;
-            }
-            this.switchPayBar(1);
-            break;
-         case "_cgPayIfSuccess":
-            if(this._sCurrentDragSource == "_cgPay" || this._sCurrentDragSource == "_cgPayIfSuccess")
-            {
-               return undefined;
-            }
-            this.switchPayBar(2);
+         return undefined;
       }
-      var _loc5_;
-      if(_loc3_.Quantity > 1 && !(_loc4_ == "_cgGrid" && (this._sCurrentDragSource == "_cgPay" || this._sCurrentDragSource == "_cgPayIfSuccess")))
+      if(oItem.Quantity > 1)
       {
-         _loc5_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:1,max:_loc3_.Quantity,params:{targetType:"item",oItem:_loc3_,targetGrid:_loc4_}});
-         _loc5_.addEventListener("validate",this);
+         var mcPopup = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:1,max:oItem.Quantity,params:{targetType:"item",oItem:oItem,targetGrid:sTarget}});
+         mcPopup.addEventListener("validate",this);
+         return undefined;
       }
-      else
-      {
-         this.validateDrop(_loc4_,_loc3_,1);
-      }
+      this.validateDrop(sTarget,oItem,1);
    }
    function selectItem(oEvent)
    {
@@ -1107,65 +788,23 @@ class dofus.graphics.gapi.ui.SecureCraft extends dofus.graphics.gapi.core.DofusA
    }
    function validate(oEvent)
    {
+      if(this._bIsLooping)
+      {
+         return undefined;
+      }
       switch(oEvent.params.targetType)
       {
          case "item":
             this.validateDrop(oEvent.params.targetGrid,oEvent.params.oItem,oEvent.value);
-            break;
+            return;
          case "kama":
-            this.validateKama(oEvent.value);
+            this.api.network.Exchange.movementPayKama(this._nAskedPayment,oEvent.value);
+            return;
+         case "repeat":
+            this.api.network.Exchange.setQuantity(Math.max(1,Number(oEvent.value)));
          default:
             return;
       }
-   }
-   function itemSelected(oEvent)
-   {
-      var _loc0_;
-      if((_loc0_ = oEvent.target._name) === "_cbTypes")
-      {
-         this._nSelectedTypeID = this._cbTypes.selectedItem.id;
-         this.api.datacenter.Basics[CLASS_NAME + "_subfilter_" + this._btnSelectedFilterButton._name] = this._nSelectedTypeID;
-         this.updateData();
-      }
-   }
-   function localKamaChange(oEvent)
-   {
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
-   }
-   function payKamaChange(oEvent)
-   {
-      this.switchToPayMode(true);
-      this._mcBlinkPay.play();
-      this._nKamaPayment = oEvent.value;
-      if(_global.isNaN(this._nKamaPaymentIfSuccess) || this._nKamaPaymentIfSuccess == undefined)
-      {
-         this._nKamaPaymentIfSuccess = 0;
-      }
-      if(this.isClient)
-      {
-         this._lblKama.text = new ank.utils.ExtendedString(this.api.datacenter.Player.Kama - this._nKamaPayment - this._nKamaPaymentIfSuccess).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
-      }
-      this._lblPayKama.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
-   }
-   function payIfSuccessKamaChange(oEvent)
-   {
-      this.switchToPayMode(true);
-      this._mcBlinkPayIfSuccess.play();
-      this._nKamaPaymentIfSuccess = oEvent.value;
-      if(_global.isNaN(this._nKamaPayment) || this._nKamaPayment == undefined)
-      {
-         this._nKamaPayment = 0;
-      }
-      if(this.isClient)
-      {
-         this._lblKama.text = new ank.utils.ExtendedString(this.api.datacenter.Player.Kama - this._nKamaPayment - this._nKamaPaymentIfSuccess).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
-      }
-      this._lblPayIfSuccessKama.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
-      this.hideButtonValidate(true);
-      ank.utils.Timer.setTimer(this,"securecraft",this,this.hideButtonValidate,DELAY_BEFORE_VALIDATE,[false]);
    }
    function yes()
    {
