@@ -67,8 +67,8 @@ class dofus.graphics.gapi.ui.DocumentParchment extends dofus.graphics.gapi.core.
    }
    function layoutContent(ssStyle)
    {
-      this._txtCore.styleSheet = ssStyle;
-      this._txtCore.htmlText = this._oDoc.getPage(0).text;
+      // Dans les limites du papier, avec l'image à côté du texte (EMU129-158)
+      dofus.utils.DocumentLayout.show(this,this._txtCore,this._oDoc.getPage(0).text,ssStyle,585,292);
    }
    function click(oEvent)
    {

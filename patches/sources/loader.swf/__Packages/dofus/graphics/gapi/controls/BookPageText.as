@@ -45,7 +45,7 @@ class dofus.graphics.gapi.controls.BookPageText extends dofus.graphics.gapi.core
    }
    function layoutContent(ssStyle)
    {
-      this._txtPage.styleSheet = ssStyle;
-      this._txtPage.htmlText = this._oPage.text;
+      // Dans les limites du papier, avec l'image à côté du texte (EMU129-158)
+      dofus.utils.DocumentLayout.show(this,this._txtPage,this._oPage.text,ssStyle,272,285);
    }
 }
