@@ -1,6 +1,8 @@
 class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _btnClose;
+   var _btnCross;
+   var _btnMinimize;
    var _lblBonus;
    var _lblChallenges;
    var _lblDuration;
@@ -46,15 +48,15 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
    }
    function initTexts()
    {
-      this._winBackground.title = this.api.lang.getText("GAME_RESULTS");
+      var _loc2_ = this._oData.rounds > 0 ? " - " + this.api.lang.getText("TURNS_NUMBER") + " : " + this._oData.rounds : "";
+      this._winBackground.title = this.api.lang.getText("GAME_RESULTS") + _loc2_;
       this._lblDuration.text = this.api.kernel.GameManager.getDurationString(this._oData.duration,true);
-      if(this.api.datacenter.Basics.aks_game_end_bonus != undefined && this.api.datacenter.Basics.aks_game_end_bonus > 0)
+      if(this._oData.fightType == 0 && this._oData.bonus > 0)
       {
          this._lblBonus._visible = true;
          this._sdStars._visible = true;
          this._lblBonus.text = this.api.lang.getText("GAME_RESULTS_BONUS") + " :";
-         this._sdStars.value = this.api.datacenter.Basics.aks_game_end_bonus;
-         this.api.datacenter.Basics.aks_game_end_bonus = -1;
+         this._sdStars.value = this._oData.bonus;
       }
       if(this._oData.challenges && this._oData.challenges.length)
       {
@@ -66,6 +68,8 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
    function addListeners()
    {
       this._btnClose.addEventListener("click",this);
+      this._btnCross.addEventListener("click",this);
+      this._btnMinimize.addEventListener("click",this);
       this._sdStars.addEventListener("over",this);
       this._sdStars.addEventListener("out",this);
    }
@@ -90,10 +94,10 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
       switch(this._oData.fightType)
       {
          case 0:
-            _loc13_ = "UI_GameResultTeam";
+            _loc13_ = "UI_FightResultTeam";
             break;
          case 1:
-            _loc13_ = "UI_GameResultTeamPVP";
+            _loc13_ = "UI_FightResultTeamPVP";
       }
       this.attachMovie(_loc13_,"_tWinners",10,{dataProvider:this._oData.winners,title:this.api.lang.getText("WINNERS"),_x:_loc9_,_y:_loc10_});
       this.attachMovie(_loc13_,"_tLoosers",20,{dataProvider:this._oData.loosers,title:this.api.lang.getText("LOOSERS"),_x:_loc9_,_y:_loc11_});
@@ -104,6 +108,7 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
       this._winBackground._y = _loc8_;
       this._winBackground.setSize(undefined,_loc7_);
       this._lblDuration._y = _loc8_ + 5;
+      this._btnCross._y = this._btnMinimize._y = _loc8_ + 9;
       this._btnClose._y = this._winBackground._y + this._winBackground._height;
       this._lblBonus._y = this._winBackground._y + 25;
       this._sdStars._y = this._winBackground._y + 30;
@@ -114,14 +119,18 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
       {
          this._lblChallenges._y = this._lblBonus._y + 17;
          this._mcChallengesPlacer._y = this._lblBonus._y + 18;
+         // Trois défis tiennent à droite ; au-delà, la rangée commence plus à gauche
+         var _loc16_ = Math.max(0,this._oData.challenges.length - 3) * 22;
+         this._mcChallengesPlacer._x -= _loc16_;
+         this._lblChallenges._x -= _loc16_;
          _loc15_ = 0;
          while(_loc15_ < this._oData.challenges.length)
          {
-            _loc14_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("FightChallengeIcon","fci" + _loc15_,this.getNextHighestDepth(),{challenge:this._oData.challenges[_loc15_],displayUiOnClick:false}));
+            _loc14_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("FightChallengeIcon","fci" + _loc15_,this.getNextHighestDepth(),{challenge:this._oData.challenges[_loc15_],displayUiOnClick:false,displayTextField:false}));
             var _temp_2 = _loc14_;
             _loc14_._height = _loc0_ = 17;
             _temp_2._width = _loc0_;
-            _loc14_._x = _loc15_ * (_loc14_._width + 5) + this._mcChallengesPlacer._x;
+            _loc14_._x = _loc15_ * 22 + this._mcChallengesPlacer._x;
             _loc14_._y = this._mcChallengesPlacer._y;
             _loc15_ = _loc15_ + 1;
          }
@@ -129,6 +138,23 @@ class dofus.graphics.gapi.ui.GameResult extends dofus.graphics.gapi.core.DofusAd
    }
    function click(oEvent)
    {
+      if(oEvent.target === this._btnMinimize)
+      {
+         this.minimize();
+         return;
+      }
+      this.callClose();
+   }
+   // La fenêtre compacte ne montre que le joueur : elle n'existe pas pour un spectateur
+   function minimize()
+   {
+      if(this._oData.playerResults.length == 0)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("ERROR_248"),"ERROR_CHAT");
+         return;
+      }
+      this.api.kernel.OptionsManager.setOption("UseLightEndFightUI",true);
+      this.api.kernel.GameManager.showFightResults(this._oData);
       this.callClose();
    }
    function over(oEvent)

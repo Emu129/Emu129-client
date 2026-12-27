@@ -189,10 +189,62 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
    {
       this.api.sounds.events.onGameEnd();
       this.api.sounds.playMusic(this.api.datacenter.Map.musicID);
-      this.api.kernel.showMessage(undefined,this.api.lang.getText("GAME_END"),"INFO_CHAT");
-      this.api.ui.loadUIComponent("GameResult","GameResult",{data:this.api.datacenter.Game.results},{bAlwaysOnTop:true});
+      var _loc2_ = this.api.datacenter.Game.results;
+      if(_loc2_.playerResults.length > 0)
+      {
+         var _loc3_ = "<b><a href='asfunction:onHref,showFightResults," + _loc2_.id + "'>" + this.api.lang.getText("FIGHT_END") + "</a></b>";
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("OPEN_WINDOW",[this.api.lang.getText("GAME_END"),_loc3_]),"INFO_CHAT");
+      }
+      else
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("GAME_END"),"INFO_CHAT");
+      }
+      this.showFightResults(_loc2_);
       this.api.gfx.cleanMap();
       this.api.network.Game.onLeave();
+   }
+   // Les derniers combats gardent leur résultat : le lien du chat rouvre la fenêtre, comme dans Dofus Retro (EMU129-138)
+   function keepFightResults(oResults)
+   {
+      if(this._aFightResults == undefined)
+      {
+         this._aFightResults = new Array();
+         this._nFightResults = 0;
+      }
+      oResults.id = ++this._nFightResults;
+      this._aFightResults.push(oResults);
+      if(this._aFightResults.length > 15)
+      {
+         this._aFightResults.shift();
+      }
+   }
+   function showFightResultsById(nID)
+   {
+      var _loc3_ = 0;
+      while(_loc3_ < this._aFightResults.length)
+      {
+         if(this._aFightResults[_loc3_].id == nID)
+         {
+            this.showFightResults(this._aFightResults[_loc3_]);
+            return;
+         }
+         _loc3_ = _loc3_ + 1;
+      }
+      this.api.kernel.showMessage(undefined,this.api.lang.getText("FIGHT_HISTORY_EXPIRED"),"ERROR_CHAT");
+   }
+   // Fenêtre compacte ou complète, selon la dernière utilisée ; un spectateur a toujours la complète
+   function showFightResults(oResults)
+   {
+      var _loc3_ = this.api.kernel.OptionsManager.getOption("UseLightEndFightUI") && oResults.playerResults.length > 0;
+      this.api.ui.unloadUIComponent(!_loc3_ ? "GameResultLight" : "GameResult");
+      if(_loc3_)
+      {
+         this.api.ui.loadUIComponent("FightResultLight","GameResultLight",{data:oResults},{bForceLoad:true});
+      }
+      else
+      {
+         this.api.ui.loadUIComponent("FightResult","GameResult",{data:oResults},{bAlwaysOnTop:true,bForceLoad:true});
+      }
    }
    function switchToItemTarget(oItem)
    {

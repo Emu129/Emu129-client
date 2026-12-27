@@ -1372,8 +1372,9 @@ class dofus.aks.Game extends dofus.aks.Handler
       this._bIsBusy = true;
       var _loc3_ = dofus.graphics.gapi.ui.FightChallenge(dofus.graphics.gapi.ui.FightChallenge(this.api.ui.getUIComponent("FightChallenge")));
       this.api.kernel.StreamingDisplayManager.onFightEnd();
-      var _loc4_ = {winners:[],loosers:[],collectors:[],challenges:_loc3_.challenges.clone()};
+      var _loc4_ = {winners:[],loosers:[],collectors:[],challenges:_loc3_.challenges.clone(),playerResults:[],rounds:0,bonus:-1};
       this.api.datacenter.Game.results = _loc4_;
+      this.api.kernel.GameManager.keepFightResults(_loc4_);
       _loc3_.cleanChallenge();
       var _loc5_ = sExtraData.split("|");
       var _loc6_ = -1;
@@ -1387,14 +1388,23 @@ class dofus.aks.Game extends dofus.aks.Handler
          _loc7_ = _loc5_[0].split(";");
          _loc4_.duration = Number(_loc7_[0]);
          _loc6_ = Number(_loc7_[1]);
+         _loc4_.rounds = Number(_loc7_[2]);
       }
       this.api.datacenter.Basics.aks_game_end_bonus = _loc6_;
+      _loc4_.bonus = _loc6_;
       var _loc8_ = Number(_loc5_[1]);
       var _loc9_ = Number(_loc5_[2]);
       _loc4_.fightType = _loc9_;
       var _loc10_ = new ank.utils.ExtendedArray();
       var _loc11_ = 0;
       this.parsePlayerData(_loc4_,3,_loc8_,_loc5_,_loc9_,_loc11_,_loc10_);
+   }
+   // Fin de ligne ajoutée par Emu129 (EMU129-138) : apparence, multiplicateur d'expérience, expérience verrouillée
+   function parseResultDetails(oResult, aFields, nIndex)
+   {
+      oResult.gfx = Number(aFields[nIndex]);
+      oResult.xpMultiplicator = Number(aFields[nIndex + 1]);
+      oResult.xpLocked = aFields[nIndex + 2] == "1";
    }
    function parsePlayerData(oResults, nStartIndex, nSenderID, aTmp, nFightType, nKamaDrop, eaFightDrop)
    {
@@ -1437,6 +1447,7 @@ class dofus.aks.Game extends dofus.aks.Handler
                   this.api.kernel.SpeakingItemsManager.triggerEvent(dofus.managers.SpeakingItemsManager.SPEAK_TRIGGER_GREAT_DROP);
                }
                _loc11_.kama = _loc10_[12];
+               this.parseResultDetails(_loc11_,_loc10_,13);
                break;
             case 1:
                _loc11_.minhonour = Number(_loc10_[5]);
@@ -1458,6 +1469,8 @@ class dofus.aks.Game extends dofus.aks.Handler
                _loc11_.xp = Number(_loc10_[15]);
                _loc11_.maxxp = Number(_loc10_[16]);
                _loc11_.winxp = Number(_loc10_[17]);
+               this.parseResultDetails(_loc11_,_loc10_,18);
+               _loc11_.alignment = Number(_loc10_[21]);
          }
       }
       else
@@ -1486,6 +1499,10 @@ class dofus.aks.Game extends dofus.aks.Handler
             _loc18_ = new dofus.datacenter.Item(0,_loc16_,_loc17_);
             _loc11_.items.push(_loc18_);
          }
+      }
+      if((Number(_loc10_[0]) == 0 || Number(_loc10_[0]) == 2) && _loc11_.id == this.api.datacenter.Player.ID)
+      {
+         oResults.playerResults.push(_loc11_);
       }
       switch(Number(_loc10_[0]))
       {

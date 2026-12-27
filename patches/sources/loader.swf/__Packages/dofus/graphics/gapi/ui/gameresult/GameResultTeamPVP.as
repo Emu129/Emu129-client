@@ -60,14 +60,6 @@ class dofus.graphics.gapi.ui.gameresult.GameResultTeamPVP extends dofus.graphics
    }
    function initData()
    {
-      if(this.api.datacenter.Basics.aks_current_server.isHardcore())
-      {
-         this._lstPlayers.cellRenderer = "GameResultPlayerPVPNoHonour";
-      }
-      else
-      {
-         this._lstPlayers.cellRenderer = "GameResultPlayerPVP";
-      }
       var _loc2_ = this._eaDataProvider.length;
       this._lstPlayers.dataProvider = this._eaDataProvider;
       this._lstPlayers.setSize(undefined,Math.min(_loc2_,dofus.graphics.gapi.ui.GameResult.MAX_VISIBLE_PLAYERS_IN_TEAM) * this._lstPlayers.rowHeight);

@@ -188,9 +188,15 @@ def place_depth(code, data):
 
 
 def parse_place(code, data):
-    """PlaceObject2 : champs utiles, la matrice et la transformation de couleur restent en octets bruts."""
-    if code != 26:
-        raise ValueError('PlaceObject%d not supported' % (3 if code == 70 else 1))
+    """PlaceObject2 : champs utiles, la matrice et la transformation de couleur restent en octets bruts.
+
+    Un PlaceObject3 est repris comme PlaceObject2 : sans ses filtres, son mode de fusion ni sa mise en cache."""
+    if code == 70:
+        if data[1] & 0x18:
+            raise ValueError('PlaceObject3 with a class name or an image not supported')
+        data = data[:1] + data[2:]
+    elif code != 26:
+        raise ValueError('PlaceObject1 not supported')
     flags = data[0]
     place = {'flags': flags, 'depth': struct.unpack_from('<H', data, 1)[0]}
     pos = 3

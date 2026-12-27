@@ -1448,6 +1448,9 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          case "OpenPayZoneDetails":
             this.addToQueue({object:this.gapi,method:this.gapi.loadUIComponent,params:["PayZoneDialog2","PayZoneDialog2",{name:"El Pemy",gfx:"9059",dialogID:dofus.graphics.gapi.ui.PayZoneDialog.PAYZONE_DETAILS},{bForceLoad:true}]});
             break;
+         case "showFightResults":
+            this.api.kernel.GameManager.showFightResultsById(Number(_loc3_[1]));
+            break;
          case "ShowPlayerPopupMenu":
             if(_loc3_[2] != undefined && (String(_loc3_[2]).length > 0 && _loc3_[2] != ""))
             {

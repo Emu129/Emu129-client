@@ -7,16 +7,16 @@ class dofus.graphics.gapi.ui.gameresult.GameResultPlayerPVP extends ank.gapi.cor
    var _lblWinDisgrace;
    var _lblWinHonour;
    var _ldrAllDrop;
+   var _ldrGuild;
+   var _mcAlignment;
    var _mcDeadHead;
-   var _mcItemPlacer;
-   var _mcItems;
-   var _mcList;
-   var _oItems;
-   var _parent;
    var _pbDisgrace;
    var _pbHonour;
+   var _mcList;
+   var _oItems;
    var addToQueue;
-   var createEmptyMovieClip;
+   var api;
+   static var MAX_DROPS_DISPLAYED = 6;
    function GameResultPlayerPVP()
    {
       super();
@@ -27,119 +27,55 @@ class dofus.graphics.gapi.ui.gameresult.GameResultPlayerPVP extends ank.gapi.cor
    }
    function setValue(bUsed, sSuggested, oItem)
    {
-      oItem.items.sortOn("_itemLevel",Array.DESCENDING | Array.NUMERIC);
+      var _loc5_ = dofus.graphics.gapi.ui.gameresult.GameResultRow;
       this._oItems = oItem;
-      var _loc5_ = this._mcList._parent.api;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc9_;
-      var _loc10_;
-      if(bUsed)
+      if(!bUsed)
       {
-         switch(oItem.type)
+         if(this._lblName.text != undefined)
          {
-            case "monster":
-            case "taxcollector":
-            case "player":
-               this._lblName.text = oItem.name;
-               if(oItem.rank == 0 && !_loc5_.datacenter.Basics.aks_current_server.isHardcore())
-               {
-                  this._pbHonour._visible = false;
-                  this._lblWinHonour._visible = false;
-                  this._pbDisgrace._visible = false;
-                  this._lblWinDisgrace._visible = false;
-                  this._lblRank._visible = false;
-               }
-               else
-               {
-                  this._pbHonour._visible = true;
-                  this._pbDisgrace._visible = true;
-                  this._lblWinDisgrace._visible = true;
-                  this._lblWinHonour._visible = true;
-                  this._lblRank._visible = true;
-                  if(_loc5_.datacenter.Basics.aks_current_server.isHardcore())
-                  {
-                     if(_global.isNaN(oItem.minxp))
-                     {
-                        this._pbDisgrace._visible = false;
-                     }
-                     this._pbDisgrace.minimum = oItem.minxp;
-                     this._pbDisgrace.maximum = oItem.maxxp;
-                     this._pbDisgrace.value = oItem.xp;
-                  }
-                  else
-                  {
-                     this._pbDisgrace.minimum = oItem.mindisgrace;
-                     this._pbDisgrace.maximum = oItem.maxdisgrace;
-                     this._pbDisgrace.value = oItem.disgrace;
-                  }
-                  this._pbHonour.minimum = oItem.minhonour;
-                  this._pbHonour.maximum = oItem.maxhonour;
-                  this._pbHonour.value = oItem.honour;
-               }
-               this._lblWinHonour.text = !_global.isNaN(oItem.winhonour) ? oItem.winhonour : "";
-               if(!_loc5_.datacenter.Basics.aks_current_server.isHardcore())
-               {
-                  this._lblWinDisgrace.text = !_global.isNaN(oItem.windisgrace) ? oItem.windisgrace : "";
-               }
-               else
-               {
-                  this._lblWinDisgrace.text = !_global.isNaN(oItem.winxp) ? oItem.winxp : "";
-               }
-               this._lblRank.text = !_global.isNaN(oItem.rank) ? oItem.rank : "";
-               this._lblKama.text = !_global.isNaN(oItem.kama) ? oItem.kama : "";
-               this._lblLevel.text = oItem.level;
-               this._mcDeadHead._visible = oItem.bDead;
-               this.createEmptyMovieClip("_mcItems",10);
-               _loc6_ = false;
-               _loc7_ = oItem.items.length;
-               while((_loc7_ = _loc7_ - 1) >= 0)
-               {
-                  _loc8_ = this._mcItemPlacer._x + 24 * _loc7_;
-                  if(_loc8_ < this._mcItemPlacer._x + this._mcItemPlacer._width)
-                  {
-                     _loc9_ = oItem.items[_loc7_];
-                     _loc10_ = this._mcItems.attachMovie("Container","_ctrItem" + _loc7_,_loc7_,{_x:_loc8_,_y:this._mcItemPlacer._y + 1});
-                     _loc10_.setSize(18,18);
-                     _loc10_.addEventListener("over",this);
-                     _loc10_.addEventListener("out",this);
-                     _loc10_.addEventListener("click",this);
-                     _loc10_.enabled = true;
-                     _loc10_.margin = 0;
-                     _loc10_.contentData = _loc9_;
-                  }
-                  else
-                  {
-                     _loc6_ = true;
-                  }
-               }
-               this._ldrAllDrop._visible = _loc6_;
+            this.clear();
          }
+         return;
       }
-      else if(this._lblName.text != undefined)
+      var _loc6_ = oItem.rank > 0;
+      this._lblName.text = oItem.name;
+      this._lblLevel.text = oItem.level;
+      this.showHonour(_loc6_);
+      if(_loc6_)
       {
-         this._pbHonour._visible = false;
-         this._lblName.text = "";
-         this._pbHonour.minimum = 0;
-         this._pbHonour.maximum = 100;
-         this._pbHonour.value = 0;
-         this._pbDisgrace.minimum = 0;
-         this._pbDisgrace.maximum = 100;
-         this._pbDisgrace.value = 0;
-         this._lblWinHonour.text = "";
-         this._lblWinDisgrace.text = "";
-         this._lblKama.text = "";
-         this._mcDeadHead._visible = false;
-         this._mcItems.removeMovieClip();
+         this._pbHonour.enabled = this._pbDisgrace.enabled = true;
+         _loc5_.showGain(this._pbHonour,oItem.minhonour,oItem.maxhonour,oItem.honour,oItem.winhonour);
+         _loc5_.showGain(this._pbDisgrace,oItem.mindisgrace,oItem.maxdisgrace,oItem.disgrace,oItem.windisgrace);
+         this._mcAlignment.gotoAndStop(Number(oItem.alignment) + 1);
       }
+      this._lblWinHonour.text = _loc5_.formatNumber(oItem.winhonour,"");
+      this._lblWinDisgrace.text = _loc5_.formatNumber(oItem.windisgrace,"");
+      this._lblRank.text = _loc5_.formatNumber(oItem.rank,"");
+      this._lblKama.text = _loc5_.formatNumber(oItem.kama,"");
+      this._ldrGuild.contentPath = !oItem.bDead ? dofus.Constants.GUILDS_MINI_PATH + oItem.gfx + ".swf" : "";
+      this._mcDeadHead._visible = oItem.bDead;
+      _loc5_.showItems(this,oItem.items,MAX_DROPS_DISPLAYED);
+   }
+   function showHonour(bVisible)
+   {
+      this._pbHonour._visible = this._pbDisgrace._visible = bVisible;
+      this._lblWinHonour._visible = this._lblWinDisgrace._visible = bVisible;
+      this._lblRank._visible = this._mcAlignment._visible = bVisible;
+   }
+   function clear()
+   {
+      this.showHonour(false);
+      this._lblName.text = this._lblLevel.text = this._lblKama.text = "";
+      this._ldrGuild.contentPath = "";
+      this._mcDeadHead._visible = false;
+      dofus.graphics.gapi.ui.gameresult.GameResultRow.showItems(this,new Array(),MAX_DROPS_DISPLAYED);
    }
    function init()
    {
       super.init(false);
-      this._mcItemPlacer._visible = false;
-      this._pbHonour._visible = false;
-      this._mcDeadHead._visible = false;
+      this.api = _global.API;
+      this._mcAlignment.stop();
+      this._mcDeadHead._visible = this._pbHonour._visible = this._pbDisgrace._visible = this._mcAlignment._visible = false;
       this.addToQueue({object:this,method:this.addListeners});
    }
    function size()
@@ -148,61 +84,31 @@ class dofus.graphics.gapi.ui.gameresult.GameResultPlayerPVP extends ank.gapi.cor
    }
    function addListeners()
    {
-      var _loc2_ = this;
-      this._ldrAllDrop.onRollOver = function()
-      {
-         this._parent.over({target:this});
-      };
-      this._ldrAllDrop.onRollOut = function()
-      {
-         this._parent.out({target:this});
-      };
-      this._pbHonour.enabled = true;
-      this._pbHonour.addEventListener("over",this);
-      this._pbHonour.addEventListener("out",this);
-      this._pbDisgrace.enabled = true;
-      this._pbDisgrace.addEventListener("over",this);
-      this._pbDisgrace.addEventListener("out",this);
+      var _loc2_ = dofus.graphics.gapi.ui.gameresult.GameResultRow;
+      _loc2_.listenItems(this,MAX_DROPS_DISPLAYED);
+      _loc2_.listen(this,this._pbHonour);
+      _loc2_.listen(this,this._pbDisgrace);
    }
    function over(oEvent)
    {
-      var _loc3_;
+      var _loc3_ = oEvent.target;
       var _loc4_;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      switch(oEvent.target)
+      switch(_loc3_)
       {
          case this._ldrAllDrop:
-            _loc3_ = this._oItems.items;
-            _loc4_ = "";
-            _loc5_ = 0;
-            while(_loc5_ < _loc3_.length)
-            {
-               _loc6_ = _loc3_[_loc5_];
-               if(_loc5_ > 0)
-               {
-                  _loc4_ += "\n";
-               }
-               _loc4_ += _loc6_.Quantity + " x " + _loc6_.name;
-               _loc5_ = _loc5_ + 1;
-            }
-            if(_loc4_ != "")
-            {
-               this._mcList.gapi.showTooltip(_loc4_,oEvent.target,30);
-            }
-            return;
+            _loc4_ = dofus.graphics.gapi.ui.gameresult.GameResultRow.getItemsText(this._oItems.items);
+            break;
          case this._pbHonour:
+            _loc4_ = this._oItems.honour + " / " + this._oItems.maxhonour;
+            break;
          case this._pbDisgrace:
-            this._mcList.gapi.showTooltip(oEvent.target.value + " / " + oEvent.target.maximum,oEvent.target,20);
-            return;
+            _loc4_ = this._oItems.disgrace + " / " + this._oItems.maxdisgrace;
+            break;
          default:
-            _loc7_ = oEvent.target.contentData;
-            _loc8_ = _loc7_.style + "ToolTip";
-            this._mcList.gapi.showTooltip(_loc7_.Quantity + " x " + _loc7_.name,oEvent.target,20,undefined,_loc8_);
+            dofus.graphics.gapi.ui.gameresult.GameResultRow.showItemTooltip(this._mcList,_loc3_);
             return;
       }
+      this._mcList.gapi.showTooltip(_loc4_,_loc3_,-20);
    }
    function out(oEvent)
    {
@@ -210,10 +116,6 @@ class dofus.graphics.gapi.ui.gameresult.GameResultPlayerPVP extends ank.gapi.cor
    }
    function click(oEvent)
    {
-      var _loc3_ = oEvent.target.contentData;
-      if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY) && _loc3_ != undefined)
-      {
-         this._mcList._parent.gapi.api.kernel.GameManager.insertItemInChat(_loc3_);
-      }
+      dofus.graphics.gapi.ui.gameresult.GameResultRow.insertItemInChat(oEvent.target.contentData);
    }
 }

@@ -84,6 +84,18 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
    function registerEmuClasses()
    {
       Object.registerClass("UI_FightTimeline",dofus.graphics.gapi.ui.Timeline);
+      Object.registerClass("ButtonEnlargeUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonEnlargeDown",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("UI_FightResult",dofus.graphics.gapi.ui.GameResult);
+      Object.registerClass("UI_FightResultLight",dofus.graphics.gapi.ui.GameResultLight);
+      Object.registerClass("UI_FightResultTeam",dofus.graphics.gapi.ui.gameresult.GameResultTeam);
+      Object.registerClass("UI_FightResultTeamLight",dofus.graphics.gapi.ui.gameresult.GameResultTeam);
+      Object.registerClass("UI_FightResultTeamLightPVP",dofus.graphics.gapi.ui.gameresult.GameResultTeam);
+      Object.registerClass("UI_FightResultTeamPVP",dofus.graphics.gapi.ui.gameresult.GameResultTeamPVP);
+      Object.registerClass("UI_FightResultPlayer",dofus.graphics.gapi.ui.gameresult.GameResultPlayer);
+      Object.registerClass("UI_FightResultPlayerPVP",dofus.graphics.gapi.ui.gameresult.GameResultPlayerPVP);
+      Object.registerClass("UI_FightResultPlayerLight",dofus.graphics.gapi.ui.gameresult.GameResultPlayerLight);
+      Object.registerClass("UI_FightResultPlayerLightPVP",dofus.graphics.gapi.ui.gameresult.GameResultPlayerLightPVP);
       Object.registerClass("FightSpriteInfos",dofus.graphics.gapi.controls.FightSpriteInfos);
       // core.swf remplace registerAllClasses : les classes ajoutées par Emu129 sont enregistrées ici.
       Object.registerClass("UI_TitleAndOrnament",dofus.graphics.gapi.ui.TitleAndOrnament);

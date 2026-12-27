@@ -3,6 +3,7 @@ class ank.gapi.controls.ProgressBar extends ank.gapi.core.UIBasicComponent
    var __height;
    var __width;
    var _mcRenderer;
+   var _mcRendererUber;
    var addToQueue;
    var attachMovie;
    var dispatchEvent;
@@ -13,6 +14,9 @@ class ank.gapi.controls.ProgressBar extends ank.gapi.core.UIBasicComponent
    var _nValue = 0;
    var _nMinimum = 0;
    var _nMaximum = 100;
+   // Seconde valeur, dessinée par-dessus la première (part d'avant le gain), comme dans Dofus Retro (EMU129-138)
+   var _nUberValue;
+   var _bDisableBackground = false;
    function ProgressBar()
    {
       super();
@@ -58,6 +62,23 @@ class ank.gapi.controls.ProgressBar extends ank.gapi.core.UIBasicComponent
    {
       return this._nValue;
    }
+   function set uberValue(nValue)
+   {
+      this._nUberValue = Math.max(this._nMinimum,Math.min(this._nMaximum,Number(nValue)));
+      this.addToQueue({object:this,method:this.applyUberValue});
+   }
+   function get uberValue()
+   {
+      return this._nUberValue;
+   }
+   function set disableBackground(bDisable)
+   {
+      this._bDisableBackground = bDisable;
+   }
+   function get disableBackground()
+   {
+      return this._bDisableBackground;
+   }
    function init()
    {
       super.init(false,CLASS_NAME);
@@ -66,6 +87,10 @@ class ank.gapi.controls.ProgressBar extends ank.gapi.core.UIBasicComponent
    {
       this.attachMovie(this._sRenderer,"_mcRenderer",10);
       this.hideUp(true);
+      if(this._bDisableBackground)
+      {
+         this.hideBackground(this._mcRenderer);
+      }
    }
    function size()
    {
@@ -130,6 +155,53 @@ class ank.gapi.controls.ProgressBar extends ank.gapi.core.UIBasicComponent
       {
          _loc9_ = k.split("_")[0];
          this.setMovieClipColor(_loc2_[k],_loc3_[_loc9_ + "color"]);
+      }
+   }
+   function hideBackground(mcRenderer)
+   {
+      mcRenderer._mcBgLeft._visible = false;
+      mcRenderer._mcBgMiddle._visible = false;
+      mcRenderer._mcBgRight._visible = false;
+   }
+   function applyUberValue()
+   {
+      if(this._mcRendererUber == undefined)
+      {
+         this.attachMovie(this._sRenderer,"_mcRendererUber",20);
+         this.hideBackground(this._mcRendererUber);
+         this._mcRendererUber._mcUpLeft._xscale = this._mcRenderer._mcUpLeft._xscale;
+         this._mcRendererUber._mcUpLeft._yscale = this._mcRenderer._mcUpLeft._yscale;
+         this._mcRendererUber._mcUpRight._xscale = this._mcRenderer._mcUpRight._xscale;
+         this._mcRendererUber._mcUpRight._yscale = this._mcRenderer._mcUpRight._yscale;
+         this._mcRendererUber._mcUpMiddle._yscale = this._mcRenderer._mcUpMiddle._yscale;
+         this._mcRendererUber._mcUpLeft._x = this._mcRenderer._mcUpLeft._x;
+         this._mcRendererUber._mcUpMiddle._x = this._mcRenderer._mcUpMiddle._x;
+         this._mcRendererUber._mcUpLeft._y = this._mcRendererUber._mcUpMiddle._y = this._mcRendererUber._mcUpRight._y = 0;
+      }
+      this.colorUber("_mcUpLeft");
+      this.colorUber("_mcUpMiddle");
+      this.colorUber("_mcUpRight");
+      var _loc2_ = this._nUberValue - this._nMinimum;
+      var _loc3_ = _loc2_ > 0 && this._nMaximum > this._nMinimum;
+      this._mcRendererUber._mcUpLeft._visible = _loc3_;
+      this._mcRendererUber._mcUpMiddle._visible = _loc3_;
+      this._mcRendererUber._mcUpRight._visible = _loc3_;
+      if(!_loc3_)
+      {
+         return;
+      }
+      var _loc4_ = this._mcRenderer._mcBgLeft._width;
+      var _loc5_ = Math.floor(_loc2_ / (this._nMaximum - this._nMinimum) * (this.__width - 2 * _loc4_));
+      this._mcRendererUber._mcUpMiddle._width = _loc5_ + 0.5;
+      this._mcRendererUber._mcUpRight._x = _loc5_ + _loc4_;
+   }
+   function colorUber(sPart)
+   {
+      var _loc3_ = this._mcRendererUber[sPart];
+      var _loc4_ = this.getStyle();
+      for(var k in _loc3_)
+      {
+         this.setMovieClipColor(_loc3_[k],_loc4_["uber" + k.split("_")[0] + "color"]);
       }
    }
    function hideUp(bHide)

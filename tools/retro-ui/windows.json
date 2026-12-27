@@ -1,7 +1,7 @@
 {
   "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136), et depuis les fenêtres de tous les tickets de l’Epic EMU129-130. Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
-  "scriptless": [2025, 2034, 2041],
+  "scriptless": [1954, 2025, 2034, 2041],
   "symbols": {
     "UI_TitleAndOrnament": {
       "source": 579,
@@ -311,6 +311,198 @@
     "ButtonTimelineDown": {"source": 1644},
     "UI_FightOptionTacticModeUp": {"source": 2045},
     "UI_FightOptionTacticModeDown": {"source": 2046},
-    "HouseIcon": {"source": 314}
+    "HouseIcon": {"source": 314},
+    "UI_FightResult": {
+      "source": 1155,
+      "places": {
+        "1": {"params": {"enabled": true, "u_180508": false, "styleName": "DarkBackgroundHidder"}},
+        "2": {"params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "3": {"name": "_sdStars", "params": {"enabled": true, "styleName": "StarsDisplayer", "value": 0}},
+        "25": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "26": {"name": "_lblDuration", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "27": {"name": "_lblBonus", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "28": {"name": "_lblChallenges", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "29": {"name": "_mcChallengesPlacer"},
+        "31": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "32": {"params": {"backgroundDown": "ButtonMinimizeDown", "backgroundUp": "ButtonMinimizeUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "UI_FightResultLight": {
+      "source": 1154,
+      "omit": [30],
+      "places": {
+        "1": {"params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": true, "styleName": "LightBrownWindow", "title": ""}},
+        "2": {"name": "_sdStars", "params": {"enabled": true, "styleName": "StarsDisplayer", "value": 0}},
+        "24": {"name": "_mcChallengesPlacer"},
+        "26": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "27": {"params": {"backgroundDown": "ButtonEnlargeDown", "backgroundUp": "ButtonEnlargeUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "31": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    },
+    "UI_FightResultTeam": {
+      "source": 1936,
+      "places": {
+        "3": {"name": "_lblWinLoose", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftBigBoldLabel", "text": "", "wordWrap": false}},
+        "4": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"name": "_lblXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "8": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "9": {"name": "_lstPlayers", "params": {"cellRenderer": "UI_FightResultPlayer", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownListNoSelect"}},
+        "10": {"name": "_lblGuildXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "11": {"name": "_lblMountXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "UI_FightResultTeamLight": {
+      "source": 1935,
+      "places": {
+        "1": {"name": "_lstPlayers", "params": {"cellRenderer": "UI_FightResultPlayerLight", "enabled": false, "multipleSelection": false, "rowHeight": 40, "styleName": "IndexList"}}
+      }
+    },
+    "UI_FightResultTeamPVP": {
+      "source": 1933,
+      "places": {
+        "3": {"name": "_lblWinLoose", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftBigBoldLabel", "text": "", "wordWrap": false}},
+        "4": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"name": "_lblHonour", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "8": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "9": {"name": "_lstPlayers", "params": {"cellRenderer": "UI_FightResultPlayerPVP", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownListNoSelect"}},
+        "10": {"name": "_lblRank", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "11": {"name": "_lblDisgrace", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "UI_FightResultTeamLightPVP": {
+      "source": 1934,
+      "places": {
+        "1": {"name": "_lstPlayers", "params": {"cellRenderer": "UI_FightResultPlayerLightPVP", "enabled": false, "multipleSelection": false, "rowHeight": 40, "styleName": "IndexList"}}
+      }
+    },
+    "UI_FightResultPlayer": {
+      "source": 1963,
+      "places": {
+        "1": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBarGain", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "2": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "3": {"name": "_mcDeadHead"},
+        "13": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "16": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "17": {"name": "_lblWinXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterVerySmallLabel", "text": "", "wordWrap": false}},
+        "20": {"name": "_lblGuildXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "23": {"name": "_lblMountXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "24": {"name": "_ldrAllDrop", "params": {"autoLoad": true, "centerContent": false, "contentPath": "UI_QuestsBubble", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "25": {"name": "_ldrGuild", "params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "28": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "29": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "30": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "31": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "32": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "33": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "34": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "35": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "36": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "37": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "38": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "39": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "XPLockIcon", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}}
+      }
+    },
+    "UI_FightResultPlayerLight": {
+      "source": 1962,
+      "places": {
+        "3": {"name": "_ldrAllDrop", "params": {"autoLoad": true, "centerContent": false, "contentPath": "UI_QuestsBubble", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "5": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "9": {"params": {"disableBackground": true, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarRectangleRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBarGain", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "10": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "11": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "12": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "13": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "14": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "15": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "16": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "17": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "18": {"name": "_lblWinXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallBoldLabel", "text": "", "wordWrap": false}},
+        "19": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "20": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "XPLockIcon", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}}
+      }
+    },
+    "UI_FightResultPlayerPVP": {
+      "source": 1955,
+      "places": {
+        "1": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "2": {"name": "_mcDeadHead"},
+        "12": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "17": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "20": {"name": "_lblRank", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "23": {"name": "_ldrAllDrop", "params": {"autoLoad": true, "centerContent": false, "contentPath": "UI_QuestsBubble", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "24": {"name": "_mcAlignment"},
+        "26": {"name": "_ldrGuild", "params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "27": {"name": "_pbHonour", "params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBarGain", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "28": {"name": "_lblWinHonour", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterVerySmallLabel", "text": "", "wordWrap": false}},
+        "29": {"name": "_pbDisgrace", "params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBarGain", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "30": {"name": "_lblWinDisgrace", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterVerySmallLabel", "text": "", "wordWrap": false}},
+        "31": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "32": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "33": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "34": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "35": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "36": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}}
+      }
+    },
+    "UI_FightResultPlayerLightPVP": {
+      "source": 1959,
+      "places": {
+        "3": {"name": "_ldrAllDrop", "params": {"autoLoad": true, "centerContent": false, "contentPath": "UI_QuestsBubble", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "6": {"name": "_lblRank", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"name": "_mcAlignment"},
+        "9": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "13": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "14": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "15": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "16": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "17": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 3, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "18": {"params": {"disableBackground": true, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarRectangleRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBarGain", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "19": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}},
+        "20": {"name": "_lblWinHonour", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallBoldLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "XPLockIcon": {"source": 2638},
+    "ProgressBarRectangleRenderer": {
+      "source": 171,
+      "omit": [13],
+      "places": {
+        "1": {"name": "_mcBgLeft"},
+        "3": {"name": "_mcBgMiddle"},
+        "9": {"name": "_mcBgRight"},
+        "11": {"name": "_mcUpMiddle"},
+        "15": {"name": "_mcRectangle"}
+      }
+    },
+    "BonusXPx2": {"source": 1975},
+    "BonusXPx3": {"source": 1971},
+    "BonusXPx4": {"source": 1967},
+    "ButtonEnlargeUp": {"source": 2834},
+    "ButtonEnlargeDown": {"source": 2836},
+    "ButtonEnlargeUpFace": {
+      "source": 2833,
+      "places": {
+        "1": {"name": "bg_mc"},
+        "3": {"name": "edge_mc1"},
+        "5": {"name": "edge_mc2"},
+        "7": {"name": "edge_mc3"},
+        "9": {"name": "edge_mc4"},
+        "13": {"name": "bg_mc2"}
+      }
+    },
+    "ButtonEnlargeDownFace": {
+      "source": 2835,
+      "places": {
+        "1": {"name": "bg_mc"},
+        "3": {"name": "edge_mc1"},
+        "5": {"name": "edge_mc2"},
+        "7": {"name": "edge_mc3"},
+        "9": {"name": "edge_mc4"},
+        "13": {"name": "bg_mc2"}
+      }
+    }
   }
 }
