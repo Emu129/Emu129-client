@@ -48,6 +48,34 @@
       <item type="sendCommand" label="Devant le donjon" command="TP 10335" />
       <item type="sendCommand" label="Passage vers Astrub" command="TP 10318" />
     </item>
+    <item type="sendCommand" label="Temple des guildes" command="TP 2196 195" />
+    <item type="menu" label="Statues de phénix">
+      <item type="sendCommand" label="Brâkmar [-23, 38]" command="TP 8320" />
+      <item type="sendCommand" label="Cimetière des Torturés [-14, 31]" command="TP 5717 311" />
+      <item type="sendCommand" label="Cimetière primitif [-10, 13]" command="TP 9227 427" />
+      <item type="sendCommand" label="Clairière [1, 5]" command="TP 10347 326" />
+      <item type="sendCommand" label="Elevage de Bouftous du Château d'Amakna [5, -9]" command="TP 7796" />
+      <item type="sendCommand" label="Forêt de Pandala [27, -33]" command="TP 8054 354" />
+      <item type="sendCommand" label="Grenier-Cachot de Pandala Air [17, -36]" command="TP 8288" />
+      <item type="sendCommand" label="Ile des Wabbits [25, -4]" command="TP 844 96" />
+      <item type="sendCommand" label="Ile des naufragés [-43, 0]" command="TP 10430 326" />
+      <item type="sendCommand" label="L'île du Minotoror [-41, -17]" command="TP 9539 311" />
+      <item type="sendCommand" label="L'île du Minotoror [-43, -19]" command="TP 9536 239" />
+      <item type="sendCommand" label="La forêt d'Amakna [10, 19]" command="TP 268 366" />
+      <item type="sendCommand" label="La plage de Moon [36, 5]" command="TP 1118 396" />
+      <item type="sendCommand" label="La plage de Moon [36, 5]" command="TP 11877" />
+      <item type="sendCommand" label="Labyrinthe du Dragon Cochon [-1, 33]" command="TP 9398" />
+      <item type="sendCommand" label="Le coin des Tofus [2, -12]" command="TP 8534 339" />
+      <item type="sendCommand" label="Le labyrinthe du Minotoror [-41, -17]" command="TP 9558" />
+      <item type="sendCommand" label="Pandala Neutre [24, -43]" command="TP 7910 313" />
+      <item type="sendCommand" label="Plage de Corail [-58, 18]" command="TP 10590 249" />
+      <item type="sendCommand" label="Plaine de Cania [-11, -54]" command="TP 3360 398" />
+      <item type="sendCommand" label="Prison [12, -7]" command="TP 999" />
+      <item type="sendCommand" label="Quartier de la Milice [-33, -57]" command="TP 8316" />
+      <item type="sendCommand" label="Territoire des Bandits [12, 12]" command="TP 270 366" />
+      <item type="sendCommand" label="Tourbière sans fond [-60, -3]" command="TP 10672 166" />
+      <item type="sendCommand" label="Zone Duty Free [0, 0]" command="TP 10114 235" />
+    </item>
     <item type="menu" label="Temples de classe">
       <item type="sendCommand" label="Crâ" command="TP 540" />
       <item type="sendCommand" label="Ecaflip" command="TP 745" />
@@ -464,6 +492,12 @@
       <item type="sendCommand" label="Vie à 10" command="LIFE 10 %p" />
       <item type="prepareCommand" label="Autre valeur (pour toi)…" command="LIFE " />
     </item>
+    <item type="menu" label="Énergie">
+      <item type="sendCommand" label="Énergie au maximum" command="ENERGY MAX %p" />
+      <item type="sendCommand" label="Énergie à 1" command="ENERGY 1 %p" />
+      <item type="sendCommand" label="Énergie à 0" command="ENERGY 0 %p" />
+      <item type="prepareCommand" label="Autre valeur (pour toi)…" command="ENERGY " />
+    </item>
     <item type="menu" label="Points">
       <item type="sendCommand" label="+5 caractéristiques" command="CAPITAL 5 %p" />
       <item type="sendCommand" label="+50 caractéristiques" command="CAPITAL 50 %p" />
@@ -478,12 +512,383 @@
       <item type="sendCommand" label="Remettre à zéro les caractéristiques" command="RESTAT %p" />
       <item type="sendCommand" label="Remettre à zéro les sorts" command="SPELLRESTAT %p" />
     </item>
+    <item type="menu" label="Guilde">
+      <item type="sendCommand" label="Fiche de sa guilde" command="GUILD INFO %p" />
+      <item type="sendCommand" label="Toutes les guildes" command="GUILD LIST" />
+      <item type="menu" label="Fonder ou rejoindre">
+        <item type="sendCommand" label="Lui ouvrir la création de guilde" command="GUILD CREATE %p" />
+        <item type="prepareCommand" label="Fonder sans attendre (pour toi, nom)…" command="GUILD NEW " />
+        <item type="sendCommand" label="Le faire entrer dans ma guilde" command="GUILD ADD %p" />
+        <item type="prepareCommand" label="Entrer dans une guilde (pour toi, nom)…" command="GUILD JOIN " />
+        <item type="sendCommand" label="Le faire sortir de sa guilde" command="GUILD KICK %p" />
+      </item>
+      <item type="menu" label="Rang">
+        <item type="sendCommand" label="Meneur" command="GUILD RANK 1 %p" />
+        <item type="sendCommand" label="Bras Droit" command="GUILD RANK 2 %p" />
+        <item type="sendCommand" label="Trésorier" command="GUILD RANK 3 %p" />
+        <item type="sendCommand" label="A l'essai" command="GUILD RANK 0 %p" />
+        <item type="menu" label="Autres rangs">
+          <item type="sendCommand" label="Protecteur" command="GUILD RANK 4 %p" />
+          <item type="sendCommand" label="Artisan" command="GUILD RANK 5 %p" />
+          <item type="sendCommand" label="Réserviste" command="GUILD RANK 6 %p" />
+          <item type="sendCommand" label="Larbin" command="GUILD RANK 7 %p" />
+          <item type="sendCommand" label="Gardien" command="GUILD RANK 8 %p" />
+          <item type="sendCommand" label="Eclaireur" command="GUILD RANK 9 %p" />
+          <item type="sendCommand" label="Espion" command="GUILD RANK 10 %p" />
+          <item type="sendCommand" label="Diplomate" command="GUILD RANK 11 %p" />
+          <item type="sendCommand" label="Secrétaire" command="GUILD RANK 12 %p" />
+          <item type="sendCommand" label="Tueur de familiers" command="GUILD RANK 33 %p" />
+          <item type="sendCommand" label="Traître" command="GUILD RANK 32 %p" />
+          <item type="sendCommand" label="Braconnier" command="GUILD RANK 31 %p" />
+          <item type="sendCommand" label="Chercheur de trésors" command="GUILD RANK 30 %p" />
+          <item type="sendCommand" label="Voleur" command="GUILD RANK 29 %p" />
+          <item type="sendCommand" label="Initié" command="GUILD RANK 28 %p" />
+          <item type="sendCommand" label="Assassin" command="GUILD RANK 27 %p" />
+          <item type="sendCommand" label="Gouverneur" command="GUILD RANK 26 %p" />
+          <item type="sendCommand" label="Muse" command="GUILD RANK 25 %p" />
+          <item type="sendCommand" label="Conseiller" command="GUILD RANK 24 %p" />
+          <item type="sendCommand" label="Elu" command="GUILD RANK 23 %p" />
+          <item type="sendCommand" label="Guide" command="GUILD RANK 21 %p" />
+          <item type="sendCommand" label="Mentor" command="GUILD RANK 22 %p" />
+          <item type="sendCommand" label="Recruteur" command="GUILD RANK 20 %p" />
+          <item type="sendCommand" label="Eleveur" command="GUILD RANK 19 %p" />
+          <item type="sendCommand" label="Marchand" command="GUILD RANK 18 %p" />
+          <item type="sendCommand" label="Apprenti" command="GUILD RANK 17 %p" />
+          <item type="sendCommand" label="Bourreau" command="GUILD RANK 16 %p" />
+          <item type="sendCommand" label="Déserteur" command="GUILD RANK 15 %p" />
+          <item type="sendCommand" label="Boulet" command="GUILD RANK 14 %p" />
+          <item type="sendCommand" label="Pénitent" command="GUILD RANK 13 %p" />
+          <item type="sendCommand" label="Mascotte" command="GUILD RANK 34 %p" />
+          <item type="sendCommand" label="Tueur de Percepteur" command="GUILD RANK 35 %p" />
+        </item>
+      </item>
+      <item type="menu" label="Droits">
+        <item type="sendCommand" label="Tous les droits" command="GUILD RIGHTS ALL %p" />
+        <item type="sendCommand" label="Aucun droit" command="GUILD RIGHTS NONE %p" />
+      </item>
+      <item type="menu" label="Niveau de la guilde">
+        <item type="sendCommand" label="Niveau 1" command="GUILD LEVEL 1 %p" />
+        <item type="sendCommand" label="Niveau 10" command="GUILD LEVEL 10 %p" />
+        <item type="sendCommand" label="Niveau 20" command="GUILD LEVEL 20 %p" />
+        <item type="sendCommand" label="Niveau 50" command="GUILD LEVEL 50 %p" />
+        <item type="sendCommand" label="Niveau 100" command="GUILD LEVEL 100 %p" />
+        <item type="sendCommand" label="Niveau 200" command="GUILD LEVEL 200 %p" />
+        <item type="prepareCommand" label="Autre niveau (ta guilde)…" command="GUILD LEVEL " />
+      </item>
+      <item type="menu" label="Nombre minimum de membres">
+        <item type="sendCommand" label="En dispenser sa guilde" command="GUILD FREE %p" />
+        <item type="sendCommand" label="L'exiger à nouveau" command="GUILD STRICT %p" />
+      </item>
+      <item type="prepareCommand" label="Renommer ta guilde…" command="GUILD RENAME " />
+      <item type="menu" label="Dissoudre">
+        <item type="sendCommand" label="Oui, dissoudre la guilde de %p" command="GUILD DISBAND %p" />
+      </item>
+    </item>
+    <item type="menu" label="Alignement">
+      <item type="sendCommand" label="Voir son alignement" command="ALIGN INFO %p" />
+      <item type="menu" label="Camp">
+        <item type="sendCommand" label="Neutre" command="ALIGN 0 %p" />
+        <item type="sendCommand" label="Bonta" command="ALIGN 1 %p" />
+        <item type="sendCommand" label="Brâkmar" command="ALIGN 2 %p" />
+        <item type="sendCommand" label="Mercenaire" command="ALIGN 3 %p" />
+      </item>
+      <item type="menu" label="Grade">
+        <item type="sendCommand" label="Monter d'un grade" command="GRADE UP %p" />
+        <item type="sendCommand" label="Descendre d'un grade" command="GRADE DOWN %p" />
+        <item type="sendCommand" label="Grade 1" command="GRADE 1 %p" />
+        <item type="sendCommand" label="Grade 2" command="GRADE 2 %p" />
+        <item type="sendCommand" label="Grade 3" command="GRADE 3 %p" />
+        <item type="sendCommand" label="Grade 4" command="GRADE 4 %p" />
+        <item type="sendCommand" label="Grade 5" command="GRADE 5 %p" />
+        <item type="sendCommand" label="Grade 6" command="GRADE 6 %p" />
+        <item type="sendCommand" label="Grade 7" command="GRADE 7 %p" />
+        <item type="sendCommand" label="Grade 8" command="GRADE 8 %p" />
+        <item type="sendCommand" label="Grade 9" command="GRADE 9 %p" />
+        <item type="sendCommand" label="Grade 10" command="GRADE 10 %p" />
+      </item>
+      <item type="menu" label="Honneur">
+        <item type="sendCommand" label="Honneur à 0" command="HONOUR 0 %p" />
+        <item type="sendCommand" label="Honneur à 18 000" command="HONOUR 18000 %p" />
+        <item type="prepareCommand" label="Autre valeur (pour toi)…" command="HONOUR " />
+      </item>
+      <item type="menu" label="Déshonneur">
+        <item type="sendCommand" label="Déshonneur à 0" command="DISGRACE 0 %p" />
+        <item type="sendCommand" label="Déshonneur à 1" command="DISGRACE 1 %p" />
+        <item type="sendCommand" label="Déshonneur à 100" command="DISGRACE 100 %p" />
+        <item type="sendCommand" label="Déshonneur à 500" command="DISGRACE 500 %p" />
+      </item>
+      <item type="menu" label="Niveau d'alignement">
+        <item type="sendCommand" label="Niveau 0" command="ALIGNLEVEL 0 %p" />
+        <item type="sendCommand" label="Niveau 10" command="ALIGNLEVEL 10 %p" />
+        <item type="sendCommand" label="Niveau 20" command="ALIGNLEVEL 20 %p" />
+        <item type="sendCommand" label="Niveau 50" command="ALIGNLEVEL 50 %p" />
+        <item type="sendCommand" label="Niveau 100" command="ALIGNLEVEL 100 %p" />
+        <item type="prepareCommand" label="Autre niveau (pour toi)…" command="ALIGNLEVEL " />
+      </item>
+      <item type="prepareCommand" label="Spécialisation (pour toi, numéro)…" command="SPECIALIZATION " />
+    </item>
+    <item type="menu" label="Métiers">
+      <item type="sendCommand" label="Voir ses métiers" command="JOBS %p" />
+      <item type="menu" label="Métiers">
+        <item type="menu" label="Alchimiste">
+          <item type="sendCommand" label="Niveau 1" command="JOB 26 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 26 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 26 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 26 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 26 %p" />
+        </item>
+        <item type="menu" label="Bijoutier">
+          <item type="sendCommand" label="Niveau 1" command="JOB 16 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 16 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 16 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 16 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 16 %p" />
+        </item>
+        <item type="menu" label="Boucher">
+          <item type="sendCommand" label="Niveau 1" command="JOB 56 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 56 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 56 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 56 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 56 %p" />
+        </item>
+        <item type="menu" label="Boulanger">
+          <item type="sendCommand" label="Niveau 1" command="JOB 25 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 25 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 25 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 25 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 25 %p" />
+        </item>
+        <item type="menu" label="Bricoleur">
+          <item type="sendCommand" label="Niveau 1" command="JOB 65 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 65 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 65 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 65 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 65 %p" />
+        </item>
+        <item type="menu" label="Bûcheron">
+          <item type="sendCommand" label="Niveau 1" command="JOB 2 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 2 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 2 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 2 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 2 %p" />
+        </item>
+        <item type="menu" label="Chasseur">
+          <item type="sendCommand" label="Niveau 1" command="JOB 41 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 41 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 41 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 41 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 41 %p" />
+        </item>
+        <item type="menu" label="Cordonnier">
+          <item type="sendCommand" label="Niveau 1" command="JOB 15 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 15 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 15 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 15 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 15 %p" />
+        </item>
+        <item type="menu" label="Forgeur d'Epées">
+          <item type="sendCommand" label="Niveau 1" command="JOB 11 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 11 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 11 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 11 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 11 %p" />
+        </item>
+        <item type="menu" label="Forgeur de Boucliers">
+          <item type="sendCommand" label="Niveau 1" command="JOB 60 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 60 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 60 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 60 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 60 %p" />
+        </item>
+        <item type="menu" label="Forgeur de Dagues">
+          <item type="sendCommand" label="Niveau 1" command="JOB 17 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 17 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 17 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 17 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 17 %p" />
+        </item>
+        <item type="menu" label="Forgeur de Haches">
+          <item type="sendCommand" label="Niveau 1" command="JOB 31 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 31 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 31 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 31 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 31 %p" />
+        </item>
+        <item type="menu" label="Forgeur de Marteaux">
+          <item type="sendCommand" label="Niveau 1" command="JOB 14 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 14 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 14 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 14 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 14 %p" />
+        </item>
+        <item type="menu" label="Forgeur de Pelles">
+          <item type="sendCommand" label="Niveau 1" command="JOB 20 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 20 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 20 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 20 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 20 %p" />
+        </item>
+        <item type="menu" label="Mineur">
+          <item type="sendCommand" label="Niveau 1" command="JOB 24 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 24 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 24 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 24 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 24 %p" />
+        </item>
+        <item type="menu" label="Paysan">
+          <item type="sendCommand" label="Niveau 1" command="JOB 28 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 28 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 28 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 28 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 28 %p" />
+        </item>
+        <item type="menu" label="Pêcheur">
+          <item type="sendCommand" label="Niveau 1" command="JOB 36 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 36 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 36 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 36 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 36 %p" />
+        </item>
+        <item type="menu" label="Poissonnier">
+          <item type="sendCommand" label="Niveau 1" command="JOB 58 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 58 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 58 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 58 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 58 %p" />
+        </item>
+        <item type="menu" label="Sculpteur d'Arcs">
+          <item type="sendCommand" label="Niveau 1" command="JOB 13 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 13 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 13 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 13 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 13 %p" />
+        </item>
+        <item type="menu" label="Sculpteur de Baguettes">
+          <item type="sendCommand" label="Niveau 1" command="JOB 19 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 19 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 19 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 19 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 19 %p" />
+        </item>
+        <item type="menu" label="Sculpteur de Bâtons">
+          <item type="sendCommand" label="Niveau 1" command="JOB 18 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 18 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 18 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 18 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 18 %p" />
+        </item>
+        <item type="menu" label="Tailleur">
+          <item type="sendCommand" label="Niveau 1" command="JOB 27 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 27 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 27 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 27 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 27 %p" />
+        </item>
+      </item>
+      <item type="menu" label="Forgemagie">
+        <item type="menu" label="Cordomage">
+          <item type="sendCommand" label="Niveau 1" command="JOB 62 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 62 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 62 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 62 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 62 %p" />
+        </item>
+        <item type="menu" label="Costumage">
+          <item type="sendCommand" label="Niveau 1" command="JOB 64 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 64 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 64 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 64 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 64 %p" />
+        </item>
+        <item type="menu" label="Forgemage d'Epées">
+          <item type="sendCommand" label="Niveau 1" command="JOB 44 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 44 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 44 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 44 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 44 %p" />
+        </item>
+        <item type="menu" label="Forgemage de Dagues">
+          <item type="sendCommand" label="Niveau 1" command="JOB 43 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 43 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 43 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 43 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 43 %p" />
+        </item>
+        <item type="menu" label="Forgemage de Haches">
+          <item type="sendCommand" label="Niveau 1" command="JOB 47 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 47 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 47 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 47 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 47 %p" />
+        </item>
+        <item type="menu" label="Forgemage de Marteaux">
+          <item type="sendCommand" label="Niveau 1" command="JOB 45 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 45 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 45 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 45 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 45 %p" />
+        </item>
+        <item type="menu" label="Forgemage de Pelles">
+          <item type="sendCommand" label="Niveau 1" command="JOB 46 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 46 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 46 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 46 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 46 %p" />
+        </item>
+        <item type="menu" label="Joaillomage">
+          <item type="sendCommand" label="Niveau 1" command="JOB 63 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 63 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 63 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 63 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 63 %p" />
+        </item>
+        <item type="menu" label="Sculptemage d'Arcs">
+          <item type="sendCommand" label="Niveau 1" command="JOB 48 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 48 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 48 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 48 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 48 %p" />
+        </item>
+        <item type="menu" label="Sculptemage de Baguettes">
+          <item type="sendCommand" label="Niveau 1" command="JOB 49 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 49 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 49 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 49 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 49 %p" />
+        </item>
+        <item type="menu" label="Sculptemage de Bâtons">
+          <item type="sendCommand" label="Niveau 1" command="JOB 50 1 %p" />
+          <item type="sendCommand" label="Niveau 30" command="JOB 50 30 %p" />
+          <item type="sendCommand" label="Niveau 65" command="JOB 50 65 %p" />
+          <item type="sendCommand" label="Niveau 100" command="JOB 50 MAX %p" />
+          <item type="sendCommand" label="Oublier" command="UNJOB 50 %p" />
+        </item>
+      </item>
+      <item type="sendCommand" label="Tous ses métiers au niveau 100" command="JOBUP MAX %p" />
+      <item type="sendCommand" label="Tous ses métiers au niveau 65" command="JOBUP 65 %p" />
+      <item type="prepareCommand" label="Donner de l'expérience (pour toi, métier et points)…" command="JOBXP " />
+      <item type="sendCommand" label="Oublier tous ses métiers" command="UNJOB TOUS %p" />
+    </item>
+    <item type="menu" label="Quêtes">
+      <item type="sendCommand" label="Voir ses quêtes" command="QUESTS %p" />
+      <item type="prepareCommand" label="Commencer (pour toi, numéro)…" command="QUEST " />
+      <item type="prepareCommand" label="Finir l'étape en cours (pour toi, numéro)…" command="QUESTNEXT " />
+      <item type="prepareCommand" label="Effacer (pour toi, numéro)…" command="UNQUEST " />
+    </item>
+    <item type="menu" label="Succès">
+      <item type="sendCommand" label="Voir ses succès" command="ACHIEVEMENTS %p" />
+      <item type="prepareCommand" label="Chercher par le nom…" command="ACHIEVEMENT " />
+      <item type="prepareCommand" label="Donner (pour toi, numéro)…" command="ACHIEVEMENT " />
+      <item type="prepareCommand" label="Retirer (pour toi, numéro)…" command="UNACHIEVEMENT " />
+    </item>
     <item type="menu" label="Dragodinde équipée">
       <item type="sendCommand" label="Niveau 1" command="DDLEVEL 1 %p" />
       <item type="sendCommand" label="Niveau 25" command="DDLEVEL 25 %p" />
       <item type="sendCommand" label="Niveau 50" command="DDLEVEL 50 %p" />
       <item type="sendCommand" label="Niveau 75" command="DDLEVEL 75 %p" />
       <item type="sendCommand" label="Niveau 100" command="DDLEVEL 100 %p" />
+      <item type="sendCommand" label="Caméléone" command="DDCHAMELEON ON %p" />
+      <item type="sendCommand" label="Ne plus être caméléone" command="DDCHAMELEON OFF %p" />
       <item type="prepareCommand" label="Autre niveau (pour toi)…" command="DDLEVEL " />
     </item>
     <item type="prepareCommand" label="Apprendre un sort (numéro [niveau])…" command="LEARNSPELL " />
@@ -494,6 +899,103 @@
       <item type="sendCommand" label="Panoplie d'un objet choisi…" command="ITEMSETOF #item %p" />
       <item type="sendCommand" label="10 000 kamas" command="KAMAS 10000 %p" />
       <item type="sendCommand" label="1 000 000 kamas" command="KAMAS 1000000 %p" />
+    </item>
+    <item type="menu" label="Forgemagie (objets portés)">
+      <item type="menu" label="Arme">
+        <item type="sendCommand" label="+1 PA" command="FM ARME PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM ARME PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM ARME PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM ARME VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM ARME SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM ARME FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM ARME INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM ARME CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM ARME AGI 50 %p" />
+      </item>
+      <item type="menu" label="Coiffe">
+        <item type="sendCommand" label="+1 PA" command="FM COIFFE PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM COIFFE PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM COIFFE PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM COIFFE VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM COIFFE SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM COIFFE FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM COIFFE INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM COIFFE CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM COIFFE AGI 50 %p" />
+      </item>
+      <item type="menu" label="Cape">
+        <item type="sendCommand" label="+1 PA" command="FM CAPE PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM CAPE PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM CAPE PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM CAPE VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM CAPE SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM CAPE FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM CAPE INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM CAPE CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM CAPE AGI 50 %p" />
+      </item>
+      <item type="menu" label="Amulette">
+        <item type="sendCommand" label="+1 PA" command="FM AMULETTE PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM AMULETTE PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM AMULETTE PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM AMULETTE VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM AMULETTE SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM AMULETTE FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM AMULETTE INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM AMULETTE CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM AMULETTE AGI 50 %p" />
+      </item>
+      <item type="menu" label="Anneau 1">
+        <item type="sendCommand" label="+1 PA" command="FM ANNEAU1 PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM ANNEAU1 PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM ANNEAU1 PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM ANNEAU1 VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM ANNEAU1 SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM ANNEAU1 FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM ANNEAU1 INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM ANNEAU1 CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM ANNEAU1 AGI 50 %p" />
+      </item>
+      <item type="menu" label="Anneau 2">
+        <item type="sendCommand" label="+1 PA" command="FM ANNEAU2 PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM ANNEAU2 PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM ANNEAU2 PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM ANNEAU2 VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM ANNEAU2 SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM ANNEAU2 FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM ANNEAU2 INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM ANNEAU2 CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM ANNEAU2 AGI 50 %p" />
+      </item>
+      <item type="menu" label="Ceinture">
+        <item type="sendCommand" label="+1 PA" command="FM CEINTURE PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM CEINTURE PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM CEINTURE PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM CEINTURE VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM CEINTURE SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM CEINTURE FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM CEINTURE INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM CEINTURE CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM CEINTURE AGI 50 %p" />
+      </item>
+      <item type="menu" label="Bottes">
+        <item type="sendCommand" label="+1 PA" command="FM BOTTES PA 1 %p" />
+        <item type="sendCommand" label="+1 PM" command="FM BOTTES PM 1 %p" />
+        <item type="sendCommand" label="+1 PO" command="FM BOTTES PO 1 %p" />
+        <item type="sendCommand" label="+50 vitalité" command="FM BOTTES VITA 50 %p" />
+        <item type="sendCommand" label="+30 sagesse" command="FM BOTTES SAGESSE 30 %p" />
+        <item type="sendCommand" label="+50 force" command="FM BOTTES FORCE 50 %p" />
+        <item type="sendCommand" label="+50 intelligence" command="FM BOTTES INTEL 50 %p" />
+        <item type="sendCommand" label="+50 chance" command="FM BOTTES CHANCE 50 %p" />
+        <item type="sendCommand" label="+50 agilité" command="FM BOTTES AGI 50 %p" />
+      </item>
+      <item type="menu" label="Élément de l'arme">
+        <item type="sendCommand" label="Terre" command="FM ARME TERRE %p" />
+        <item type="sendCommand" label="Feu" command="FM ARME FEU %p" />
+        <item type="sendCommand" label="Eau" command="FM ARME EAU %p" />
+        <item type="sendCommand" label="Air" command="FM ARME AIR %p" />
+      </item>
+      <item type="prepareCommand" label="Autre (pour toi, emplacement caractéristique points)…" command="FM " />
     </item>
     <item type="menu" label="Apparence">
       <item type="sendCommand" label="Choisir une apparence…" command="MORPH #look %p" />
@@ -586,6 +1088,7 @@
     <item type="sendCommand" label="Qui est en jeu ?" command="WHO" />
     <item type="sendCommand" label="Rejoindre %p" command="GONAME %p" />
     <item type="sendCommand" label="Faire venir %p" command="NAMEGO %p" />
+    <item type="sendCommand" label="Fermer l'étal de %p (mode marchand)" command="UNMERCHANT %p" />
     <item type="prepareCommand" label="Annonce à tous…" command="ANNOUNCE " />
   </item>
 
