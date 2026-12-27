@@ -30,6 +30,10 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
    {
       return this._sLeaderID;
    }
+   function get totalProspection()
+   {
+      return this._nProspectionTotal;
+   }
    function get followID()
    {
       return this._sFollowID;

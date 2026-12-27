@@ -162,6 +162,7 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
          this.setScrollBarProperties();
          _loc4_ = this.__height / this._nVisibleRowCount;
          this.layoutContent();
+         this.dispatchEvent({type:"scroll"});
       }
    }
    function getContainer(nIndex)

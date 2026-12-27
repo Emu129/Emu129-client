@@ -1165,6 +1165,22 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
          this.api.kernel.showMessage(undefined,this.api.lang.getText("TOO_MANY_ITEM_LINK"),"ERROR_CHAT");
       }
    }
+   function insertMonsterInChat(nMonsterID)
+   {
+      var oParams = this.api.datacenter.Basics.chatParams;
+      if(oParams.monsters == undefined)
+      {
+         oParams.monsters = [];
+      }
+      var nMaximum = this.api.lang.getConfigText("CHAT_MAXIMUM_LINKS");
+      if(nMaximum != undefined && oParams.monsters.length >= nMaximum)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("TOO_MANY_ITEM_LINK"),"ERROR_CHAT");
+         return undefined;
+      }
+      oParams.monsters.push(nMonsterID);
+      this.api.ui.getUIComponent("Banner").insertChat("[" + this.api.lang.getMonstersText(nMonsterID).n + "]");
+   }
    function getLastModified(nSlot)
    {
       var _loc3_ = this._aLastModified[nSlot];

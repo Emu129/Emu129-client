@@ -147,7 +147,8 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
             i.fn.apply(i.obj,i.args);
             this._parent._parent._parent.remove(true);
          };
-         _loc4_.bg.onRollOver = function()
+         // Quand un champ de texte perd le curseur au moment du clic, Ruffle annonce une sortie puis un glissement : le choix compte
+         _loc4_.bg.onRollOver = _loc4_.bg.onDragOver = function()
          {
             var _loc2_ = new Color(this);
             _loc2_.setRGB(this._parent._parent._parent.getStyle().itemovercolor);

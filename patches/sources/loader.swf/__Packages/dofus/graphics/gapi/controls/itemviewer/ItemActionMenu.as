@@ -25,6 +25,15 @@ class dofus.graphics.gapi.controls.itemviewer.ItemActionMenu
          oMenu.addItem(oApi.lang.getText("CLICK_TO_TARGET"),oViewer,oViewer.dispatchEvent,[{type:"targetItem",item:oItem}]);
       }
       oMenu.addItem(oApi.lang.getText("ASSOCIATE_RECEIPTS"),dofus.graphics.gapi.controls.itemviewer.ItemActionMenu,dofus.graphics.gapi.controls.itemviewer.ItemActionMenu.showRecipes,[oApi,oItem]);
+      var nItemID = oItem.unicID;
+      if(dofus.graphics.gapi.controls.encyclopedia.ItemsTab.getKindOfItem(nItemID) != undefined)
+      {
+         oMenu.addItem(oApi.lang.getText("VIEW_IN_ENCYCLOPEDIA"),dofus.graphics.gapi.ui.Encyclopedia,dofus.graphics.gapi.ui.Encyclopedia.openForItem,[nItemID]);
+      }
+      if(dofus.utils.BestiaryData.getOwners(nItemID).length > 0)
+      {
+         oMenu.addItem(oApi.lang.getText("DISPLAY_MONSTERS_WHO_DROP_ITEM"),dofus.graphics.gapi.ui.Encyclopedia,dofus.graphics.gapi.ui.Encyclopedia.openForDrop,[nItemID]);
+      }
       // Un objet qui n'est à personne (ingrédient d'une recette, pièce d'une panoplie) porte le numéro 0
       if(oViewer.destroyButton && (oItem.canDestroy && oItem.ID != 0))
       {

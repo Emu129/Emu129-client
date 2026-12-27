@@ -1838,6 +1838,287 @@
     "ButtonBannerRoundInSearchDown": {"source": 2979},
     "ButtonBannerRoundInSearchUp": {"source": 2976},
     "ButtonBannerRoundWaitResponseDown": {"source": 2970},
-    "ButtonBannerRoundWaitResponseUp": {"source": 2967}
+    "ButtonBannerRoundWaitResponseUp": {"source": 2967},
+    "UI_Encyclopedia": {
+      "source": 1178,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "9": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "10": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "11": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "12": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "13": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "14": {"params": {"backgroundDown": "ButtonResetDown", "backgroundUp": "ButtonResetUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "15": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "16": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "17": {"name": "_mcPlacer"}
+      }
+    },
+    "UI_EncyclopediaDetailsWindow": {
+      "source": 1170,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_win", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "EncyclopediaDetailsWindow", "title": ""}},
+        "3": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "4": {"name": "_mcPlacer"}
+      }
+    },
+    "EncyclopediaFilterList": {"source": 1177},
+    "FilterLabel": {
+      "source": 1174,
+      "places": {
+        "3": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "FilterSearch": {
+      "source": 1176,
+      "places": {
+        "4": {"params": {"enabled": true, "html": false, "maxChars": -1, "restrict": "none", "styleName": "BrownLeftMediumLabel", "text": ""}}
+      }
+    },
+    "FilterInterval": {
+      "source": 1173,
+      "places": {
+        "5": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"params": {"enabled": true, "html": false, "maxChars": 4, "restrict": "0-9", "styleName": "BrownLeftMediumLabel", "text": ""}},
+        "8": {"params": {"enabled": true, "html": false, "maxChars": 4, "restrict": "0-9", "styleName": "BrownLeftMediumLabel", "text": ""}}
+      }
+    },
+    "FilterCategory": {
+      "source": 1171,
+      "places": {
+        "3": {"params": {"background": "ComboBoxNormal", "u_16141a": "ButtonTransparentUp", "buttonBackgroundUp": "ButtonTransparentUp", "buttonIcon": "ComboBoxButtonNormalIcon", "u_16141d": 20, "cellRenderer": "DefaultCellRenderer", "enabled": true, "u_180d07": false, "u_181212": 0, "u_181213": 4, "u_181214": 0, "u_181215": 0, "u_181518": 1, "u_181519": 4, "u_181c01": "", "rowCount": 10, "rowHeight": 20, "styleName": "OrangeLeftComboBox"}}
+      }
+    },
+    "FilterStatistic": {
+      "source": 147,
+      "places": {
+        "4": {"params": {"background": "ComboBoxNormal", "u_16141a": "ButtonTransparentUp", "buttonBackgroundUp": "ButtonTransparentUp", "buttonIcon": "ComboBoxButtonNormalIcon", "u_16141d": 20, "cellRenderer": "DefaultCellRenderer", "enabled": true, "u_180d07": false, "u_181212": 0, "u_181213": 4, "u_181214": 0, "u_181215": 0, "u_181518": 1, "u_181519": 4, "u_181c01": "", "rowCount": 10, "rowHeight": 20, "styleName": "OrangeLeftComboBox"}},
+        "5": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"params": {"enabled": true, "html": false, "maxChars": 3, "restrict": "0-9", "styleName": "BrownLeftMediumLabel", "text": ""}}
+      }
+    },
+    "FilterCheck": {
+      "source": 148,
+      "places": {
+        "3": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "4": {"params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "WhiteCheckButton", "toggle": true}}
+      }
+    },
+    "FilterTag": {
+      "source": 128,
+      "places": {
+        "4": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"params": {"backgroundDown": "ButtonCrossDown", "backgroundUp": "ButtonCrossUp", "enabled": true, "icon": "", "label": "5", "selected": false, "styleName": "BrownCrossButton", "toggle": false}}
+      }
+    },
+    "EncyclopediaBestiary": {
+      "source": 1603,
+      "places": {
+        "1": {"params": {"cellRenderer": "EncyclopediaMonsterRow", "columnsProperties": ["gfxID", "searchName", "", "lvlMin"], "columnsWidths": [100, 134, 80, 62], "enabled": true, "multipleSelection": false, "rowHeight": 40, "styleName": "LightBrownDataGrid", "titleHeight": 20}},
+        "2": {"name": "_lblCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "EncyclopediaMonsterRow": {
+      "source": 1602,
+      "places": {
+        "1": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": true}},
+        "2": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": true}},
+        "3": {"params": {"backgroundRenderer": "UI_EncyclopediaLootBackground", "borderRenderer": "UI_EncyclopediaLootBorder", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "4": {"params": {"backgroundRenderer": "UI_EncyclopediaLootBackground", "borderRenderer": "UI_EncyclopediaLootBorder", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "5": {"params": {"backgroundRenderer": "UI_EncyclopediaLootBackground", "borderRenderer": "UI_EncyclopediaLootBorder", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "6": {"params": {"backgroundRenderer": "UI_EncyclopediaLootBackground", "borderRenderer": "UI_EncyclopediaLootBorder", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "7": {"name": "_lblCategory", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": true}},
+        "10": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": true, "scaleContent": false, "styleName": "none"}}
+      }
+    },
+    "EncyclopediaSpellRow": {
+      "source": 1605,
+      "places": {
+        "2": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftVerySmallBoldLabel", "text": "", "wordWrap": true}},
+        "3": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "4": {"name": "_lblAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "_lblRange", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconRangeBoostable", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "7": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconLineSight", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "8": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "IconLine", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    },
+    "EncyclopediaMonsterSheet": {
+      "source": 1611,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "VeryDarkBackgroundHidder"}},
+        "2": {"name": "_mcBackground"},
+        "64": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "65": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "66": {"name": "_ldrSprite", "params": {"autoLoad": true, "gfxID": 0, "enabled": false, "forceReload": false, "animation": "StaticR", "colors": "-1,-1,-1", "accessories": "0,0,0,0", "scaleContent": true, "flip": false, "styleName": "none"}},
+        "68": {"params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": true}},
+        "69": {"params": {"backgroundDown": "ButtonLocateDown", "backgroundUp": "ButtonLocateUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "70": {"params": {"backgroundDown": "ButtonArchMonsterDown", "backgroundUp": "ButtonArchMonsterUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": true}},
+        "71": {"params": {"enabled": true, "scrollBar": true, "selectable": false, "styleName": "EncyclopediaDropsGrid", "visibleColumnCount": 8, "visibleRowCount": 2}},
+        "72": {"name": "_lblCharacteristics", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "73": {"name": "_lblDodgeAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BlueLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "74": {"name": "_lblNeutral", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "75": {"name": "_lblEarth", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "76": {"name": "_lblFire", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "77": {"name": "_lblWater", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "78": {"name": "_lblAir", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "79": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "80": {"name": "_lblDodgeMP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "GreenLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "81": {"name": "_lstSpells", "params": {"cellRenderer": "EncyclopediaSpellRow", "enabled": true, "multipleSelection": false, "rowHeight": 35, "styleName": "TransparentListNoSelectNoOver"}},
+        "82": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "83": {"name": "_lblLPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "RedLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "84": {"name": "_lblLP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "85": {"name": "_lblAPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BlueLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "86": {"name": "_lblAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "87": {"name": "_lblMPValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "GreenLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "88": {"name": "_lblMP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "89": {"name": "_lblInitiativeValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "PurpleLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "90": {"name": "_lblInitiative", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "EncyclopediaEquipments": {
+      "source": 1593,
+      "places": {
+        "1": {"name": "_dgItems", "params": {"cellRenderer": "EncyclopediaEquipmentRow", "columnsProperties": ["gfxID", "searchName", "level", "categoryName", "", "craftable", "droppable"], "columnsWidths": [40, 125, 40, 80, 40, 25, 26], "enabled": true, "multipleSelection": false, "rowHeight": 40, "styleName": "LightBrownDataGrid", "titleHeight": 20}},
+        "2": {"name": "_lblCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "EncyclopediaEquipmentRow": {
+      "source": 1600,
+      "places": {
+        "3": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": true}},
+        "4": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "_lblCategory", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": true}},
+        "6": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "7": {"name": "_ctrIcon", "params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "8": {"params": {"backgroundDown": "ButtonRecipeDown", "backgroundUp": "ButtonRecipeUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "9": {"params": {"backgroundDown": "ButtonMonsterDown", "backgroundUp": "ButtonMonsterUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "EncyclopediaEquipmentSheet": {
+      "source": 1597,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "VeryDarkBackgroundHidder"}},
+        "2": {"name": "_mcBackground"},
+        "11": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "12": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "13": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "14": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "15": {"name": "_ctrIcon", "params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "16": {"name": "_txtDescription", "params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownLeftSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "17": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "18": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "19": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "Loupe", "label": "", "selected": false, "styleName": "FilterButton", "toggle": false}},
+        "20": {"name": "_lstInfos", "params": {"cellRenderer": "EncyclopediaItemEffectItem", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "TransparentListNoSelectNoOver"}},
+        "21": {"name": "_lblCategory", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "22": {"name": "_lblWeight", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "34": {"params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": true}},
+        "35": {"params": {"autoLoad": false, "centerContent": false, "contentPath": "UI_ChatCautionIcon", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    },
+    "EncyclopediaItemEffectItem": {
+      "source": 1592,
+      "places": {
+        "2": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "3": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "FilterButton", "toggle": false}},
+        "4": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    },
+    "EncyclopediaItemSetViewer": {
+      "source": 1595,
+      "places": {
+        "2": {"name": "_lstEffects", "params": {"cellRenderer": "EncyclopediaItemEffectItem", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "TransparentListNoSelectNoOver"}},
+        "3": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "4": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "5": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "6": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "7": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "8": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "9": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "10": {"params": {"backgroundRenderer": "ItemSetViewerItemBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}}
+      }
+    },
+    "EncyclopediaResourceSheet": {
+      "source": 1590,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "VeryDarkBackgroundHidder"}},
+        "2": {"name": "_mcBackground"},
+        "14": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "15": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "16": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "MiddleBrownTabButton", "toggle": true}},
+        "17": {"name": "_ctrIcon", "params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "18": {"name": "_txtDescription", "params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownLeftSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "19": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "20": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "21": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "Loupe", "label": "", "selected": false, "styleName": "FilterButton", "toggle": false}},
+        "22": {"name": "_lstInfos", "params": {"cellRenderer": "EncyclopediaItemEffectItem", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "TransparentListNoSelectNoOver"}},
+        "23": {"name": "_lblCategory", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "24": {"name": "_lblWeight", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "25": {"params": {"autoLoad": false, "centerContent": false, "contentPath": "UI_ChatCautionIcon", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "26": {"name": "_lblReceipt", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "27": {"name": "_lstReceipt", "params": {"cellRenderer": "EncyclopediaCraftItem", "enabled": false, "multipleSelection": false, "rowHeight": 62, "styleName": "TransparentListNoSelectNoOver"}},
+        "28": {"name": "_lblNoReceipt", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "EncyclopediaCraftItem": {
+      "source": 2439,
+      "places": {
+        "3": {"name": "_lblItemName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftVerySmallBoldLabel", "text": "", "wordWrap": false}},
+        "4": {"params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "", "id": 1, "margin": 0, "showLabel": false, "styleName": "Container"}},
+        "5": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "6": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "7": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "8": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "9": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 0, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "10": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "11": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "12": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "13": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "14": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "15": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "16": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "17": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "+", "wordWrap": false}},
+        "18": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "19": {"params": {"backgroundRenderer": "UI_EncyclopediaCraftItemContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}}
+      }
+    },
+    "EncyclopediaResources": {
+      "source": 1587,
+      "places": {
+        "1": {"name": "_dgItems", "params": {"cellRenderer": "EncyclopediaItemRow", "columnsProperties": ["gfxID", "searchName", "level", "categoryName", "craftable", "droppable"], "columnsWidths": [40, 145, 40, 100, 25, 26], "enabled": true, "multipleSelection": false, "rowHeight": 40, "styleName": "LightBrownDataGrid", "titleHeight": 20}},
+        "2": {"name": "_lblCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "EncyclopediaItemRow": {
+      "source": 1586,
+      "places": {
+        "3": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": true}},
+        "4": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "_lblCategory", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": true}},
+        "6": {"name": "_ctrIcon", "params": {"backgroundRenderer": "", "borderRenderer": "", "dragAndDrop": false, "enabled": true, "highlightFront": false, "highlightRenderer": "", "id": 1, "margin": 2, "showLabel": false, "styleName": "default"}},
+        "7": {"params": {"backgroundDown": "ButtonRecipeDown", "backgroundUp": "ButtonRecipeUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "8": {"params": {"backgroundDown": "ButtonMonsterDown", "backgroundUp": "ButtonMonsterUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "UI_BannerEncyclopediaIcon": {"source": 2158},
+    "UI_EncyclopediaLootBackground": {"source": 1619},
+    "UI_EncyclopediaLootBigBackground": {"source": 1617},
+    "UI_EncyclopediaLootBorder": {"source": 1613},
+    "UI_EncyclopediaLootBigBorder": {"source": 1615},
+    "UI_EncyclopediaCraftItemContainer": {"source": 1621},
+    "ButtonLocateDown": {"source": 2860},
+    "ButtonLocateUp": {"source": 2858},
+    "ButtonArchMonsterDown": {"source": 2996},
+    "ButtonArchMonsterUp": {"source": 2994},
+    "ButtonRecipeDown": {"source": 2782},
+    "ButtonRecipeUp": {"source": 2780},
+    "ButtonMonsterDown": {"source": 2823},
+    "ButtonMonsterUp": {"source": 2821},
+    "QuestBook": {"source": 244},
+    "Ethereal": {"source": 2643},
+    "ItemSet": {"source": 2511}
   }
 }

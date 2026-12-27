@@ -189,6 +189,8 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var WhiteRightSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:16777215,labelbold:false,labelitalic:false};
    static var WhiteRightSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:16777215,labelbold:true,labelitalic:false};
    static var RedRightSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:12648448,labelbold:true,labelitalic:false};
+   static var ItemSetLeftSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:11102721,labelbold:false,labelitalic:false};
+   static var EtherealLeftSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:1993932,labelbold:false,labelitalic:false};
    static var BrownLeftSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:5327420,labelbold:false,labelitalic:false};
    static var BrownCenterSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"center",labelsize:10,labelcolor:5327420,labelbold:false,labelitalic:false};
    static var BrownRightSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:5327420,labelbold:false,labelitalic:false};
@@ -334,6 +336,13 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var BrownLeftVeryExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:8,labelcolor:5327420,labelbold:false,labelitalic:false};
    static var BrownRightSmallTextArea = {font:"Font1",embedfonts:true,align:"right",size:10,color:5327420,bold:false,italic:false,scrollbarstyle:"BrownScrollBar"};
    static var WhiteAllRoundStylizedRectangle = {cornerradius:{tl:5,tr:5,br:5,bl:5},bgcolor:16777215};
+   static var EncyclopediaDetailsWindow = {cornerradius:{tl:13,tr:13,br:13,bl:13},bordercolor:16777215,borderwidth:3,backgroundcolor:11840653,titlecolor:5327420,titleheight:22};
+   static var BrownLeftVerySmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:9,labelcolor:5327420,labelbold:false,labelitalic:false};
+   static var EncyclopediaDropsGrid = {scrollbarstyle:"BrownNoBackgroundScrollBar",containerbackground:"UI_EncyclopediaLootBigBackground",containerborder:"UI_EncyclopediaLootBigBorder",containermargin:2,containerstyle:"InventoryGridContainer"};
+   static var TransparentListNoSelectNoOver = {cellrendererstyle:"BlackCellRenderer",scrollbarstyle:"BrownNoBackgroundScrollBar",cellbgcolor:-1,cellselectedcolor:-1,cellovercolor:-1};
+   static var BlueLeftSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:13260,labelbold:true,labelitalic:false};
+   static var PurpleLeftSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:6684774,labelbold:false,labelitalic:false};
+   static var BrownNoBackgroundScrollBar = {sbarrowbgcolor:-1,sbarrowcolor:5327420,sbthumbcolor:5327420,sbtrackcolor:-1};
    function DofusStylePackage()
    {
       super();

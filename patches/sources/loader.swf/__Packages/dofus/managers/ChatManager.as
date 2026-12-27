@@ -28,6 +28,7 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var EMPTY_ZONE_LENGTH = 31;
    static var STOP_SCROLL_LENGTH = 6;
    static var MAX_ITEM_BUFFER_LENGTH = 75;
+   static var MONSTER_PREFIX = "m";
    static var MAX_POS_REPLACE = 6;
    static var ADMIN_BUFFER_MULTIPLICATOR = 5;
    static var HTML_NB_PASS_MAX = 300;
@@ -560,6 +561,43 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
          _loc4_ += 2;
       }
       return sMessage;
+   }
+   // Monstres liés dans un message : m[numéro] (Dofus Retro, EMU129-147)
+   function encodeMonsters(sMessage, aMonsterIDs)
+   {
+      var i = 0;
+      while(i < aMonsterIDs.length)
+      {
+         var sLink = "[" + this.api.lang.getMonstersText(aMonsterIDs[i]).n + "]";
+         var nIndex = sMessage.indexOf(sLink);
+         if(nIndex != -1)
+         {
+            sMessage = sMessage.substr(0,nIndex) + MONSTER_PREFIX + "[" + aMonsterIDs[i] + "]" + sMessage.substr(nIndex + sLink.length);
+         }
+         i = i + 1;
+      }
+      return sMessage;
+   }
+   function parseInlineMonsters(sMessage)
+   {
+      var aParts = sMessage.split(MONSTER_PREFIX + "[");
+      var i = 1;
+      while(i < aParts.length)
+      {
+         var nEnd = aParts[i].indexOf("]");
+         var sID = aParts[i].substr(0,nEnd);
+         var sName = this.api.lang.getMonstersText(sID).n;
+         if(nEnd != -1 && sName != undefined)
+         {
+            aParts[i] = "<b><a href=\"asfunction:onHref,viewBestiary," + sID + "\">[" + sName + "]</a></b>" + aParts[i].substr(nEnd + 1);
+         }
+         else
+         {
+            aParts[i] = MONSTER_PREFIX + "[" + aParts[i];
+         }
+         i = i + 1;
+      }
+      return aParts.join("");
    }
    function parseInlinePos(sMessage)
    {

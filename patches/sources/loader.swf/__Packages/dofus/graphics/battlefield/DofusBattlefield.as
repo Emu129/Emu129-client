@@ -702,6 +702,17 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       this._mcRollOverSprite = !bRollOver ? undefined : mcSprite;
    }
    // Clic droit, ou Maj + clic : l'action directe, sans passer par le menu, comme dans Dofus Retro (EMU129-132)
+   // Groupe de monstres : l'attaquer ou voir ses monstres dans l'encyclopédie (Dofus Retro, EMU129-147)
+   function showMonsterGroupMenu(oGroup, mcCell)
+   {
+      var sTitle = this.api.lang.getText("MONSTER");
+      sTitle = sTitle.charAt(0).toUpperCase() + sTitle.substr(1);
+      var oMenu = this.api.ui.createPopupMenu();
+      oMenu.addStaticItem(ank.utils.PatternDecoder.combine(sTitle,null,oGroup.monsterIDs.length < 2));
+      oMenu.addItem(this.api.lang.getText("ATTACK"),this,this.onCellRelease,[mcCell]);
+      oMenu.addItem(this.api.lang.getText("ENCYCLOPEDIA_BESTIARY"),dofus.graphics.gapi.ui.Encyclopedia,dofus.graphics.gapi.ui.Encyclopedia.openForMonsters,[oGroup.monsterIDs],oGroup.isInEncyclopedia);
+      oMenu.show(_root._xmouse,_root._ymouse);
+   }
    function isQuickAction(bRightClick)
    {
       return bRightClick == true || Key.isDown(Key.SHIFT);
@@ -935,7 +946,14 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                if(!this.api.datacenter.Player.isMutant || (this.api.datacenter.Player.canAttackDungeonMonstersWhenMutant || this.api.datacenter.Player.canAttackMonstersAnywhereWhenMutant))
                {
                   _loc21_ = this.mapHandler.getCellData(_loc3_.cellNum).mc;
-                  this.onCellRelease(_loc21_);
+                  if(_loc3_ instanceof dofus.datacenter.MonsterGroup && !this.api.datacenter.Game.isFight && !this.isQuickAction(bRightClick))
+                  {
+                     this.showMonsterGroupMenu(_loc3_,_loc21_);
+                  }
+                  else
+                  {
+                     this.onCellRelease(_loc21_);
+                  }
                }
                break;
             }
