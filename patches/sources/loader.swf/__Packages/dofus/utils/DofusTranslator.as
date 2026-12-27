@@ -92,6 +92,12 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
    {
       return this.getValueFromSOXtra("MA").sa[sKey];
    }
+   // Le nom d'un territoire, sans les « // » qui disent à la 1.29 de ne pas le montrer à côté de sa région
+   function getMapSubAreaName(nSubAreaID)
+   {
+      var sName = String(this.getMapSubAreaText(nSubAreaID).n);
+      return sName.substr(0,2) != "//" ? sName : sName.substr(2);
+   }
    function getMapAreaInfos(nSubAreaID)
    {
       var _loc3_ = this.getValueFromSOXtra("MA").sa[nSubAreaID];

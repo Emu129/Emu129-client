@@ -16,6 +16,9 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
    var over_mc;
    var selected_mc;
    static var _mcRollOver;
+   // Ligne pressée. Quand un champ de texte perd le curseur au moment du clic, Ruffle annonce un relâchement dehors puis
+   // un glissement avant le vrai relâchement : la ligne pressée et relâchée sans en être sorti reste un clic (EMU129-141).
+   static var _mcPressed;
    var _bDblClickEnabled = false;
    function SelectableRow()
    {
@@ -123,12 +126,15 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
       this.bg_mc.onPress = function()
       {
          this._parent._sLastMouseAction = "Press";
+         ank.gapi.controls.list.SelectableRow._mcPressed = this._parent;
       };
       this.bg_mc.onRelease = function()
       {
          if(this._parent._bUsed && this._parent._bEnabled)
          {
-            if(this._parent._sLastMouseAction == "DragOver")
+            var bPressedHere = ank.gapi.controls.list.SelectableRow._mcPressed == this._parent;
+            ank.gapi.controls.list.SelectableRow._mcPressed = undefined;
+            if(this._parent._sLastMouseAction == "DragOver" && !bPressedHere)
             {
                this._parent.dispatchEvent({type:"itemDrop"});
             }
@@ -161,6 +167,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
       };
       this.bg_mc.onDragOut = function()
       {
+         ank.gapi.controls.list.SelectableRow._mcPressed = undefined;
          if(this._parent._bUsed && this._parent._bEnabled)
          {
             if(this._parent._sLastMouseAction == "Press")
