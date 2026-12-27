@@ -92,6 +92,10 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       }
       this._ldrCornerIcon.contentPath = sPath;
    }
+   function get cornerIcon()
+   {
+      return this._ldrCornerIcon.contentPath;
+   }
    function arrangeCornerIcon()
    {
       var nSize = Math.min(this.__width,this.__height) / 3;

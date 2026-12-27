@@ -139,6 +139,7 @@
     "FilterIcon11": {"source": 2617},
     "FilterIcon12": {"source": 2615},
     "Favorite": {"source": 2640},
+    "Equipped": {"source": 2644},
     "Ceremonial": {"source": 2678},
     "Chaine_Lock": {"source": 2676},
     "MoreButtonBackground": {

@@ -30,6 +30,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
    var _bDestroyButton = false;
    var _bTargetButton = false;
    var _sCurrentTab = "Effects";
+   var _bShowBaseEffects = false;
    function ItemViewer()
    {
       super();
@@ -118,6 +119,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       this._btnTabEffects.label = this.api.lang.getText("EFFECTS");
       this._btnTabConditions.label = this.api.lang.getText("CONDITIONS");
       this._btnTabCharacteristics.label = this.api.lang.getText("CHARACTERISTICS");
+      this._btnTabEffects.enabled = true;
    }
    function addListeners()
    {
@@ -169,7 +171,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
          this._ldrIcon.contentParams = oItem.params;
          this._ldrIcon.contentPath = oItem.iconFile;
          this.updateCurrentTabInformations();
-         if(oItem.superType == 2)
+         if(oItem.superType == 2 && !oItem.isCeremonial)
          {
             this._btnTabCharacteristics._visible = true;
          }
@@ -226,11 +228,12 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       switch(this._sCurrentTab)
       {
          case "Effects":
-            for(var s in this._oItem.effects)
+            var aEffects = !this._bShowBaseEffects ? this._oItem.effects : this._oItem.baseEffects;
+            for(var s in aEffects)
             {
-               if(this._oItem.effects[s].description.length > 0)
+               if(aEffects[s].description.length > 0)
                {
-                  _loc2_.push(this._oItem.effects[s]);
+                  _loc2_.push(aEffects[s]);
                }
             }
             break;
@@ -262,7 +265,8 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       _loc3_.selected = true;
       _loc3_.enabled = true;
       _loc4_.selected = false;
-      _loc4_.enabled = false;
+      // L'onglet « Effets » reste cliquable : il passe des effets de l'objet à ceux que son modèle peut avoir
+      _loc4_.enabled = sNewTab == "Effects";
       this._sCurrentTab = sNewTab;
       this.updateCurrentTabInformations();
    }
@@ -271,6 +275,10 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       switch(oEvent.target._name)
       {
          case "_btnTabEffects":
+            if(this._sCurrentTab == "Effects")
+            {
+               this._bShowBaseEffects = !this._bShowBaseEffects;
+            }
             this.setCurrentTab("Effects");
             break;
          case "_btnTabCharacteristics":
