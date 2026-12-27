@@ -25,6 +25,9 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
    static var HINT_CLUSTERS_DEPTH = 1000;
    static var DUNGEON_HINTS_DEPTH = 1001;
    static var DUNGEON_AREA = -1;
+   static var HINTS_DISTANCE = 6;
+   // Zone couverte par la carte quand elle n'est pas dans le cercle de la barre
+   var wideArea;
    var _aFlags = new Array();
    var _nMapScale = 40;
    var _nTileWidth = 40;
@@ -290,6 +293,10 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
       this.addToQueue({object:this,method:this.loadMap});
       this.addToQueue({object:this,method:this.updateFlags});
       this._nRandomTag = Math.random();
+      if(this.wideArea != undefined)
+      {
+         this.layoutWideArea();
+      }
    }
    function addListeners()
    {
@@ -457,7 +464,7 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
             if(_loc10_.superAreaID === this._oMap.superarea)
             {
                _loc11_ = Math.sqrt(Math.pow(_loc10_.x - this._oMap.x,2) + Math.pow(_loc10_.y - this._oMap.y,2));
-               if(_loc11_ > 6)
+               if(_loc11_ > this.getHintsDistance())
                {
                   this._mcHintsContainer[_loc5_]["hint" + _loc9_].removeMovieClip();
                   continue;
@@ -481,6 +488,24 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
       {
          this._ldrHints.content[_loc5_].removeMovieClip();
       }
+   }
+   function getHintsDistance()
+   {
+      if(this.wideArea == undefined)
+      {
+         return HINTS_DISTANCE;
+      }
+      return Math.ceil(this.wideArea.width / 2 / (this._nMapScale / 100 * this._nTileWidth)) + 1;
+   }
+   // Le fond, circulaire, sert encore à recevoir les clics et à placer le parchemin des donjons
+   function layoutWideArea()
+   {
+      this._mcBg._alpha = 0;
+      this._mcBg._width = this.wideArea.width;
+      this._mcBg._height = this.wideArea.height;
+      var oBounds = this._mcBg.getBounds(this);
+      this._mcBg._x += 50 - (oBounds.xMin + oBounds.xMax) / 2;
+      this._mcBg._y += 50 - (oBounds.yMin + oBounds.yMax) / 2;
    }
    function updateDataMap()
    {
@@ -592,9 +617,8 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
    }
    function click()
    {
-      var _loc2_ = new Object();
-      _loc2_.target = _global.API.ui.getUIComponent("Banner").illustration;
-      _global.API.ui.getUIComponent("Banner").click(_loc2_);
+      var mcBanner = _global.API.ui.getUIComponent("Banner");
+      mcBanner.click({target:this.wideArea != undefined ? mcBanner._btnMap : mcBanner.illustration});
    }
    function doubleClick(oEvent)
    {

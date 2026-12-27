@@ -24,6 +24,8 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
    static var CLASS_NAME = "Chat";
    static var OPEN_OFFSET = 350;
    var _bOpened = false;
+   // Dans l'affichage 16/9, le texte est dans un panneau à côté du jeu : il n'y a plus rien à agrandir
+   var _bDetached = false;
    function Chat()
    {
       super();
@@ -40,9 +42,18 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
    {
       this._txtChat.selectable = bSelectable;
    }
+   function set isDetached(bDetached)
+   {
+      this._bDetached = bDetached;
+      this._btnOpenClose._visible = !bDetached;
+   }
+   function get isDetached()
+   {
+      return this._bDetached;
+   }
    function open(bOpen)
    {
-      if(bOpen == !this._bOpened)
+      if(this._bDetached || bOpen == !this._bOpened)
       {
          return undefined;
       }

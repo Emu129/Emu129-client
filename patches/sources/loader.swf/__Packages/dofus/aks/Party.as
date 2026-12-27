@@ -20,7 +20,7 @@ class dofus.aks.Party extends dofus.aks.Handler
    function leave(sSpriteID)
    {
       this.aks.send("PV" + (sSpriteID == undefined ? "" : sSpriteID));
-      this.api.ui.getUIComponent("Banner").illustration.updateFlags();
+      this.api.ui.getUIComponent("Banner").updateMapFlags();
    }
    function follow(bStop, sSpriteID)
    {

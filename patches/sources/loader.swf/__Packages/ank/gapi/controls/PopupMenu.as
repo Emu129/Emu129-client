@@ -200,7 +200,7 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
          _loc9_ = _loc9_ + 1;
       }
       this.setSize(_loc7_ + 16,_loc8_ + 4);
-      var _loc11_ = !bMaximize ? this.gapi.screenWidth : Stage.width;
+      var _loc11_ = (!bMaximize ? this.gapi.screenWidth : Stage.width) + this.gapi.getSideWidth(x);
       var _loc12_ = !bMaximize ? this.gapi.screenHeight : Stage.height;
       if(bUseRightCorner == true)
       {

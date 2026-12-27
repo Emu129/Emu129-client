@@ -161,15 +161,9 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    function init()
    {
       super.init(false,CLASS_NAME);
-      var isWindowsPlayer = System.capabilities.playerType == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1;
-      var suffix = !isWindowsPlayer ? "" : "_RES";
       var styles = new ank.utils.ExtendedArray();
-      styles.push({label:this.api.lang.getText("DISPLAYSTYLE_NORMAL"),value:"normal"});
-      if(System.capabilities.screenResolutionY > 950 || isWindowsPlayer)
-      {
-         styles.push({label:this.api.lang.getText("DISPLAYSTYLE_MEDIUM" + suffix),value:"medium"});
-      }
-      styles.push({label:this.api.lang.getText("DISPLAYSTYLE_MAXIMIZED" + suffix),value:"maximized"});
+      styles.push({label:this.api.lang.getText("DISPLAYSTYLE_CLASSIC"),value:"normal"});
+      styles.push({label:this.api.lang.getText("DISPLAYSTYLE_WIDESCREENCHATPANEL"),value:dofus.graphics.gapi.ui.banner.WidescreenPanel.DISPLAY_STYLE});
       var qualities = new ank.utils.ExtendedArray();
       qualities.push({label:this.api.lang.getText("QUALITY_LOW"),value:"low"});
       qualities.push({label:this.api.lang.getText("QUALITY_MEDIUM"),value:"medium"});
@@ -474,21 +468,9 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
             this._mcTabViewer["_lblValue" + sOption].text = !_global.isFinite(mValue) ? this.api.lang.getText("INFINIT") : String(mValue);
             break;
          case "combo":
-            if(sOption == "DisplayStyle")
-            {
-               var isResizable = this.isDisplayResizable();
-               mValue = !isResizable ? "normal" : mValue;
-               row.control.enabled = isResizable;
-               new Color(row.control).setTransform(!isResizable ? {ra:30,rb:149,ga:30,gb:145,ba:30,bb:119} : {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0});
-            }
             row.control.selectedIndex = this.getProviderIndex(sOption,mValue);
          default:
       }
-   }
-   function isDisplayResizable()
-   {
-      var type = System.capabilities.playerType;
-      return type == "PlugIn" || (type == "ActiveX" || type == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1);
    }
    function getProviderIndex(sOption, mValue)
    {
@@ -583,13 +565,6 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       }
       switch(option)
       {
-         case "DisplayStyle":
-            if(value != "normal")
-            {
-               this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_DISPLAYSTYLE"),"CAUTION_YESNO",{name:"Display",listener:this,params:{value:value}});
-               return undefined;
-            }
-            break;
          case "DefaultQuality":
             this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_QUALITY_" + String(value).toUpperCase()),"CAUTION_YESNO",{name:"Quality",listener:this,params:{value:value}});
             return undefined;
@@ -607,9 +582,6 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    {
       switch(oEvent.target._name)
       {
-         case "AskYesNoDisplay":
-            this.api.kernel.OptionsManager.setOption("DisplayStyle",oEvent.target.params.value);
-            break;
          case "AskYesNoQuality":
             this.api.kernel.OptionsManager.setOption("DefaultQuality",oEvent.target.params.value);
             break;
@@ -625,9 +597,6 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    {
       switch(oEvent.target._name)
       {
-         case "AskYesNoDisplay":
-            this.showOption("DisplayStyle",this.api.kernel.OptionsManager.getOption("DisplayStyle"));
-            break;
          case "AskYesNoQuality":
             this.showOption("DefaultQuality",this.api.kernel.OptionsManager.getOption("DefaultQuality"));
          default:

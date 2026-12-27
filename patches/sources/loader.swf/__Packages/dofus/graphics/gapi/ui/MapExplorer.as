@@ -641,7 +641,7 @@ class dofus.graphics.gapi.ui.MapExplorer extends dofus.graphics.gapi.core.DofusA
                var bShow = !this.api.kernel.OptionsManager.getOption("MapFilters")[_loc5_];
                this.setMapFilter(_loc5_,bShow);
                this.showHintsCategory(_loc5_,bShow);
-               this.api.ui.getUIComponent("Banner").illustration.updateHints();
+               this.api.ui.getUIComponent("Banner").updateMapHints();
             }
             else
             {
