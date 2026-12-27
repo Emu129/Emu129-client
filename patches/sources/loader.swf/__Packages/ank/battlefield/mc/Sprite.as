@@ -260,6 +260,11 @@ class ank.battlefield.mc.Sprite extends MovieClip
          {
             this._oData.direction = ank.battlefield.utils.Pathfinding.getDirectionFromCoordinates(_loc8_.x,_loc8_.rootY,_loc10_,_loc9_.rootY,true);
          }
+         if(_global.API.kernel.OptionsManager.isOptimized("AntiLagOptimizeMovement"))
+         {
+            // Le personnage glisse sans animation, comme dans Dofus Retro
+            sAnimation = "static";
+         }
          switch(sSpeedType)
          {
             case "slide":

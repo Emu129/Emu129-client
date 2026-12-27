@@ -1,5 +1,5 @@
 {
-  "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135). Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
+  "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136). Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
   "symbols": {
     "UI_TitleAndOrnament": {
@@ -140,6 +140,7 @@
     "FilterIcon12": {"source": 2615},
     "Favorite": {"source": 2640},
     "Equipped": {"source": 2644},
+    "QuestionMark": {"source": 997},
     "Ceremonial": {"source": 2678},
     "Chaine_Lock": {"source": 2676},
     "MoreButtonBackground": {

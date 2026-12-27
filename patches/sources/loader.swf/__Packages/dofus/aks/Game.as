@@ -246,6 +246,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       }
       this.api.ui.getUIComponent("FightOptionButtons").onGameRunning();
       this.api.ui.loadUIComponent("Timeline","Timeline");
+      this.api.gfx.refreshTimelineVisibility();
       this.api.ui.unloadUIComponent("ChallengeMenu");
       this.api.gfx.unSelect(true);
       this.api.gfx.drawGrid();
@@ -296,7 +297,7 @@ class dofus.aks.Game extends dofus.aks.Handler
          this.api.ui.getUIComponent("Timeline").startChrono(_loc5_);
       }
       var _loc7_;
-      if(this.api.kernel.OptionsManager.getOption("StringCourse"))
+      if(this.api.kernel.OptionsManager.getOption("StringCourse") && !this.api.kernel.OptionsManager.isOptimized("AntiLagHideStringCourse"))
       {
          _loc7_ = new Array();
          _loc7_[1] = _loc6_.color1;

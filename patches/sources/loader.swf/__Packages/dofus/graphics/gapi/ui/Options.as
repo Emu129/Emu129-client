@@ -1,24 +1,20 @@
 class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
+   // Fenêtre d'options de Dofus Retro (EMU129-136) : les onglets Général, Affichage et Optimisations sont construits
+   // depuis la table TABS, l'onglet Audio garde le symbole de core.swf, identique à celui du Retro
    var _btnClose;
    var _btnClose2;
    var _btnDefault;
    var _btnTabDisplay;
    var _btnTabGeneral;
+   var _btnTabOptimization;
    var _btnTabSound;
-   var _eaDisplayStyles;
-   var _eaFlashQualities;
-   var _eaSpellIconsPacks;
-   var _eaAssetsPacks;
-   var _lblAudio;
-   var _lblDetailLevel;
-   var _lblDisplay;
-   var _lblGeneral;
-   var _lblOptimize;
-   var _mcComboBoxPopup;
    var _mcMask;
    var _mcPlacer;
    var _mcTabViewer;
+   var _nContentHeight;
+   var _oProviders;
+   var _oRows;
    var _sCurrentTab;
    var _sbOptions;
    var _target;
@@ -26,27 +22,137 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    var addToQueue;
    var api;
    var attachMovie;
+   var createEmptyMovieClip;
    var getNextHighestDepth;
    var unloadThis;
    static var CLASS_NAME = "Options";
    static var SCROLL_BY = 20;
-   // Réglage « Icônes de sorts » repris du client Dofus Retro (onglet Affichage, sous la qualité par défaut)
+   static var TAB_NAMES = ["General","Sound","Display","Optimization"];
+   static var TAB_TEXTS = {General:"OPTIONS_GENERAL",Sound:"OPTIONS_AUDIO",Display:"OPTIONS_DISPLAY",Optimization:"OPTIONS_OPTIMIZE"};
+   static var TAB_X = 197;
+   static var TAB_Y = 102;
+   static var TAB_WIDTH = 90.5;
+   static var TAB_HEIGHT = 24.3;
+   static var CHECK_X = 10;
+   static var LABEL_X = 31;
+   static var SUB_OFFSET_X = 10;
+   static var CHECK_SIZE = 12;
+   static var CHECK_OFFSET_Y = 4;
+   static var LABEL_WIDTH = 310;
+   static var ROW_HEIGHT = 20;
+   static var TITLE_HEIGHT = 19;
+   static var TITLE_GAP = 5;
+   static var COMBO_LABEL_WIDTH = 121;
+   static var COMBO_X = 137;
+   static var COMBO_WIDTH = 200;
+   static var COMBO_HEIGHT = 20;
+   static var SUB_COMBO_X = 147;
+   static var SUB_COMBO_WIDTH = 190;
+   static var SLIDER_X = 208;
+   static var SLIDER_HEIGHT = 15;
+   static var SLIDER_VALUE_X = 283;
+   static var TREE_X = 16;
+   static var TREE_COLOR = 5327420;
+   static var HELP_X = 325;
+   static var HELP_SIZE = 13.2;
+   static var BOTTOM_MARGIN = 20;
    static var SPELL_ICONS_TITLE_TEXT = "Icônes de sorts";
    static var SPELL_ICONS_REMASTERED_TEXT = "Par défaut";
    static var SPELL_ICONS_CONTRAST_TEXT = "Contrasté";
    static var SPELL_ICONS_CLASSIC_TEXT = "Classique (Noir et blanc)";
-   static var SPELL_ICONS_TITLE_OFFSET_Y = 25;
-   static var SPELL_ICONS_COMBO_OFFSET_Y = 46.4;
-   static var SPELL_ICONS_COMBO_X = 10;
    static var ASSETS_PACK_TITLE_TEXT = "Pack graphique et sonore";
    static var ASSETS_PACK_REMASTERED_TEXT = "Remastered";
    static var ASSETS_PACK_CLASSIC_TEXT = "Classique";
    static var ASSETS_PACK_RESTART_TEXT = "Le nouveau pack sera utilisé au prochain lancement du jeu.";
-   static var ASSETS_PACK_OFFSET_Y = 46.4;
-   // Options de Dofus Retro (EMU129-61) ajoutées à l'onglet Général, sous une ligne existante des parties « Carte » et « Combat »
-   static var RETRO_OPTIONS = [{after:"ViewAllMonsterInGroup",names:["NightMode","HideMerchants"]},{after:"RemindTurnTime",names:["RegroupDamage","SeeDamagesColor","StylePoint","ViewHPAsBar","ShowFixRes","RightClickToCast","TargetCellOnly","GlowOnCurrentPlayer","ColorfulTactic","HideFighters","HideSpellAnimation","HideHitAnimation","HideCriticalHitAnimation","HideDeathAnimation"]}];
-   static var RETRO_OPTIONS_TEXTS = {NightMode:"OPTION_NIGHT_MODE",HideMerchants:"OPTION_ANTILAG_HIDE_MERCHANT",RegroupDamage:"OPTION_REGROUP_DAMAGE",SeeDamagesColor:"UI_OPTION_SEEDAMAGESCOLOR",StylePoint:"OPTION_POINTS_STYLE",ViewHPAsBar:"OPTION_VIEW_HP_AS_BAR",ShowFixRes:"OPTION_SPRITE_FIX_RES",RightClickToCast:"OPTION_RIGHT_CLICK_TO_CAST",TargetCellOnly:"OPTION_TARGET_CELL_ONLY",GlowOnCurrentPlayer:"OPTION_GLOWONCURRENTPLAYER",ColorfulTactic:"OPTION_COLORFULTACTIC",HideFighters:"OPTION_ANTILAG_SPRITE_FIGHT",HideSpellAnimation:"OPTION_ANTILAG_SPELL_ANIMATION",HideHitAnimation:"OPTION_ANTILAG_HIT",HideCriticalHitAnimation:"OPTION_ANTILAG_CRITICAL_HIT",HideDeathAnimation:"OPTION_ANTILAG_DIE"};
-   static var OPTION_ROW_HEIGHT = 20;
+   // Lignes de chaque onglet, dans l'ordre du Retro. sub : dépend de la ligne au-dessus ; inverted : la case dit le contraire de l'option
+   static var TABS = {
+      General:[
+         {type:"buttons",buttons:[{name:"ClearCache",text:"CLEAR_CACHE",x:10,width:145},{name:"Shortcuts",text:"KEYBORD_SHORTCUT",x:166,width:145}]},
+         {type:"title",text:"MAP"},
+         {type:"check",option:"Grid",text:"OPTION_GRID"},
+         {type:"check",option:"Transparency",text:"OPTION_TRANSPARENCY"},
+         {type:"check",option:"MapInfos",text:"OPTION_MAPINFOS"},
+         {type:"title",text:"FIGHT"},
+         {type:"check",option:"SpriteInfos",text:"OPTION_SPRITEINFOS"},
+         {type:"check",option:"SpriteMove",text:"OPTION_SPRITEMOVE",sub:true},
+         {type:"check",option:"ShowFixRes",text:"OPTION_SPRITE_FIX_RES",sub:true},
+         {type:"check",option:"Buff",text:"OPTION_BUFF"},
+         {type:"check",option:"AdvancedLineOfSight",text:"OPTION_LINEOFSIGHT"},
+         {type:"check",option:"RemindTurnTime",text:"OPTION_REMINDTURN"},
+         {type:"check",option:"ViewHPAsBar",text:"OPTION_VIEW_HP_AS_BAR"},
+         {type:"check",option:"AnimateHPBar",text:"OPTION_ANIMATE_HP_BAR",sub:true},
+         {type:"check",option:"RightClickToCast",text:"OPTION_RIGHT_CLICK_TO_CAST"},
+         {type:"check",option:"GlowOnCurrentPlayer",text:"OPTION_GLOWONCURRENTPLAYER"},
+         {type:"check",option:"TargetCellOnly",text:"OPTION_TARGET_CELL_ONLY"},
+         {type:"title",text:"SECURITY_SHORTCUT"},
+         {type:"check",option:"AskForWrongCraft",text:"OPTION_WRONG_CRAFT_CONFIRM"},
+         {type:"title",text:"INTERFACE_WORD"},
+         {type:"check",option:"MovableBar",text:"OPTION_MOVABLEBAR"},
+         {type:"slider",option:"MovableBarSize",text:"OPTION_MOVABLEBARSIZE",min:1,max:9,markers:9,width:70,sub:true},
+         {type:"check",option:"HideSpellBar",text:"OPTION_SPELLBAR",sub:true},
+         {type:"check",option:"CharacterPreview",text:"OPTION_CHARACTERPREVIEW"},
+         {type:"check",option:"HideInventoryItemsCornerIcon",text:"OPTION_HIDE_ITEM_CORNER_ICON"},
+         {type:"check",option:"ConfirmDropItem",text:"OPTION_CONFIRM_DROPITEM"},
+         {type:"check",option:"SeeAllSpell",text:"UI_OPTION_SEEALLSPELL",inverted:true},
+         {type:"check",option:"TimestampInChat",text:"OPTION_USE_CHATTIMESTAMP"},
+         {type:"check",option:"ViewDicesDammages",text:"OPTION_VIEW_DICES_DAMMAGES"},
+         {type:"check",option:"BannerLayoutLocked",text:"LOCK_BANNER_LAYOUT"},
+         {type:"buttons",buttons:[{name:"ResetBanner",text:"RESET_BANNER_LAYOUT",x:10,width:145}]},
+         {type:"title",text:"MISC_WORD"},
+         {type:"check",option:"BannerShortcuts",text:"OPTION_BANNERSHORTCUTS"},
+         {type:"check",option:"CensorshipFilter",text:"OPTION_CENSORSHIP_FILTER"},
+         {type:"check",option:"AutoHideSmileys",text:"OPTION_AUTOHIDESMILEYS"},
+         {type:"check",option:"UseSpeakingItems",text:"OPTION_USE_SPEAKINGITEMS"},
+         {type:"check",option:"DisplayingFreshTips",text:"OPTION_TUTORIALTIPS",button:{name:"ResetTips",text:"REINIT_WORD",x:212,width:79}}
+      ],
+      Display:[
+         {type:"title",label:SPELL_ICONS_TITLE_TEXT},
+         {type:"combo",option:"RemasteredSpellIconsPack"},
+         {type:"title",label:ASSETS_PACK_TITLE_TEXT},
+         {type:"combo",option:"AssetsPack"},
+         {type:"title",text:"OPTION_TITLE_SCREEN"},
+         {type:"combo",option:"DefaultQuality",text:"OPTION_DEFAULTQUALITY"},
+         {type:"combo",option:"DisplayStyle",text:"OPTION_DISPLAYSTYLE"},
+         {type:"title",text:"MAP"},
+         {type:"check",option:"NightMode",text:"OPTION_NIGHT_MODE"},
+         {type:"check",option:"Aura",text:"OPTION_AURA"},
+         {type:"title",text:"FIGHT"},
+         {type:"check",option:"ChatEffects",text:"OPTION_CHATEFFECTS"},
+         {type:"check",option:"StringCourse",text:"OPTION_STRINGCOURSE"},
+         {type:"check",option:"SeeDamagesColor",text:"UI_OPTION_SEEDAMAGESCOLOR"},
+         {type:"check",option:"ColorfulTactic",text:"OPTION_COLORFULTACTIC"},
+         {type:"check",option:"PointsOverHead",text:"OPTION_POINTSOVERHEAD"},
+         {type:"combo",option:"StylePoint",text:"OPTION_POINTS_STYLE",sub:true},
+         {type:"check",option:"RegroupDamage",text:"OPTION_REGROUP_DAMAGE",sub:true}
+      ],
+      Optimization:[
+         {type:"title",text:"MAP"},
+         {type:"check",option:"ViewAllMonsterInGroup",text:"OPTION_VIEWALLMONSTERINGROUP"},
+         {type:"slider",option:"CreaturesMode",text:"OPTION_CREATURESMODE",min:5,max:50,markers:10,width:60,infinite:true},
+         {type:"title",text:"INTERFACE_WORD"},
+         {type:"check",option:"HideSpritesUIFullscreen",text:"OPTION_HIDE_SPRITES_UI_FULLSCREEN"},
+         {type:"title",text:"OPTIONS_INACTIVE_WINDOW"},
+         {type:"check",option:"EnableAntiLag",text:"OPTION_ENABLE_ANTILAG",help:"OPTION_TOOLTIP_ANTILAG"},
+         {type:"check",option:"AntiLagForeground",text:"OPTION_ANTILAG_FOREGROUND",sub:true},
+         {type:"check",option:"AntiLagHideSpellAnimation",text:"OPTION_ANTILAG_SPELL_ANIMATION"},
+         {type:"check",option:"AntiLagHideHit",text:"OPTION_ANTILAG_HIT"},
+         {type:"check",option:"AntiLagHideCriticalHit",text:"OPTION_ANTILAG_CRITICAL_HIT"},
+         {type:"check",option:"AntiLagHideDie",text:"OPTION_ANTILAG_DIE"},
+         {type:"check",option:"AntiLagHideStringCourse",text:"OPTION_ANTILAG_STRING_COURSE"},
+         {type:"check",option:"AntiLagHidePoints",text:"OPTION_ANTILAG_POINTS"},
+         {type:"check",option:"AntiLagHideTimeline",text:"OPTION_ANTILAG_TIMELINE"},
+         {type:"check",option:"AntiLagHideSpritesFight",text:"OPTION_ANTILAG_SPRITE_FIGHT"},
+         {type:"check",option:"AntiLagHideEmotes",text:"OPTION_ANTILAG_EMOTES"},
+         {type:"check",option:"AntiLagOptimizeMovement",text:"OPTION_ANTILAG_MOVEMENT"},
+         {type:"check",option:"AntiLagHideSpritesExceptPartyMembers",text:"OPTION_ANTILAG_HIDE_EXCEPT_PARTY"},
+         {type:"check",option:"AntiLagHideMerchants",text:"OPTION_ANTILAG_HIDE_MERCHANT"},
+         {type:"check",option:"AntiLagHideChildMonsters",text:"OPTION_ANTILAG_HIDE_EXCEPT_MAIN_MONSTER"}
+      ]
+   };
+   // Contrôles du symbole Audio de core.swf
+   static var SOUND_CHECKS = {_btnMuteMusic:"AudioMusicMute",_btnMuteSounds:"AudioEffectMute",_btnMuteEnvironment:"AudioEnvMute",_btnGuildMessageSound:"GuildMessageSound",_btnStartTurnSound:"StartTurnSound"};
+   static var SOUND_SLIDERS = {_vsMusic:"AudioMusicVol",_vsSounds:"AudioEffectVol",_vsEnvironment:"AudioEnvVol"};
+   static var SOUND_TEXTS = {_lblMusic:"MUSICS",_lblSounds:"SOUNDS",_lblEnvironment:"ENVIRONMENT",_lblGuildMessageSound:"OPTION_GUILDMESSAGESOUND",_lblStartTurnSound:"OPTION_STARTTURNSOUND"};
    function Options()
    {
       super();
@@ -54,26 +160,31 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    function init()
    {
       super.init(false,CLASS_NAME);
-      var _loc3_ = System.capabilities.playerType == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1;
-      this._eaDisplayStyles = new ank.utils.ExtendedArray();
-      this._eaDisplayStyles.push({label:this.api.lang.getText("DISPLAYSTYLE_NORMAL"),style:"normal"});
-      if(System.capabilities.screenResolutionY > 950 || _loc3_)
+      var isWindowsPlayer = System.capabilities.playerType == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1;
+      var suffix = !isWindowsPlayer ? "" : "_RES";
+      var styles = new ank.utils.ExtendedArray();
+      styles.push({label:this.api.lang.getText("DISPLAYSTYLE_NORMAL"),value:"normal"});
+      if(System.capabilities.screenResolutionY > 950 || isWindowsPlayer)
       {
-         this._eaDisplayStyles.push({label:this.api.lang.getText("DISPLAYSTYLE_MEDIUM" + (!_loc3_ ? "" : "_RES")),style:"medium"});
+         styles.push({label:this.api.lang.getText("DISPLAYSTYLE_MEDIUM" + suffix),value:"medium"});
       }
-      this._eaDisplayStyles.push({label:this.api.lang.getText("DISPLAYSTYLE_MAXIMIZED" + (!_loc3_ ? "" : "_RES")),style:"maximized"});
-      this._eaFlashQualities = new ank.utils.ExtendedArray();
-      this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_LOW"),quality:"low"});
-      this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_MEDIUM"),quality:"medium"});
-      this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_HIGH"),quality:"high"});
-      this._eaFlashQualities.push({label:this.api.lang.getText("QUALITY_BEST"),quality:"best"});
-      this._eaSpellIconsPacks = new ank.utils.ExtendedArray();
-      this._eaSpellIconsPacks.push({label:SPELL_ICONS_REMASTERED_TEXT,pack:"remastered"});
-      this._eaSpellIconsPacks.push({label:SPELL_ICONS_CONTRAST_TEXT,pack:"contrast"});
-      this._eaSpellIconsPacks.push({label:SPELL_ICONS_CLASSIC_TEXT,pack:"classic"});
-      this._eaAssetsPacks = new ank.utils.ExtendedArray();
-      this._eaAssetsPacks.push({label:ASSETS_PACK_REMASTERED_TEXT,pack:"remastered"});
-      this._eaAssetsPacks.push({label:ASSETS_PACK_CLASSIC_TEXT,pack:"classic"});
+      styles.push({label:this.api.lang.getText("DISPLAYSTYLE_MAXIMIZED" + suffix),value:"maximized"});
+      var qualities = new ank.utils.ExtendedArray();
+      qualities.push({label:this.api.lang.getText("QUALITY_LOW"),value:"low"});
+      qualities.push({label:this.api.lang.getText("QUALITY_MEDIUM"),value:"medium"});
+      qualities.push({label:this.api.lang.getText("QUALITY_HIGH"),value:"high"});
+      qualities.push({label:this.api.lang.getText("QUALITY_BEST"),value:"best"});
+      var icons = new ank.utils.ExtendedArray();
+      icons.push({label:SPELL_ICONS_REMASTERED_TEXT,value:"remastered"});
+      icons.push({label:SPELL_ICONS_CONTRAST_TEXT,value:"contrast"});
+      icons.push({label:SPELL_ICONS_CLASSIC_TEXT,value:"classic"});
+      var packs = new ank.utils.ExtendedArray();
+      packs.push({label:ASSETS_PACK_REMASTERED_TEXT,value:"remastered"});
+      packs.push({label:ASSETS_PACK_CLASSIC_TEXT,value:"classic"});
+      var points = new ank.utils.ExtendedArray();
+      points.push({label:this.api.lang.getText("PACK_STYLE_POINT_0"),value:false});
+      points.push({label:this.api.lang.getText("PACK_STYLE_POINT_1"),value:true});
+      this._oProviders = {DisplayStyle:styles,DefaultQuality:qualities,RemasteredSpellIconsPack:icons,AssetsPack:packs,StylePoint:points};
    }
    function callClose()
    {
@@ -82,405 +193,349 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    }
    function createChildren()
    {
+      this.addToQueue({object:this,method:this.createTabs});
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
-      this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.setCurrentTab,params:["General"]});
+   }
+   function createTabs()
+   {
+      // Quatre onglets dans la largeur des trois de core.swf
+      this.attachMovie("Button","_btnTabOptimization",this.getNextHighestDepth(),{styleName:"MiddleBrownTabButton",backgroundUp:"ButtonTabUp",backgroundDown:"ButtonTabDown",toggle:true,selected:true,label:"",icon:"",_y:TAB_Y});
+      var i = 0;
+      while(i < TAB_NAMES.length)
+      {
+         var tab = this["_btnTab" + TAB_NAMES[i]];
+         tab._x = TAB_X + i * TAB_WIDTH;
+         tab.setSize(TAB_WIDTH,TAB_HEIGHT);
+         i = i + 1;
+      }
    }
    function initTexts()
    {
-      this._lblGeneral.text = this.api.lang.getText("OPTIONS_GENERAL");
-      this._lblDetailLevel.text = this.api.lang.getText("OPTIONS_DETAILLEVEL");
-      this._lblAudio.text = this.api.lang.getText("OPTIONS_AUDIO");
-      this._lblOptimize.text = this.api.lang.getText("OPTIONS_OPTIMIZE");
-      this._lblDisplay.text = this.api.lang.getText("OPTIONS_DISPLAY");
       this._winBackground.title = this.api.lang.getText("OPTIONS");
-      this._btnTabGeneral.label = this.api.lang.getText("OPTIONS_GENERAL");
-      this._btnTabSound.label = this.api.lang.getText("OPTIONS_AUDIO");
-      this._btnTabDisplay.label = this.api.lang.getText("OPTIONS_DISPLAY");
-   }
-   function initTabTexts()
-   {
-      this._mcTabViewer._lblMusic.text = this.api.lang.getText("MUSICS");
-      this._mcTabViewer._lblSounds.text = this.api.lang.getText("SOUNDS");
-      this._mcTabViewer._lblEnvironment.text = this.api.lang.getText("ENVIRONMENT");
       this._btnClose2.label = this.api.lang.getText("CLOSE");
       this._btnDefault.label = this.api.lang.getText("DEFAUT");
-      this._mcTabViewer._btnShortcuts.label = this.api.lang.getText("KEYBORD_SHORTCUT");
-      this._mcTabViewer._btnClearCache.label = this.api.lang.getText("CLEAR_CACHE");
-      this._mcTabViewer._btnResetTips.label = this.api.lang.getText("REINIT_WORD");
-      this._mcTabViewer._lblTitleMap.text = this.api.lang.getText("MAP");
-      this._mcTabViewer._lblTitleFight.text = this.api.lang.getText("FIGHT");
-      this._mcTabViewer._lblTitleSecurity.text = this.api.lang.getText("SECURITY_SHORTCUT");
-      this._mcTabViewer._lblTitleUI.text = this.api.lang.getText("INTERFACE_WORD");
-      this._mcTabViewer._lblTitleMisc.text = this.api.lang.getText("MISC_WORD");
-      this._mcTabViewer._lblTitleOptimiz.text = this.api.lang.getText("OPTIONS_OPTIMIZE");
-      this._mcTabViewer._lblTitleScreen.text = this.api.lang.getText("OPTION_TITLE_SCREEN");
-      this._mcTabViewer._lblGrid.text = this.api.lang.getText("OPTION_GRID");
-      this._mcTabViewer._lblTransparency.text = this.api.lang.getText("OPTION_TRANSPARENCY");
-      this._mcTabViewer._lblSpriteInfos.text = this.api.lang.getText("OPTION_SPRITEINFOS");
-      this._mcTabViewer._lblSpriteMove.text = this.api.lang.getText("OPTION_SPRITEMOVE");
-      this._mcTabViewer._lblMapInfos.text = this.api.lang.getText("OPTION_MAPINFOS");
-      this._mcTabViewer._lblAutoHideSmileys.text = this.api.lang.getText("OPTION_AUTOHIDESMILEYS");
-      this._mcTabViewer._lblStringCourse.text = this.api.lang.getText("OPTION_STRINGCOURSE");
-      this._mcTabViewer._lblPointsOverHead.text = this.api.lang.getText("OPTION_POINTSOVERHEAD");
-      this._mcTabViewer._lblChatEffects.text = this.api.lang.getText("OPTION_CHATEFFECTS");
-      this._mcTabViewer._lblBuff.text = this.api.lang.getText("OPTION_BUFF");
-      this._mcTabViewer._lblAdvancedLineOfSight.text = this.api.lang.getText("OPTION_LINEOFSIGHT");
-      this._mcTabViewer._lblRemindTurnTime.text = this.api.lang.getText("OPTION_REMINDTURN");
-      this._mcTabViewer._lblHideSpellBar.text = this.api.lang.getText("OPTION_SPELLBAR");
-      this._mcTabViewer._lblCraftWrongConfirm.text = this.api.lang.getText("OPTION_WRONG_CRAFT_CONFIRM");
-      this._mcTabViewer._lblGuildMessageSound.text = this.api.lang.getText("OPTION_GUILDMESSAGESOUND");
-      this._mcTabViewer._lblStartTurnSound.text = this.api.lang.getText("OPTION_STARTTURNSOUND");
-      this._mcTabViewer._lblBannerShortcuts.text = this.api.lang.getText("OPTION_BANNERSHORTCUTS");
-      this._mcTabViewer._lblTipsOnStart.text = this.api.lang.getText("OPTION_TIPSONSTART");
-      this._mcTabViewer._lblCreaturesMode.text = this.api.lang.getText("OPTION_CREATURESMODE");
-      this._mcTabViewer._lblDisplayStyle.text = this.api.lang.getText("OPTION_DISPLAYSTYLE");
-      this._mcTabViewer._lblMovableBar.text = this.api.lang.getText("OPTION_MOVABLEBAR");
-      this._mcTabViewer._lblMovableBarSize.text = this.api.lang.getText("OPTION_MOVABLEBARSIZE");
-      this._mcTabViewer._lblSpellBar.text = this.api.lang.getText("OPTION_SPELLBAR");
-      this._mcTabViewer._lblViewAllMonsterInGroup.text = this.api.lang.getText("OPTION_VIEWALLMONSTERINGROUP");
-      this._mcTabViewer._lblCharacterPreview.text = this.api.lang.getText("OPTION_CHARACTERPREVIEW");
-      this._mcTabViewer._lblSeeAllSpell.text = this.api.lang.getText("UI_OPTION_SEEALLSPELL");
-      this._mcTabViewer._lblAura.text = this.api.lang.getText("OPTION_AURA");
-      this._mcTabViewer._lblTutorialTips.text = this.api.lang.getText("OPTION_TUTORIALTIPS");
-      this._mcTabViewer._lblCensorshipFilter.text = this.api.lang.getText("OPTION_CENSORSHIP_FILTER");
-      this._mcTabViewer._lblDefaultQuality.text = this.api.lang.getText("OPTION_DEFAULTQUALITY");
-      this._mcTabViewer._lblRemasteredSpellIcons.text = SPELL_ICONS_TITLE_TEXT;
-      this._mcTabViewer._lblAssetsPack.text = ASSETS_PACK_TITLE_TEXT;
-      this._mcTabViewer._lblSpeakingItems.text = this.api.lang.getText("OPTION_USE_SPEAKINGITEMS");
-      this._mcTabViewer._lblConfirmDropItem.text = this.api.lang.getText("OPTION_CONFIRM_DROPITEM");
-      this._mcTabViewer._lblChatTimestamp.text = this.api.lang.getText("OPTION_USE_CHATTIMESTAMP");
-      this._mcTabViewer._lblViewDicesDammages.text = this.api.lang.getText("OPTION_VIEW_DICES_DAMMAGES");
+      var i = 0;
+      while(i < TAB_NAMES.length)
+      {
+         this["_btnTab" + TAB_NAMES[i]].label = this.api.lang.getText(TAB_TEXTS[TAB_NAMES[i]]);
+         i = i + 1;
+      }
    }
    function addListeners()
    {
       this._btnClose.addEventListener("click",this);
       this._btnClose2.addEventListener("click",this);
       this._btnDefault.addEventListener("click",this);
-      this._btnTabGeneral.addEventListener("click",this);
-      this._btnTabSound.addEventListener("click",this);
-      this._btnTabDisplay.addEventListener("click",this);
+      var i = 0;
+      while(i < TAB_NAMES.length)
+      {
+         this["_btnTab" + TAB_NAMES[i]].addEventListener("click",this);
+         i = i + 1;
+      }
+      this._sbOptions.addEventListener("scroll",this);
       this.api.kernel.OptionsManager.addEventListener("optionChanged",this);
       ank.utils.MouseEvents.addListener(this);
    }
-   function addTabListeners()
-   {
-      this._mcTabViewer._btnShortcuts.addEventListener("click",this);
-      this._mcTabViewer._btnClearCache.addEventListener("click",this);
-      this._mcTabViewer._btnGrid.addEventListener("click",this);
-      this._mcTabViewer._btnTransparency.addEventListener("click",this);
-      this._mcTabViewer._btnSpriteInfos.addEventListener("click",this);
-      this._mcTabViewer._btnSpriteMove.addEventListener("click",this);
-      this._mcTabViewer._btnMapInfos.addEventListener("click",this);
-      this._mcTabViewer._btnAutoHideSmileys.addEventListener("click",this);
-      this._mcTabViewer._btnStringCourse.addEventListener("click",this);
-      this._mcTabViewer._btnPointsOverHead.addEventListener("click",this);
-      this._mcTabViewer._btnChatEffects.addEventListener("click",this);
-      this._mcTabViewer._btnBuff.addEventListener("click",this);
-      this._mcTabViewer._btnGuildMessageSound.addEventListener("click",this);
-      this._mcTabViewer._btnStartTurnSound.addEventListener("click",this);
-      this._mcTabViewer._btnBannerShortcuts.addEventListener("click",this);
-      this._mcTabViewer._btnTipsOnStart.addEventListener("click",this);
-      this._mcTabViewer._btnMovableBar.addEventListener("click",this);
-      this._mcTabViewer._btnViewAllMonsterInGroup.addEventListener("click",this);
-      this._mcTabViewer._btnCharacterPreview.addEventListener("click",this);
-      this._mcTabViewer._btnAura.addEventListener("click",this);
-      this._mcTabViewer._btnTutorialTips.addEventListener("click",this);
-      this._mcTabViewer._btnResetTips.addEventListener("click",this);
-      this._mcTabViewer._btnCensorshipFilter.addEventListener("click",this);
-      this._mcTabViewer._btnCraftWrongConfirm.addEventListener("click",this);
-      this._mcTabViewer._btnAdvancedLineOfSight.addEventListener("click",this);
-      this._mcTabViewer._btnRemindTurnTime.addEventListener("click",this);
-      this._mcTabViewer._btnHideSpellBar.addEventListener("click",this);
-      this._mcTabViewer._btnSeeAllSpell.addEventListener("click",this);
-      this._mcTabViewer._btnSpeakingItems.addEventListener("click",this);
-      this._mcTabViewer._btnConfirmDropItem.addEventListener("click",this);
-      this._mcTabViewer._btnChatTimestamp.addEventListener("click",this);
-      this._mcTabViewer._btnViewDicesDammages.addEventListener("click",this);
-      this.listenRetroOptions();
-      this._mcTabViewer._cbDisplayStyle.addEventListener("itemSelected",this);
-      this._mcTabViewer._cbDefaultQuality.addEventListener("itemSelected",this);
-      this._mcTabViewer._cbSpellIconsPack.addEventListener("itemSelected",this);
-      this._mcTabViewer._cbAssetsPack.addEventListener("itemSelected",this);
-      this._mcTabViewer._vsMusic.addEventListener("change",this);
-      this._mcTabViewer._vsSounds.addEventListener("change",this);
-      this._mcTabViewer._vsEnvironment.addEventListener("change",this);
-      this._mcTabViewer._vsCreaturesMode.addEventListener("change",this);
-      this._mcTabViewer._vsMovableBarSize.addEventListener("change",this);
-      this._mcTabViewer._btnMuteMusic.addEventListener("click",this);
-      this._mcTabViewer._btnMuteSounds.addEventListener("click",this);
-      this._mcTabViewer._btnMuteEnvironment.addEventListener("click",this);
-      this._sbOptions.addEventListener("scroll",this);
-   }
-   function initData()
-   {
-      this._mcTabViewer._btnShortcuts.enabled = this.api.ui.getUIComponent("Banner") != undefined;
-      var _loc2_ = this.api.kernel.OptionsManager;
-      this._mcTabViewer._vsMusic.value = _loc2_.getOption("AudioMusicVol");
-      this._mcTabViewer._vsSounds.value = _loc2_.getOption("AudioEffectVol");
-      this._mcTabViewer._vsEnvironment.value = _loc2_.getOption("AudioEnvVol");
-      this._mcTabViewer._btnMuteMusic.selected = _loc2_.getOption("AudioMusicMute");
-      this._mcTabViewer._btnMuteSounds.selected = _loc2_.getOption("AudioEffectMute");
-      this._mcTabViewer._btnMuteEnvironment.selected = _loc2_.getOption("AudioEnvMute");
-      this._mcTabViewer._btnGrid.selected = _loc2_.getOption("Grid");
-      this._mcTabViewer._btnTransparency.selected = _loc2_.getOption("Transparency");
-      this._mcTabViewer._btnSpriteInfos.selected = _loc2_.getOption("SpriteInfos");
-      this._mcTabViewer._btnSpriteMove.selected = _loc2_.getOption("SpriteMove");
-      this._mcTabViewer._btnMapInfos.selected = _loc2_.getOption("MapInfos");
-      this._mcTabViewer._btnAutoHideSmileys.selected = _loc2_.getOption("AutoHideSmileys");
-      this._mcTabViewer._btnStringCourse.selected = _loc2_.getOption("StringCourse");
-      this._mcTabViewer._btnPointsOverHead.selected = _loc2_.getOption("PointsOverHead");
-      this._mcTabViewer._btnChatEffects.selected = _loc2_.getOption("ChatEffects");
-      this._mcTabViewer._btnBuff.selected = _loc2_.getOption("Buff");
-      this._mcTabViewer._btnGuildMessageSound.selected = _loc2_.getOption("GuildMessageSound");
-      this._mcTabViewer._btnStartTurnSound.selected = _loc2_.getOption("StartTurnSound");
-      this._mcTabViewer._btnBannerShortcuts.selected = _loc2_.getOption("BannerShortcuts");
-      this._mcTabViewer._btnTipsOnStart.selected = _loc2_.getOption("TipsOnStart");
-      this._mcTabViewer._btnViewAllMonsterInGroup.selected = _loc2_.getOption("ViewAllMonsterInGroup");
-      this._mcTabViewer._btnCharacterPreview.selected = _loc2_.getOption("CharacterPreview");
-      this._mcTabViewer._btnAura.selected = _loc2_.getOption("Aura");
-      this._mcTabViewer._btnTutorialTips.selected = _loc2_.getOption("DisplayingFreshTips");
-      this._mcTabViewer._btnCensorshipFilter.selected = _loc2_.getOption("CensorshipFilter");
-      this._mcTabViewer._btnCraftWrongConfirm.selected = _loc2_.getOption("AskForWrongCraft");
-      this._mcTabViewer._btnAdvancedLineOfSight.selected = _loc2_.getOption("AdvancedLineOfSight");
-      this._mcTabViewer._btnRemindTurnTime.selected = _loc2_.getOption("RemindTurnTime");
-      this._mcTabViewer._btnHideSpellBar.selected = _loc2_.getOption("HideSpellBar");
-      this._mcTabViewer._btnSeeAllSpell.selected = !_loc2_.getOption("SeeAllSpell");
-      this._mcTabViewer._btnSpeakingItems.selected = _loc2_.getOption("UseSpeakingItems");
-      this._mcTabViewer._btnConfirmDropItem.selected = _loc2_.getOption("ConfirmDropItem");
-      this._mcTabViewer._btnChatTimestamp.selected = _loc2_.getOption("TimestampInChat");
-      this._mcTabViewer._btnViewDicesDammages.selected = _loc2_.getOption("ViewDicesDammages");
-      this.showRetroOptions();
-      this._mcTabViewer._btnMovableBar.selected = _loc2_.getOption("MovableBar");
-      this._mcTabViewer._vsMovableBarSize.value = _loc2_.getOption("MovableBarSize");
-      this._mcTabViewer._lblMovableBarSizeValue.text = _loc2_.getOption("MovableBarSize");
-      this._mcTabViewer._vsCreaturesMode.value = _loc2_.getOption("CreaturesMode");
-      this._mcTabViewer._lblCreaturesModeValue.text = _loc2_.getOption("CreaturesMode");
-      this._mcTabViewer._cbDefaultQuality.dataProvider = this._eaFlashQualities;
-      this.selectQuality(_loc2_.getOption("DefaultQuality"));
-      this._mcTabViewer._cbDisplayStyle.dataProvider = this._eaDisplayStyles;
-      if(this._mcTabViewer._cbSpellIconsPack != undefined)
-      {
-         this._mcTabViewer._cbSpellIconsPack.dataProvider = this._eaSpellIconsPacks;
-         this.selectSpellIconsPack(_loc2_.getOption("RemasteredSpellIconsPack"));
-      }
-      if(this._mcTabViewer._cbAssetsPack != undefined)
-      {
-         this._mcTabViewer._cbAssetsPack.dataProvider = this._eaAssetsPacks;
-         this.selectAssetsPack(_loc2_.getOption("AssetsPack"));
-      }
-      var _loc3_ = System.capabilities.playerType == "PlugIn" || (System.capabilities.playerType == "ActiveX" || System.capabilities.playerType == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1);
-      this.selectDisplayStyle(_loc3_ ? _loc2_.getOption("DisplayStyle") : "normal");
-      this._mcTabViewer._cbDisplayStyle.enabled = _loc3_;
-      var _loc4_ = new Color(this._mcTabViewer._cbDisplayStyle);
-      _loc4_.setTransform(!_loc3_ ? {ra:30,rb:149,ga:30,gb:145,ba:30,bb:119} : {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0});
-   }
-   function selectQuality(sQuality)
-   {
-      var _loc3_ = 0;
-      var _loc4_ = 0;
-      while(_loc4_ < this._eaFlashQualities.length)
-      {
-         if(this._eaFlashQualities[_loc4_].quality == sQuality)
-         {
-            _loc3_ = _loc4_;
-            break;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this._mcTabViewer._cbDefaultQuality.selectedIndex = _loc3_;
-   }
-   function selectSpellIconsPack(sPack)
-   {
-      var _loc3_ = 0;
-      var _loc4_ = 0;
-      while(_loc4_ < this._eaSpellIconsPacks.length)
-      {
-         if(this._eaSpellIconsPacks[_loc4_].pack == sPack)
-         {
-            _loc3_ = _loc4_;
-            break;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this._mcTabViewer._cbSpellIconsPack.selectedIndex = _loc3_;
-   }
-   function selectAssetsPack(sPack)
-   {
-      var _loc3_ = 0;
-      var _loc4_ = 0;
-      while(_loc4_ < this._eaAssetsPacks.length)
-      {
-         if(this._eaAssetsPacks[_loc4_].pack == sPack)
-         {
-            _loc3_ = _loc4_;
-            break;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this._mcTabViewer._cbAssetsPack.selectedIndex = _loc3_;
-   }
-   function createSpellIconsControls()
-   {
-      // Même place que dans le Retro : titre puis liste sous « Qualité par défaut »
-      var _loc2_ = this._mcTabViewer;
-      var _loc3_ = _loc2_._cbDefaultQuality;
-      var _loc4_ = _loc2_._lblTitleScreen;
-      if(_loc3_ == undefined || _loc4_ == undefined || _loc2_._cbSpellIconsPack != undefined)
-      {
-         return undefined;
-      }
-      var _loc5_ = _loc2_.attachMovie("Label","_lblRemasteredSpellIcons",_loc2_.getNextHighestDepth(),{_x:_loc4_._x,_y:_loc3_._y + SPELL_ICONS_TITLE_OFFSET_Y,styleName:"BrownLeftSmallBoldLabel",text:SPELL_ICONS_TITLE_TEXT});
-      _loc5_.setSize(_loc4_._width,_loc4_._height);
-      var _loc6_ = _loc2_.attachMovie("ComboBox","_cbSpellIconsPack",_loc2_.getNextHighestDepth(),{_x:SPELL_ICONS_COMBO_X,_y:_loc3_._y + SPELL_ICONS_COMBO_OFFSET_Y,styleName:_loc3_.styleName,_bButtonLeft:_loc3_._bButtonLeft,_nRowHeight:_loc3_._nRowHeight,_nButtonWidth:_loc3_._nButtonWidth,_nLabelLeftMargin:_loc3_._nLabelLeftMargin,_nLabelRightMargin:_loc3_._nLabelRightMargin,_nLabelTopMargin:_loc3_._nLabelTopMargin,_nLabelBottomMargin:_loc3_._nLabelBottomMargin,_nListLeftMargin:_loc3_._nListLeftMargin,_nListRightMargin:_loc3_._nListRightMargin,_nRowCount:_loc3_._nRowCount,_sMcListParent:_loc3_._sMcListParent,_sCellRenderer:_loc3_._sCellRenderer,_sButtonBackgroundUp:_loc3_._sButtonBackgroundUp,_sButtonBackgroundDown:_loc3_._sButtonBackgroundDown,_sButtonIcon:_loc3_._sButtonIcon,_sBackground:_loc3_._sBackground});
-      // Taille du composant (width/height) et non _height, qui compte aussi les éléments cachés de la liste
-      _loc6_.setSize(_loc3_.width,_loc3_.height);
-      // Pack Remastered / Classique (EMU129-83), juste sous les icônes de sorts
-      var _loc7_ = _loc2_.attachMovie("Label","_lblAssetsPack",_loc2_.getNextHighestDepth(),{_x:_loc4_._x,_y:_loc5_._y + ASSETS_PACK_OFFSET_Y,styleName:"BrownLeftSmallBoldLabel",text:ASSETS_PACK_TITLE_TEXT});
-      _loc7_.setSize(_loc4_._width,_loc4_._height);
-      var _loc8_ = _loc2_.attachMovie("ComboBox","_cbAssetsPack",_loc2_.getNextHighestDepth(),{_x:SPELL_ICONS_COMBO_X,_y:_loc6_._y + ASSETS_PACK_OFFSET_Y,styleName:_loc3_.styleName,_bButtonLeft:_loc3_._bButtonLeft,_nRowHeight:_loc3_._nRowHeight,_nButtonWidth:_loc3_._nButtonWidth,_nLabelLeftMargin:_loc3_._nLabelLeftMargin,_nLabelRightMargin:_loc3_._nLabelRightMargin,_nLabelTopMargin:_loc3_._nLabelTopMargin,_nLabelBottomMargin:_loc3_._nLabelBottomMargin,_nListLeftMargin:_loc3_._nListLeftMargin,_nListRightMargin:_loc3_._nListRightMargin,_nRowCount:_loc3_._nRowCount,_sMcListParent:_loc3_._sMcListParent,_sCellRenderer:_loc3_._sCellRenderer,_sButtonBackgroundUp:_loc3_._sButtonBackgroundUp,_sButtonBackgroundDown:_loc3_._sButtonBackgroundDown,_sButtonIcon:_loc3_._sButtonIcon,_sBackground:_loc3_._sBackground});
-      _loc8_.setSize(_loc3_.width,_loc3_.height);
-      this.updateScrollBar();
-   }
-   function createRetroOptions()
-   {
-      var _loc2_ = 0;
-      while(_loc2_ < RETRO_OPTIONS.length)
-      {
-         this.createOptionRows(RETRO_OPTIONS[_loc2_].after,RETRO_OPTIONS[_loc2_].names);
-         _loc2_ = _loc2_ + 1;
-      }
-      this.updateScrollBar();
-   }
-   function createOptionRows(sAfter, aNames)
-   {
-      var _loc4_ = this._mcTabViewer;
-      var _loc5_ = _loc4_["_lbl" + sAfter];
-      var _loc6_ = _loc4_["_btn" + sAfter];
-      if(_loc5_ == undefined || _loc4_["_btn" + aNames[0]] != undefined)
-      {
-         return undefined;
-      }
-      // Tout ce qui est plus bas que la ligne de référence descend d'autant de lignes
-      var _loc7_ = aNames.length * OPTION_ROW_HEIGHT;
-      var _loc8_ = _loc6_._y;
-      for(var k in _loc4_)
-      {
-         if(_loc4_[k] instanceof MovieClip && _loc4_[k]._y > _loc8_)
-         {
-            _loc4_[k]._y += _loc7_;
-         }
-      }
-      var _loc9_ = 0;
-      var _loc10_;
-      var _loc11_;
-      var _loc12_;
-      while(_loc9_ < aNames.length)
-      {
-         _loc12_ = this.api.lang.getText(RETRO_OPTIONS_TEXTS[aNames[_loc9_]]);
-         if(aNames[_loc9_] == "StylePoint")
-         {
-            _loc12_ += " : " + this.api.lang.getText("PACK_STYLE_POINT_1");
-         }
-         _loc10_ = _loc4_.attachMovie("Label","_lbl" + aNames[_loc9_],_loc4_.getNextHighestDepth(),{_x:_loc5_._x,_y:_loc5_._y + (_loc9_ + 1) * OPTION_ROW_HEIGHT,styleName:_loc5_.styleName,text:_loc12_});
-         _loc10_.setSize(_loc5_.width,_loc5_.height);
-         _loc11_ = _loc4_.attachMovie("Button","_btn" + aNames[_loc9_],_loc4_.getNextHighestDepth(),{_x:_loc6_._x,_y:_loc6_._y + (_loc9_ + 1) * OPTION_ROW_HEIGHT,styleName:_loc6_.styleName,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",toggle:true,radio:false,label:"",icon:"",enabled:true});
-         _loc11_.setSize(_loc6_.width,_loc6_.height);
-         _loc9_ = _loc9_ + 1;
-      }
-   }
-   function listenRetroOptions()
-   {
-      for(var k in RETRO_OPTIONS_TEXTS)
-      {
-         this._mcTabViewer["_btn" + k].addEventListener("click",this);
-      }
-   }
-   function showRetroOptions()
-   {
-      for(var k in RETRO_OPTIONS_TEXTS)
-      {
-         this._mcTabViewer["_btn" + k].selected = this.api.kernel.OptionsManager.getOption(k);
-      }
-   }
-   function selectDisplayStyle(sStyleName)
-   {
-      var _loc3_ = 0;
-      var _loc4_ = 0;
-      while(_loc4_ < this._eaDisplayStyles.length)
-      {
-         if(this._eaDisplayStyles[_loc4_].style == sStyleName)
-         {
-            _loc3_ = _loc4_;
-            break;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this._mcTabViewer._cbDisplayStyle.selectedIndex = _loc3_;
-   }
-   function updateCurrentTabInformations()
-   {
-      this._mcTabViewer.removeMovieClip();
-      this.attachMovie("Options" + this._sCurrentTab + "Content","_mcTabViewer",this.getNextHighestDepth(),{_x:this._mcPlacer._x,_y:this._mcPlacer._y});
-      this._mcTabViewer.setMask(this._mcMask);
-      this.updateScrollBar();
-      if(this._sCurrentTab == "Display")
-      {
-         this.addToQueue({object:this,method:this.createSpellIconsControls});
-      }
-      if(this._sCurrentTab == "General")
-      {
-         this.addToQueue({object:this,method:this.createRetroOptions});
-      }
-      this.addToQueue({object:this,method:this.initData});
-      this.addToQueue({object:this,method:this.initTabTexts});
-      this.addToQueue({object:this,method:this.addTabListeners});
-   }
-   function updateScrollBar()
-   {
-      if(this._mcTabViewer._height > this._mcPlacer._height)
-      {
-         this._sbOptions._visible = true;
-         this._sbOptions.min = 0;
-         this._sbOptions.max = this._mcTabViewer._height - this._mcPlacer._height;
-         this._sbOptions.page = this._sbOptions.max / 2;
-      }
-      else
-      {
-         this._sbOptions._visible = false;
-      }
-   }
    function setCurrentTab(sNewTab)
    {
-      this._mcComboBoxPopup.removeMovieClip();
-      var _loc3_ = this["_btnTab" + this._sCurrentTab];
-      var _loc4_ = this["_btnTab" + sNewTab];
-      _loc3_.selected = true;
-      _loc3_.enabled = true;
-      _loc4_.selected = false;
-      _loc4_.enabled = false;
+      this.closeLists();
+      var oldTab = this["_btnTab" + this._sCurrentTab];
+      var newTab = this["_btnTab" + sNewTab];
+      oldTab.selected = true;
+      oldTab.enabled = true;
+      newTab.selected = false;
+      newTab.enabled = false;
       this._sCurrentTab = sNewTab;
       this._sbOptions.scrollPosition = 0;
       this.updateCurrentTabInformations();
    }
+   function updateCurrentTabInformations()
+   {
+      this._mcTabViewer.removeMovieClip();
+      this._oRows = new Object();
+      var position = {_x:this._mcPlacer._x,_y:this._mcPlacer._y};
+      if(this._sCurrentTab == "Sound")
+      {
+         this.attachMovie("OptionsSoundContent","_mcTabViewer",this.getNextHighestDepth(),position);
+         this._nContentHeight = this._mcTabViewer._height;
+         this.addToQueue({object:this,method:this.initSoundTab});
+      }
+      else
+      {
+         this.createEmptyMovieClip("_mcTabViewer",this.getNextHighestDepth());
+         this._mcTabViewer._x = position._x;
+         this._mcTabViewer._y = position._y;
+         this.createRows(TABS[this._sCurrentTab]);
+         this.addToQueue({object:this,method:this.initRows});
+      }
+      this._mcTabViewer.setMask(this._mcMask);
+      this.updateScrollBar();
+   }
+   function updateScrollBar()
+   {
+      var hidden = this._nContentHeight - this._mcPlacer._height;
+      this._sbOptions._visible = hidden > 0;
+      if(hidden > 0)
+      {
+         this._sbOptions.min = 0;
+         this._sbOptions.max = hidden;
+         this._sbOptions.page = hidden / 2;
+      }
+   }
+   function initSoundTab()
+   {
+      var tab = this._mcTabViewer;
+      for(var label in SOUND_TEXTS)
+      {
+         tab[label].text = this.api.lang.getText(SOUND_TEXTS[label]);
+      }
+      for(var check in SOUND_CHECKS)
+      {
+         this._oRows[SOUND_CHECKS[check]] = {type:"check",option:SOUND_CHECKS[check],control:tab[check]};
+         tab[check].addEventListener("click",this);
+      }
+      for(var slider in SOUND_SLIDERS)
+      {
+         this._oRows[SOUND_SLIDERS[slider]] = {type:"volume",option:SOUND_SLIDERS[slider],control:tab[slider]};
+         tab[slider].addEventListener("change",this);
+      }
+      this.showOptions();
+   }
+   function createRows(aRows)
+   {
+      var y = 1;
+      var parentY = 0;
+      var i = 0;
+      while(i < aRows.length)
+      {
+         var row = aRows[i];
+         if(row.type == "title")
+         {
+            y += i != 0 ? TITLE_GAP : 0;
+            this.createLabel("_lblTitle" + i,CHECK_X - 4,y,250,"BrownLeftSmallBoldLabel",row.label == undefined ? this.api.lang.getText(row.text) : row.label);
+            y += TITLE_HEIGHT;
+         }
+         else if(row.type == "buttons")
+         {
+            var j = 0;
+            while(j < row.buttons.length)
+            {
+               this.createButton(row.buttons[j],y + 3,20,"OrangeWhiteBorderButton");
+               j = j + 1;
+            }
+            y += ROW_HEIGHT + 3;
+         }
+         else
+         {
+            if(row.sub)
+            {
+               this.drawTree(parentY,y,row.type == "check" ? 18 : 39);
+            }
+            else
+            {
+               parentY = y;
+            }
+            this.createOptionRow(row,y);
+            y += row.type == "combo" ? COMBO_HEIGHT + 3 : ROW_HEIGHT;
+         }
+         i = i + 1;
+      }
+      this._nContentHeight = y + BOTTOM_MARGIN;
+   }
+   function createOptionRow(oRow, y)
+   {
+      var offset = !oRow.sub ? 0 : SUB_OFFSET_X;
+      var text = this.api.lang.getText(oRow.text);
+      var control;
+      switch(oRow.type)
+      {
+         case "check":
+            control = this.createControl("Button","_btn" + oRow.option,CHECK_X + offset,y + CHECK_OFFSET_Y,CHECK_SIZE,CHECK_SIZE,{styleName:"WhiteCheckButton",backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",toggle:true,radio:false,label:"",icon:""});
+            this.createLabel("_lbl" + oRow.option,LABEL_X + offset,y,(oRow.button == undefined ? LABEL_WIDTH : oRow.button.x - LABEL_X) - offset,"BrownLeftSmallLabel",text);
+            if(oRow.button != undefined)
+            {
+               this.createButton(oRow.button,y + 2,16,"OrangeButton");
+            }
+            if(oRow.help != undefined)
+            {
+               this.createHelp(oRow.help,y + 3);
+            }
+            break;
+         case "slider":
+            this.createLabel("_lbl" + oRow.option,!oRow.sub ? CHECK_X : LABEL_X + offset,y,SLIDER_X - (!oRow.sub ? CHECK_X : LABEL_X + offset),"BrownLeftSmallLabel",text);
+            control = this.createControl("VolumeSlider","_vs" + oRow.option,SLIDER_X,y,oRow.width,SLIDER_HEIGHT,{styleName:"OrangeVolumeSlider",markerCount:oRow.markers,markerSkin:"VolumeSliderMarkerDefault",markerWidthRatio:0.7,min:oRow.min,max:oRow.max,value:oRow.min});
+            this.createLabel("_lblValue" + oRow.option,SLIDER_VALUE_X,y,55,"BrownLeftSmallLabel","");
+            break;
+         case "combo":
+            var x = CHECK_X;
+            var width = COMBO_WIDTH + 60;
+            if(oRow.text != undefined)
+            {
+               x = !oRow.sub ? COMBO_X : SUB_COMBO_X;
+               width = !oRow.sub ? COMBO_WIDTH : SUB_COMBO_WIDTH;
+               this.createLabel("_lbl" + oRow.option,!oRow.sub ? CHECK_X : LABEL_X + offset,y,x - CHECK_X - offset,"BrownLeftSmallLabel",text);
+            }
+            control = this.createControl("ComboBox","_cb" + oRow.option,x,y,width,COMBO_HEIGHT,{styleName:"OrangeComboBox",background:"ComboBoxNormal",buttonBackgroundUp:"ButtonTransparentUp",buttonBackgroundDown:"ButtonTransparentUp",buttonIcon:"ComboBoxButtonNormalIcon",buttonWidth:20,cellRenderer:"DefaultCellRenderer",isButtonLeft:false,labelLeftMargin:4,labelRightMargin:0,labelTopMargin:0,labelBottomMargin:0,listLeftMargin:4,listRightMargin:4,mcListParent:"this._parent._parent",rowCount:4,rowHeight:20});
+         default:
+      }
+      this._oRows[oRow.option] = {type:oRow.type,option:oRow.option,inverted:oRow.inverted == true,infinite:oRow.infinite == true,width:oRow.width,control:control};
+   }
+   function createControl(sLink, sName, x, y, nWidth, nHeight, oParams)
+   {
+      oParams._x = x;
+      oParams._y = y;
+      oParams.enabled = true;
+      var control = this._mcTabViewer.attachMovie(sLink,sName,this._mcTabViewer.getNextHighestDepth(),oParams);
+      control.setSize(nWidth,nHeight);
+      return control;
+   }
+   function createLabel(sName, x, y, nWidth, sStyle, sText)
+   {
+      this.createControl("Label",sName,x,y,nWidth,ROW_HEIGHT,{styleName:sStyle,text:sText});
+   }
+   function createButton(oButton, y, nHeight, sStyle)
+   {
+      this.createControl("Button","_btn" + oButton.name,oButton.x,y,oButton.width,nHeight,{styleName:sStyle,backgroundUp:"ButtonNormalUp",backgroundDown:"ButtonNormalDown",toggle:false,radio:false,icon:"",label:this.api.lang.getText(oButton.text)}).addEventListener("click",this);
+   }
+   function createHelp(sTextKey, y)
+   {
+      var icon = this._mcTabViewer.attachMovie("QuestionMark","_mcHelp",this._mcTabViewer.getNextHighestDepth(),{_x:HELP_X,_y:y});
+      icon._width = icon._height = HELP_SIZE;
+      var ref = this;
+      icon.onRollOver = function()
+      {
+         ref.api.ui.showTooltip(ref.api.lang.getText(sTextKey),this,-20);
+      };
+      icon.onRollOut = icon.onReleaseOutside = function()
+      {
+         ref.api.ui.hideTooltip();
+      };
+      icon.useHandCursor = false;
+   }
+   function drawTree(nParentY, y, nEndX)
+   {
+      var middle = y + ROW_HEIGHT / 2;
+      this._mcTabViewer.lineStyle(1,TREE_COLOR,100);
+      this._mcTabViewer.moveTo(TREE_X,nParentY + CHECK_OFFSET_Y + CHECK_SIZE + 2);
+      this._mcTabViewer.lineTo(TREE_X,middle);
+      this._mcTabViewer.lineTo(nEndX,middle);
+   }
+   function initRows()
+   {
+      for(var option in this._oRows)
+      {
+         var row = this._oRows[option];
+         switch(row.type)
+         {
+            case "check":
+               row.control.addEventListener("click",this);
+               break;
+            case "slider":
+               // Le composant reprend sa taille d'origine en s'initialisant
+               row.control.setSize(row.width,SLIDER_HEIGHT);
+               row.control.redraw();
+               row.control.addEventListener("change",this);
+               break;
+            case "combo":
+               row.control.dataProvider = this._oProviders[option];
+               row.control.addEventListener("itemSelected",this);
+            default:
+         }
+      }
+      this._mcTabViewer._btnShortcuts.enabled = this.api.ui.getUIComponent("Banner") != undefined;
+      this.showOptions();
+   }
+   function showOptions()
+   {
+      for(var option in this._oRows)
+      {
+         this.showOption(option,this.api.kernel.OptionsManager.getOption(option));
+      }
+   }
+   function showOption(sOption, mValue)
+   {
+      var row = this._oRows[sOption];
+      switch(row.type)
+      {
+         case "check":
+            row.control.selected = !row.inverted ? mValue == true : mValue != true;
+            break;
+         case "volume":
+            row.control.value = mValue;
+            break;
+         case "slider":
+            row.control.value = mValue;
+            this._mcTabViewer["_lblValue" + sOption].text = !_global.isFinite(mValue) ? this.api.lang.getText("INFINIT") : String(mValue);
+            break;
+         case "combo":
+            if(sOption == "DisplayStyle")
+            {
+               var isResizable = this.isDisplayResizable();
+               mValue = !isResizable ? "normal" : mValue;
+               row.control.enabled = isResizable;
+               new Color(row.control).setTransform(!isResizable ? {ra:30,rb:149,ga:30,gb:145,ba:30,bb:119} : {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0});
+            }
+            row.control.selectedIndex = this.getProviderIndex(sOption,mValue);
+         default:
+      }
+   }
+   function isDisplayResizable()
+   {
+      var type = System.capabilities.playerType;
+      return type == "PlugIn" || (type == "ActiveX" || type == "StandAlone" && System.capabilities.os.indexOf("Windows") != -1);
+   }
+   function getProviderIndex(sOption, mValue)
+   {
+      var provider = this._oProviders[sOption];
+      var i = 0;
+      while(i < provider.length)
+      {
+         if(provider[i].value == mValue)
+         {
+            return i;
+         }
+         i = i + 1;
+      }
+      return 0;
+   }
+   function getOptionName(mcControl)
+   {
+      for(var option in this._oRows)
+      {
+         if(this._oRows[option].control == mcControl)
+         {
+            return option;
+         }
+      }
+      return undefined;
+   }
+   function closeLists()
+   {
+      for(var option in this._oRows)
+      {
+         if(this._oRows[option].type == "combo")
+         {
+            this._oRows[option].control.removeList();
+         }
+      }
+   }
    function click(oEvent)
    {
+      var option = this.getOptionName(oEvent.target);
+      if(option != undefined)
+      {
+         this.api.kernel.OptionsManager.setOption(option,!this._oRows[option].inverted ? oEvent.target.selected : !oEvent.target.selected);
+         return undefined;
+      }
       switch(oEvent.target._name)
       {
          case "_btnTabGeneral":
          case "_btnTabSound":
          case "_btnTabDisplay":
+         case "_btnTabOptimization":
             this.setCurrentTab(oEvent.target._name.substr(7));
-            break;
-         case "_btnMuteMusic":
-            this.api.kernel.OptionsManager.setOption("AudioMusicMute",oEvent.target.selected);
-            break;
-         case "_btnMuteSounds":
-            this.api.kernel.OptionsManager.setOption("AudioEffectMute",oEvent.target.selected);
-            break;
-         case "_btnMuteEnvironment":
-            this.api.kernel.OptionsManager.setOption("AudioEnvMute",oEvent.target.selected);
             break;
          case "_btnClose":
          case "_btnClose2":
@@ -495,320 +550,71 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
          case "_btnClearCache":
             this.api.kernel.askClearCache();
             break;
-         case "_btnGrid":
-            this.api.kernel.OptionsManager.setOption("Grid",oEvent.target.selected);
-            break;
-         case "_btnTransparency":
-            this.api.kernel.OptionsManager.setOption("Transparency",oEvent.target.selected);
-            break;
-         case "_btnSpriteInfos":
-            this.api.kernel.OptionsManager.setOption("SpriteInfos",oEvent.target.selected);
-            break;
-         case "_btnSpriteMove":
-            this.api.kernel.OptionsManager.setOption("SpriteMove",oEvent.target.selected);
-            break;
-         case "_btnMapInfos":
-            this.api.kernel.OptionsManager.setOption("MapInfos",oEvent.target.selected);
-            break;
-         case "_btnCraftWrongConfirm":
-            this.api.kernel.OptionsManager.setOption("AskForWrongCraft",oEvent.target.selected);
-            break;
-         case "_btnAutoHideSmileys":
-            this.api.kernel.OptionsManager.setOption("AutoHideSmileys",oEvent.target.selected);
-            break;
-         case "_btnStringCourse":
-            this.api.kernel.OptionsManager.setOption("StringCourse",oEvent.target.selected);
-            break;
-         case "_btnPointsOverHead":
-            this.api.kernel.OptionsManager.setOption("PointsOverHead",oEvent.target.selected);
-            break;
-         case "_btnChatEffects":
-            this.api.kernel.OptionsManager.setOption("ChatEffects",oEvent.target.selected);
-            break;
-         case "_btnBuff":
-            this.api.kernel.OptionsManager.setOption("Buff",oEvent.target.selected);
-            break;
-         case "_btnGuildMessageSound":
-            this.api.kernel.OptionsManager.setOption("GuildMessageSound",oEvent.target.selected);
-            break;
-         case "_btnStartTurnSound":
-            this.api.kernel.OptionsManager.setOption("StartTurnSound",oEvent.target.selected);
-            break;
-         case "_btnBannerShortcuts":
-            this.api.kernel.OptionsManager.setOption("BannerShortcuts",oEvent.target.selected);
-            break;
-         case "_btnTipsOnStart":
-            this.api.kernel.OptionsManager.setOption("TipsOnStart",oEvent.target.selected);
-            break;
-         case "_btnMovableBar":
-            this.api.kernel.OptionsManager.setOption("MovableBar",oEvent.target.selected);
-            break;
-         case "_btnViewAllMonsterInGroup":
-            this.api.kernel.OptionsManager.setOption("ViewAllMonsterInGroup",oEvent.target.selected);
-            break;
-         case "_btnCharacterPreview":
-            this.api.kernel.OptionsManager.setOption("CharacterPreview",oEvent.target.selected);
-            break;
-         case "_btnAura":
-            this.api.kernel.OptionsManager.setOption("Aura",oEvent.target.selected);
-            break;
-         case "_btnTutorialTips":
-            this.api.kernel.OptionsManager.setOption("DisplayingFreshTips",oEvent.target.selected);
-            break;
          case "_btnResetTips":
             this.api.kernel.showMessage(undefined,this.api.lang.getText("DO_U_RESET_TIPS"),"CAUTION_YESNO",{name:"ResetTips",listener:this});
             break;
-         case "_btnCensorshipFilter":
-            this.api.kernel.OptionsManager.setOption("CensorshipFilter",oEvent.target.selected);
-            break;
-         case "_btnAdvancedLineOfSight":
-            this.api.kernel.OptionsManager.setOption("AdvancedLineOfSight",oEvent.target.selected);
-            break;
-         case "_btnRemindTurnTime":
-            this.api.kernel.OptionsManager.setOption("RemindTurnTime",oEvent.target.selected);
-            break;
-         case "_btnHideSpellBar":
-            this.api.kernel.OptionsManager.setOption("HideSpellBar",oEvent.target.selected);
-            break;
-         case "_btnSeeAllSpell":
-            this.api.kernel.OptionsManager.setOption("SeeAllSpell",!oEvent.target.selected);
-            break;
-         case "_btnSpeakingItems":
-            this.api.kernel.OptionsManager.setOption("UseSpeakingItems",oEvent.target.selected);
-            break;
-         case "_btnConfirmDropItem":
-            this.api.kernel.OptionsManager.setOption("ConfirmDropItem",oEvent.target.selected);
-            break;
-         case "_btnChatTimestamp":
-            this.api.kernel.OptionsManager.setOption("TimestampInChat",oEvent.target.selected);
-            this.api.kernel.ChatManager.refresh();
-            break;
-         case "_btnNightMode":
-         case "_btnHideMerchants":
-         case "_btnRegroupDamage":
-         case "_btnSeeDamagesColor":
-         case "_btnStylePoint":
-         case "_btnViewHPAsBar":
-         case "_btnShowFixRes":
-         case "_btnRightClickToCast":
-         case "_btnTargetCellOnly":
-         case "_btnGlowOnCurrentPlayer":
-         case "_btnColorfulTactic":
-         case "_btnHideFighters":
-         case "_btnHideSpellAnimation":
-         case "_btnHideHitAnimation":
-         case "_btnHideCriticalHitAnimation":
-         case "_btnHideDeathAnimation":
-            this.api.kernel.OptionsManager.setOption(oEvent.target._name.substr(4),oEvent.target.selected);
-            break;
-         case "_btnViewDicesDammages":
-            this.api.kernel.OptionsManager.setOption("ViewDicesDammages",oEvent.target.selected);
+         case "_btnResetBanner":
+            this.api.kernel.showMessage(undefined,this.api.lang.getText("DO_U_RESET_BANNER_LAYOUT"),"CAUTION_YESNO",{name:"ResetBanner",listener:this});
          default:
-            return;
       }
    }
    function change(oEvent)
    {
-      var _loc3_;
-      switch(oEvent.target._name)
+      var option = this.getOptionName(oEvent.target);
+      var row = this._oRows[option];
+      var value = oEvent.target.value;
+      if(row.type == "slider")
       {
-         case "_vsMusic":
-            this.api.kernel.OptionsManager.setOption("AudioMusicVol",oEvent.target.value);
-            break;
-         case "_vsSounds":
-            this.api.kernel.OptionsManager.setOption("AudioEffectVol",oEvent.target.value);
-            break;
-         case "_vsEnvironment":
-            this.api.kernel.OptionsManager.setOption("AudioEnvVol",oEvent.target.value);
-            break;
-         case "_vsCreaturesMode":
-            if(oEvent.target.value == oEvent.target.max)
-            {
-               this.api.kernel.OptionsManager.setOption("CreaturesMode",Number.POSITIVE_INFINITY);
-            }
-            else
-            {
-               this.api.kernel.OptionsManager.setOption("CreaturesMode",Math.floor(oEvent.target.value));
-            }
-            break;
-         case "_vsMovableBarSize":
-            _loc3_ = Math.floor(oEvent.target.value);
-            this.api.kernel.OptionsManager.setOption("MovableBarSize",_loc3_);
-            this._mcTabViewer._lblMovableBarSizeValue.text = _loc3_.toString();
-         default:
-            return;
+         value = !(row.infinite && value == oEvent.target.max) ? Math.floor(value) : Number.POSITIVE_INFINITY;
       }
-   }
-   function optionChanged(oEvent)
-   {
-      if(RETRO_OPTIONS_TEXTS[oEvent.key] != undefined)
-      {
-         this._mcTabViewer["_btn" + oEvent.key].selected = oEvent.value;
-         return undefined;
-      }
-      switch(oEvent.key)
-      {
-         case "Grid":
-            this._mcTabViewer._btnGrid.selected = oEvent.value;
-            break;
-         case "Transparency":
-            this._mcTabViewer._btnTransparency.selected = oEvent.value;
-            break;
-         case "SpriteInfos":
-            this._mcTabViewer._btnSpriteInfos.selected = oEvent.value;
-            break;
-         case "SpriteMove":
-            this._mcTabViewer._btnSpriteMove.selected = oEvent.value;
-            break;
-         case "MapInfos":
-            this._mcTabViewer._btnMapInfos.selected = oEvent.value;
-            break;
-         case "AutoHideSmileys":
-            this._mcTabViewer._btnAutoHideSmileys.selected = oEvent.value;
-            break;
-         case "StringCourse":
-            this._mcTabViewer._btnStringCourse.selected = oEvent.value;
-            break;
-         case "PointsOverHead":
-            this._mcTabViewer._btnPointsOverHead.selected = oEvent.value;
-            break;
-         case "ChatEffects":
-            this._mcTabViewer._btnChatEffects.selected = oEvent.value;
-            break;
-         case "CreaturesMode":
-            this._mcTabViewer._vsCreaturesMode.value = oEvent.value;
-            this._mcTabViewer._lblCreaturesModeValue.text = !_global.isFinite(oEvent.value) ? this.api.lang.getText("INFINIT") : oEvent.value;
-            break;
-         case "Buff":
-            this._mcTabViewer._btnBuff.selected = oEvent.value;
-            break;
-         case "GuildMessageSound":
-            this._mcTabViewer._btnGuildMessageSound.selected = oEvent.value;
-            break;
-         case "StartTurnSound":
-            this._mcTabViewer._btnStartTurnSound.selected = oEvent.value;
-            break;
-         case "BannerShortcuts":
-            this._mcTabViewer._btnBannerShortcuts.selected = oEvent.value;
-            break;
-         case "TipsOnStart":
-            this._mcTabViewer._btnTipsOnStart.selected = oEvent.value;
-            break;
-         case "DisplayStyle":
-            this._mcTabViewer.selectDisplayStyle(oEvent.value);
-            break;
-         case "RemasteredSpellIconsPack":
-            this.selectSpellIconsPack(oEvent.value);
-            break;
-         case "AssetsPack":
-            this.selectAssetsPack(oEvent.value);
-            break;
-         case "MovableBar":
-            this._mcTabViewer._btnMovableBar.selected = oEvent.value;
-            break;
-         case "MovableBarSize":
-            this._mcTabViewer._vsMovableBarSize.value = oEvent.value;
-            break;
-         case "ViewAllMonsterInGroup":
-            this._mcTabViewer._btnViewAllMonsterInGroup.selected = oEvent.value;
-            break;
-         case "CharacterPreview":
-            this._mcTabViewer._btnCharacterPreview.selected = oEvent.value;
-            break;
-         case "Aura":
-            this._mcTabViewer._btnAura.selected = oEvent.value;
-            break;
-         case "DisplayingFreshTips":
-            this._mcTabViewer._btnTutorialTips.selected = oEvent.value;
-            break;
-         case "CensorshipFilter":
-            this._mcTabViewer._btnCensorshipFilter.selected = oEvent.value;
-            break;
-         case "AskForWrongCraft":
-            this._mcTabViewer._btnCraftWrongConfirm.selected = oEvent.value;
-            break;
-         case "AdvancedLineOfSight":
-            this._mcTabViewer._btnAdvancedLineOfSight.selected = oEvent.value;
-            break;
-         case "RemindTurnTime":
-            this._mcTabViewer._btnRemindTurnTime.selected = oEvent.value;
-            break;
-         case "HideSpellBar":
-            this._mcTabViewer._btnHideSpellBar.selected = oEvent.value;
-            break;
-         case "SeeAllSpell":
-            this._mcTabViewer._btnSeeAllSpell.selected = !oEvent.value;
-            break;
-         case "UseSpeakingItems":
-            this._mcTabViewer._btnSpeakingItems.selected = oEvent.value;
-            break;
-         case "ConfirmDropItem":
-            this._mcTabViewer._btnConfirmDropItem.selected = oEvent.value;
-            break;
-         case "TimestampInChat":
-            this._mcTabViewer._btnChatTimestamp.selected = oEvent.value;
-            this.api.kernel.ChatManager.refresh();
-            break;
-         case "AudioMusicMute":
-            this._mcTabViewer._btnMuteMusic.selected = oEvent.value;
-            break;
-         case "AudioEffectMute":
-            this._mcTabViewer._btnMuteSounds.selected = oEvent.value;
-            break;
-         case "AudioEnvMute":
-            this._mcTabViewer._btnMuteEnvironment.selected = oEvent.value;
-         default:
-            return;
-      }
+      this.api.kernel.OptionsManager.setOption(option,value);
    }
    function itemSelected(oEvent)
    {
-      var _loc3_;
-      var _loc4_;
-      switch(oEvent.target._name)
+      var option = this.getOptionName(oEvent.target);
+      var value = oEvent.target.selectedItem.value;
+      if(option == undefined || value == this.api.kernel.OptionsManager.getOption(option))
       {
-         case "_cbDisplayStyle":
-            _loc3_ = oEvent.target.selectedItem;
-            if(_loc3_.style == "normal")
-            {
-               this.api.kernel.OptionsManager.setOption("DisplayStyle",_loc3_.style);
-            }
-            else
-            {
-               this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_DISPLAYSTYLE"),"CAUTION_YESNO",{name:"Display",listener:this,params:{style:_loc3_.style}});
-            }
-            break;
-         case "_cbSpellIconsPack":
-            this.api.kernel.OptionsManager.setOption("RemasteredSpellIconsPack",oEvent.target.selectedItem.pack);
-            break;
-         case "_cbAssetsPack":
-            if(oEvent.target.selectedItem.pack != this.api.kernel.OptionsManager.getOption("AssetsPack"))
-            {
-               this.api.kernel.OptionsManager.setOption("AssetsPack",oEvent.target.selectedItem.pack);
-               this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),ASSETS_PACK_RESTART_TEXT,"ERROR_BOX");
-            }
-            break;
-         case "_cbDefaultQuality":
-            _loc4_ = oEvent.target.selectedItem;
-            this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_QUALITY_" + String(_loc4_.quality).toUpperCase()),"CAUTION_YESNO",{name:"Quality",listener:this,params:{quality:_loc4_.quality}});
-         default:
-            return;
+         return undefined;
       }
+      switch(option)
+      {
+         case "DisplayStyle":
+            if(value != "normal")
+            {
+               this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_DISPLAYSTYLE"),"CAUTION_YESNO",{name:"Display",listener:this,params:{value:value}});
+               return undefined;
+            }
+            break;
+         case "DefaultQuality":
+            this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),this.api.lang.getText("DO_U_CHANGE_QUALITY_" + String(value).toUpperCase()),"CAUTION_YESNO",{name:"Quality",listener:this,params:{value:value}});
+            return undefined;
+         case "AssetsPack":
+            this.api.kernel.showMessage(this.api.lang.getText("OPTIONS_DISPLAY"),ASSETS_PACK_RESTART_TEXT,"ERROR_BOX");
+         default:
+      }
+      this.api.kernel.OptionsManager.setOption(option,value);
+   }
+   function optionChanged(oEvent)
+   {
+      this.showOption(oEvent.key,oEvent.value);
    }
    function yes(oEvent)
    {
       switch(oEvent.target._name)
       {
          case "AskYesNoDisplay":
-            this.api.kernel.OptionsManager.setOption("DisplayStyle",oEvent.target.params.style);
+            this.api.kernel.OptionsManager.setOption("DisplayStyle",oEvent.target.params.value);
+            break;
+         case "AskYesNoQuality":
+            this.api.kernel.OptionsManager.setOption("DefaultQuality",oEvent.target.params.value);
             break;
          case "AskYesNoResetTips":
             dofus.managers.TipsManager.getInstance().resetDisplayedTipsList();
             break;
-         case "AskYesNoQuality":
-            this.api.kernel.OptionsManager.setOption("DefaultQuality",oEvent.target.params.quality);
+         case "AskYesNoResetBanner":
+            this.api.kernel.OptionsManager.setOption("BannerLayout","");
          default:
-            return;
       }
    }
    function no(oEvent)
@@ -816,17 +622,25 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
       switch(oEvent.target._name)
       {
          case "AskYesNoDisplay":
-            this.selectDisplayStyle(this.api.kernel.OptionsManager.getOption("DisplayStyle"));
+            this.showOption("DisplayStyle",this.api.kernel.OptionsManager.getOption("DisplayStyle"));
             break;
          case "AskYesNoQuality":
-            this.selectQuality(this.api.kernel.OptionsManager.getOption("DefaultQuality"));
+            this.showOption("DefaultQuality",this.api.kernel.OptionsManager.getOption("DefaultQuality"));
          default:
-            return;
       }
    }
    function scroll(oEvent)
    {
       this._mcTabViewer._y = this._mcPlacer._y - this._sbOptions.scrollPosition;
+      // Les listes s'ouvrent à une place calculée d'avance : elle change avec le défilement
+      this.closeLists();
+      for(var option in this._oRows)
+      {
+         if(this._oRows[option].type == "combo")
+         {
+            this._oRows[option].control.calculateListSize();
+         }
+      }
    }
    function onMouseWheel(nDelta, mc)
    {

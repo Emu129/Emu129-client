@@ -11,6 +11,7 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    var _nScreenWidth;
    var _oAPI;
    var _oUIComponentsList;
+   var _bScreenCovered;
    var _sLastAutoHideComponent;
    var createEmptyMovieClip;
    var dispatchEvent;
@@ -18,6 +19,8 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    var nPopupMenuCnt;
    var pmPopupMenu;
    static var MAX_DELAY_CURSOR = 250;
+   // Grandes fenêtres derrière lesquelles Dofus Retro cache les personnages de la carte (option « Dissimuler les joueurs… »)
+   static var COVERING_INSTANCES = {Craft:true,Storage:true,BigStoreSell:true,BigStoreBuy:true,SecureCraft:true,CrafterList:true,MapExplorer:true};
    static var CURSOR_MAX_SIZE = 40;
    static var CURSOR_CENTER = [-20,-20];
    static var DBLCLICK_DELAY = 250;
@@ -325,6 +328,10 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       var _loc12_ = _loc11_.attachMovie("UI_" + sLink,sInstanceName,_loc11_.getNextHighestDepth(),oComponentParams);
       this._oUIComponentsList[sInstanceName] = _loc12_;
       this._eaUIComponentsInstances.push({name:sInstanceName});
+      if(COVERING_INSTANCES[sInstanceName])
+      {
+         this.refreshCoveredSprites();
+      }
       return _loc12_;
    }
    function unloadUIComponent(sInstanceName)
@@ -345,7 +352,27 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       this.api.kernel.KeyManager.removeShortcutsListener(_loc3_);
       this.api.kernel.KeyManager.removeKeysListener(_loc3_);
       _loc3_.removeMovieClip();
+      if(this._bScreenCovered)
+      {
+         this.refreshCoveredSprites();
+      }
       return true;
+   }
+   function refreshCoveredSprites()
+   {
+      this._bScreenCovered = this.isScreenCovered();
+      this.api.gfx.refreshSpritesVisibility();
+   }
+   function isScreenCovered()
+   {
+      for(var name in COVERING_INSTANCES)
+      {
+         if(this._oUIComponentsList[name] != undefined)
+         {
+            return true;
+         }
+      }
+      return false;
    }
    function getUIComponent(sInstanceName)
    {
