@@ -293,6 +293,7 @@ class dofus.datacenter.Item extends Object
             dofus.utils.ItemStatistics.compare(aEffects[i],aBase);
             i = i + 1;
          }
+         sortByPriority(aEffects);
       }
       return aEffects;
    }
@@ -413,115 +414,7 @@ class dofus.datacenter.Item extends Object
    }
    function get conditions()
    {
-      var _loc2_ = [">","<","=","!"];
-      var _loc3_ = this._oUnicInfos.c;
-      if(_loc3_ == undefined || _loc3_.length == 0)
-      {
-         return [String(this.api.lang.getText("NO_CONDITIONS"))];
-      }
-      var _loc4_ = _loc3_.split("&");
-      var _loc5_ = new Array();
-      var _loc6_ = 0;
-      var _loc7_;
-      var _loc8_;
-      var _loc11_;
-      var _loc10_;
-      var _loc9_;
-      var _loc12_;
-      var _loc13_;
-      var _loc14_;
-      var _loc15_;
-      var _loc16_;
-      var _loc17_;
-      while(_loc6_ < _loc4_.length)
-      {
-         _loc4_[_loc6_] = new ank.utils.ExtendedString(_loc4_[_loc6_]).replace(["(",")"],["",""]);
-         _loc7_ = _loc4_[_loc6_].split("|");
-         _loc8_ = 0;
-         for(; _loc8_ < _loc7_.length; _loc8_ = _loc8_ + 1)
-         {
-            _loc11_ = 0;
-            while(_loc11_ < _loc2_.length)
-            {
-               _loc10_ = _loc2_[_loc11_];
-               _loc9_ = _loc7_[_loc8_].split(_loc10_);
-               if(_loc9_.length > 1)
-               {
-                  break;
-               }
-               _loc11_ = _loc11_ + 1;
-            }
-            if(_loc9_ != undefined)
-            {
-               _loc12_ = String(_loc9_[0]);
-               _loc13_ = _loc9_[1];
-               if(_loc12_ == "PZ")
-               {
-                  break;
-               }
-               switch(_loc12_)
-               {
-                  case "Ps":
-                     _loc13_ = this.api.lang.getAlignment(Number(_loc13_)).n;
-                     break;
-                  case "PS":
-                     _loc13_ = _loc13_ != "1" ? this.api.lang.getText("MALE") : this.api.lang.getText("FEMELE");
-                     break;
-                  case "Pr":
-                     _loc13_ = this.api.lang.getAlignmentSpecialization(Number(_loc13_)).n;
-                     break;
-                  case "Pg":
-                     _loc14_ = _loc13_.split(",");
-                     if(_loc14_.length == 2)
-                     {
-                        _loc13_ = this.api.lang.getAlignmentFeat(Number(_loc14_[0])).n + " (" + Number(_loc14_[1]) + ")";
-                     }
-                     else
-                     {
-                        _loc13_ = this.api.lang.getAlignmentFeat(Number(_loc13_)).n;
-                     }
-                     break;
-                  case "PG":
-                     _loc13_ = this.api.lang.getClassText(Number(_loc13_)).sn;
-                     break;
-                  case "PJ":
-                  case "Pj":
-                     _loc15_ = _loc13_.split(",");
-                     _loc13_ = this.api.lang.getJobText(_loc15_[0]).n + (_loc15_[1] != undefined ? " (" + this.api.lang.getText("LEVEL_SMALL") + " " + _loc15_[1] + ")" : "");
-                     break;
-                  case "PO":
-                     _loc16_ = new dofus.datacenter.Item(-1,Number(_loc13_),1,0,"",0);
-                     _loc13_ = _loc16_.name;
-                     break;
-                  case "PM":
-                     continue;
-               }
-               _loc12_ = new ank.utils.ExtendedString(_loc12_).replace(["CS","Cs","CV","Cv","CA","Ca","CI","Ci","CW","Cw","CC","Cc","CA","PG","PJ","Pj","PM","PA","PN","PE","<NO>","PS","PR","PL","PK","Pg","Pr","Ps","Pa","PP","PZ","CM"],this.api.lang.getText("ITEM_CHARACTERISTICS").split(","));
-               _loc17_ = _loc10_ == "!";
-               _loc10_ = new ank.utils.ExtendedString(_loc10_).replace(["!"],[this.api.lang.getText("ITEM_NO")]);
-               switch(_loc12_)
-               {
-                  case "BI":
-                     _loc5_.push(this.api.lang.getText("UNUSABLE"));
-                     break;
-                  case "PO":
-                     if(_loc17_)
-                     {
-                        _loc5_.push(this.api.lang.getText("ITEM_DO_NOT_POSSESS",[_loc13_]) + " <" + _loc10_ + ">");
-                     }
-                     else
-                     {
-                        _loc5_.push(this.api.lang.getText("ITEM_DO_POSSESS",[_loc13_]) + " <" + _loc10_ + ">");
-                     }
-                     break;
-                  default:
-                     _loc5_.push((_loc8_ <= 0 ? "" : this.api.lang.getText("ITEM_OR") + " ") + _loc12_ + " " + _loc10_ + " " + _loc13_);
-               }
-            }
-         }
-         _loc6_ = _loc6_ + 1;
-      }
-      return _loc5_;
+      return dofus.utils.ConditionText.describe(this._oUnicInfos.c);
    }
    function get mood()
    {
@@ -738,6 +631,24 @@ class dofus.datacenter.Item extends Object
          }
       }
    }
+   // Range les effets selon leur priorité, sans changer l'ordre de ceux qui ont la même
+   static function sortByPriority(aEffects)
+   {
+      var i = 1;
+      while(i < aEffects.length)
+      {
+         var oEffect = aEffects[i];
+         var nPriority = oEffect.displayPriority;
+         var j = i - 1;
+         while(j >= 0 && aEffects[j].displayPriority < nPriority)
+         {
+            aEffects[j + 1] = aEffects[j];
+            j = j - 1;
+         }
+         aEffects[j + 1] = oEffect;
+         i = i + 1;
+      }
+   }
    static function getItemDescriptionEffects(aEffects, bVisibleOnly)
    {
       var _loc4_ = new Array();
@@ -754,7 +665,9 @@ class dofus.datacenter.Item extends Object
             _loc7_ = aEffects[_loc6_];
             _loc8_ = _loc7_[0];
             _loc9_ = new dofus.datacenter.Effect(_loc8_,_loc7_[1],_loc7_[2],_loc7_[3],_loc7_[4]);
-            if(_loc9_.description != undefined)
+            // Un malus nul ne se montre pas (Dofus Retro, EMU129-140)
+            var bEmptyMalus = _loc9_.operator == "-" && !_loc9_.param1 && _loc8_ != 994;
+            if(_loc9_.description != undefined && !bEmptyMalus)
             {
                if(bVisibleOnly == true)
                {
@@ -770,6 +683,7 @@ class dofus.datacenter.Item extends Object
             }
             _loc6_ = _loc6_ + 1;
          }
+         sortByPriority(_loc4_);
          return _loc4_;
       }
       return null;

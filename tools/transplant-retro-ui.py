@@ -235,12 +235,20 @@ def push_value(value):
     raise ValueError('unsupported parameter value %r' % (value,))
 
 
+def push_statement(items, trailer):
+    return b'\x96' + struct.pack('<H', len(items)) + items + trailer
+
+
 def construct_actions(params):
     """on(construct) { nom = valeur; ... } en bytecode AS2 lisible."""
     code = b''
     for name, value in params.items():
-        items = push_value(name) + push_value(value)
-        code += b'\x96' + struct.pack('<H', len(items)) + items + b'\x1d'
+        if isinstance(value, list):
+            # initArray lit le nombre d'éléments, puis les éléments à partir du premier
+            items = push_value(name) + b''.join(push_value(item) for item in reversed(value))
+            code += push_statement(items + push_value(len(value)), b'\x42\x1d')
+        else:
+            code += push_statement(push_value(name) + push_value(value), b'\x1d')
     code += b'\x00'
     return struct.pack('<HI', 0, CONSTRUCT) + struct.pack('<II', CONSTRUCT, len(code)) + code + struct.pack('<I', 0)
 
