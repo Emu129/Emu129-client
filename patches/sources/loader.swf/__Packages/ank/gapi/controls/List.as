@@ -13,6 +13,8 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
    var createEmptyMovieClip;
    var dispatchEvent;
    static var CLASS_NAME = "List";
+   // Touche qui ajoute une ligne à la sélection ; avec Majuscule, les lignes survolées s'ajoutent (Retro, EMU129-142)
+   static var MULTIPLE_SELECTION_KEY = Key.CONTROL;
    var _aRows = new Array();
    var _nRowHeight = 20;
    var _bInvalidateLayout = true;
@@ -75,7 +77,7 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
    }
    function set selectedIndex(nIndex)
    {
-      var _loc3_ = this._mcContent["row" + nIndex];
+      var _loc3_ = this._mcContent["row" + (nIndex - this._nScrollPosition)];
       this._nSelectedIndex = nIndex;
       this.layoutSelection(nIndex,_loc3_);
    }
@@ -283,37 +285,58 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
          this._sbVertical.scrollPosition = this._nScrollPosition;
       }
    }
-   function layoutSelection(nIndex, srRow)
+   function getSelectedItems()
+   {
+      var aItems = [];
+      var i = 0;
+      while(i < this._aRows.length)
+      {
+         if(this._aRows[i].selected)
+         {
+            aItems.push(this._aRows[i].item);
+         }
+         i = i + 1;
+      }
+      return aItems;
+   }
+   function unselectAll()
+   {
+      var i = 0;
+      while(i < this._aRows.length)
+      {
+         if(this._aRows[i].selected)
+         {
+            this._aRows[i].selected = false;
+            this._mcContent["row" + (i - this._nScrollPosition)].setState("normal");
+         }
+         i = i + 1;
+      }
+   }
+   // bKeepSelected : une ligne déjà choisie le reste (survol)
+   function layoutSelection(nIndex, srRow, bKeepSelected)
    {
       if(nIndex == undefined)
       {
          nIndex = this._nSelectedIndex;
       }
-      var _loc4_ = this._aRows[nIndex];
-      var _loc5_ = this._aRows[nIndex].selected;
-      var _loc6_;
-      if(!this._bMultipleSelection)
+      var bAdding = this._bMultipleSelection && Key.isDown(MULTIPLE_SELECTION_KEY);
+      if(!bAdding)
       {
-         _loc6_ = this._aRows.length;
-         while((_loc6_ = _loc6_ - 1) >= 0)
-         {
-            if(this._aRows[_loc6_].selected)
-            {
-               this._aRows[_loc6_].selected = false;
-               this._mcContent["row" + (_loc6_ - this._nScrollPosition)].setState("normal");
-            }
-         }
+         this.unselectAll();
       }
-      if(_loc5_ && this._bMultipleSelection)
+      var oRow = this._aRows[nIndex];
+      if(oRow == undefined)
       {
-         _loc4_.selected = false;
+         return undefined;
+      }
+      if(oRow.selected && bAdding && !bKeepSelected)
+      {
+         oRow.selected = false;
          srRow.setState("normal");
+         return undefined;
       }
-      else
-      {
-         _loc4_.selected = true;
-         srRow.setState("selected");
-      }
+      oRow.selected = true;
+      srRow.setState("selected");
    }
    function modelChanged()
    {
@@ -346,7 +369,7 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
       var _loc4_ = oEvent.target;
       this._nSelectedIndex = _loc3_;
       this.layoutSelection(_loc3_,_loc4_);
-      this.dispatchEvent({type:"itemSelected",row:oEvent.target});
+      this.dispatchEvent({type:"itemSelected",row:oEvent.target,targets:this.getSelectedItems()});
    }
    function itemdblClick(oEvent)
    {
@@ -354,15 +377,19 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
       var _loc4_ = oEvent.target;
       this._nSelectedIndex = _loc3_;
       this.layoutSelection(_loc3_,_loc4_);
-      this.dispatchEvent({type:"itemdblClick",row:oEvent.target});
+      this.dispatchEvent({type:"itemdblClick",row:oEvent.target,targets:this.getSelectedItems()});
    }
    function itemRollOver(oEvent)
    {
-      this.dispatchEvent({type:"itemRollOver",row:oEvent.target});
+      if(this._bMultipleSelection && Key.isDown(MULTIPLE_SELECTION_KEY) && Key.isDown(Key.SHIFT))
+      {
+         this.layoutSelection(oEvent.target.itemIndex,oEvent.target,true);
+      }
+      this.dispatchEvent({type:"itemRollOver",row:oEvent.target,targets:this.getSelectedItems()});
    }
    function itemRollOut(oEvent)
    {
-      this.dispatchEvent({type:"itemRollOut",row:oEvent.target});
+      this.dispatchEvent({type:"itemRollOut",row:oEvent.target,targets:this.getSelectedItems()});
    }
    function itemDrag(oEvent)
    {

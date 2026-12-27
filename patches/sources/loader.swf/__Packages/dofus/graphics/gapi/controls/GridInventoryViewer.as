@@ -39,6 +39,7 @@ class dofus.graphics.gapi.controls.GridInventoryViewer extends dofus.graphics.ga
    function addListeners()
    {
       super.addListeners();
+      this._cgGrid.multipleSelection = true;
       this._cgGrid.addEventListener("dropItem",this);
       this._cgGrid.addEventListener("dragItem",this);
       this._cgGrid.addEventListener("selectItem",this);
@@ -154,7 +155,7 @@ class dofus.graphics.gapi.controls.GridInventoryViewer extends dofus.graphics.ga
    }
    function dblClickItem(oEvent)
    {
-      this.dispatchEvent({type:oEvent.type,item:oEvent.target.contentData,target:this,index:oEvent.target.id});
+      this.dispatchEvent({type:oEvent.type,item:oEvent.target.contentData,target:this,index:oEvent.target.id,targets:oEvent.targets});
    }
    function validate(oEvent)
    {

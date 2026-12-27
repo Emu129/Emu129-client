@@ -19,26 +19,10 @@ class dofus.graphics.gapi.ui.PopupQuantityWithDescription extends dofus.graphics
    {
       this._oDescriber = oDescriber;
    }
-   function callClose()
-   {
-      this.unloadThis();
-      return true;
-   }
    function initWindowContent()
    {
       super.initWindowContent();
-      this._winBackground.content._tiInput.addEventListener("change",this);
       this.refreshDescription();
-   }
-   // Quantité tapée, ramenée entre le minimum et le maximum
-   function getQuantity()
-   {
-      var nQuantity = _global.parseInt(this._winBackground.content._tiInput.text,10);
-      if(_global.isNaN(nQuantity))
-      {
-         return this._nMin;
-      }
-      return Math.max(this._nMin,Math.min(this._nMax,nQuantity));
    }
    function refreshDescription()
    {
@@ -46,22 +30,7 @@ class dofus.graphics.gapi.ui.PopupQuantityWithDescription extends dofus.graphics
    }
    function change()
    {
-      var nQuantity = this.getQuantity();
-      var tiInput = this._winBackground.content._tiInput;
-      if(Number(tiInput.text) > this._nMax)
-      {
-         tiInput.text = String(this._nMax);
-      }
-      if(nQuantity == this._nValue)
-      {
-         return undefined;
-      }
-      this._nValue = nQuantity;
+      super.change();
       this.refreshDescription();
-   }
-   function validate()
-   {
-      this.api.kernel.KeyManager.removeShortcutsListener(this);
-      this.dispatchEvent({type:"validate",value:this.getQuantity(),params:this._oParams});
    }
 }

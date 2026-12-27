@@ -65,6 +65,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       {
          ank.utils.Logger.err("[NpcShop] il n\'y a pas de data");
       }
+      this.api.kernel.KeyManager.addShortcutsListener("onShortcut",this);
    }
    function initTexts()
    {
@@ -107,6 +108,11 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       if(sType == "buy")
       {
          _loc6_ = Math.floor(this.api.datacenter.Player.Kama / nPrice);
+         if(_loc6_ < 1)
+         {
+            this.showError("NOT_ENOUGH_RICH");
+            return undefined;
+         }
          if(nWeight != undefined)
          {
             _loc7_ = this.api.datacenter.Player.maxWeight - this.api.datacenter.Player.currentWeight;
@@ -115,14 +121,28 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
             {
                _loc6_ = _loc8_;
             }
+            if(_loc6_ < 1)
+            {
+               this.showError("INVENTORY_FULL");
+               return undefined;
+            }
          }
       }
       else
       {
          _loc6_ = nQty;
       }
-      var _loc9_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:1,max:_loc6_,min:1,params:{type:sType}});
+      var _loc9_ = this.gapi.loadUIComponent("PopupQuantityWithDescription","PopupQuantity",{value:1,max:_loc6_,min:1,describer:this,isMaxButtonValidationEnabled:sType == "sell",params:{type:sType,price:nPrice}});
       _loc9_.addEventListener("validate",this);
+   }
+   // Total sous la quantité, qui suit ce que le joueur tape (Dofus Retro, EMU129-142)
+   function describeQuantity(nQuantity, oParams)
+   {
+      return this.api.lang.getText("POPUP_QUANTITY_NPC_SHOP",[dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,nQuantity * oParams.price) + " " + this.api.lang.getText("KAMAS")]);
+   }
+   function showError(sKey)
+   {
+      this.gapi.loadUIComponent("AskOk","AskOkRich",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText(sKey)});
    }
    function validateBuy(nQuantity)
    {
@@ -132,7 +152,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       }
       if(this.api.datacenter.Player.Kama < this._oSelectedItem.price * nQuantity)
       {
-         this.gapi.loadUIComponent("AskOk","AskOkRich",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText("NOT_ENOUGH_RICH")});
+         this.showError("NOT_ENOUGH_RICH");
          return undefined;
       }
       this.api.network.Exchange.buy(this._oSelectedItem.unicID,nQuantity);
@@ -147,7 +167,17 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       {
          nQuantity = this._oSelectedItem.Quantity;
       }
+      if(!this._oSelectedItem.canBeExchange || this._oSelectedItem.isLock)
+      {
+         this.showError("CANT_BUY");
+         return undefined;
+      }
       this.api.network.Exchange.sell(this._oSelectedItem.ID,nQuantity);
+      // S'il en reste, la fiche reste ouverte pour en vendre d'autres
+      if(nQuantity < this._oSelectedItem.Quantity)
+      {
+         return undefined;
+      }
       this.hideItemViewer(true);
       this.setSellMode(false);
       this.setBuyMode(false);
@@ -179,20 +209,24 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
             this.askQuantity("buy",1,this._oSelectedItem.price,this._oSelectedItem.weight);
             break;
          case "_btnSell":
-            if(this._oSelectedItem.Quantity > 1)
-            {
-               this.askQuantity("sell",this._oSelectedItem.Quantity);
-            }
-            else
-            {
-               this.validateSell(1);
-            }
+            this.askQuantity("sell",this._oSelectedItem.Quantity,this._oSelectedItem.price);
             break;
          case "_btnClose":
             this.callClose();
          default:
             return;
       }
+   }
+   function onShortcut(sShortcut)
+   {
+      // La fenêtre de quantité ou d'erreur ouverte par-dessus garde la touche Entrée
+      var bCovered = this.gapi.getUIComponent("PopupQuantity") != undefined || this.gapi.getUIComponent("AskOkRich") != undefined;
+      if(sShortcut != "ACCEPT_CURRENT_DIALOG" || this._oSelectedItem == undefined || bCovered)
+      {
+         return true;
+      }
+      this.click({target:this._btnBuy._visible != true ? this._btnSell : this._btnBuy});
+      return false;
    }
    function selectedItem(oEvent)
    {

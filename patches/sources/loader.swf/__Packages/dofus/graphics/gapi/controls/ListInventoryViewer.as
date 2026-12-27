@@ -28,6 +28,10 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
          this.showKamas(bDisplayKama);
       }
    }
+   function get list()
+   {
+      return this._lstInventory;
+   }
    function set displayPrices(bDisplayPrices)
    {
       if(this.initialized)
@@ -58,6 +62,8 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
       super.addListeners();
       this._lstInventory.addEventListener("itemSelected",this);
       this._lstInventory.addEventListener("itemdblClick",this);
+      this._lstInventory.addEventListener("itemRollOver",this);
+      this._lstInventory.addEventListener("itemRollOut",this);
    }
    // Places du Retro ; il a de plus un filtre « Cartes » entre les runes et les objets d'apparat
    function getLayout()
@@ -83,11 +89,19 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
             this.api.kernel.GameManager.insertItemInChat(oEvent.row.item);
             return undefined;
          }
-         this.dispatchEvent({type:"selectedItem",item:oEvent.row.item});
+         this.dispatchEvent({type:"selectedItem",item:oEvent.row.item,targets:oEvent.targets});
       }
    }
    function itemdblClick(oEvent)
    {
-      this.dispatchEvent({type:"itemdblClick",item:oEvent.row.item});
+      this.dispatchEvent({type:"itemdblClick",item:oEvent.row.item,targets:oEvent.targets});
+   }
+   function itemRollOver(oEvent)
+   {
+      this.dispatchEvent({type:"rollOverItem",item:oEvent.row.item,targets:oEvent.targets});
+   }
+   function itemRollOut(oEvent)
+   {
+      this.dispatchEvent({type:"rollOutItem",item:oEvent.row.item,targets:oEvent.targets});
    }
 }

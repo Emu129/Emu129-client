@@ -2,6 +2,8 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
 {
    var _btnBuy;
    var _btnClose;
+   var _btnViewNextMerchant;
+   var _btnViewPreviousMerchant;
    var _colors;
    var _itvItemViewer;
    var _ldrArtwork;
@@ -16,6 +18,9 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
    var addToQueue;
    var gapi;
    static var CLASS_NAME = "PlayerShop";
+   // Attente avant de pouvoir passer à un autre marchand
+   static var MERCHANT_SWITCH_DELAY = 500;
+   static var MERCHANT_EXCHANGE_TYPE = 4;
    function PlayerShop()
    {
       super();
@@ -44,9 +49,19 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
       this.addToQueue({object:this,method:this.initTexts});
       this.hideItemViewer(true);
       this.setBuyMode(false);
+      this.enableMerchantButtons(false);
+   }
+   function enableMerchantButtons(bEnabled)
+   {
+      this._btnViewNextMerchant.enabled = bEnabled;
+      this._btnViewPreviousMerchant.enabled = bEnabled;
    }
    function addListeners()
    {
+      this._btnViewNextMerchant.addEventListener("click",this);
+      this._btnViewPreviousMerchant.addEventListener("click",this);
+      this.api.kernel.KeyManager.addShortcutsListener("onShortcut",this);
+      ank.utils.Timer.setTimer(this,"playershop",this,this.enableMerchantButtons,MERCHANT_SWITCH_DELAY,[true]);
       this._livInventory.addEventListener("selectedItem",this);
       this._livInventory2.addEventListener("selectedItem",this);
       this._btnBuy.addEventListener("click",this);
@@ -64,6 +79,8 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
    function initTexts()
    {
       this._btnBuy.label = this.api.lang.getText("BUY");
+      this._btnViewNextMerchant.label = this.api.lang.getText("NEXT_WORD");
+      this._btnViewPreviousMerchant.label = this.api.lang.getText("PREVIOUS_WORD");
       this._winInventory.title = this.api.datacenter.Player.data.name;
       this._winInventory2.title = this._oData.name;
    }
@@ -95,7 +112,7 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
       {
          _loc4_ = nQte;
       }
-      var _loc5_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:1,max:_loc4_,min:1});
+      var _loc5_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:1,max:_loc4_,min:1,isMaxButtonValidationEnabled:false});
       _loc5_.addEventListener("validate",this);
    }
    function validateBuy(nQuantity)
@@ -110,9 +127,73 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
          this.gapi.loadUIComponent("AskOk","AskOkRich",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText("NOT_ENOUGH_RICH")});
          return undefined;
       }
-      this.api.network.Exchange.buy(this._oSelectedItem.ID,nQuantity);
+      var sLot = "x" + nQuantity + " " + this._oSelectedItem.name;
+      var sPrice = dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,this._oSelectedItem.price * nQuantity);
+      var mcAsk = this.gapi.loadUIComponent("AskYesNo","AskYesNoBuy",{title:this.api.lang.getText("MERCHANT"),text:this.api.lang.getText("DO_U_BUY_ITEM_BIGSTORE",[sLot,sPrice]),params:{id:this._oSelectedItem.ID,quantity:nQuantity}});
+      mcAsk.addEventListener("yes",this);
       this.hideItemViewer(true);
       this.setBuyMode(false);
+   }
+   function yes(oEvent)
+   {
+      this.api.network.Exchange.buy(oEvent.target.params.id,oEvent.target.params.quantity);
+   }
+   // Marchands de la carte, dans l'ordre de leurs numéros
+   function getMerchants()
+   {
+      var aMerchants = [];
+      var oSprites = this.api.gfx.spriteHandler.getSprites().getItems();
+      for(var sID in oSprites)
+      {
+         if(oSprites[sID] instanceof dofus.datacenter.OfflineCharacter)
+         {
+            aMerchants.push({id:Number(sID),cellNum:oSprites[sID].cellNum});
+         }
+      }
+      aMerchants.sortOn("id",Array.NUMERIC);
+      return aMerchants;
+   }
+   function openOtherMerchant(nStep)
+   {
+      var aMerchants = this.getMerchants();
+      var nCurrentID = this.api.network.Exchange.targetID;
+      var nRank = -1;
+      var i = 0;
+      while(i < aMerchants.length)
+      {
+         if(aMerchants[i].id == nCurrentID)
+         {
+            nRank = i;
+         }
+         i = i + 1;
+      }
+      var oMerchant = aMerchants[(nRank + nStep + aMerchants.length) % aMerchants.length];
+      if(oMerchant == undefined || oMerchant.id == nCurrentID)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("NO_OTHER_MERCHANT_ON_MAP"),"ERROR_CHAT");
+         return undefined;
+      }
+      this.enableMerchantButtons(false);
+      this.api.network.Exchange.leave();
+      this.api.kernel.GameManager.startExchange(MERCHANT_EXCHANGE_TYPE,oMerchant.id,oMerchant.cellNum);
+   }
+   function onShortcut(sShortcut)
+   {
+      if(!this._btnViewNextMerchant.enabled)
+      {
+         return true;
+      }
+      switch(sShortcut)
+      {
+         case "CODE_NEXT":
+            this.openOtherMerchant(1);
+            return false;
+         case "CODE_PREVIOUS":
+            this.openOtherMerchant(-1);
+            return false;
+         default:
+            return true;
+      }
    }
    function applyColor(mc, zone)
    {
@@ -146,6 +227,12 @@ class dofus.graphics.gapi.ui.PlayerShop extends dofus.graphics.gapi.core.DofusAd
             {
                this.validateBuy(1);
             }
+            break;
+         case "_btnViewNextMerchant":
+            this.openOtherMerchant(1);
+            break;
+         case "_btnViewPreviousMerchant":
+            this.openOtherMerchant(-1);
             break;
          case "_btnClose":
             this.callClose();

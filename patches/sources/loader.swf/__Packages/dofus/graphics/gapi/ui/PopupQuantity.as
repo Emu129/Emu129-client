@@ -10,6 +10,8 @@ class dofus.graphics.gapi.ui.PopupQuantity extends dofus.graphics.gapi.core.Dofu
    var gapi;
    var unloadThis;
    static var CLASS_NAME = "PopupQuantity";
+   // Un second clic sur « Max » valide (Dofus Retro, EMU129-142)
+   var _bMaxButtonValidationEnabled = true;
    var _nValue = 0;
    var _bUseAllStage = false;
    var _nMax = 1;
@@ -21,6 +23,14 @@ class dofus.graphics.gapi.ui.PopupQuantity extends dofus.graphics.gapi.core.Dofu
    function set value(nValue)
    {
       this._nValue = nValue;
+   }
+   function get value()
+   {
+      return this._nValue;
+   }
+   function set isMaxButtonValidationEnabled(bEnabled)
+   {
+      this._bMaxButtonValidationEnabled = bEnabled;
    }
    function set max(nMax)
    {
@@ -42,6 +52,11 @@ class dofus.graphics.gapi.ui.PopupQuantity extends dofus.graphics.gapi.core.Dofu
    {
       this.addToQueue({object:this,method:this.addListeners});
    }
+   function callClose()
+   {
+      this.unloadThis();
+      return true;
+   }
    function addListeners()
    {
       this._winBackground.addEventListener("complete",this);
@@ -58,7 +73,34 @@ class dofus.graphics.gapi.ui.PopupQuantity extends dofus.graphics.gapi.core.Dofu
       _loc2_._btnMin.label = this.api.lang.getText("MIN_WORD");
       _loc2_._tiInput.restrict = "0-9";
       _loc2_._tiInput.text = this._nValue;
+      _loc2_._tiInput.addEventListener("change",this);
       _loc2_._tiInput.setFocus();
+   }
+   // Quantité tapée, ramenée entre le minimum et le maximum
+   function getQuantity()
+   {
+      var nQuantity = _global.parseInt(this._winBackground.content._tiInput.text,10);
+      if(_global.isNaN(nQuantity))
+      {
+         return this._nMin;
+      }
+      return Math.max(this._nMin,Math.min(Math.max(this._nMin,this._nMax),nQuantity));
+   }
+   function setQuantity(nQuantity)
+   {
+      this._winBackground.content._tiInput.text = String(nQuantity);
+      this._winBackground.content._tiInput.setFocus();
+      this._nValue = nQuantity;
+   }
+   // Trop grand, le nombre tapé devient le maximum. Vide ou trop petit, il reste : il est peut-être en cours de frappe.
+   function change()
+   {
+      var tiInput = this._winBackground.content._tiInput;
+      if(Number(tiInput.text) > this._nMax)
+      {
+         tiInput.text = String(this._nMax);
+      }
+      this._nValue = this.getQuantity();
    }
    function placeWindow()
    {
@@ -88,7 +130,7 @@ class dofus.graphics.gapi.ui.PopupQuantity extends dofus.graphics.gapi.core.Dofu
    function validate()
    {
       this.api.kernel.KeyManager.removeShortcutsListener(this);
-      this.dispatchEvent({type:"validate",value:_global.parseInt(this._winBackground.content._tiInput.text,10),params:this._oParams});
+      this.dispatchEvent({type:"validate",value:this.getQuantity(),params:this._oParams});
    }
    function complete(oEvent)
    {
@@ -105,12 +147,17 @@ class dofus.graphics.gapi.ui.PopupQuantity extends dofus.graphics.gapi.core.Dofu
          case "_bgHidder":
             break;
          case "_btnMax":
-            this._winBackground.content._tiInput.text = this._nMax;
-            this._winBackground.content._tiInput.setFocus();
+            if(this._bMaxButtonValidationEnabled && this.getQuantity() == this._nMax && this._winBackground.content._tiInput.text != "")
+            {
+               this.validate();
+               break;
+            }
+            this.setQuantity(this._nMax);
+            this.change();
             return undefined;
          case "_btnMin":
-            this._winBackground.content._tiInput.text = this._nMin;
-            this._winBackground.content._tiInput.setFocus();
+            this.setQuantity(this._nMin);
+            this.change();
             return undefined;
       }
       this.unloadThis();

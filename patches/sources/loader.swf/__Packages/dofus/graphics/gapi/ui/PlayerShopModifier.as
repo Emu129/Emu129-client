@@ -6,7 +6,7 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
    var _btnOffline;
    var _btnRemove;
    var _itvItemViewer;
-   var _lblPrice;
+   var _txtPriceLabel;
    var _lblQuantity;
    var _livInventory;
    var _livInventory2;
@@ -18,8 +18,10 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
    var _oDefaultButton;
    var _oSelectedItem;
    var _parent;
-   var _txtPrice;
-   var _txtQuantity;
+   var _tiPrice;
+   var _lblKama;
+   var _ssStock;
+   var _tiQuantity;
    var _winInventory;
    var _winInventory2;
    var _winItemViewer;
@@ -52,24 +54,6 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
       this.hideItemViewer(true);
       this.setAddMode(false);
       this.setModifyMode(false);
-      this._txtQuantity.restrict = "0-9";
-      this._txtPrice.restrict = "0-9";
-      this._txtQuantity.onSetFocus = function()
-      {
-         this._parent.onSetFocus();
-      };
-      this._txtQuantity.onKillFocus = function()
-      {
-         this._parent.onKillFocus();
-      };
-      this._txtPrice.onSetFocus = function()
-      {
-         this._parent.onSetFocus();
-      };
-      this._txtPrice.onKillFocus = function()
-      {
-         this._parent.onKillFocus();
-      };
    }
    function addListeners()
    {
@@ -82,6 +66,9 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
       this._btnOffline.addEventListener("click",this);
       this._btnOffline.addEventListener("over",this);
       this._btnOffline.addEventListener("out",this);
+      this._lblKama.addEventListener("over",this);
+      this._lblKama.addEventListener("out",this);
+      this._lblKama.enableOverEvents = true;
       if(this._oData != undefined)
       {
          this._oData.addEventListener("modelChanged",this);
@@ -95,15 +82,15 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
    function initTexts()
    {
       this._btnAdd.label = this.api.lang.getText("PUT_ON_SELL");
-      this._btnRemove.label = this.api.lang.getText("REMOVE");
       this._btnModify.label = this.api.lang.getText("MODIFY");
       this._lblQuantity.text = this.api.lang.getText("QUANTITY") + " :";
-      this._lblPrice.text = this.api.lang.getText("UNIT_PRICE") + " :";
+      this._txtPriceLabel.text = this.api.lang.getText("UNIT_PRICE") + " :";
       this._winInventory.title = this.api.datacenter.Player.data.name;
       this._winInventory2.title = this.api.lang.getText("SHOP_STOCK");
    }
    function initData()
    {
+      this._ssStock = new dofus.graphics.gapi.ui.bigstore.StockSelection(this.api,this._livInventory2,this._btnRemove);
       this._livInventory.dataProvider = this.api.datacenter.Player.Inventory;
       this._livInventory.kamasProvider = this.api.datacenter.Player;
       this.modelChanged();
@@ -115,9 +102,9 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
       this._mcQuantity._visible = !bHide;
       this._mcPrice._visible = !bHide;
       this._lblQuantity._visible = !bHide;
-      this._lblPrice._visible = !bHide;
-      this._txtQuantity._visible = !bHide;
-      this._txtPrice._visible = !bHide;
+      this._txtPriceLabel._visible = !bHide;
+      this._tiQuantity._visible = !bHide;
+      this._tiPrice._visible = !bHide;
       if(bHide)
       {
          this._oSelectedItem = undefined;
@@ -128,31 +115,24 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
       this._btnAdd._visible = bActive;
       this._mcSellArrow._visible = bActive;
       this._mcQuantity._visible = bActive;
-      this._txtQuantity.editable = true;
-      this._txtQuantity.selectable = true;
-      this._txtPrice.tabIndex = 0;
-      this._txtQuantity.tabIndex = 1;
+      this._tiQuantity.enabled = true;
+      this._tiPrice.tabIndex = 0;
+      this._tiQuantity.tabIndex = 1;
       this._oDefaultButton = this._btnAdd;
    }
    function setModifyMode(bActive)
    {
-      this._btnRemove._visible = bActive;
       this._btnModify._visible = bActive;
       this._mcBuyArrow._visible = bActive;
       this._mcQuantity._visible = false;
-      this._txtQuantity.editable = false;
-      this._txtQuantity.selectable = false;
-      this._txtPrice.tabIndex = 0;
-      this._txtQuantity.tabIndex = undefined;
+      this._tiQuantity.enabled = false;
+      this._tiPrice.tabIndex = 0;
+      this._tiQuantity.tabIndex = undefined;
       this._oDefaultButton = this._btnModify;
    }
    function addToShop(oItem, nQuantity, nPrice)
    {
       this.api.network.Exchange.movementItem(true,oItem.ID,nQuantity,nPrice);
-   }
-   function remove(oItem)
-   {
-      this.api.network.Exchange.movementItem(false,oItem.ID,oItem.Quantity);
    }
    function modify(oItem, nPrice)
    {
@@ -175,12 +155,15 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
       switch(oEvent.target._name)
       {
          case "_btnRemove":
-            this.remove(this._oSelectedItem);
-            this.hideItemViewer(true);
-            this.setModifyMode(false);
+            this._ssStock.remove();
+            if(this._mcBuyArrow._visible)
+            {
+               this.hideItemViewer(true);
+               this.setModifyMode(false);
+            }
             break;
          case "_btnModify":
-            _loc3_ = Number(this._txtPrice.text);
+            _loc3_ = _global.parseInt(this._tiPrice.text,10);
             if(_global.isNaN(_loc3_))
             {
                this.gapi.loadUIComponent("AskOk","AksOkBadPrice",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText("ERROR_INVALID_PRICE")});
@@ -193,8 +176,8 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
             }
             break;
          case "_btnAdd":
-            _loc4_ = Number(this._txtPrice.text);
-            _loc5_ = Number(this._txtQuantity.text);
+            _loc4_ = _global.parseInt(this._tiPrice.text,10);
+            _loc5_ = _global.parseInt(this._tiQuantity.text,10);
             if(_global.isNaN(_loc4_))
             {
                this.gapi.loadUIComponent("AskOk","AksOkBadPrice",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText("ERROR_INVALID_PRICE")});
@@ -223,8 +206,11 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
    }
    function over(oEvent)
    {
-      var _loc0_;
-      if((_loc0_ = oEvent.target._name) === "_btnOffline")
+      if(oEvent.target == this._lblKama)
+      {
+         this.gapi.showTooltip(this.api.lang.getText("SHOP_PLAYER_SELL_TOTAL"),oEvent.target,-40);
+      }
+      else
       {
          this.gapi.showTooltip(this.api.lang.getText("MERCHANT_MODE"),oEvent.target,-20);
       }
@@ -249,32 +235,39 @@ class dofus.graphics.gapi.ui.PlayerShopModifier extends dofus.graphics.gapi.core
          switch(oEvent.target._name)
          {
             case "_livInventory":
-               this._txtQuantity.text = oEvent.item.Quantity;
-               this._txtPrice.text = "";
+               this._tiQuantity.text = oEvent.item.Quantity;
+               this._tiPrice.text = "";
+               this._ssStock.clear();
                this.setModifyMode(false);
                this.setAddMode(true);
                this._livInventory2.setFilter(this._livInventory.currentFilterID);
                break;
             case "_livInventory2":
-               this._txtQuantity.text = oEvent.item.Quantity;
-               this._txtPrice.text = oEvent.item.price;
+               this._tiQuantity.text = oEvent.item.Quantity;
+               this._tiPrice.text = oEvent.item.price;
                this.setAddMode(false);
                this.setModifyMode(true);
                this._livInventory.setFilter(this._livInventory2.currentFilterID);
          }
-         Selection.setFocus(this._txtPrice);
+         this._tiPrice.setFocus();
       }
    }
    function modelChanged(oEvent)
    {
       this._livInventory2.dataProvider = this._oData.inventory;
+      this.onStockChanged();
    }
-   function onSetFocus()
+   // Prix de tout ce qui est en vente (Dofus Retro, EMU129-142)
+   function onStockChanged()
    {
-      fscommand("trapallkeys","false");
-   }
-   function onKillFocus()
-   {
-      fscommand("trapallkeys","true");
+      var nTotal = 0;
+      var i = 0;
+      while(i < this._oData.inventory.length)
+      {
+         nTotal += this._oData.inventory[i].price * this._oData.inventory[i].Quantity;
+         i = i + 1;
+      }
+      this._lblKama.text = dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,nTotal);
+      this._ssStock.refresh();
    }
 }

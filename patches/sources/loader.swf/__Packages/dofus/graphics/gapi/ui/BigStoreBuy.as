@@ -1,14 +1,15 @@
+// Achat dans un hôtel de vente, fenêtre de Dofus Retro (EMU129-142)
 class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _btnClose;
    var _btnClose2;
+   var _btnGrid;
+   var _btnList;
    var _btnSearch;
-   var _btnSelectedBuy;
-   var _btnSelectedPrice;
    var _btnSwitchToSell;
    var _btnTypes;
    var _cbTypes;
-   var _dgPrices;
+   var _cgItems;
    var _itvItemViewer;
    var _lblItems;
    var _lblItemsCount;
@@ -20,20 +21,32 @@ class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusA
    var _lstItems;
    var _mcArrowAnim;
    var _mcBottomArrow;
-   var _mcItemViewerDescriptionBack;
    var _mcLeft2Arrow;
    var _mcLeftArrow;
-   var _mcSpacer;
-   var _nSelectedPriceIndex;
-   var _nSelectedPriceItemID;
-   var _oCurrentItem;
+   var _mcPricesGrid;
+   var _nLastBoughtID;
+   var _nLastBoughtIndex;
+   var _nLastBoughtPrice;
    var _oData;
+   var _oSelectedItem;
+   var _sDefaultSearch = "";
    var _winBackground;
    var addToQueue;
    var api;
    var gapi;
    static var CLASS_NAME = "BigStoreBuy";
-   var _sDefaultSearch = "";
+   // Aide affichée à la place de l'objet
+   static var STEP_TYPE = 0;
+   static var STEP_ITEM = 1;
+   static var STEP_PRICE = 2;
+   static var STEP_EMPTY = 3;
+   static var STEP_NONE = 4;
+   static var HELP_Y = 151;
+   static var HELP_TYPE_Y = 101;
+   // Après un achat, le même lot reste choisi tant que son prix n'augmente pas de plus de 50 % ; sous 3 000 kamas,
+   // l'écart est ignoré
+   static var SIMILAR_PRICE_FROM = 3000;
+   static var SIMILAR_PRICE_RATIO = 1.5;
    function BigStoreBuy()
    {
       super();
@@ -46,92 +59,26 @@ class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusA
    {
       this._sDefaultSearch = sText;
    }
-   function setButtons(btnPrice, btnBuy)
+   function get previousBoughtID()
    {
-      this._btnSelectedPrice.selected = false;
-      this._btnSelectedPrice = btnPrice;
-      this._btnSelectedBuy.enabled = false;
-      this._btnSelectedBuy = btnBuy;
+      return this._nLastBoughtID;
    }
-   function selectPrice(oItem, nQuantityIndex, btnPrice, btnBuy)
+   function get previousBoughtIndex()
    {
-      if(btnPrice != this._btnSelectedPrice)
+      return this._nLastBoughtIndex;
+   }
+   function isSimilarToPreviousBought(oLine)
+   {
+      if(oLine.id != this._nLastBoughtID)
       {
-         this._nSelectedPriceItemID = oItem.id;
-         this._nSelectedPriceIndex = nQuantityIndex;
-         this.setButtons(btnPrice,btnBuy);
+         return false;
       }
-      else
+      var nPrice = oLine["priceSet" + this._nLastBoughtIndex];
+      if(nPrice == undefined || _global.isNaN(nPrice))
       {
-         delete this._nSelectedPriceItemID;
-         delete this._nSelectedPriceIndex;
-         delete this._btnSelectedPrice;
-         delete this._btnSelectedBuy;
+         return false;
       }
-   }
-   function isThisPriceSelected(nItemID, nQuantityIndex)
-   {
-      return nItemID == this._nSelectedPriceItemID && this._nSelectedPriceIndex == nQuantityIndex;
-   }
-   function askBuy(oItem, nQuantityIndex, nPrice)
-   {
-      var _loc5_;
-      if(oItem != undefined && (nQuantityIndex != undefined && !_global.isNaN(nPrice)))
-      {
-         if(nPrice > this.api.datacenter.Player.Kama)
-         {
-            this.gapi.loadUIComponent("AskOk","AskOkNotRich",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText("NOT_ENOUGH_RICH")});
-         }
-         else
-         {
-            _loc5_ = this.gapi.loadUIComponent("AskYesNo","AskYesNoBuy",{title:this.api.lang.getText("BIGSTORE"),text:this.api.lang.getText("DO_U_BUY_ITEM_BIGSTORE",["x" + this._oData["quantity" + nQuantityIndex] + " " + oItem.name,nPrice]),params:{id:oItem.ID,quantityIndex:nQuantityIndex,price:nPrice}});
-            _loc5_.addEventListener("yes",this);
-         }
-      }
-   }
-   function setType(nType)
-   {
-      var _loc3_ = this._oData.types;
-      var _loc4_ = 0;
-      while(_loc4_ < _loc3_.length)
-      {
-         if(_loc3_[_loc4_] == nType)
-         {
-            this._cbTypes.selectedIndex = _loc4_;
-            return undefined;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-   }
-   function setItem(nUnicID)
-   {
-      var _loc3_ = this._oData.inventory;
-      var _loc4_ = 0;
-      while(_loc4_ < _loc3_.length)
-      {
-         if(_loc3_[_loc4_].unicID == nUnicID)
-         {
-            if(this._lstItems.selectedIndex != _loc4_)
-            {
-               this._lstItems.selectedIndex = _loc4_;
-               this._lstItems.setVPosition(_loc4_);
-            }
-            break;
-         }
-         _loc4_ = _loc4_ + 1;
-      }
-      this.updateItem(new dofus.datacenter.Item(0,nUnicID),true);
-   }
-   function askMiddlePrice(oItem)
-   {
-      this.api.network.Exchange.getItemMiddlePriceInBigStore(oItem.unicID);
-   }
-   function setMiddlePrice(nUnicID, nPrice)
-   {
-      if(this._oCurrentItem.unicID == nUnicID && this._oCurrentItem != undefined)
-      {
-         this._lblPrices.text = this.api.lang.getText("BIGSTORE_MIDDLEPRICE",[nPrice]);
-      }
+      return nPrice < SIMILAR_PRICE_FROM || nPrice <= this._nLastBoughtPrice * SIMILAR_PRICE_RATIO;
    }
    function init()
    {
@@ -145,40 +92,35 @@ class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusA
    }
    function createChildren()
    {
+      this.showStep(STEP_NONE);
+      this._mcArrowAnim._visible = false;
+      this._mcArrowAnim.stop();
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initTexts});
-      this.addToQueue({object:this,method:this.populateComboBox});
-      this.addToQueue({object:this,method:this.setQuantityHeader});
-      this.addToQueue({object:this,method:this.updateData});
-      this.hideItemViewer(true);
-      this.addToQueue({object:this,method:this.showHelpSelectType,params:[true]});
-      this.showArrowAnim(false);
+      this.addToQueue({object:this,method:this.initData});
    }
    function addListeners()
    {
       this._btnClose.addEventListener("click",this);
       this._btnClose2.addEventListener("click",this);
       this._btnSearch.addEventListener("click",this);
+      this._btnSwitchToSell.addEventListener("click",this);
+      this._btnList.addEventListener("click",this);
+      this._btnGrid.addEventListener("click",this);
       this._btnTypes.addEventListener("over",this);
       this._btnTypes.addEventListener("out",this);
-      this._btnSwitchToSell.addEventListener("click",this);
       this._cbTypes.addEventListener("itemSelected",this);
       this._lstItems.addEventListener("itemSelected",this);
-      this._dgPrices.addEventListener("itemSelected",this);
-      if(this._oData != undefined)
-      {
-         this._oData.addEventListener("modelChanged",this);
-         this._oData.addEventListener("modelChanged2",this);
-      }
-      else
-      {
-         ank.utils.Logger.err("[BigStoreBuy] il n\'y a pas de data");
-      }
+      this._cgItems.addEventListener("selectItem",this);
+      this._cgItems.addEventListener("overItem",this);
+      this._cgItems.addEventListener("outItem",this);
+      this._oData.addEventListener("modelChanged",this);
+      this._oData.addEventListener("modelChanged2",this);
       this.api.datacenter.Player.addEventListener("kamaChanged",this);
    }
    function initTexts()
    {
-      this._winBackground.title = this.api.lang.getText("BIGSTORE") + (this._oData != undefined ? " (" + this.api.lang.getText("BIGSTORE_MAX_LEVEL") + " : " + this._oData.maxLevel + ")" : "");
+      this._winBackground.title = this.api.lang.getText("BIGSTORE") + " (" + this.api.lang.getText("BIGSTORE_MAX_LEVEL") + " : " + this._oData.maxLevel + ")";
       this._lblItems.text = this.api.lang.getText("BIGSTORE_ITEM_LIST");
       this._lblTypes.text = this.api.lang.getText("ITEM_TYPE");
       this._lblKamas.text = this.api.lang.getText("WALLET") + " :";
@@ -186,121 +128,159 @@ class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusA
       this._btnSearch.label = this.api.lang.getText("SEARCH");
       this._btnSwitchToSell.label = this.api.lang.getText("BIGSTORE_MODE_SELL");
    }
-   function updateData()
+   function initData()
    {
-      this.modelChanged();
-      this.modelChanged2();
       this.kamaChanged({value:this.api.datacenter.Player.Kama});
-   }
-   function populateComboBox()
-   {
-      var _loc2_ = this._oData.types;
-      var _loc3_ = new ank.utils.ExtendedArray();
-      var _loc4_ = 0;
-      var _loc5_;
-      while(_loc4_ < _loc2_.length)
+      this.showAsGrid(this.api.kernel.OptionsManager.getOption("DisplayBigStoreAsGrid"));
+      var eaTypes = new ank.utils.ExtendedArray();
+      var i = 0;
+      while(i < this._oData.types.length)
       {
-         _loc5_ = Number(_loc2_[_loc4_]);
-         _loc3_.push({label:this.api.lang.getItemTypeText(_loc5_).n,id:_loc5_});
-         _loc4_ = _loc4_ + 1;
+         var nType = Number(this._oData.types[i]);
+         eaTypes.push({label:this.api.lang.getItemTypeText(nType).n,id:nType});
+         i = i + 1;
       }
-      _loc3_.sortOn("label");
-      this._oData.types = new Array();
-      var _loc6_ = 0;
-      while(_loc6_ < _loc2_.length)
+      eaTypes.sortOn("label");
+      this._cbTypes.dataProvider = eaTypes;
+      if(eaTypes.length == 0)
       {
-         this._oData.types.push(_loc3_[_loc6_].id);
-         _loc6_ = _loc6_ + 1;
+         this.showStep(STEP_TYPE);
+         return undefined;
       }
-      this._cbTypes.dataProvider = _loc3_;
+      this._cbTypes.selectedIndex = 0;
+      this.openType(eaTypes[0].id);
    }
-   function setQuantityHeader()
+   function openType(nType)
    {
-      this._dgPrices.columnsNames = ["","x" + this._oData.quantity1,"x" + this._oData.quantity2,"x" + this._oData.quantity3];
+      this.clearItem();
+      this.api.network.Exchange.bigStoreType(nType);
    }
-   function hideItemViewer(bHide)
+   function clearItem()
    {
-      this._itvItemViewer._visible = !bHide;
-      this._mcItemViewerDescriptionBack._visible = !bHide;
-      this._mcSpacer._visible = !bHide;
-      if(!bHide)
-      {
-         this.showHelpSelectType(false);
-         this.showHelpSelectPrice(false);
-         this.showHelpSelectPrice(false);
-      }
-   }
-   function updateType(nTypeID)
-   {
+      this._oSelectedItem = undefined;
       this._lstItems.selectedIndex = -1;
-      this.updateItem();
-      this.showHelpSelectItem(true);
-      this.api.network.Exchange.bigStoreType(nTypeID);
+      this._mcPricesGrid.showItem(undefined);
+      this._lblPrices.text = "";
    }
-   function updateItem(oItem, bDoNotTouchList)
+   function showAsGrid(bGrid)
    {
-      this._oCurrentItem = oItem;
-      this.hideItemViewer(true);
-      this.showHelpSelectPrice(true);
-      this._dgPrices.selectedIndex = -1;
-      delete this._nSelectedPriceItemID;
-      delete this._nSelectedPriceIndex;
-      delete this._btnSelectedPrice;
-      delete this._btnSelectedBuy;
-      if(bDoNotTouchList != true)
-      {
-         if(oItem != undefined)
-         {
-            this.api.network.Exchange.bigStoreItemList(oItem.unicID);
-         }
-         else
-         {
-            this._dgPrices.dataProvider = new ank.utils.ExtendedArray();
-         }
-      }
+      this._btnList.selected = !bGrid;
+      this._btnGrid.selected = bGrid;
+      this._lstItems._visible = !bGrid;
+      this._cgItems._visible = bGrid;
    }
-   function showHelpSelectType(bShow)
+   function showArrow(mcArrow, bShow)
    {
-      this._mcBottomArrow._visible = false;
-      this._mcBottomArrow.stop();
-      this._mcLeftArrow._visible = bShow;
-      this._mcLeftArrow.play();
-      this._mcLeft2Arrow._visible = false;
-      this._mcLeft2Arrow.stop();
-      this._lblNoItem.text = !bShow ? "" : this.api.lang.getText("BIGSTORE_HELP_SELECT_TYPE");
-   }
-   function showHelpSelectPrice(bShow)
-   {
-      this._mcBottomArrow._visible = bShow;
-      this._mcBottomArrow.play();
-      this._mcLeftArrow._visible = false;
-      this._mcLeftArrow.stop();
-      this._mcLeft2Arrow._visible = false;
-      this._mcLeft2Arrow.stop();
-      this._lblNoItem.text = !bShow ? "" : this.api.lang.getText("BIGSTORE_HELP_SELECT_PRICE");
-   }
-   function showHelpSelectItem(bShow)
-   {
-      this._mcBottomArrow._visible = false;
-      this._mcBottomArrow.stop();
-      this._mcLeftArrow._visible = false;
-      this._mcLeftArrow.stop();
-      this._mcLeft2Arrow._visible = bShow;
-      this._mcLeft2Arrow.play();
-      this._lblNoItem.text = !bShow ? "" : this.api.lang.getText("BIGSTORE_HELP_SELECT_ITEM");
-   }
-   function showArrowAnim(bShow)
-   {
+      mcArrow._visible = bShow;
       if(bShow)
       {
-         this._mcArrowAnim._visible = true;
-         this._mcArrowAnim.play();
-         ank.utils.Timer.setTimer(this,"bigstore",this,this.showArrowAnim,800,[false]);
+         mcArrow.play();
       }
       else
       {
-         this._mcArrowAnim._visible = false;
-         this._mcArrowAnim.stop();
+         mcArrow.stop();
+      }
+   }
+   // Guide le joueur : le type, puis l'objet, puis le prix
+   function showStep(nStep)
+   {
+      this.showArrow(this._mcLeftArrow,nStep == STEP_TYPE);
+      this.showArrow(this._mcLeft2Arrow,nStep == STEP_ITEM);
+      this.showArrow(this._mcBottomArrow,nStep == STEP_PRICE);
+      this._itvItemViewer._visible = nStep == STEP_NONE && this._oSelectedItem != undefined;
+      this._lblNoItem._y = nStep != STEP_TYPE ? HELP_Y : HELP_TYPE_Y;
+      if(this._lblNoItem.text == undefined)
+      {
+         return undefined;
+      }
+      var aHelps = ["BIGSTORE_HELP_SELECT_TYPE","BIGSTORE_HELP_SELECT_ITEM","BIGSTORE_HELP_SELECT_PRICE","NO_INVENTORY_SEARCH_RESULT"];
+      this._lblNoItem.text = nStep != STEP_NONE ? this.api.lang.getText(aHelps[nStep]) : "";
+   }
+   // Objet choisi dans la liste : ses effets possibles, puis ses lots
+   function selectListedItem(oItem)
+   {
+      if(oItem.unicID != this._oSelectedItem.unicID)
+      {
+         this._lblPrices.text = "";
+         this._mcPricesGrid.showItem(oItem);
+         this.api.network.Exchange.getItemMiddlePriceInBigStore(oItem.unicID);
+      }
+      this._oSelectedItem = oItem;
+      this.showItemDetails(oItem,true);
+   }
+   function showItemDetails(oItem, bBaseEffects)
+   {
+      this._itvItemViewer.showBaseEffects = bBaseEffects;
+      this._itvItemViewer.itemData = oItem;
+      this.showStep(STEP_NONE);
+   }
+   // Ligne choisie dans la grille des prix : l'objet tel qu'il est vendu
+   function showLineItem(oItem)
+   {
+      this.showItemDetails(oItem,false);
+   }
+   function askBuy(oItem, nQuantityIndex, nPrice)
+   {
+      if(oItem == undefined || nQuantityIndex == undefined || _global.isNaN(nPrice))
+      {
+         return undefined;
+      }
+      if(nPrice > this.api.datacenter.Player.Kama)
+      {
+         this.gapi.loadUIComponent("AskOk","AskOkNotRich",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText("NOT_ENOUGH_RICH")});
+         return undefined;
+      }
+      var sLot = "x" + this._oData["quantity" + nQuantityIndex] + " " + oItem.name;
+      var sPrice = dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,nPrice);
+      var mcAsk = this.gapi.loadUIComponent("AskYesNo","AskYesNoBuy",{title:this.api.lang.getText("BIGSTORE"),text:this.api.lang.getText("DO_U_BUY_ITEM_BIGSTORE",[sLot,sPrice]),params:{id:oItem.ID,unicID:oItem.unicID,quantityIndex:nQuantityIndex,price:nPrice}});
+      mcAsk.addEventListener("yes",this);
+   }
+   function setType(nType)
+   {
+      var eaTypes = this._cbTypes.dataProvider;
+      var i = 0;
+      while(i < eaTypes.length)
+      {
+         if(eaTypes[i].id == nType)
+         {
+            this._cbTypes.selectedIndex = i;
+            return undefined;
+         }
+         i = i + 1;
+      }
+   }
+   // Les lots de cet objet viennent d'arriver, demandés ici ou par la recherche
+   function setItem(nUnicID)
+   {
+      var eaItems = this._lstItems.dataProvider;
+      var i = 0;
+      while(i < eaItems.length)
+      {
+         if(eaItems[i].unicID == nUnicID)
+         {
+            if(this._lstItems.selectedIndex != i)
+            {
+               this._lstItems.selectedIndex = i;
+               this._lstItems.setVPosition(i);
+            }
+            if(this._cgItems.selectedIndex != i)
+            {
+               this._cgItems.setVPosition(Math.floor(i / this._cgItems.visibleColumnCount));
+               this._cgItems.selectedIndex = i;
+            }
+            this._oSelectedItem = eaItems[i];
+            this.showItemDetails(eaItems[i],true);
+            return true;
+         }
+         i = i + 1;
+      }
+      return false;
+   }
+   function setMiddlePrice(nUnicID, nPrice)
+   {
+      if(this._oSelectedItem == undefined || nUnicID == this._oSelectedItem.unicID)
+      {
+         this._lblPrices.text = dofus.graphics.gapi.ui.bigstore.BigStoreTexts.getMiddlePrice(this.api,nPrice);
       }
    }
    function onSearchResult(bSuccess)
@@ -308,24 +288,28 @@ class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusA
       if(bSuccess)
       {
          this.api.ui.unloadUIComponent("BigStoreSearch");
+         return undefined;
       }
-      else
-      {
-         this.api.kernel.showMessage(this.api.lang.getText("BIGSTORE"),this.api.lang.getText("ITEM_NOT_IN_BIGSTORE"),"ERROR_BOX");
-      }
+      this.api.kernel.showMessage(this.api.lang.getText("BIGSTORE"),this.api.lang.getText("ITEM_NOT_IN_BIGSTORE"),"ERROR_BOX");
    }
    function click(oEvent)
    {
-      switch(oEvent.target._name)
+      switch(oEvent.target)
       {
-         case "_btnClose":
-         case "_btnClose2":
+         case this._btnList:
+         case this._btnGrid:
+            var bGrid = oEvent.target == this._btnGrid;
+            this.showAsGrid(bGrid);
+            this.api.kernel.OptionsManager.setOption("DisplayBigStoreAsGrid",bGrid);
+            break;
+         case this._btnClose:
+         case this._btnClose2:
             this.callClose();
             break;
-         case "_btnSearch":
-            this.api.ui.loadUIComponent("BigStoreSearch","BigStoreSearch",{types:this._oData.types,defaultSearch:this._sDefaultSearch,oParent:this});
+         case this._btnSearch:
+            this.api.ui.loadUIComponent("BigStoreSearch","BigStoreSearch",{types:this._oData.types,maxLevel:this._oData.maxLevel,defaultSearch:this._sDefaultSearch,oParent:this});
             break;
-         case "_btnSwitchToSell":
+         case this._btnSwitchToSell:
             this.api.network.Exchange.request(10,this._oData.npcID);
          default:
             return;
@@ -333,111 +317,99 @@ class dofus.graphics.gapi.ui.BigStoreBuy extends dofus.graphics.gapi.core.DofusA
    }
    function itemSelected(oEvent)
    {
-      switch(oEvent.target._name)
+      if(oEvent.target == this._cbTypes)
       {
-         case "_cbTypes":
-            this.updateType(this._cbTypes.selectedItem.id);
-            break;
-         case "_lstItems":
-            if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY) && oEvent.row.item != undefined)
-            {
-               this.api.kernel.GameManager.insertItemInChat(oEvent.row.item);
-               return undefined;
-            }
-            if(this._lblPrices.text != undefined)
-            {
-               this._lblPrices.text = "";
-            }
-            this.askMiddlePrice(oEvent.row.item);
-            this.updateItem(oEvent.row.item);
-            break;
-         case "_dgPrices":
-            if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY) && oEvent.row.item.item != undefined)
-            {
-               this.api.kernel.GameManager.insertItemInChat(oEvent.row.item.item);
-               return undefined;
-            }
-            this._itvItemViewer.itemData = oEvent.row.item.item;
-            this.hideItemViewer(false);
-            this.showArrowAnim(true);
-         default:
-            return;
+         this.openType(this._cbTypes.selectedItem.id);
+         return undefined;
       }
+      this.chooseItem(oEvent.row.item);
+   }
+   function selectItem(oEvent)
+   {
+      if(oEvent.target.contentData == undefined)
+      {
+         this.clearItem();
+         this.showStep(STEP_ITEM);
+         return undefined;
+      }
+      this.chooseItem(oEvent.target.contentData);
+   }
+   function chooseItem(oItem)
+   {
+      if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY))
+      {
+         this.api.kernel.GameManager.insertItemInChat(oItem);
+         return undefined;
+      }
+      this.selectListedItem(oItem);
+   }
+   function overItem(oEvent)
+   {
+      var oItem = oEvent.target.contentData;
+      if(oItem != undefined)
+      {
+         this.gapi.showTooltip(oItem.name,oEvent.target,-20,undefined,oItem.style + "ToolTip");
+      }
+   }
+   function outItem(oEvent)
+   {
+      this.gapi.hideTooltip();
    }
    function modelChanged(oEvent)
    {
-      var _loc3_ = this._oData.inventory;
-      _loc3_.bubbleSortOn("level",Array.DESCENDING);
-      _loc3_.reverse();
-      this._lstItems.dataProvider = _loc3_;
-      if(_loc3_ != 0 && _loc3_ != undefined)
+      // La liste montrée est une copie triée : les objets vendus ou ajoutés depuis doivent la refaire
+      this._oData.inventory.addEventListener("modelChanged",this);
+      var eaItems = new ank.utils.ExtendedArray();
+      var i = 0;
+      while(i < this._oData.inventory.length)
       {
-         this._lblItemsCount.text = _loc3_.length + " " + ank.utils.PatternDecoder.combine(this.api.lang.getText("OBJECTS"),"m",_loc3_.length < 2);
+         eaItems.push(this._oData.inventory[i]);
+         i = i + 1;
       }
-      else
+      eaItems.sortOn(["_itemLevel","_itemName"],Array.NUMERIC | Array.CASEINSENSITIVE);
+      this._lstItems.dataProvider = eaItems;
+      this._cgItems.dataProvider = eaItems;
+      if(eaItems.length == 0)
       {
          this._lblItemsCount.text = this.api.lang.getText("NO_BIGSTORE_RESULT");
+         this.showStep(STEP_EMPTY);
+         return undefined;
+      }
+      this._lblItemsCount.text = eaItems.length + " " + ank.utils.PatternDecoder.combine(this.api.lang.getText("OBJECTS"),"m",eaItems.length < 2);
+      if(this._oSelectedItem == undefined)
+      {
+         this.showStep(STEP_ITEM);
+      }
+      else if(!this.setItem(this._oSelectedItem.unicID))
+      {
+         this.clearItem();
+         this.showStep(STEP_ITEM);
       }
    }
    function modelChanged2(oEvent)
    {
-      var _loc3_ = oEvent.eventName != "updateOne" ? null : this._nSelectedPriceItemID;
-      var _loc4_ = oEvent.eventName != "updateOne" ? null : this._nSelectedPriceIndex;
-      delete this._nSelectedPriceItemID;
-      delete this._nSelectedPriceIndex;
-      delete this._btnSelectedPrice;
-      delete this._btnSelectedBuy;
-      this._btnSelectedPrice.selected = false;
-      this._btnSelectedBuy.enabled = false;
-      var _loc5_;
-      var _loc6_;
-      if(_loc3_ != undefined)
+      if(this._oData.inventory2.length == 0)
       {
-         _loc5_ = this._oData.inventory2;
-         _loc6_ = 0;
-         while(_loc6_ < _loc5_.length)
-         {
-            if(_loc5_[_loc6_].id == _loc3_)
-            {
-               this._nSelectedPriceItemID = _loc3_;
-               this._nSelectedPriceIndex = _loc4_;
-               break;
-            }
-            _loc6_ = _loc6_ + 1;
-         }
+         this._oSelectedItem = undefined;
+         this.showStep(this._oData.inventory.length != 0 ? STEP_ITEM : STEP_EMPTY);
       }
-      if(this._nSelectedPriceItemID == undefined)
-      {
-         this.hideItemViewer(true);
-      }
-      var _loc7_ = this._oData.inventory2;
-      _loc7_.bubbleSortOn("priceSet1",Array.DESCENDING);
-      _loc7_.reverse();
-      this._dgPrices.dataProvider = _loc7_;
    }
    function yes(oEvent)
    {
-      this.api.network.Exchange.bigStoreBuy(oEvent.target.params.id,oEvent.target.params.quantityIndex,oEvent.target.params.price);
-      this.hideItemViewer(true);
-      this.showHelpSelectPrice(true);
+      var oParams = oEvent.target.params;
+      this._nLastBoughtID = oParams.id;
+      this._nLastBoughtIndex = oParams.quantityIndex;
+      this._nLastBoughtPrice = oParams.price;
+      this.api.network.Exchange.bigStoreBuy(oParams.id,oParams.quantityIndex,oParams.price);
+      this.api.network.Exchange.getItemMiddlePriceInBigStore(oParams.unicID);
    }
    function kamaChanged(oEvent)
    {
-      this._lblKamasValue.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+      this._lblKamasValue.text = dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,oEvent.value);
    }
    function over(oEvent)
    {
-      var _loc3_ = this.api.lang.getText("BIGSTORE_MAX_LEVEL") + " : " + this._oData.maxLevel;
-      _loc3_ += "\n" + this.api.lang.getText("BIGSTORE_TAX") + " : " + this._oData.tax + "%";
-      _loc3_ += "\n" + this.api.lang.getText("BIGSTORE_MAX_ITEM_PER_ACCOUNT") + " : " + this._oData.maxItemCount;
-      _loc3_ += "\n" + this.api.lang.getText("BIGSTORE_MAX_SELL_TIME") + " : " + this._oData.maxSellTime + " " + ank.utils.PatternDecoder.combine(this.api.lang.getText("HOURS"),"m",this._oData.maxSellTime < 2);
-      _loc3_ += "\n\n" + this.api.lang.getText("BIGSTORE_TYPES") + " :";
-      var _loc4_ = this._oData.types;
-      for(var k in _loc4_)
-      {
-         _loc3_ += "\n - " + this.api.lang.getItemTypeText(_loc4_[k]).n;
-      }
-      this.gapi.showTooltip(_loc3_,oEvent.target,20);
+      this.gapi.showTooltip(dofus.graphics.gapi.ui.bigstore.BigStoreTexts.getRules(this.api,this._oData),oEvent.target,20);
    }
    function out(oEvent)
    {

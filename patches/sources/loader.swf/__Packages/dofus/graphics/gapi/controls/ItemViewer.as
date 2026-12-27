@@ -3,6 +3,8 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
    var _bDesc;
    var _bPrice;
    var _btnAction;
+   // Description au survol, dans la fiche étroite des hôtels de vente
+   var _btnDialog;
    var _btnTabCharacteristics;
    var _btnTabConditions;
    var _btnTabEffects;
@@ -42,6 +44,15 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
    function get useButton()
    {
       return this._bUseButton;
+   }
+   // Montre les effets que le modèle peut avoir plutôt que ceux de l'objet
+   function set showBaseEffects(bShowBaseEffects)
+   {
+      this._bShowBaseEffects = bShowBaseEffects;
+   }
+   function get showBaseEffects()
+   {
+      return this._bShowBaseEffects;
    }
    function set destroyButton(bDestroyButton)
    {
@@ -126,6 +137,8 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       this._btnAction.addEventListener("click",this);
       this._btnAction.addEventListener("over",this);
       this._btnAction.addEventListener("out",this);
+      this._btnDialog.addEventListener("over",this);
+      this._btnDialog.addEventListener("out",this);
       this._btnTabEffects.addEventListener("click",this);
       this._btnTabCharacteristics.addEventListener("click",this);
       this._btnTabConditions.addEventListener("click",this);
@@ -301,6 +314,9 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
          case "_pbEthereal":
             _loc3_ = this._oItem.etherealResistance;
             this.gapi.showTooltip(_loc3_.description,oEvent.target,-20);
+            break;
+         case "_btnDialog":
+            this.gapi.showTooltip(this._oItem.description,oEvent.target,-20);
             break;
          case "_ldrExtraIcon":
             this.gapi.showTooltip(this.api.lang.getText(EXTRA_ICON_TEXTS[this._oItem.cornerIconFile]),oEvent.target,-20);

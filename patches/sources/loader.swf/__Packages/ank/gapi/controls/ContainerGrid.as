@@ -13,6 +13,9 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
    var createEmptyMovieClip;
    var dispatchEvent;
    static var CLASS_NAME = "ContainerGrid";
+   var _bMultipleSelection = false;
+   // Objets choisis en plus avec Ctrl, comme dans Dofus Retro (EMU129-142)
+   var _aSelectedItems;
    var _nVisibleRowCount = 3;
    var _nVisibleColumnCount = 3;
    var _nRowCount = 1;
@@ -83,6 +86,63 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
    function get scrollBar()
    {
       return this._bScrollBar;
+   }
+   function set multipleSelection(bMultipleSelection)
+   {
+      this._bMultipleSelection = bMultipleSelection;
+      this._aSelectedItems = [];
+   }
+   function get multipleSelection()
+   {
+      return this._bMultipleSelection;
+   }
+   function isAddingToSelection()
+   {
+      return this._bMultipleSelection && Key.isDown(ank.gapi.controls.List.MULTIPLE_SELECTION_KEY);
+   }
+   function getSelectionRank(oItem)
+   {
+      var i = 0;
+      while(i < this._aSelectedItems.length)
+      {
+         if(this._aSelectedItems[i] == oItem)
+         {
+            return i;
+         }
+         i = i + 1;
+      }
+      return -1;
+   }
+   // bKeepSelected : un objet déjà choisi le reste (survol)
+   function addToSelection(mcContainer, bKeepSelected)
+   {
+      var oItem = mcContainer.contentData;
+      if(oItem == undefined)
+      {
+         return undefined;
+      }
+      var nRank = this.getSelectionRank(oItem);
+      if(nRank == -1)
+      {
+         this._aSelectedItems.push(oItem);
+         mcContainer.selected = true;
+         return undefined;
+      }
+      if(!bKeepSelected)
+      {
+         this._aSelectedItems.splice(nRank,1);
+         mcContainer.selected = false;
+      }
+   }
+   // Objets choisis ; celui du double clic en fait toujours partie
+   function getSelectedItems(oClicked)
+   {
+      var aItems = this._aSelectedItems.concat();
+      if(oClicked != undefined && this.getSelectionRank(oClicked) == -1)
+      {
+         aItems.push(oClicked);
+      }
+      return aItems;
    }
    function setVPosition(nPosition)
    {
@@ -193,7 +253,7 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
             _loc11_.showLabel = this._eaDataProvider[_loc4_].label != undefined && this._eaDataProvider[_loc4_].label > 0;
             _loc11_.contentData = this._eaDataProvider[_loc4_];
             _loc11_.id = _loc4_;
-            if(_loc4_ == this._nSelectedIndex)
+            if(!this._bMultipleSelection ? _loc4_ == this._nSelectedIndex : this.getSelectionRank(_loc11_.contentData) != -1)
             {
                _loc11_.selected = true;
             }
@@ -322,7 +382,7 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
    }
    function modelChanged(oEvent)
    {
-      var _loc3_ = this._nRowCount;
+      this._aSelectedItems = [];
       this._nRowCount = Math.ceil(this._eaDataProvider.length / this._nVisibleColumnCount);
       this._bInvalidateLayout = true;
       this.layoutContent();
@@ -343,6 +403,10 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
    }
    function over(oEvent)
    {
+      if(this.isAddingToSelection() && Key.isDown(Key.SHIFT))
+      {
+         this.addToSelection(oEvent.target,true);
+      }
       this.dispatchEvent({type:"overItem",target:oEvent.target});
    }
    function out(oEvent)
@@ -351,15 +415,25 @@ class ank.gapi.controls.ContainerGrid extends ank.gapi.core.UIBasicComponent
    }
    function click(oEvent)
    {
-      if(this._bSelectable)
+      if(this.isAddingToSelection())
+      {
+         this.addToSelection(oEvent.target,false);
+      }
+      else if(this._bSelectable)
       {
          this.setSelectedItem(oEvent.target.id);
+         if(this._bMultipleSelection)
+         {
+            this._aSelectedItems = oEvent.target.contentData != undefined ? [oEvent.target.contentData] : [];
+            this.layoutContent();
+         }
       }
       this.dispatchEvent({type:"selectItem",target:oEvent.target,owner:this});
    }
    function dblClick(oEvent)
    {
-      this.dispatchEvent({type:"dblClickItem",target:oEvent.target,owner:this});
+      var aTargets = !this.isAddingToSelection() ? [oEvent.target.contentData] : this.getSelectedItems(oEvent.target.contentData);
+      this.dispatchEvent({type:"dblClickItem",target:oEvent.target,owner:this,targets:aTargets});
    }
    function onMouseWheel(nDelta, mc)
    {

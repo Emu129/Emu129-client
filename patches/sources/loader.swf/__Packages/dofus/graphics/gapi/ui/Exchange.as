@@ -30,14 +30,22 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
    var gapi;
    var setMovieClipTransform;
    static var CLASS_NAME = "Exchange";
-   static var FILTER_EQUIPEMENT = [false,true,true,true,true,true,false,true,true,false,true,true,true,true,false];
-   static var FILTER_NONEQUIPEMENT = [false,false,false,false,false,false,true,false,false,false,false,false,false,false,false];
-   static var FILTER_RESSOURECES = [false,false,false,false,false,false,false,false,false,true,false,false,false,false,false];
+   // Filtres et recherche de Dofus Retro, comme dans l'inventaire (EMU129-142)
+   static var FILTER_BUTTONS = {_btnFilterEquipement:"equipement",_btnFilterNonEquipement:"nonequipement",_btnFilterRessoureces:"resources",_btnFilterSoul:"soul",_btnFilterRunes:"runes",_btnFilterCeremonials:"ceremonial"};
+   static var FILTERS_Y = 93;
+   static var CREATED_FILTERS_X = 483;
+   static var FILTER_STEP = 22;
+   static var SEARCH_X = 417;
+   static var SEARCH_Y = 117;
+   static var SEARCH_WIDTH = 172;
+   static var WEIGHT_X = 573;
+   static var WEIGHT_Y = 98;
+   var _isSearch;
+   var _pwWeight;
    static var READY_COLOR = {ra:70,rb:0,ga:70,gb:0,ba:70,bb:0};
    static var NON_READY_COLOR = {ra:100,rb:0,ga:100,gb:0,ba:100,bb:0};
    static var DELAY_BEFORE_VALIDATE = 3000;
    var _nDistantReadyState = false;
-   var _aSelectedSuperTypes = FILTER_EQUIPEMENT;
    var _nSelectedTypeID = 0;
    function Exchange()
    {
@@ -84,14 +92,60 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
    {
       this.addToQueue({object:this,method:this.addListeners});
       this._btnSelectedFilterButton = this._btnFilterEquipement;
+      this.createFilters();
       this.addToQueue({object:this,method:this.initData});
       this.hideItemViewer(true);
       this.addToQueue({object:this,method:this.initTexts});
       this._btnPrivateChat._visible = this.api.datacenter.Exchange.distantPlayerID > 0;
       this.gapi.unloadLastUIAutoHideComponent();
    }
+   function createFilters()
+   {
+      var btnFactory = dofus.graphics.gapi.controls.inventory.FilterButton;
+      var oViewer = dofus.graphics.gapi.controls.InventoryViewer;
+      btnFactory.create(this,"_btnFilterSoul",CREATED_FILTERS_X,FILTERS_Y,oViewer.SOUL_ICON);
+      btnFactory.create(this,"_btnFilterRunes",CREATED_FILTERS_X + FILTER_STEP,FILTERS_Y,oViewer.RUNES_ICON);
+      btnFactory.create(this,"_btnFilterCeremonials",CREATED_FILTERS_X + 2 * FILTER_STEP,FILTERS_Y,oViewer.CEREMONIAL_ICON);
+      this._btnFilterEquipement._y = FILTERS_Y;
+      this._btnFilterNonEquipement._y = FILTERS_Y;
+      this._btnFilterRessoureces._y = FILTERS_Y;
+      this._lblFilter._visible = false;
+      this.moveWeight();
+      this._isSearch = new dofus.graphics.gapi.controls.inventory.ItemSearch(this,this.api,this._cbTypes,SEARCH_X,SEARCH_Y,SEARCH_WIDTH);
+   }
+   // La jauge de poids n'a pas de nom dans la fenêtre
+   function moveWeight()
+   {
+      for(var k in this)
+      {
+         if(this[k] instanceof dofus.graphics.gapi.controls.PlayerWeight)
+         {
+            this[k]._x = WEIGHT_X;
+            this[k]._y = WEIGHT_Y;
+         }
+      }
+   }
+   function refreshSearch()
+   {
+      this.updateData();
+   }
    function addListeners()
    {
+      for(var sName in FILTER_BUTTONS)
+      {
+         this[sName].addEventListener("click",this);
+         this[sName].addEventListener("over",this);
+         this[sName].addEventListener("out",this);
+      }
+      this._isSearch.addListeners();
+      this._cgGrid.multipleSelection = true;
+      this._cgLocal.multipleSelection = true;
+      this._cgDistant.addEventListener("overItem",this);
+      this._cgDistant.addEventListener("outItem",this);
+      this._cgGrid.addEventListener("overItem",this);
+      this._cgGrid.addEventListener("outItem",this);
+      this._cgLocal.addEventListener("overItem",this);
+      this._cgLocal.addEventListener("outItem",this);
       this._cgGrid.addEventListener("dblClickItem",this);
       this._cgGrid.addEventListener("dropItem",this);
       this._cgGrid.addEventListener("dragItem",this);
@@ -101,15 +155,6 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
       this._cgLocal.addEventListener("dragItem",this);
       this._cgLocal.addEventListener("selectItem",this);
       this._cgDistant.addEventListener("selectItem",this);
-      this._btnFilterEquipement.addEventListener("click",this);
-      this._btnFilterNonEquipement.addEventListener("click",this);
-      this._btnFilterRessoureces.addEventListener("click",this);
-      this._btnFilterEquipement.addEventListener("over",this);
-      this._btnFilterNonEquipement.addEventListener("over",this);
-      this._btnFilterRessoureces.addEventListener("over",this);
-      this._btnFilterEquipement.addEventListener("out",this);
-      this._btnFilterNonEquipement.addEventListener("out",this);
-      this._btnFilterRessoureces.addEventListener("out",this);
       this._btnClose.addEventListener("click",this);
       this.api.datacenter.Exchange.addEventListener("localKamaChange",this);
       this.api.datacenter.Exchange.addEventListener("distantKamaChange",this);
@@ -119,7 +164,6 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
    }
    function initTexts()
    {
-      this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
       this._winInventory.title = this.api.datacenter.Player.data.name;
       this._winDistant.title = this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Exchange.distantPlayerID).name;
       this._btnValidate.label = this.api.lang.getText("ACCEPT");
@@ -136,7 +180,7 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
    function updateData()
    {
       var _loc2_ = this.api.datacenter.Basics[CLASS_NAME + "_subfilter_" + this._btnSelectedFilterButton._name];
-      this._nSelectedTypeID = _loc2_ != undefined ? _loc2_ : 0;
+      this._nSelectedTypeID = _loc2_ != undefined && !this._isSearch.isOpen ? _loc2_ : 0;
       var _loc3_ = new ank.utils.ExtendedArray();
       var _loc4_ = new ank.utils.ExtendedArray();
       var _loc5_ = new Object();
@@ -147,7 +191,7 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
       {
          _loc6_ = this._eaDataProvider[k];
          _loc7_ = _loc6_.position;
-         if(_loc7_ == -1 && this._aSelectedSuperTypes[_loc6_.superType])
+         if(_loc7_ == -1 && dofus.graphics.gapi.controls.inventory.ItemFilter.accepts(FILTER_BUTTONS[this._btnSelectedFilterButton._name],_loc6_) && this._isSearch.accepts(_loc6_))
          {
             if(_loc6_.type == this._nSelectedTypeID || this._nSelectedTypeID == 0)
             {
@@ -294,21 +338,8 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
             {
                this._btnSelectedFilterButton.selected = false;
                this._btnSelectedFilterButton = oEvent.target;
-               switch(oEvent.target._name)
-               {
-                  case "_btnFilterEquipement":
-                     this._aSelectedSuperTypes = FILTER_EQUIPEMENT;
-                     this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
-                     break;
-                  case "_btnFilterNonEquipement":
-                     this._aSelectedSuperTypes = FILTER_NONEQUIPEMENT;
-                     this._lblFilter.text = this.api.lang.getText("NONEQUIPEMENT");
-                     break;
-                  case "_btnFilterRessoureces":
-                     this._aSelectedSuperTypes = FILTER_RESSOURECES;
-                     this._lblFilter.text = this.api.lang.getText("RESSOURECES");
-               }
-               this.updateData(true);
+               this._isSearch.close();
+               this.updateData();
                return;
             }
             oEvent.target.selected = true;
@@ -320,6 +351,11 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
       var _loc3_ = oEvent.target.contentData;
       if(_loc3_ == undefined)
       {
+         return undefined;
+      }
+      if(oEvent.targets.length > 1)
+      {
+         this.api.network.Exchange.moveWholeItems(oEvent.targets,oEvent.owner == this._cgGrid);
          return undefined;
       }
       var _loc4_ = !Key.isDown(Key.CONTROL) ? 1 : _loc3_.Quantity;
@@ -434,19 +470,19 @@ class dofus.graphics.gapi.ui.Exchange extends dofus.graphics.gapi.core.DofusAdva
    }
    function over(oEvent)
    {
-      switch(oEvent.target)
+      this.api.ui.showTooltip(dofus.graphics.gapi.controls.inventory.ItemFilter.getLabel(this.api,FILTER_BUTTONS[oEvent.target._name]),oEvent.target,-20);
+   }
+   function overItem(oEvent)
+   {
+      var oItem = oEvent.target.contentData;
+      if(oItem != undefined)
       {
-         case this._btnFilterEquipement:
-            this.api.ui.showTooltip(this.api.lang.getText("EQUIPEMENT"),oEvent.target,-20);
-            break;
-         case this._btnFilterNonEquipement:
-            this.api.ui.showTooltip(this.api.lang.getText("NONEQUIPEMENT"),oEvent.target,-20);
-            break;
-         case this._btnFilterRessoureces:
-            this.api.ui.showTooltip(this.api.lang.getText("RESSOURECES"),oEvent.target,-20);
-         default:
-            return;
+         this.gapi.showTooltip(oItem.name,oEvent.target,-20,undefined,oItem.style + "ToolTip");
       }
+   }
+   function outItem(oEvent)
+   {
+      this.gapi.hideTooltip();
    }
    function out(oEvent)
    {

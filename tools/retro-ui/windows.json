@@ -758,6 +758,188 @@
         "33": {"name": "_mcFilterPlacer"}
       }
     },
-    "DungeonMap": {"source": 2241}
+    "DungeonMap": {"source": 2241},
+    "AuctionPriceItem": {
+      "source": 2118,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "10": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "11": {"params": {"backgroundDown": "ButtonSimpleRectangleUpDown", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "BigStoreButton", "toggle": true}},
+        "12": {"params": {"backgroundDown": "ButtonFlatRoundDown", "backgroundUp": "ButtonFlatRoundDown", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "13": {"params": {"backgroundDown": "ButtonSimpleRectangleUpDown", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "BigStoreButton", "toggle": true}},
+        "14": {"params": {"backgroundDown": "ButtonSimpleRectangleUpDown", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "BigStoreButton", "toggle": true}}
+      }
+    },
+    "AuctionBuyPrices": {
+      "source": 1392,
+      "places": {
+        "1": {"params": {"cellRenderer": "AuctionPriceItem", "columnsProperties": ["", "priceSet1", "priceSet2", "priceSet3"], "columnsWidths": [21, 87, 87, 87], "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightTitleBrownDataGridNoSelectNoOver", "titleHeight": 20}}
+      }
+    },
+    "AuctionSellPrices": {
+      "source": 1386,
+      "places": {
+        "1": {"params": {"cellRenderer": "AuctionPriceItem", "columnsProperties": ["", "priceSet1", "priceSet2", "priceSet3"], "columnsWidths": [21, 94, 94, 94], "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightTitleBrownDataGridNoSelectNoOver", "titleHeight": 20}}
+      }
+    },
+    "UI_AuctionBuy": {
+      "source": 1395,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "default"}},
+        "2": {"params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": true, "styleName": "LightBrownBigStoreBuyWindow", "title": ""}},
+        "13": {"name": "_mcLeftArrow"},
+        "21": {"name": "_mcArrowAnim"},
+        "41": {"name": "_mcKamaSymbol"},
+        "44": {"params": {"enabled": true, "scrollBar": true, "selectable": true, "styleName": "BigStoreGrid", "visibleColumnCount": 4, "visibleRowCount": 4}},
+        "45": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "46": {"params": {"cellRenderer": "ListInventoryViewerItemNoPrice", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownList"}},
+        "49": {"name": "_lblTypes", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "50": {"name": "_lblPrices", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "51": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "52": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "53": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "54": {"name": "_lblNoItem", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": false}},
+        "55": {"name": "_lblItemsCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumLabel", "text": "12 objets", "wordWrap": false}},
+        "56": {"name": "_lblKamasValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "57": {"name": "_lblKamas", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "58": {"name": "_btnTypes", "params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "UI_BigStoreCategories", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "59": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "61": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "62": {"params": {"background": "ComboBoxNormal", "u_16141a": "ButtonTransparentUp", "buttonBackgroundUp": "ButtonTransparentUp", "buttonIcon": "ComboBoxButtonNormalIcon", "u_16141d": 20, "cellRenderer": "DefaultCellRenderer", "enabled": true, "u_180d07": false, "u_181212": 0, "u_181213": 4, "u_181214": 0, "u_181215": 0, "u_181518": 4, "u_181519": 4, "u_181c01": "this._parent", "rowCount": 10, "rowHeight": 20, "styleName": "OrangeLeftComboBox"}},
+        "63": {"name": "_itvItemViewer", "params": {"enabled": true, "styleName": "default", "destroyButton": false, "displayPrice": false, "showBaseEffects": false, "displayWidth": 376}},
+        "80": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "BigStoreList", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "81": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "BigStoreGrid", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}}
+      }
+    },
+    "UI_AuctionSell": {
+      "source": 1387,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "default"}},
+        "2": {"name": "_winItemViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "3": {"name": "_mcPrice"},
+        "5": {"name": "_winInventory2", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "6": {"name": "_winInventory", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "7": {"name": "_srBottom", "params": {"enabled": true, "styleName": "BigStoreSellStylizedRectangle"}},
+        "8": {"name": "_mcKamaSymbol"},
+        "11": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": false, "displayPrices": true, "filterAtStart": true}},
+        "33": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "34": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": true, "displayPrices": false, "filterAtStart": true}},
+        "60": {"name": "_lblMiddlePrice", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "61": {"name": "_lblQuantity", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "62": {"name": "_lblPrice", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "63": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "64": {"name": "_lblTaxTime", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}},
+        "65": {"name": "_tiPrice", "params": {"enabled": true, "html": false, "maxChars": 9, "restrict": "0-9", "styleName": "BrownCenterMediumBoldLabel", "text": ""}},
+        "66": {"name": "_lblTaxTimeValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumLabel", "text": "0", "wordWrap": false}},
+        "67": {"name": "_cbQuantity", "params": {"background": "ComboBoxNormal", "u_16141a": "ButtonTransparentUp", "buttonBackgroundUp": "ButtonTransparentUp", "buttonIcon": "ComboBoxButtonNormalIcon", "u_16141d": 20, "cellRenderer": "DefaultCellRenderer", "enabled": true, "u_180d07": false, "u_181212": 0, "u_181213": 4, "u_181214": 0, "u_181215": 0, "u_181518": 4, "u_181519": 4, "u_181c01": "this._parent", "rowCount": 3, "rowHeight": 20, "styleName": "OrangeComboBox"}},
+        "68": {"name": "_lblQuantityValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "69": {"name": "_btnTypes", "params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "UI_BigStoreCategories", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "70": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "72": {"name": "_itvItemViewer", "params": {"enabled": true, "styleName": "default", "destroyButton": false, "displayPrice": false, "showBaseEffects": false, "displayWidth": 316}},
+        "89": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "90": {"params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "WhiteCheckButton", "toggle": true}},
+        "91": {"name": "_lblFilterSell", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "92": {"params": {"u_160802": false, "border": false, "editable": false, "enabled": false, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "RedCenterSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "95": {"name": "_mcMask"},
+        "97": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "98": {"name": "_mcKamaSymbol"},
+        "101": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "UI_AuctionSearch": {
+      "source": 1389,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "DarkBackgroundHidder"}},
+        "2": {"params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": true, "styleName": "LightBrownWindow", "title": ""}},
+        "7": {"name": "_srBottom", "params": {"enabled": true, "styleName": "BigStoreSellStylizedRectangle"}},
+        "8": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "9": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "10": {"params": {"cellRenderer": "ListInventoryViewerItemNoPrice", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownList"}},
+        "11": {"name": "_lblSearch", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "12": {"params": {"enabled": true, "html": false, "maxChars": -1, "restrict": "none", "styleName": "BrownLeftMediumLabel", "text": ""}},
+        "13": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "14": {"name": "_lblSearchCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "UI_MerchantShop": {
+      "source": 763,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "3": {"name": "_winInventory2", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "4": {"name": "_winInventory", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "5": {"name": "_winItemViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "6": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": false, "displayPrices": true, "filterAtStart": true}},
+        "28": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": true, "displayPrices": false, "filterAtStart": true}},
+        "50": {"name": "_itvItemViewer", "params": {"enabled": true, "styleName": "default", "destroyButton": false, "displayPrice": true, "showBaseEffects": false, "displayWidth": 316}},
+        "81": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "82": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "83": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "85": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "86": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "UI_MerchantStock": {
+      "source": 762,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winInventory2", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "3": {"name": "_winInventory", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "4": {"name": "_winItemViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "5": {"name": "_mcQuantity"},
+        "7": {"name": "_mcPrice"},
+        "9": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "10": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": true, "displayPrices": false, "filterAtStart": true}},
+        "32": {"name": "_itvItemViewer", "params": {"enabled": true, "styleName": "default", "destroyButton": false, "displayPrice": false, "showBaseEffects": false, "displayWidth": 316}},
+        "65": {"name": "_lblQuantity", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "66": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "67": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "68": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "OfflineIcon", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "69": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "71": {"params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownRightSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": false}},
+        "72": {"params": {"enabled": true, "styleName": "none", "autoFilter": true, "displayKamas": false, "displayPrices": true, "filterAtStart": true}},
+        "94": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "95": {"name": "_mcKamaSymbol"},
+        "98": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "99": {"name": "_tiPrice", "params": {"enabled": true, "html": false, "maxChars": 9, "restrict": "0-9", "styleName": "BrownCenterSmallLabel", "text": ""}},
+        "100": {"name": "_tiQuantity", "params": {"enabled": true, "html": false, "maxChars": 9, "restrict": "0-9", "styleName": "BrownCenterSmallLabel", "text": ""}}
+      }
+    },
+    "BigStoreList": {"source": 2122},
+    "BigStoreGrid": {"source": 2124},
+    "UI_BigStoreContainerBackground": {
+      "source": 2116,
+      "places": {
+        "3": {"name": "_mcL"},
+        "5": {"name": "_mcT"},
+        "9": {"name": "_mcR"}
+      }
+    },
+    "UI_BigStoreContainerHighlight": {
+      "source": 2115,
+      "places": {
+        "3": {"name": "_mcL"},
+        "5": {"name": "_mcT"},
+        "9": {"name": "_mcR"}
+      }
+    },
+    "ItemSheetLite": {
+      "source": 728,
+      "places": {
+        "3": {"name": "_mcTitle"},
+        "5": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "6": {"name": "_lblWeight", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "7": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "8": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "9": {"name": "_lstInfos", "params": {"cellRenderer": "ItemViewerItem", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownList"}},
+        "10": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "BrownTabButton", "toggle": true}},
+        "11": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "BrownTabButton", "toggle": true}},
+        "12": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "BrownTabButton", "toggle": true}},
+        "13": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ItemViewerProgressBar", "showAnimOnLoad": false, "showGradient": false, "styleName": "EtherealNormalProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "14": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "ItemViewerTwoHand", "enabled": true, "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "15": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "Loupe", "label": "", "selected": false, "styleName": "FilterButton", "toggle": false}},
+        "16": {"name": "_btnDialog", "params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "UI_QuestsBubble", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    }
   }
 }

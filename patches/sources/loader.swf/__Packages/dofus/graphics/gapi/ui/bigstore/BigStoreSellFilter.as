@@ -9,23 +9,21 @@ class dofus.graphics.gapi.ui.bigstore.BigStoreSellFilter implements dofus.graphi
    }
    function isItemListed(item)
    {
+      if(!item.canBeExchange || item.isAssociate)
+      {
+         return false;
+      }
       if(this._nMaximalLevel != null && item.level > this._nMaximalLevel)
       {
          return false;
       }
-      var _loc3_ = false;
       for(var i in this._aAllowedTypes)
       {
-         if(item.type == Number(this._aAllowedTypes[i]))
+         if(item.realType == Number(this._aAllowedTypes[i]))
          {
-            _loc3_ = true;
-            break;
+            return true;
          }
       }
-      if(!_loc3_)
-      {
-         return false;
-      }
-      return true;
+      return false;
    }
 }

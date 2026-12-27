@@ -1,15 +1,14 @@
 class dofus.graphics.gapi.ui.bigstore.BigStorePriceItem extends ank.gapi.core.UIBasicComponent
 {
    var _btnBuy;
-   var _btnPriceSet1;
-   var _btnPriceSet2;
-   var _btnPriceSet3;
    var _ldrIcon;
    var _mcList;
    var _mcRow;
-   var _nSelectedSet;
-   var _oItem;
+   var _nSelectedIndex;
+   var _oLine;
    var addToQueue;
+   static var PRICE_COUNT = 3;
+   static var PRICE_BUTTON_PREFIX = "_btnPriceSet";
    function BigStorePriceItem()
    {
       super();
@@ -22,134 +21,95 @@ class dofus.graphics.gapi.ui.bigstore.BigStorePriceItem extends ank.gapi.core.UI
    {
       this._mcRow = mcRow;
    }
-   function setValue(bUsed, sSuggested, oItem)
+   function get grid()
    {
-      delete this._nSelectedSet;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc9_;
+      return this._mcList._parent._parent;
+   }
+   function setValue(bUsed, sSuggested, oLine)
+   {
+      this._oLine = oLine;
+      delete this._nSelectedIndex;
       if(bUsed)
       {
-         this._oItem = oItem;
-         _loc5_ = this._mcList._parent._parent.isThisPriceSelected(oItem.id,1);
-         _loc6_ = this._mcList._parent._parent.isThisPriceSelected(oItem.id,2);
-         _loc7_ = this._mcList._parent._parent.isThisPriceSelected(oItem.id,3);
-         if(_loc5_)
-         {
-            _loc8_ = this._btnPriceSet1;
-         }
-         if(_loc6_)
-         {
-            _loc8_ = this._btnPriceSet2;
-         }
-         if(_loc7_)
-         {
-            _loc8_ = this._btnPriceSet3;
-         }
-         if(_loc5_ || (_loc6_ || _loc7_))
-         {
-            _loc9_ = this._btnBuy;
-         }
-         if(_loc9_ != undefined)
-         {
-            this._mcList._parent._parent.setButtons(_loc8_,_loc9_);
-         }
-         this._btnPriceSet1.selected = _loc5_ && !_global.isNaN(oItem.priceSet1);
-         this._btnPriceSet2.selected = _loc6_ && !_global.isNaN(oItem.priceSet2);
-         this._btnPriceSet3.selected = _loc7_ && !_global.isNaN(oItem.priceSet3);
-         if(_loc5_)
-         {
-            this._nSelectedSet = 1;
-         }
-         else if(_loc6_)
-         {
-            this._nSelectedSet = 2;
-         }
-         else if(_loc7_)
-         {
-            this._nSelectedSet = 3;
-         }
-         this._btnBuy.enabled = this._nSelectedSet != undefined;
-         this._btnBuy._visible = true;
-         this._btnPriceSet1._visible = true;
-         this._btnPriceSet2._visible = true;
-         this._btnPriceSet3._visible = true;
-         this._btnPriceSet1.enabled = !_global.isNaN(oItem.priceSet1);
-         this._btnPriceSet2.enabled = !_global.isNaN(oItem.priceSet2);
-         this._btnPriceSet3.enabled = !_global.isNaN(oItem.priceSet3);
-         this._btnPriceSet1.label = !_global.isNaN(oItem.priceSet1) ? new ank.utils.ExtendedString(oItem.priceSet1).addMiddleChar(this._mcList.gapi.api.lang.getConfigText("THOUSAND_SEPARATOR"),3) + "  " : "-  ";
-         this._btnPriceSet2.label = !_global.isNaN(oItem.priceSet2) ? new ank.utils.ExtendedString(oItem.priceSet2).addMiddleChar(this._mcList.gapi.api.lang.getConfigText("THOUSAND_SEPARATOR"),3) + "  " : "-  ";
-         this._btnPriceSet3.label = !_global.isNaN(oItem.priceSet3) ? new ank.utils.ExtendedString(oItem.priceSet3).addMiddleChar(this._mcList.gapi.api.lang.getConfigText("THOUSAND_SEPARATOR"),3) + "  " : "-  ";
-         this._ldrIcon.contentParams = oItem.item.params;
-         this._ldrIcon.contentPath = oItem.item.iconFile;
+         this._ldrIcon.contentParams = oLine.item.params;
+         this._ldrIcon.contentPath = oLine.item.iconFile;
       }
-      else if(this._ldrIcon.contentPath != undefined)
+      else
       {
-         this._btnPriceSet1._visible = false;
-         this._btnPriceSet2._visible = false;
-         this._btnPriceSet3._visible = false;
-         this._btnBuy._visible = false;
          this._ldrIcon.contentPath = "";
+      }
+      var i = 1;
+      while(i <= PRICE_COUNT)
+      {
+         this.showPrice(i,bUsed);
+         i = i + 1;
+      }
+      this._btnBuy._visible = bUsed && this.grid.canBuy;
+      this._btnBuy.enabled = this._nSelectedIndex != undefined;
+   }
+   function showPrice(nIndex, bUsed)
+   {
+      var btnPrice = this[PRICE_BUTTON_PREFIX + nIndex];
+      var nPrice = this._oLine["priceSet" + nIndex];
+      var bForSale = bUsed && !_global.isNaN(nPrice);
+      btnPrice._visible = bUsed;
+      this["_mcMySale" + nIndex]._visible = bForSale && this._oLine["isMySale" + nIndex] == true;
+      if(!bUsed)
+      {
+         return undefined;
+      }
+      var bSelected = bForSale && this.grid.isSelected(this._oLine.id,nIndex);
+      btnPrice.enabled = bForSale;
+      btnPrice.selected = bSelected;
+      btnPrice.label = !bForSale ? "-  " : dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(_global.API,nPrice) + "  ";
+      if(bSelected)
+      {
+         this._nSelectedIndex = nIndex;
+         this.grid.setButtons(btnPrice,this._btnBuy);
       }
    }
    function init()
    {
       super.init(false);
-      this._btnPriceSet1._visible = false;
-      this._btnPriceSet2._visible = false;
-      this._btnPriceSet3._visible = false;
-      this._btnBuy._visible = false;
    }
    function createChildren()
    {
+      this.setValue(false);
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initTexts});
    }
    function addListeners()
    {
-      this._btnPriceSet1.addEventListener("click",this);
-      this._btnPriceSet2.addEventListener("click",this);
-      this._btnPriceSet3.addEventListener("click",this);
+      var i = 1;
+      while(i <= PRICE_COUNT)
+      {
+         this[PRICE_BUTTON_PREFIX + i].addEventListener("click",this);
+         i = i + 1;
+      }
       this._btnBuy.addEventListener("click",this);
    }
    function initTexts()
    {
-      this._btnBuy.label = this._mcList.gapi.api.lang.getText("BUY");
+      this._btnBuy.label = _global.API.lang.getText("BUY");
    }
    function click(oEvent)
    {
-      var _loc3_;
-      switch(oEvent.target._name)
+      if(oEvent.target == this._btnBuy)
       {
-         case "_btnPriceSet1":
-         case "_btnPriceSet2":
-         case "_btnPriceSet3":
-            _loc3_ = Number(oEvent.target._name.substr(12));
-            this._mcList._parent._parent.selectPrice(this._oItem,_loc3_,oEvent.target,this._btnBuy);
-            if(oEvent.target.selected)
-            {
-               this._nSelectedSet = _loc3_;
-               this._mcRow.select();
-               this._btnBuy.enabled = true;
-            }
-            else
-            {
-               delete this._nSelectedSet;
-               this._btnBuy.enabled = false;
-            }
-            break;
-         case "_btnBuy":
-            if(!this._nSelectedSet || _global.isNaN(this._nSelectedSet))
-            {
-               this._btnBuy.enabled = false;
-               return undefined;
-            }
-            this._mcList._parent._parent.askBuy(this._oItem.item,this._nSelectedSet,this._oItem["priceSet" + this._nSelectedSet]);
-            this._mcList._parent._parent.askMiddlePrice(this._oItem.item);
-         default:
-            return;
+         this.grid.window.askBuy(this._oLine.item,this._nSelectedIndex,this._oLine["priceSet" + this._nSelectedIndex]);
+         return undefined;
       }
+      var nIndex = Number(oEvent.target._name.substr(PRICE_BUTTON_PREFIX.length));
+      if(!oEvent.target.selected)
+      {
+         delete this._nSelectedIndex;
+         this.grid.clearSelection();
+         this._btnBuy.enabled = false;
+         return undefined;
+      }
+      this._nSelectedIndex = nIndex;
+      this.grid.selectPrice(this._oLine,nIndex,oEvent.target,this._btnBuy);
+      this._btnBuy.enabled = true;
+      this._mcRow.select();
    }
 }

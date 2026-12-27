@@ -144,70 +144,14 @@ class dofus.graphics.gapi.ui.Storage extends dofus.graphics.gapi.core.DofusAdvan
       {
          return undefined;
       }
-      var _loc4_;
-      var _loc5_;
-      var _loc6_;
-      var _loc7_;
-      var _loc8_;
-      var _loc10_;
-      var _loc12_;
-      var _loc9_;
-      var _loc11_;
-      var _loc13_;
-      if(Key.isDown(Key.ALT) && false)
+      var bStore = oEvent.target == this._ivInventoryViewer;
+      var bWholeStack = Key.isDown(Key.CONTROL);
+      if(bWholeStack && oEvent.targets.length > 1)
       {
-         _loc4_ = new ank.utils.ExtendedArray();
-         _loc5_ = oEvent.index;
-         if(oEvent.target._name == "_ivInventoryViewer")
-         {
-            _loc4_ = this._ivInventoryViewer.dataProvider;
-            _loc6_ = this._ivInventoryViewer.selectedItem;
-            _loc7_ = true;
-         }
-         if(oEvent.target._name == "_ivInventoryViewer2")
-         {
-            _loc4_ = this._ivInventoryViewer2.dataProvider;
-            _loc6_ = this._ivInventoryViewer2.selectedItem;
-            _loc7_ = false;
-         }
-         if(_loc5_ == undefined || _loc6_ == undefined)
-         {
-            return undefined;
-         }
-         if(_loc5_ > _loc6_)
-         {
-            _loc8_ = _loc5_;
-            _loc5_ = _loc6_;
-            _loc6_ = _loc8_;
-         }
-         _loc10_ = new Array();
-         _loc12_ = _loc5_;
-         while(_loc12_ <= _loc6_)
-         {
-            _loc9_ = _loc4_[_loc12_];
-            _loc11_ = _loc9_.Quantity;
-            if(!(_loc11_ < 1 || _loc11_ == undefined))
-            {
-               _loc10_.push({Add:_loc7_,ID:_loc9_.ID,Quantity:_loc11_});
-            }
-            _loc12_ = _loc12_ + 1;
-         }
-         this.api.network.Exchange.movementItems(_loc10_);
+         this.api.network.Exchange.moveWholeItems(oEvent.targets,bStore);
+         return undefined;
       }
-      else
-      {
-         _loc13_ = !Key.isDown(Key.CONTROL) ? 1 : _loc3_.Quantity;
-         switch(oEvent.target._name)
-         {
-            case "_ivInventoryViewer":
-               this.api.network.Exchange.movementItem(true,oEvent.item.ID,_loc13_);
-               break;
-            case "_ivInventoryViewer2":
-               this.api.network.Exchange.movementItem(false,oEvent.item.ID,_loc13_);
-            default:
-               return;
-         }
-      }
+      this.api.network.Exchange.movementItem(bStore,_loc3_.ID,!bWholeStack ? 1 : _loc3_.Quantity);
    }
    function modelChanged(oEvent)
    {

@@ -1,6 +1,7 @@
 class dofus.aks.Exchange extends dofus.aks.Handler
 {
    var _nItemsToCraft;
+   var _nTargetID;
    var aks;
    var api;
    function Exchange(oAKS, oAPI)
@@ -11,8 +12,14 @@ class dofus.aks.Exchange extends dofus.aks.Handler
    {
       this.aks.send("EV",true);
    }
+   // Personnage ou marchand avec qui l'échange a été demandé
+   function get targetID()
+   {
+      return this._nTargetID;
+   }
    function request(type, id, cellNum)
    {
+      this._nTargetID = Number(id);
       this.aks.send("ER" + type + "|" + (!(id == undefined || _global.isNaN(id)) ? id : "") + (!(cellNum == undefined || _global.isNaN(cellNum)) ? "|" + cellNum : ""),true);
    }
    function shop(nID)
@@ -49,6 +56,46 @@ class dofus.aks.Exchange extends dofus.aks.Handler
          _loc8_ = _loc8_ + 1;
       }
       this.aks.send("EMO" + _loc3_,true);
+   }
+   // Déplace des piles entières d'un coup (EMU129-142)
+   function moveWholeItems(aItems, bAdd)
+   {
+      var aMoves = [];
+      var i = 0;
+      while(i < aItems.length)
+      {
+         aMoves.push({Add:bAdd,ID:aItems[i].ID,Quantity:aItems[i].Quantity});
+         i = i + 1;
+      }
+      if(aMoves.length > 0)
+      {
+         this.movementItems(aMoves);
+      }
+   }
+   // Ligne d'un hôtel de vente : numéro, objet et trois prix, chacun suivi de « ,1 » si le lot est au joueur
+   function createBigStoreLine(nID, nUnicID, sEffects, aPrices)
+   {
+      var oLine = {id:nID,item:new dofus.datacenter.Item(nID,nUnicID,0,-1,sEffects,0)};
+      var i = 1;
+      while(i <= aPrices.length)
+      {
+         var aPrice = aPrices[i - 1].split(",");
+         oLine["priceSet" + i] = Number(aPrice[0] == "" ? undefined : aPrice[0]);
+         oLine["isMySale" + i] = aPrice[1] == "1";
+         i = i + 1;
+      }
+      return oLine;
+   }
+   // Le lot à l'unité le moins cher d'abord ; les lignes qui n'en ont pas à la fin
+   static function compareLines(oLine1, oLine2)
+   {
+      var n1 = !_global.isNaN(oLine1.priceSet1) ? oLine1.priceSet1 : Number.MAX_VALUE;
+      var n2 = !_global.isNaN(oLine2.priceSet1) ? oLine2.priceSet1 : Number.MAX_VALUE;
+      if(n1 == n2)
+      {
+         return 0;
+      }
+      return n1 >= n2 ? 1 : -1;
    }
    function movementPayItem(nGarbage, bAdd, nID, nQuantity, nPrice)
    {
@@ -781,7 +828,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
             {
                ank.utils.Logger.err("[onDistantMovement] cet objet n\'existe pas id=" + _loc6_);
             }
-            this.api.ui.getUIComponent("BigStoreSell").updateItemCount();
+            this.api.ui.getUIComponent("BigStoreSell").onStockChanged();
          default:
             return;
       }
@@ -1027,6 +1074,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
       {
          ank.utils.Logger.err("[onPlayerShopMovement] cet objet n\'existe pas id=" + _loc6_);
       }
+      this.api.ui.getUIComponent("PlayerShopModifier").onStockChanged();
    }
    function onList(sExtraData)
    {
@@ -1075,6 +1123,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
                _loc8_.priceMultiplicator = this.api.lang.getConfigText("BUY_PRICE_MULTIPLICATOR");
                _loc4_.push(_loc8_);
             }
+            this.api.datacenter.Temporary.Shop.inventory = _loc4_;
             break;
          case 5:
          case 15:
@@ -1118,6 +1167,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
                _loc23_ = new dofus.datacenter.Item(_loc18_,_loc20_,_loc19_,-1,_loc21_,_loc22_);
                _loc16_.push(_loc23_);
             }
+            this.api.datacenter.Temporary.Shop.inventory = _loc16_;
             break;
          case 10:
             _loc24_ = sExtraData.split("|");
@@ -1244,15 +1294,10 @@ class dofus.aks.Exchange extends dofus.aks.Handler
       for(var k in _loc3_)
       {
          _loc6_ = _loc3_[k].split(";");
-         _loc7_ = Number(_loc6_[0]);
-         _loc8_ = _loc6_[1];
-         _loc9_ = Number(_loc6_[2]);
-         _loc10_ = Number(_loc6_[3]);
-         _loc11_ = Number(_loc6_[4]);
-         _loc12_ = new dofus.datacenter.Item(_loc7_,_loc4_,0,-1,_loc8_,0);
-         _loc13_ = {id:_loc7_,item:_loc12_,priceSet1:_loc9_,priceSet2:_loc10_,priceSet3:_loc11_};
+         _loc13_ = this.createBigStoreLine(Number(_loc6_[0]),_loc4_,_loc6_[1],_loc6_.slice(2,5));
          _loc5_.push(_loc13_);
       }
+      _loc5_.sort(compareLines);
       this.api.datacenter.Temporary.Shop.inventory2 = _loc5_;
       this.api.ui.getUIComponent("BigStoreBuy").setItem(_loc4_);
    }
@@ -1262,18 +1307,13 @@ class dofus.aks.Exchange extends dofus.aks.Handler
       var _loc4_ = sExtraData.substr(1).split("|");
       var _loc5_ = Number(_loc4_[0]);
       var _loc6_ = Number(_loc4_[1]);
-      var _loc7_ = _loc4_[2];
-      var _loc8_ = Number(_loc4_[3]);
-      var _loc9_ = Number(_loc4_[4]);
-      var _loc10_ = Number(_loc4_[5]);
       var _loc11_ = this.api.datacenter.Temporary.Shop;
       var _loc12_ = _loc11_.inventory2.findFirstItem("id",_loc5_);
       var _loc13_;
       var _loc14_;
       if(_loc3_)
       {
-         _loc13_ = new dofus.datacenter.Item(_loc5_,_loc6_,0,-1,_loc7_,0);
-         _loc14_ = {id:_loc5_,item:_loc13_,priceSet1:_loc8_,priceSet2:_loc9_,priceSet3:_loc10_};
+         _loc14_ = this.createBigStoreLine(_loc5_,_loc6_,_loc4_[2],_loc4_.slice(3,6));
          if(_loc12_.index != -1)
          {
             _loc11_.inventory2.updateItem(_loc12_.index,_loc14_);

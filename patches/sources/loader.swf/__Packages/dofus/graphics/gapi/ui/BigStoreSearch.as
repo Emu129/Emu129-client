@@ -17,6 +17,7 @@ class dofus.graphics.gapi.ui.BigStoreSearch extends dofus.graphics.gapi.core.Dof
    var gapi;
    var unloadThis;
    static var CLASS_NAME = "BigStoreSearch";
+   static var MIN_CHARACTERS = 2;
    var _sDefaultText = "";
    function BigStoreSearch()
    {
@@ -61,6 +62,7 @@ class dofus.graphics.gapi.ui.BigStoreSearch extends dofus.graphics.gapi.core.Dof
       this._btnView.addEventListener("click",this);
       this._tiSearch.addEventListener("change",this);
       this._lstItems.addEventListener("itemSelected",this);
+      this._lstItems.addEventListener("itemdblClick",this);
    }
    function initTexts()
    {
@@ -81,7 +83,6 @@ class dofus.graphics.gapi.ui.BigStoreSearch extends dofus.graphics.gapi.core.Dof
       var _loc3_ = this.api.lang.getItemUnics();
       this._aItems = new Array();
       var _loc4_;
-      var _loc5_;
       for(var k in _loc3_)
       {
          _loc4_ = _loc3_[k];
@@ -89,62 +90,46 @@ class dofus.graphics.gapi.ui.BigStoreSearch extends dofus.graphics.gapi.core.Dof
          {
             if(_loc2_[_loc4_.t] && (_loc4_.h != true && _loc4_.l <= this._nMaxLevel))
             {
-               _loc5_ = _loc4_.n;
-               this._aItems.push({id:k,name:_loc5_.toUpperCase()});
+               this._aItems.push({id:k,name:dofus.utils.TextSearch.normalize(_loc4_.n)});
             }
          }
       }
    }
+   // Objets dont le nom contient tous les mots tapés, sans tenir compte des accents (Dofus Retro, EMU129-142)
    function searchItem(sText)
    {
-      var _loc3_ = sText.split(" ");
-      var _loc4_ = new ank.utils.ExtendedArray();
-      var _loc5_ = new Object();
-      var _loc6_ = 0;
-      var _loc7_ = 0;
-      var _loc8_;
-      var _loc9_;
-      while(_loc7_ < this._aItems.length)
+      var aWords = sText.split(" ");
+      var eaFound = new ank.utils.ExtendedArray();
+      var i = 0;
+      while(i < this._aItems.length)
       {
-         _loc8_ = this._aItems[_loc7_];
-         _loc9_ = this.searchWordsInName(_loc3_,_loc8_.name,_loc6_);
-         if(_loc9_ != 0)
+         if(this.hasWords(this._aItems[i].name,aWords))
          {
-            _loc5_[_loc8_.id] = _loc9_;
-            _loc6_ = _loc9_;
+            eaFound.push(new dofus.datacenter.Item(0,Number(this._aItems[i].id)));
          }
-         _loc7_ = _loc7_ + 1;
+         i = i + 1;
       }
-      for(var k in _loc5_)
-      {
-         if(_loc5_[k] >= _loc6_)
-         {
-            _loc4_.push(new dofus.datacenter.Item(0,Number(k)));
-         }
-      }
-      this._lstItems.dataProvider = _loc4_;
-      this._lblSearchCount.text = _loc4_.length != 0 ? _loc4_.length + " " + ank.utils.PatternDecoder.combine(this.api.lang.getText("OBJECTS"),"m",_loc4_ < 2) : this.api.lang.getText("NO_BIGSTORE_SEARCH_RESULT");
+      eaFound.sortOn(["_itemLevel","_itemName"],Array.NUMERIC | Array.CASEINSENSITIVE);
+      this._lstItems.dataProvider = eaFound;
+      this._lblSearchCount.text = eaFound.length != 0 ? eaFound.length + " " + ank.utils.PatternDecoder.combine(this.api.lang.getText("OBJECTS"),"m",eaFound.length < 2) : this.api.lang.getText("NO_BIGSTORE_SEARCH_RESULT");
       this._btnView.enabled = false;
    }
-   function searchWordsInName(aWords, sName, nMaxWordsCount)
+   function hasWords(sName, aWords)
    {
-      var _loc5_ = 0;
-      var _loc6_ = aWords.length;
-      var _loc7_;
-      while(_loc6_ >= 0)
+      var i = 0;
+      while(i < aWords.length)
       {
-         _loc7_ = aWords[_loc6_];
-         if(sName.indexOf(_loc7_) != -1)
+         if(sName.indexOf(aWords[i]) == -1)
          {
-            _loc5_ = _loc5_ + 1;
+            return false;
          }
-         else if(_loc5_ + _loc6_ < nMaxWordsCount)
-         {
-            return 0;
-         }
-         _loc6_ = _loc6_ - 1;
+         i = i + 1;
       }
-      return _loc5_;
+      return true;
+   }
+   function itemdblClick(oEvent)
+   {
+      this.click({target:this._btnView});
    }
    function click(oEvent)
    {
@@ -157,17 +142,22 @@ class dofus.graphics.gapi.ui.BigStoreSearch extends dofus.graphics.gapi.core.Dof
             break;
          case "_btnView":
             _loc3_ = this._lstItems.selectedItem;
+            if(_loc3_ == undefined)
+            {
+               return undefined;
+            }
             this.api.network.Exchange.bigStoreSearch(_loc3_.type,_loc3_.unicID);
+            this.api.network.Exchange.getItemMiddlePriceInBigStore(_loc3_.unicID);
          default:
             return;
       }
    }
    function change(oEvent)
    {
-      var _loc3_ = new ank.utils.ExtendedString(this._tiSearch.text).trim().toString();
-      if(_loc3_.length >= 4)
+      var _loc3_ = dofus.utils.TextSearch.normalize(this._tiSearch.text);
+      if(_loc3_.split(" ").join("").length >= MIN_CHARACTERS)
       {
-         this.searchItem(_loc3_.toUpperCase());
+         this.searchItem(_loc3_);
       }
       else
       {
