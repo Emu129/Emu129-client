@@ -44,10 +44,9 @@ class dofus.graphics.gapi.ui.ChooseServer extends dofus.graphics.gapi.core.Dofus
    function init()
    {
       super.init(false,CLASS_NAME);
-      if(this.api.datacenter.Basics.aks_is_free_community)
-      {
-         this._btnSubscribe._visible = false;
-      }
+      // Pas d'abonnement sur nos serveurs.
+      this._btnSubscribe._visible = false;
+      this._lblRemainingTime._visible = false;
    }
    function createChildren()
    {
@@ -70,10 +69,11 @@ class dofus.graphics.gapi.ui.ChooseServer extends dofus.graphics.gapi.core.Dofus
       this._btnCreate.label = this.api.lang.getText("CREATE_CHARACTER");
       this._btnSubscribe.label = this.api.lang.getText("SUBSCRIPTION");
       this._lblAccount.text = this.api.lang.getText("ACCOUNT_INFO");
-      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT");
+      var dNow = new Date();
+      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT",[dNow.getUTCFullYear()]);
       if(!this.api.config.isStreaming)
       {
-         this._lblLogin.text = this.api.lang.getText("PSEUDO_DOFUS",[this.api.datacenter.Basics.dofusPseudo]);
+         this._lblLogin.text = this.api.datacenter.Basics.dofusPseudo;
       }
       else
       {
@@ -187,7 +187,7 @@ class dofus.graphics.gapi.ui.ChooseServer extends dofus.graphics.gapi.core.Dofus
             this["_css" + _loc5_]._visible = false;
             _loc5_ = _loc5_ + 1;
          }
-         this._btnAutomaticSelection.label = this.api.lang.getText("AUTOMATIC_SERVER_SELECTION");
+         this._btnAutomaticSelection.label = this.api.lang.getText("MANUAL_SERVER_SELECT");
          this._txtWhy.text = this.api.lang.getText("CHOOSE_SERVER_WHY_BLABLA");
       }
       if(this.api.datacenter.Basics.isCreatingNewCharacter)
@@ -272,23 +272,16 @@ class dofus.graphics.gapi.ui.ChooseServer extends dofus.graphics.gapi.core.Dofus
             }
             break;
          case "_btnCreate":
-            if(!(this.api.datacenter.Basics.hasForcedManualSelection || this.api.datacenter.Basics.first_connection_from_miniclip))
-            {
-               break;
-            }
+         case "_btnAutomaticSelection":
             this.gapi.loadUIComponent("ServerList","ServerList",{servers:this.api.datacenter.Basics.aks_servers});
             this.gapi.getUIComponent("ServerList").addEventListener("serverSelected",this);
             this.api.datacenter.Basics.hasForcedManualSelection = false;
-         case "_btnAutomaticSelection":
             break;
          case "_btnSubscribe":
             _root.getURL(this.api.lang.getConfigText("PAY_LINK"),"_blank");
          default:
             return;
       }
-      this.api.datacenter.Basics.forceAutomaticServerSelection = true;
-      this.api.network.Account.getServersList();
-      this.api.datacenter.Basics.isCreatingNewCharacter = true;
    }
    function serverSelected(oEvent)
    {

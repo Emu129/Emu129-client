@@ -11,6 +11,7 @@ class dofus.graphics.gapi.ui.HistoryViewerOnCreate extends dofus.graphics.gapi.c
    var addToQueue;
    var api;
    var gapi;
+   var initialized;
    var unloadThis;
    static var CLASS_NAME = "HistoryViewerOnCreate";
    function HistoryViewerOnCreate()
@@ -24,6 +25,10 @@ class dofus.graphics.gapi.ui.HistoryViewerOnCreate extends dofus.graphics.gapi.c
    function set breed(n)
    {
       this._nBreed = n;
+      if(this.initialized)
+      {
+         this.initText();
+      }
    }
    function init()
    {

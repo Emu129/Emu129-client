@@ -61,7 +61,8 @@ class dofus.graphics.gapi.ui.AutomaticServer extends dofus.graphics.gapi.core.Do
          this._lblTitle.text = this.api.lang.getText("CHOOSE_GAME_SERVER");
          this._mcBgLongTitle._visible = false;
       }
-      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT");
+      var dNow = new Date();
+      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT",[dNow.getUTCFullYear()]);
       this._lblAutomaticSelect.text = this.api.lang.getText("AUTOMATIC_SERVER_SELECTION");
       this._lblManualSelect.text = this.api.lang.getText("MANUAL_SERVER_SELECT");
    }

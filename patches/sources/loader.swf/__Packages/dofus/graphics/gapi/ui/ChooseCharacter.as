@@ -24,6 +24,9 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    var _nRemainingTime;
    var _nSaveLastClick;
    var _nSelectedIndex;
+   var _mcArrowNext;
+   var _mcLoginBg;
+   var _target;
    var _parent;
    var addToQueue;
    var api;
@@ -59,10 +62,9 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    function init()
    {
       super.init(false,CLASS_NAME);
-      if(this.api.datacenter.Basics.aks_is_free_community)
-      {
-         this._btnSubscribe._visible = false;
-      }
+      // Pas d'abonnement sur nos serveurs.
+      this._btnSubscribe._visible = false;
+      this._lblRemainingTime._visible = false;
    }
    function createChildren()
    {
@@ -73,6 +75,7 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    }
    function addListeners()
    {
+      var ref = this;
       this._cciSprite0.addEventListener("select",this);
       this._cciSprite1.addEventListener("select",this);
       this._cciSprite2.addEventListener("select",this);
@@ -92,7 +95,24 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
       this._btnCreate.addEventListener("click",this);
       this._btnSubscribe.addEventListener("click",this);
       this._btnBack.addEventListener("click",this);
+      this._btnArrowLeft.onRelease = function()
+      {
+         ref.scrollCharacters(-1);
+      };
+      // La flèche de droite du 1.29 a une image vide une fois allumée : on prend celle de gauche, retournée.
+      this._mcArrowNext = this._btnArrowLeft.duplicateMovieClip("_mcArrowNext",this.getNextHighestDepth());
+      this._mcArrowNext._xscale = - this._btnArrowLeft._xscale;
+      this._mcArrowNext._x = 684.7;
+      this._btnArrowRight._visible = false;
+      this._mcArrowNext.onRelease = function()
+      {
+         ref.scrollCharacters(1);
+      };
       this.api.kernel.StreamingDisplayManager.onCharacterChoice();
+      ank.utils.MouseEvents.addListener(this);
+      // Les raccourcis du joueur ne sont sinon chargés qu'à l'entrée en jeu.
+      this.api.kernel.KeyManager.onSetChange(this.api.kernel.OptionsManager.getOption("ShortcutSet"));
+      this.api.kernel.KeyManager.addShortcutsListener("onShortcut",this);
    }
    function updateCharactersList()
    {
@@ -108,38 +128,29 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
          _loc3_.isDead = _loc3_.data.isDead;
          _loc3_.death = _loc3_.data.deathCount;
          _loc3_.deathState = _loc3_.data.deathState;
+         _loc3_.selected = this._nSelectedIndex != undefined && this._nSelectedIndex == _loc2_ + this._nCharacterStartIndex;
          _loc2_ = _loc2_ + 1;
       }
+      this._btnArrowLeft.gotoAndStop(this._nCharacterStartIndex > 0 ? "on" : "off");
+      this._mcArrowNext.gotoAndStop(this._nCharacterStartIndex < this._aSpriteList.length - 5 ? "on" : "off");
+   }
+   function scrollCharacters(nOffset)
+   {
+      var nIndex = this._nCharacterStartIndex + nOffset;
+      if(nIndex < 0 || nIndex > this._aSpriteList.length - 5)
+      {
+         return undefined;
+      }
+      this._nCharacterStartIndex = nIndex;
+      this.updateCharactersList();
    }
    function initData()
    {
       this.api.datacenter.Basics.inGame = false;
-      this._btnArrowLeft._visible = this._btnArrowRight._visible = this._aSpriteList.length > 5;
+      var bScroll = this._aSpriteList.length > 5;
+      this._btnArrowLeft._visible = bScroll;
+      this._mcArrowNext._visible = bScroll;
       this._nCharacterStartIndex = 0;
-      this._btnArrowLeft.onRelease = function()
-      {
-         this._parent._btnArrowLeft.gotoAndStop("on");
-         this._parent._btnArrowRight.gotoAndStop("on");
-         this._parent._nCharacterStartIndex--;
-         if(this._parent._nCharacterStartIndex <= 0)
-         {
-            this._parent._nCharacterStartIndex = 0;
-            this.gotoAndStop("off");
-         }
-         this._parent.updateCharactersList();
-      };
-      this._btnArrowRight.onRelease = function()
-      {
-         this._parent._btnArrowLeft.gotoAndStop("on");
-         this._parent._btnArrowRight.gotoAndStop("on");
-         this._parent._nCharacterStartIndex++;
-         if(this._parent._nCharacterStartIndex >= this._parent._aSpriteList.length - 5)
-         {
-            this._parent._nCharacterStartIndex = this._parent._aSpriteList.length - 5;
-            this.gotoAndStop("off");
-         }
-         this._parent.updateCharactersList();
-      };
       this._lblRemainingTime.text = this.api.kernel.GameManager.getRemainingString(this._nRemainingTime);
       this._lblRemainingTime.styleName = this._nRemainingTime != 0 ? "WhiteRightSmallBoldLabel" : "RedRightSmallBoldLabel";
       this._btnSubscribe.enabled = this._nRemainingTime != -1;
@@ -170,21 +181,28 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
             }
          };
       }
-      this._btnArrowLeft.onRelease();
+      this.updateCharactersList();
       this._btnBack._visible = !this.api.config.isStreaming;
    }
    function initTexts()
    {
+      // Bandeau et texte du pseudo aussi larges que dans Dofus Retro.
+      this._mcLoginBg._x = 361.9;
+      this._mcLoginBg._width = 311.3;
+      this._lblLogin._x = 385.9;
+      this._lblLogin.setSize(263,20);
+      this._lblCopyright._y = 532;
       this._lblTitle.text = this.api.lang.getText("CHOOSE_TITLE");
       this._btnPlay.label = this.api.lang.getText("MENU_PLAY");
       this._btnCreate.label = this.api.lang.getText("CREATE_CHARACTER");
       this._btnSubscribe.label = this.api.lang.getText("SUBSCRIPTION");
       this._btnBack.label = this.api.lang.getText("CHANGE_SERVER");
-      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT");
+      var dNow = new Date();
+      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT",[dNow.getUTCFullYear()]);
       this._lblAccount.text = this.api.lang.getText("ACCOUNT_INFO");
       if(!this.api.config.isStreaming)
       {
-         this._lblLogin.text = this.api.lang.getText("PSEUDO_DOFUS",[this.api.datacenter.Basics.dofusPseudo]);
+         this._lblLogin.text = this.api.datacenter.Basics.dofusPseudo;
       }
       else
       {
@@ -195,7 +213,7 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    function select(oEvent)
    {
       var _loc3_ = oEvent.target.params.index;
-      this["_cciSprite" + this._nSelectedIndex].selected = false;
+      this["_cciSprite" + (this._nSelectedIndex - this._nCharacterStartIndex)].selected = false;
       if(this._nSelectedIndex == _loc3_)
       {
          delete this._nSelectedIndex;
@@ -245,15 +263,9 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
             }
             break;
          case "_btnCreate":
-            if(this._nCharacterCount >= 5 && !this.api.datacenter.Player.isAuthorized)
-            {
-               this.api.kernel.showMessage(undefined,this.api.lang.getText("TOO_MUCH_CHARACTER"),"ERROR_BOX");
-            }
-            else
-            {
-               this.gapi.loadUIComponent("CreateCharacter","CreateCharacter",{remainingTime:this._nRemainingTime});
-               this.gapi.unloadUIComponent("ChooseCharacter");
-            }
+            // Le serveur refuse lui-même un compte plein, selon son propre maximum.
+            this.gapi.loadUIComponent("CreateCharacter","CreateCharacter",{remainingTime:this._nRemainingTime});
+            this.gapi.unloadUIComponent("ChooseCharacter");
             break;
          case "_btnSubscribe":
             _root.getURL(this.api.lang.getConfigText("PAY_LINK"),"_blank");
@@ -276,6 +288,33 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
             this.api.network.Account.deleteCharacter(this._aSpriteList[oEvent.params.index].id);
          default:
             return;
+      }
+   }
+   // Comme dans Dofus Retro : molette et raccourcis « précédent » et « suivant ».
+   function onMouseWheel(nDelta, mc)
+   {
+      if(Key.isDown(Key.CONTROL) && !Key.isDown(Key.SHIFT))
+      {
+         return undefined;
+      }
+      if(mc == undefined || String(mc._target).indexOf(this._target) != -1)
+      {
+         this.scrollCharacters(nDelta <= 0 ? 1 : -1);
+      }
+   }
+   function onShortcut(sShortcut)
+   {
+      if(Selection.getFocus() != null)
+      {
+         return undefined;
+      }
+      if(sShortcut == "CODE_PREVIOUS")
+      {
+         this.scrollCharacters(-1);
+      }
+      else if(sShortcut == "CODE_NEXT")
+      {
+         this.scrollCharacters(1);
       }
    }
 }
