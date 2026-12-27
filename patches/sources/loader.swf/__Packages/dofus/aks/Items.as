@@ -1,6 +1,7 @@
 class dofus.aks.Items extends dofus.aks.Handler
 {
    var api;
+   static var MAX_BATCH_USE = 300;
    function Items(oAKS, oAPI)
    {
       super.initialize(oAKS,oAPI);
@@ -21,9 +22,15 @@ class dofus.aks.Items extends dofus.aks.Handler
    {
       this.aks.send("Od" + nID + "|" + nQuantity,false);
    }
-   function use(nID, sSpriteID, nCellNum, bConfirm)
+   // nQuantity : plusieurs exemplaires d'un coup, comme dans Dofus Retro (EMU129-135)
+   function use(nID, sSpriteID, nCellNum, bConfirm, nQuantity)
    {
-      this.aks.send("O" + (!bConfirm ? "U" : "u") + nID + (!(sSpriteID != undefined && !_global.isNaN(Number(sSpriteID))) ? "|" : "|" + sSpriteID) + (nCellNum == undefined ? "" : "|" + nCellNum),true);
+      this.aks.send("O" + (!bConfirm ? "U" : "u") + nID + (!(sSpriteID != undefined && !_global.isNaN(Number(sSpriteID))) ? "|" : "|" + sSpriteID) + (nCellNum == undefined ? "" : "|" + nCellNum) + (!(nQuantity > 1) ? "" : (nCellNum == undefined ? "||" : "|") + nQuantity),true);
+   }
+   // Marque un équipement comme favori, ou retire la marque. Le serveur la garde dans les effets de l'objet.
+   function setFavorite(nID, bFavorite)
+   {
+      this.aks.send("Ol" + nID + "," + (!bFavorite ? "0" : "1"),false);
    }
    // Barre d'objets de Dofus Retro (EMU129-129) : une case désigne un objet, qui reste dans le sac
    function addShortcut(nPosition, nID)

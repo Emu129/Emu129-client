@@ -4,6 +4,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
    var __width;
    var _lblText;
    var _ldrContent;
+   var _ldrCornerIcon;
    var _mcBg;
    var _mcHighlight;
    var _mcInteraction;
@@ -19,6 +20,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
    var dispatchEvent;
    static var CLASS_NAME = "Container";
    static var _cRollOver;
+   static var CORNER_ICON_DEPTH = 80;
    var _sBackground = "DefaultBackground";
    var _sHighlight = "DefaultHighlight";
    var _bDragAndDrop = true;
@@ -60,6 +62,7 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       {
          this.contentPath = "";
       }
+      this.cornerIcon = oContentData.cornerIconFile;
       if(oContentData.label != undefined)
       {
          if(this.label != oContentData.label)
@@ -71,6 +74,30 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       {
          this.label = "";
       }
+   }
+   // Petite image en bas à droite (favori, objet d'apparat), comme dans Dofus Retro. Le chargeur n'est créé que pour
+   // les cases qui en montrent une.
+   function set cornerIcon(sPath)
+   {
+      if(sPath == undefined || sPath == "")
+      {
+         this._ldrCornerIcon.removeMovieClip();
+         delete this._ldrCornerIcon;
+         return;
+      }
+      if(this._ldrCornerIcon == undefined)
+      {
+         this.attachMovie("Loader","_ldrCornerIcon",CORNER_ICON_DEPTH,{scaleContent:true,enabled:false});
+         this.arrangeCornerIcon();
+      }
+      this._ldrCornerIcon.contentPath = sPath;
+   }
+   function arrangeCornerIcon()
+   {
+      var nSize = Math.min(this.__width,this.__height) / 3;
+      var nMargin = (this.__width + this.__height) / 25;
+      this._ldrCornerIcon.setSize(nSize,nSize);
+      this._ldrCornerIcon.move(this.__width - nSize - nMargin,this.__height - nSize - nMargin);
    }
    function get contentData()
    {
@@ -283,6 +310,10 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       this._mcInteraction._width = this.__width;
       this._mcInteraction._height = this.__height;
       this._ldrContent.setSize(this.__width - this._nMargin * 2,this.__height - this._nMargin * 2);
+      if(this._ldrCornerIcon != undefined)
+      {
+         this.arrangeCornerIcon();
+      }
       this._mcBg.setSize(this.__width,this.__height);
       this._mcHighlight.setSize(this.__width,this.__height);
       this._lblText.setSize(this.__width,this.__height);

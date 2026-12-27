@@ -1,7 +1,6 @@
 class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.gapi.controls.InventoryViewerWithAllFilter
 {
    var _cbTypes;
-   var _lblFilter;
    var _lblKama;
    var _lstInventory;
    var _mcKamaSymbol;
@@ -53,7 +52,6 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
       this.addToQueue({object:this,method:this.addListeners});
       super.createChildren();
       this.addToQueue({object:this,method:this.initData});
-      this.addToQueue({object:this,method:this.initTexts});
    }
    function addListeners()
    {
@@ -61,9 +59,10 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
       this._lstInventory.addEventListener("itemSelected",this);
       this._lstInventory.addEventListener("itemdblClick",this);
    }
-   function initTexts()
+   // Places du Retro ; il a de plus un filtre « Cartes » entre les runes et les objets d'apparat
+   function getLayout()
    {
-      this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
+      return {x:[27,49,71,5,93,115,137],y:4,search:{x:5,y:26,width:161}};
    }
    function initData()
    {

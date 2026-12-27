@@ -2,6 +2,8 @@ class dofus.graphics.gapi.ui.Storage extends dofus.graphics.gapi.core.DofusAdvan
 {
    var _bMount;
    var _btnClose;
+   var _btnRapid;
+   var _type;
    var _itvItemViewer;
    var _ivInventoryViewer;
    var _ivInventoryViewer2;
@@ -12,6 +14,7 @@ class dofus.graphics.gapi.ui.Storage extends dofus.graphics.gapi.core.DofusAdvan
    var _winItemViewer;
    var addToQueue;
    static var CLASS_NAME = "Storage";
+   static var BANK_TYPE = 5;
    function Storage()
    {
       super();
@@ -46,6 +49,7 @@ class dofus.graphics.gapi.ui.Storage extends dofus.graphics.gapi.core.DofusAdvan
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
+      this.addToQueue({object:this,method:this.initTransfer});
       this.hideItemViewer(true);
    }
    function addListeners()
@@ -67,6 +71,13 @@ class dofus.graphics.gapi.ui.Storage extends dofus.graphics.gapi.core.DofusAdvan
       {
          ank.utils.Logger.err("[Storage] il n\'y a pas de data");
       }
+   }
+   // Dépôt groupé de Dofus Retro (EMU129-135), dans le menu « Trier et transférer » du sac. Il remplace le bouton de
+   // transfert rapide de core.swf, qui envoyait les objets un par un.
+   function initTransfer()
+   {
+      this._btnRapid._visible = false;
+      this._ivInventoryViewer.canTransfer = this._type == BANK_TYPE;
    }
    function initTexts()
    {
