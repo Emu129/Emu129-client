@@ -842,6 +842,7 @@ class dofus.aks.Account extends dofus.aks.Handler
       var _loc19_;
       var _loc20_;
       var _loc21_;
+      var nScrolled;
       while(_loc17_ < 51)
       {
          _loc5_ = _loc3_[_loc17_].split(",");
@@ -849,6 +850,8 @@ class dofus.aks.Account extends dofus.aks.Handler
          _loc19_ = Number(_loc5_[1]);
          _loc20_ = Number(_loc5_[2]);
          _loc21_ = Number(_loc5_[3]);
+         // Caractéristiques de base : le serveur ajoute la part de s gagnée par parchemin, quand il y en a.
+         nScrolled = _loc5_[4] == undefined ? 0 : Number(_loc5_[4]);
          switch(_loc17_)
          {
             case 9:
@@ -866,33 +869,33 @@ class dofus.aks.Account extends dofus.aks.Handler
                }
                break;
             case 11:
-               _loc15_[0].push({id:_loc17_,o:3,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,p:"IconEarthBonus"});
+               _loc15_[0].push({id:_loc17_,o:3,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,a:nScrolled,p:"IconEarthBonus"});
                _loc4_.Force = _loc18_;
                _loc4_.ForceXtra = _loc19_ + _loc20_;
                break;
             case 12:
-               _loc15_[0].push({id:_loc17_,o:1,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,p:"IconVita"});
+               _loc15_[0].push({id:_loc17_,o:1,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,a:nScrolled,p:"IconVita"});
                _loc4_.Vitality = _loc18_;
                _loc4_.VitalityXtra = _loc19_ + _loc20_;
                break;
             case 13:
-               _loc15_[0].push({id:_loc17_,o:2,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,p:"IconWisdom"});
+               _loc15_[0].push({id:_loc17_,o:2,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,a:nScrolled,p:"IconWisdom"});
                _loc4_.Wisdom = _loc18_;
                _loc4_.WisdomXtra = _loc19_ + _loc20_;
                break;
             case 14:
-               _loc15_[0].push({id:_loc17_,o:5,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,p:"IconWaterBonus"});
+               _loc15_[0].push({id:_loc17_,o:5,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,a:nScrolled,p:"IconWaterBonus"});
                _loc4_.Chance = _loc18_;
                _loc4_.ChanceXtra = _loc19_ + _loc20_;
                break;
             case 15:
-               _loc15_[0].push({id:_loc17_,o:6,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,p:"IconAirBonus"});
+               _loc15_[0].push({id:_loc17_,o:6,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,a:nScrolled,p:"IconAirBonus"});
                _loc4_.Agility = _loc18_;
                _loc4_.AgilityXtra = _loc19_ + _loc20_;
                _loc4_.AgilityTotal = _loc18_ + _loc19_ + _loc20_ + _loc21_;
                break;
             case 16:
-               _loc15_[0].push({id:_loc17_,o:4,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,p:"IconFireBonus"});
+               _loc15_[0].push({id:_loc17_,o:4,s:_loc18_,i:_loc19_,d:_loc20_,b:_loc21_,a:nScrolled,p:"IconFireBonus"});
                _loc4_.Intelligence = _loc18_;
                _loc4_.IntelligenceXtra = _loc19_ + _loc20_;
                break;
