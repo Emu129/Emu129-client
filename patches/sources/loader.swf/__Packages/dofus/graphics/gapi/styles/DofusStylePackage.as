@@ -262,6 +262,9 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var NormalJobViewer = {backgroundcolor:14012330};
    static var SelectedJobViewer = {backgroundcolor:16736512};
    static var BrownProgressBar = {bgcolor:5327420,upcolor:16737792};
+   static var BrownProgressBarGain = {bgcolor:5327420,upcolor:16750848,uberupcolor:16737792};
+   static var BrownProgressBarLoss = {bgcolor:5327420,upcolor:13369344,uberupcolor:16737792};
+   static var StarsDisplayer = {starborder:16777215};
    static var EtherealNormalProgressBar = {bgcolor:11840653,upcolor:11840653};
    static var EtherealCriticalProgressBar = {bgcolor:11840653,upcolor:16711680};
    static var LightBrownProgressBar = {bgcolor:14012330,upcolor:16737792};
