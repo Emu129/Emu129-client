@@ -29,6 +29,7 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var STOP_SCROLL_LENGTH = 6;
    static var MAX_ITEM_BUFFER_LENGTH = 75;
    static var MONSTER_PREFIX = "m";
+   static var ACHIEVEMENT_PREFIX = "a";
    static var MAX_POS_REPLACE = 6;
    static var ADMIN_BUFFER_MULTIPLICATOR = 5;
    static var HTML_NB_PASS_MAX = 300;
@@ -577,6 +578,46 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
          i = i + 1;
       }
       return sMessage;
+   }
+   // Succès liés dans un message : a[numéro] (Dofus Retro, EMU129-62)
+   function encodeAchievements(sMessage, aAchievements)
+   {
+      var i = 0;
+      while(i < aAchievements.length)
+      {
+         var sLink = "[" + aAchievements[i].name + "]";
+         var nIndex = sMessage.indexOf(sLink);
+         if(nIndex != -1)
+         {
+            sMessage = sMessage.substr(0,nIndex) + ACHIEVEMENT_PREFIX + "[" + aAchievements[i].ID + "]" + sMessage.substr(nIndex + sLink.length);
+         }
+         i = i + 1;
+      }
+      return sMessage;
+   }
+   function getLinkAchievement(nAchievementID)
+   {
+      return "<b><a href=\"asfunction:onHref,viewAchievement," + nAchievementID + "\">[" + this.api.lang.getAchievement(nAchievementID).n + "]</a></b>";
+   }
+   function parseInlineAchievements(sMessage)
+   {
+      var aParts = sMessage.split(ACHIEVEMENT_PREFIX + "[");
+      var i = 1;
+      while(i < aParts.length)
+      {
+         var nEnd = aParts[i].indexOf("]");
+         var sID = aParts[i].substr(0,nEnd);
+         if(nEnd != -1 && this.api.lang.getAchievement(sID) != undefined)
+         {
+            aParts[i] = this.getLinkAchievement(sID) + aParts[i].substr(nEnd + 1);
+         }
+         else
+         {
+            aParts[i] = ACHIEVEMENT_PREFIX + "[" + aParts[i];
+         }
+         i = i + 1;
+      }
+      return aParts.join("");
    }
    function parseInlineMonsters(sMessage)
    {

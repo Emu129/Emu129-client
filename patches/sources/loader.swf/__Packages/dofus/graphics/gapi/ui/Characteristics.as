@@ -5,6 +5,7 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
 {
    var _avAlignment;
    var _btn10;
+   var _btnAchievement;
    var _btnClose;
    var _btnClosePanel;
    var _btnLockExperience;
@@ -24,6 +25,7 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
    var _lblMPValue;
    var _lblName;
    var _lblRangeValue;
+   var _lblScore;
    var _lblSummonValue;
    var _ldrCharacter;
    var _mcNoGuild;
@@ -98,6 +100,7 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
          i = i + 1;
       }
       this.api.datacenter.Game.removeEventListener("stateChanged",this);
+      this.player.Achievements.removeEventListener("scoreChanged",this);
    }
    function callClose()
    {
@@ -117,6 +120,8 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
       this._btnClosePanel.addEventListener("click",this);
       this.listenTo(this._ctrAlignment);
       this.listenTo(this._ctrGuild);
+      this.player.Achievements.addEventListener("scoreChanged",this);
+      this.listenTo(this._btnAchievement);
       this.listenTo(this._btnLockExperience);
       this.listenTo(this._btnMoreStats);
       this.listenTo(this._pbXP);
@@ -172,6 +177,7 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
    function initData()
    {
       this._lblName.text = this.player.data.name;
+      this.scoreChanged();
       this.levelChanged();
       this.xpChanged();
       this.xpLockedChanged();
@@ -195,6 +201,11 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
          this._mcNoGuild._visible = false;
          this._ctrGuild.contentPath = "SquareEmblem";
       }
+   }
+   function scoreChanged()
+   {
+      var nScore = this.player.Achievements.score;
+      this._lblScore.text = ank.utils.PatternDecoder.combine(this.api.lang.getText("POINTS",[this.formatNumber(nScore)]),"n",nScore < 2);
    }
    function isHardcore()
    {
@@ -247,6 +258,8 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
             return this.player.alignment.name;
          case "_ctrGuild":
             return this.player.guildInfos.name != undefined ? this.player.guildInfos.name : this.api.lang.getText("INLINE_VARIABLE_GUILD_ERROR");
+         case "_btnAchievement":
+            return this.api.lang.getText("YOUR_ACHIEVEMENTS");
          case "_btnLockExperience":
             return this.api.lang.getText("LOCK_XP_TOOLTIP");
          case "_btnMoreStats":
@@ -297,6 +310,9 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
             return;
          case "_btnClosePanel":
             this.closePanel();
+            return;
+         case "_btnAchievement":
+            dofus.graphics.gapi.ui.Achievements.open();
             return;
          case "_btnMoreStats":
             this.toggleStats();

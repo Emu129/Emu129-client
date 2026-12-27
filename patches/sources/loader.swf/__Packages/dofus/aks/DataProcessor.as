@@ -228,6 +228,7 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                   break;
                case "J":
                   this.aks.Game.onJoin(sData.substr(3));
+                  this.api.ui.getUIComponent("AchievementRewards").followGame();
                   break;
                case "P":
                   this.aks.Game.onPositionStart(sData.substr(2));
@@ -711,6 +712,10 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                default:
                   this.defaultProcessAction(sType,sAction,bError,sData);
             }
+            break;
+         case "j":
+            // Succès (EMU129-62)
+            this.aks.Achievements.onPacket(sAction,sData.substr(2));
             break;
          case "h":
             switch(sAction)

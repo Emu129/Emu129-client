@@ -5,6 +5,8 @@ class dofus.aks.Game extends dofus.aks.Handler
    var api;
    static var TYPE_SOLO = 1;
    static var TYPE_FIGHT = 2;
+   // Champs du paquet Gd quand le challenge est l'épreuve d'un succès, qui n'a pas de bonus (EMU129-62)
+   static var TRIAL_FIELDS = 6;
    var _bIsBusy = false;
    var nLastMapIdReceived = -1;
    function Game(oAKS, oAPI)
@@ -101,6 +103,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       this.api.datacenter.Player.clearSummon();
       this.api.gfx.cleanMap(1);
       this.onCreateSolo();
+      this.api.ui.getUIComponent("AchievementRewards").followGame();
    }
    function onJoin(sExtraData)
    {
@@ -1870,6 +1873,11 @@ class dofus.aks.Game extends dofus.aks.Handler
       if(!this.api.ui.getUIComponent("FightChallenge"))
       {
          this.api.ui.loadUIComponent("FightChallenge","FightChallenge");
+      }
+      if(_loc3_.length == TRIAL_FIELDS)
+      {
+         this.api.ui.getUIComponent("FightChallenge").addChallenge(dofus.datacenter.FightChallengeData.createTrial(_global.parseInt(_loc3_[0]),_loc3_[1] == "1",_global.parseInt(_loc3_[2]),_global.parseInt(_loc3_[4]),_global.parseInt(_loc3_[5])));
+         return undefined;
       }
       var _loc4_ = new dofus.datacenter.FightChallengeData(_global.parseInt(_loc3_[0]),_loc3_[1] == "1",_global.parseInt(_loc3_[2]),_global.parseInt(_loc3_[3]),_global.parseInt(_loc3_[4]),_global.parseInt(_loc3_[5]),_global.parseInt(_loc3_[6]));
       dofus.graphics.gapi.ui.FightChallenge(dofus.graphics.gapi.ui.FightChallenge(this.api.ui.getUIComponent("FightChallenge"))).addChallenge(_loc4_);

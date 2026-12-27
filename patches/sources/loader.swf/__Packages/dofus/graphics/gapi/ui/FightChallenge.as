@@ -10,6 +10,9 @@ class dofus.graphics.gapi.ui.FightChallenge extends dofus.graphics.gapi.core.Dof
    var attachMovie;
    var gapi;
    static var CLASS_NAME = "FightChallenge";
+   static var ICON_GAP = 6;
+   // Les épreuves des succès sont à part, sous les challenges ordinaires (EMU129-62)
+   static var TRIALS_GAP = 12;
    function FightChallenge()
    {
       super();
@@ -20,6 +23,19 @@ class dofus.graphics.gapi.ui.FightChallenge extends dofus.graphics.gapi.core.Dof
    }
    function addChallenge(fc)
    {
+      if(fc.isTrial)
+      {
+         var i = 0;
+         while(i < this._aChallengeList.length)
+         {
+            if(this._aChallengeList[i].isTrial && this._aChallengeList[i].id == fc.id)
+            {
+               this._aChallengeList[i].achievementIDs = this._aChallengeList[i].achievementIDs.concat(fc.achievementIDs);
+               return undefined;
+            }
+            i = i + 1;
+         }
+      }
       this._aChallengeList.push(fc);
       this.updateList();
    }
@@ -80,12 +96,18 @@ class dofus.graphics.gapi.ui.FightChallenge extends dofus.graphics.gapi.core.Dof
       this._aChallengeIcon = new Array();
       this._visible = this._aChallengeList.length > 0;
       var _loc3_ = 0;
+      var _loc4_ = this._btnOpenClose._y + 15;
       var _loc2_;
       while(_loc3_ < this._aChallengeList.length)
       {
-         _loc2_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("FightChallengeIcon","FightChallengeIcon" + _loc3_,_loc3_ + 1,{challenge:this._aChallengeList[_loc3_]}));
+         _loc2_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("ChallengeIcon","FightChallengeIcon" + _loc3_,_loc3_ + 1,{challenge:this._aChallengeList[_loc3_]}));
          _loc2_._x = this._btnOpenClose._x;
-         _loc2_._y = this._btnOpenClose._y + 15 + (6 + _loc2_._height) * _loc3_;
+         if(_loc3_ > 0 && this._aChallengeList[_loc3_].isTrial != this._aChallengeList[_loc3_ - 1].isTrial)
+         {
+            _loc4_ += TRIALS_GAP - ICON_GAP;
+         }
+         _loc2_._y = _loc4_;
+         _loc4_ += ICON_GAP + _loc2_._height;
          _loc2_.addEventListener("over",this);
          this._aChallengeIcon.push(_loc2_);
          _loc2_._visible = !this._btnOpenClose.selected;

@@ -235,6 +235,21 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("ButtonRecipeUp",ank.gapi.controls.button.ButtonBackground);
       Object.registerClass("ButtonMonsterDown",ank.gapi.controls.button.ButtonBackground);
       Object.registerClass("ButtonMonsterUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ChallengeIcon",dofus.graphics.gapi.controls.FightChallengeIcon);
+      Object.registerClass("UI_Achievements",dofus.graphics.gapi.ui.Achievements);
+      Object.registerClass("UI_AchievementRewards",dofus.graphics.gapi.ui.AchievementRewards);
+      Object.registerClass("UI_AchievementRewardsViewer",dofus.graphics.gapi.ui.AchievementRewardsViewer);
+      Object.registerClass("AchievementScore",dofus.graphics.gapi.controls.AchievementScore);
+      Object.registerClass("AchievementSynthesis",dofus.graphics.gapi.controls.AchievementSynthesis);
+      Object.registerClass("AchievementSynthesisItem",dofus.graphics.gapi.ui.achievements.SynthesisItem);
+      Object.registerClass("AchievementSynthesisBigItem",dofus.graphics.gapi.ui.achievements.SynthesisItem);
+      Object.registerClass("AchievementsCategoryItem",dofus.graphics.gapi.ui.achievements.CategoryRow);
+      Object.registerClass("AchievementItem",dofus.graphics.gapi.ui.achievements.AchievementItem);
+      Object.registerClass("AchievementItemRewards",dofus.graphics.gapi.ui.achievements.AchievementRewardsPanel);
+      Object.registerClass("AchievementRewardItem",dofus.graphics.gapi.ui.achievements.AchievementRewardRow);
+      Object.registerClass("AchievementObjectiveCheckboxItem",dofus.graphics.gapi.ui.achievements.ObjectiveCheck);
+      Object.registerClass("AchievementObjectiveProgressBarItem",dofus.graphics.gapi.ui.achievements.ObjectiveProgress);
+      Object.registerClass("AchievementObjectiveProgressBarDetailsItem",dofus.graphics.gapi.ui.achievements.ObjectiveProgress);
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();

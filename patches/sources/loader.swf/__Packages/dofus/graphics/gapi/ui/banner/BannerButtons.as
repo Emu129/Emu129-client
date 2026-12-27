@@ -16,8 +16,8 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
    var _bLocked;
    var _nX;
    var _nY;
-   // Numéros du Retro. Ses boutons Succès (11), Évènement (12) et Encyclopédie (14) attendent leur écran.
-   static var BUTTONS = [{id:1,name:"_btnStatsJob"},{id:2,name:"_btnSpells"},{id:3,name:"_btnInventory"},{id:4,name:"_btnQuests"},{id:5,name:"_btnMap"},{id:6,name:"_btnFriends"},{id:7,name:"_btnGuild"},{id:8,name:"_btnPvP"},{id:9,name:"_btnMount"},{id:10,name:"_btnJobs",icon:"UI_BannerJobIcon",window:"JobViewer",tooltip:"YOUR_JOBS"},{id:13,name:"_btnTitle",icon:"UI_BannerTitleIcon",window:"TitleAndOrnament",tooltip:"YOUR_TITLES"},{id:14,name:"_btnEncyclopedia",icon:"UI_BannerEncyclopediaIcon",window:"Encyclopedia",tooltip:"ENCYCLOPEDIA"}];
+   // Numéros du Retro. Son bouton Évènement (12) attend son écran.
+   static var BUTTONS = [{id:1,name:"_btnStatsJob"},{id:2,name:"_btnSpells"},{id:3,name:"_btnInventory"},{id:4,name:"_btnQuests"},{id:5,name:"_btnMap"},{id:6,name:"_btnFriends"},{id:7,name:"_btnGuild"},{id:8,name:"_btnPvP"},{id:9,name:"_btnMount"},{id:10,name:"_btnJobs",icon:"UI_BannerJobIcon",window:"JobViewer",tooltip:"YOUR_JOBS"},{id:11,name:"_btnAchievement",icon:"UI_BannerAchievementIcon",window:"Achievements",tooltip:"YOUR_ACHIEVEMENTS"},{id:13,name:"_btnTitle",icon:"UI_BannerTitleIcon",window:"TitleAndOrnament",tooltip:"YOUR_TITLES"},{id:14,name:"_btnEncyclopedia",icon:"UI_BannerEncyclopediaIcon",window:"Encyclopedia",tooltip:"ENCYCLOPEDIA"}];
    static var BUTTONS_IN_BAR = 8;
    static var BUTTON_SIZE = 24;
    static var BUTTON_MARGIN = 5;
@@ -351,7 +351,10 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
       }
       else
       {
-         this._banner.toggleMoreWindow(this._aLayout[this.getPosition(oEvent.target._name)].window);
+         var sWindow = this._aLayout[this.getPosition(oEvent.target._name)].window;
+         // Dans un donjon, la fenêtre des succès s'ouvre sur ceux de ce donjon
+         var oParams = sWindow != "Achievements" ? undefined : {_nShownAchievementID:this.api.lang.getDungeonAchievement(this.api.datacenter.Map.subarea,this.api.datacenter.Map.id)};
+         this._banner.toggleMoreWindow(sWindow,oParams);
       }
    }
    function over(oEvent)

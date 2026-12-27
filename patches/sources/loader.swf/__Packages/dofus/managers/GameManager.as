@@ -1165,6 +1165,22 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
          this.api.kernel.showMessage(undefined,this.api.lang.getText("TOO_MANY_ITEM_LINK"),"ERROR_CHAT");
       }
    }
+   function insertAchievementInChat(oAchievement)
+   {
+      var oParams = this.api.datacenter.Basics.chatParams;
+      if(oParams.achievements == undefined)
+      {
+         oParams.achievements = [];
+      }
+      var nMaximum = this.api.lang.getConfigText("CHAT_MAXIMUM_LINKS");
+      if(nMaximum != undefined && oParams.achievements.length >= nMaximum)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("TOO_MANY_ACHIEVEMENT_LINK"),"ERROR_CHAT");
+         return undefined;
+      }
+      oParams.achievements.push(oAchievement);
+      this.api.ui.getUIComponent("Banner").insertChat("[" + oAchievement.name + "]");
+   }
    function insertMonsterInChat(nMonsterID)
    {
       var oParams = this.api.datacenter.Basics.chatParams;

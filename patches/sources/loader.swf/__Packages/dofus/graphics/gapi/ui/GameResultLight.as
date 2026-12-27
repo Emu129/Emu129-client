@@ -88,7 +88,7 @@ class dofus.graphics.gapi.ui.GameResultLight extends dofus.graphics.gapi.core.Do
       var _loc4_;
       while(_loc3_ < aChallenges.length)
       {
-         _loc4_ = this.attachMovie("FightChallengeIcon","fci" + _loc3_,this.getNextHighestDepth(),{challenge:aChallenges[_loc3_],displayUiOnClick:false,displayTextField:false});
+         _loc4_ = this.attachMovie("ChallengeIcon","fci" + _loc3_,this.getNextHighestDepth(),{challenge:aChallenges[_loc3_],displayUiOnClick:aChallenges[_loc3_].canOpenAchievement == true,displayTextField:false});
          _loc4_._width = _loc4_._height = CHALLENGE_SIZE;
          _loc4_._x = this._mcChallengesPlacer._x - (aChallenges.length - 1 - _loc3_) * (CHALLENGE_SIZE + CHALLENGE_GAP);
          _loc4_._y = this._mcChallengesPlacer._y;

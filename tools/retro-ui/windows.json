@@ -1,7 +1,7 @@
 {
   "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136), et depuis les fenêtres de tous les tickets de l’Epic EMU129-130. Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
-  "scriptless": [1954, 2025, 2034, 2041, 345, 349, 357, 364, 371, 382, 389, 396, 409, 418, 422, 427, 430, 434, 438, 444, 455, 461, 468, 476, 484, 485],
+  "scriptless": [345, 349, 357, 364, 371, 382, 389, 396, 409, 418, 422, 427, 430, 434, 438, 444, 455, 461, 468, 476, 484, 485, 1954, 2025, 2034, 2041, 2225],
   "symbols": {
     "UI_TitleAndOrnament": {
       "source": 579,
@@ -158,11 +158,12 @@
     },
     "UI_Characteristics": {
       "source": 680,
-      "omit": [27, 65, 77, 90, 107],
+      "omit": [65, 90],
       "places": {
         "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
         "2": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
         "25": {"name": "_mcViewersPlacer"},
+        "27": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
         "28": {"name": "_lblXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
         "29": {"name": "_lblLP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
         "30": {"name": "_lblAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
@@ -226,6 +227,7 @@
         "104": {"name": "_lblDiscernmentValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
         "105": {"name": "_lblRangeValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
         "106": {"name": "_lblSummonValue", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumLabel", "text": "", "wordWrap": false}},
+        "107": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "default", "toggle": false}},
         "108": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "pic_IN_MULTI", "label": "", "radio": false, "selected": false, "styleName": "default", "toggle": false}}
       }
     },
@@ -2119,6 +2121,160 @@
     "ButtonMonsterUp": {"source": 2821},
     "QuestBook": {"source": 244},
     "Ethereal": {"source": 2643},
-    "ItemSet": {"source": 2511}
+    "ItemSet": {"source": 2511},
+    "UI_Achievements": {
+      "source": 1581,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "3": {"params": {"enabled": true, "styleName": "QuiteBrownTopRoundStylizedRectangle"}},
+        "4": {"params": {"enabled": true, "styleName": "QuiteBrownTopRoundStylizedRectangle"}},
+        "20": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "21": {"params": {"cellRenderer": "AchievementsCategoryItem", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownList"}},
+        "28": {"params": {"enabled": true, "u_180715": false, "max": 100, "min": 0, "page": 1, "scrollPosition": 0, "scrollTarget": "", "u_1b0406": "none", "styleName": "BrownScrollBar"}},
+        "29": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallLabel", "text": "", "wordWrap": false}},
+        "30": {"params": {"enabled": true, "html": false, "maxChars": -1, "restrict": "none", "styleName": "BrownLeftMediumLabel", "text": ""}},
+        "31": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "32": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteCenterSmallBoldLabel", "text": "", "wordWrap": false}},
+        "33": {"params": {"backgroundDown": "UI_HideAchievementDown", "backgroundUp": "UI_HideAchievementUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "none", "toggle": true}},
+        "34": {"name": "_mcPlacer"}
+      }
+    },
+    "AchievementsCategoryItem": {
+      "source": 2206,
+      "places": {
+        "1": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": true, "scaleContent": true, "styleName": "none"}},
+        "3": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "AchievementSynthesis": {
+      "source": 1580,
+      "places": {
+        "3": {"name": "_mcPlacer"}
+      }
+    },
+    "AchievementSynthesisItem": {
+      "source": 2205,
+      "places": {
+        "1": {"params": {"disableBackground": false, "enabled": false, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "2": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": false, "styleName": "default"}},
+        "10": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallBoldLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "AchievementSynthesisBigItem": {
+      "source": 1579,
+      "places": {
+        "3": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": false, "styleName": "default"}},
+        "8": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "9": {"params": {"disableBackground": false, "enabled": false, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "10": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "AchievementItem": {
+      "source": 2225,
+      "places": {
+        "6": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}},
+        "7": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "8": {"name": "_lblDescription", "params": {"enabled": false, "html": false, "multiline": true, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": true}},
+        "9": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterSmallLabel", "text": "", "wordWrap": true}},
+        "10": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": true}},
+        "11": {"params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "", "label": "Label", "selected": false, "styleName": "default", "toggle": false}}
+      }
+    },
+    "AchievementItemRewards": {
+      "source": 2217,
+      "places": {
+        "4": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "5": {"name": "u_1d0c16"},
+        "8": {"name": "_lblWinXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "12": {"name": "_lblRewards", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "13": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "Get", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "14": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "15": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "16": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "17": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "18": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "19": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}}
+      }
+    },
+    "AchievementObjectiveCheckboxItem": {
+      "source": 2215,
+      "places": {
+        "3": {"params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "AchievementButton", "toggle": false}},
+        "4": {"name": "_txtDescription", "params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownLeftSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": false}}
+      }
+    },
+    "AchievementObjectiveProgressBarItem": {
+      "source": 2213,
+      "places": {
+        "3": {"params": {"disableBackground": false, "enabled": false, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "4": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "AchievementObjectiveProgressBarDetailsItem": {
+      "source": 2214,
+      "places": {
+        "3": {"params": {"disableBackground": false, "enabled": false, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "4": {"name": "_lblDescription", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "AchievementScore": {
+      "source": 720,
+      "places": {
+        "1": {"name": "_mcBackground"}
+      }
+    },
+    "UI_AchievementRewards": {
+      "source": 1583,
+      "places": {
+        "1": {"params": {"enabled": true, "styleName": "VerticalDragStylizedRectangle"}},
+        "2": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "AchievementRewardsIcon", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "3": {"params": {"backgroundDown": "ButtonCrossDown", "backgroundUp": "ButtonCrossUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeCrossButton", "toggle": false}}
+      }
+    },
+    "UI_AchievementRewardsViewer": {
+      "source": 1582,
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "3": {"params": {"cellRenderer": "AchievementRewardItem", "enabled": true, "multipleSelection": false, "rowHeight": 50, "styleName": "LightBrownListNoSelectNoOver"}},
+        "4": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "5": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "6": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "AchievementRewardItem": {
+      "source": 2210,
+      "places": {
+        "1": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "2": {"name": "u_1d0c16"},
+        "5": {"name": "_lblWinXP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "9": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "10": {"params": {"backgroundDown": "ButtonNormalDown", "backgroundUp": "ButtonNormalUp", "enabled": true, "icon": "Get", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "11": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "12": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "13": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "14": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "15": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "16": {"params": {"backgroundRenderer": "UI_AchievementRewardContainer", "borderRenderer": "", "dragAndDrop": false, "enabled": false, "highlightFront": false, "highlightRenderer": "", "id": 0, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}}
+      }
+    },
+    "UI_BannerAchievementIcon": {"source": 236},
+    "UI_AchievementRewardContainerBorder": {"source": 2200},
+    "UI_HideAchievementDown": {"source": 2007},
+    "UI_HideAchievementUp": {"source": 2005},
+    "Get": {"source": 2593},
+    "UI_AchievementRewardContainer": {"source": 2202},
+    "AchievementRewardsIcon": {"source": 2209},
+    "ChallengeIcon": {
+      "source": 336,
+      "places": {
+        "1": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "3": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
+      }
+    }
   }
 }

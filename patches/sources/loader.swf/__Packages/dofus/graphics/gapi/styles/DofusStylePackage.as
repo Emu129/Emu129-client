@@ -82,6 +82,22 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var OrangeMapHintCheckButton = {bordercolor:11840653,bgcolor:16750848,highlightcolor:0,borderdowncolor:11840653,bgdowncolor:16750848,highlightdowncolor:0};
    static var WhiteCheckButton = {bordercolor:5327420,bgcolor:16777215,highlightcolor:0,borderdowncolor:5327420,bgdowncolor:16777215,highlightdowncolor:0,disabledtransform:{ra:70,rb:0,ga:70,gb:0,ba:70,bb:0}};
    static var LightBrownCheckButton = {bordercolor:5327420,bgcolor:11840653,highlightcolor:0,borderdowncolor:5327420,bgdowncolor:11840653,highlightdowncolor:0,disabledtransform:{ra:70,rb:0,ga:70,gb:0,ba:70,bb:0}};
+   static var QuiteBrownTopRoundStylizedRectangle = {cornerradius:{tl:10,tr:10,br:0,bl:0},bgcolor:9668204};
+   static var WhiteLeftSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:16777215,labelbold:true,labelitalic:false};
+   static var AchievementButton = {bordercolor:11973009,bgcolor:11973009,highlightcolor:16777215,borderdowncolor:11973009,bgdowncolor:11973009,highlightdowncolor:16777215};
+   static var VerticalDragStylizedRectangle = {cornerradius:{tl:5,tr:5,br:0,bl:0},bgcolor:16777215};
+   static var OrangeCrossButton = {bgcolor:16408349,highlightcolor:16777215,bgdowncolor:16426884,highlightdowncolor:16777215};
+   // Une couleur par catégorie de succès (EMU129-62)
+   static var AchievementProgressBarCategory1 = {bgcolor:5327422,upcolor:15714396};
+   static var AchievementProgressBarCategory2 = {bgcolor:5327422,upcolor:12832564};
+   static var AchievementProgressBarCategory3 = {bgcolor:5327422,upcolor:4952248};
+   static var AchievementProgressBarCategory4 = {bgcolor:5327422,upcolor:13851464};
+   static var AchievementProgressBarCategory5 = {bgcolor:5327422,upcolor:13222455};
+   static var AchievementProgressBarCategory6 = {bgcolor:5327422,upcolor:13482129};
+   static var AchievementProgressBarCategory7 = {bgcolor:5327422,upcolor:13610292};
+   static var AchievementProgressBarCategory8 = {bgcolor:5327422,upcolor:9538476};
+   static var AchievementProgressBarCategory9 = {bgcolor:5327422,upcolor:14445721};
+   static var AchievementProgressBarCategory10 = {bgcolor:5327422,upcolor:15505192};
    static var BrownCrossButton = {bgcolor:6181958,highlightcolor:16777215,bgdowncolor:9996662,highlightdowncolor:16777215};
    static var WhiteCrossButton = {labelupstyle:"BlackCenterSmallLabel",labeldownstyle:"BrownCenterSmallLabel",bgcolor:16777215,highlightcolor:16777215,bgdowncolor:10066329,highlightdowncolor:16777215};
    static var FilterButton = {bgcolor:16736512,bordercolor:5128232,highlightcolor:15508082,bgdowncolor:5327420,borderdowncolor:13421772,highlightdowncolor:11509893};
