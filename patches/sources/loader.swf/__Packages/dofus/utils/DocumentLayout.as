@@ -45,6 +45,10 @@ class dofus.utils.DocumentLayout
          {
             txtField._visible = false;
          }
+         // Sous un titre de chapitre, l'image rapetisse pour rester sur la page
+         var _loc28_ = Math.min(1,(nHeight - _loc21_) / _loc12_);
+         _loc11_ *= _loc28_;
+         _loc12_ *= _loc28_;
          dofus.utils.DocumentLayout.addImage(mcOwner,_loc10_,_loc17_ + Math.max(0,(nWidth - _loc11_) / 2),_loc18_ + _loc21_,_loc11_,_loc12_);
          _loc19_._y = _loc18_ + _loc21_ + _loc12_ + 5;
          dofus.utils.DocumentLayout.fill(_loc19_,_loc14_.substr(Math.max(0,_loc20_)) + _loc15_,ssStyle,nWidth,nHeight - _loc21_ - _loc12_ - 5);

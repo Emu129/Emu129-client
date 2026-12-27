@@ -8,7 +8,8 @@ class dofus.datacenter.Document extends Object
    var _sTitle;
    var _sType;
    var api;
-   static var MAX_CHAPTER_ON_PAGE = 13;
+   // Ce que montre une page de sommaire sans barre de défilement (EMU129-158)
+   static var MAX_CHAPTER_ON_PAGE = 10;
    function Document(mcSwfData)
    {
       super();
