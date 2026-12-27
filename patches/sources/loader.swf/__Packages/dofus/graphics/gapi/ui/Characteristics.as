@@ -243,7 +243,9 @@ class dofus.graphics.gapi.ui.Characteristics extends dofus.graphics.gapi.core.Do
          {
             var oDetail = aDetails[i];
             var nTemporary = oDetail.d + oDetail.b;
-            return this.api.lang.getText("STAT_DETAILS",[oDetail.s,oDetail.i,nTemporary,oDetail.s + oDetail.i + nTemporary]);
+            // Points gagnés par parchemin : seules les caractéristiques de base en ont.
+            var nScrolled = oDetail.a == undefined ? 0 : oDetail.a;
+            return this.api.lang.getText("STAT_DETAILS",[oDetail.s - nScrolled,oDetail.i,nTemporary,oDetail.s + oDetail.i + nTemporary,nScrolled]);
          }
          i = i + 1;
       }
