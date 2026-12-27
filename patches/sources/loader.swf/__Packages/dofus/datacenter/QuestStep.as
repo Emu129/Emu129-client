@@ -47,17 +47,21 @@ class dofus.datacenter.QuestStep extends Object
       }
       return _loc2_;
    }
+   function formatNumber(nValue)
+   {
+      return new ank.utils.ExtendedString(nValue).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+   }
    function get rewards()
    {
       var _loc2_ = new ank.utils.ExtendedArray();
       var _loc3_ = this.api.lang.getQuestStepText(this._nID).r;
       if(_loc3_[0] != undefined)
       {
-         _loc2_.push({iconFile:"UI_QuestXP",label:_loc3_[0]});
+         _loc2_.push({iconFile:"UI_QuestXP",label:this.formatNumber(_loc3_[0])});
       }
       if(_loc3_[1] != undefined)
       {
-         _loc2_.push({iconFile:"UI_QuestKamaSymbol",label:_loc3_[1]});
+         _loc2_.push({iconFile:"UI_QuestKamaSymbol",label:this.formatNumber(_loc3_[1])});
       }
       var _loc4_;
       var _loc5_;

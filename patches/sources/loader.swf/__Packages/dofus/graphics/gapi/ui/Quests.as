@@ -102,6 +102,7 @@ class dofus.graphics.gapi.ui.Quests extends dofus.graphics.gapi.core.DofusAdvanc
       this._btnTabCurrent._visible = bShow;
       this._btnTabAll._visible = bShow;
       this._mcBackButtons._visible = bShow;
+      this._mcTabPlacer._visible = bShow;
    }
    function updateCurrentTabInformations()
    {
@@ -109,10 +110,10 @@ class dofus.graphics.gapi.ui.Quests extends dofus.graphics.gapi.core.DofusAdvanc
       switch(this._sCurrentTab)
       {
          case "Current":
-            this.attachMovie("QuestStepViewer","_mcTab",this.getNextHighestDepth(),{_x:this._mcTabPlacer._x,_y:this._mcTabPlacer._y,step:this._oCurrentStep});
+            this.attachMovie("QuestStepSheet","_mcTab",this.getNextHighestDepth(),{_x:this._mcTabPlacer._x,_y:this._mcTabPlacer._y,step:this._oCurrentStep});
             break;
          case "All":
-            this.attachMovie("QuestStepListViewer","_mcTab",this.getNextHighestDepth(),{_x:this._mcTabPlacer._x,_y:this._mcTabPlacer._y,steps:this._oCurrentStep.allSteps});
+            this.attachMovie("QuestStepsSheet","_mcTab",this.getNextHighestDepth(),{_x:this._mcTabPlacer._x,_y:this._mcTabPlacer._y,steps:this._oCurrentStep.allSteps});
          default:
             return;
       }
@@ -146,6 +147,8 @@ class dofus.graphics.gapi.ui.Quests extends dofus.graphics.gapi.core.DofusAdvanc
             break;
          case "_btnCloseStep":
             this._dgQuests.selectedIndex = -1;
+            // Une étape fermée ne se rouvre pas à la prochaine mise à jour de la liste (EMU129-148)
+            delete this.api.datacenter.Basics.quests_lastID;
             this.showStepViewer(false);
          default:
             return;
@@ -179,24 +182,18 @@ class dofus.graphics.gapi.ui.Quests extends dofus.graphics.gapi.core.DofusAdvanc
       var _loc3_ = this.api.datacenter.Temporary.QuestBook.quests;
       var _loc4_ = new ank.utils.ExtendedArray();
       var _loc5_;
-      if(this._btnFinished.selected)
+      _loc5_ = 0;
+      while(_loc5_ < _loc3_.length)
       {
-         _loc4_ = _loc3_;
-      }
-      else
-      {
-         _loc5_ = 0;
-         while(_loc5_ < _loc3_.length)
+         if(this._btnFinished.selected || !_loc3_[_loc5_].isFinished)
          {
-            if(!_loc3_[_loc5_].isFinished)
-            {
-               _loc4_.push(_loc3_[_loc5_]);
-            }
-            _loc5_ = _loc5_ + 1;
+            _loc4_.push(_loc3_[_loc5_]);
          }
+         _loc5_ = _loc5_ + 1;
       }
+      _loc4_.sortOn("sortOrder",Array.NUMERIC);
       this._dgQuests.dataProvider = _loc4_;
-      this._dgQuests.sortOn("sortOrder",Array.NUMERIC);
+      this._dgQuests.selectedIndex = -1;
       var _loc6_;
       var _loc7_;
       if(this.api.datacenter.Basics.quests_lastID != undefined)

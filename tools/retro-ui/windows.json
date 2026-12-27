@@ -2119,6 +2119,60 @@
     "ButtonMonsterUp": {"source": 2821},
     "QuestBook": {"source": 244},
     "Ethereal": {"source": 2643},
-    "ItemSet": {"source": 2511}
+    "ItemSet": {"source": 2511},
+    "UI_QuestBookWindow": {
+      "source": 756,
+      "omit": [2],
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "79": {"name": "_winBg", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "82": {"name": "_winBgViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownPanelWindow", "title": ""}},
+        "83": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "84": {"params": {"cellRenderer": "UI_QuestRow", "columnsProperties": ["state", "name"], "columnsWidths": [35, 270], "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightTitleBrownDataGrid", "titleHeight": 20}},
+        "85": {"name": "_lblQuestCount", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteRightMediumLabel", "text": "", "wordWrap": false}},
+        "86": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": false, "icon": "", "label": "", "selected": false, "styleName": "BrownTabButton", "toggle": true}},
+        "87": {"params": {"backgroundDown": "ButtonTabDown", "backgroundUp": "ButtonTabUp", "enabled": true, "icon": "", "label": "", "selected": true, "styleName": "BrownTabButton", "toggle": true}},
+        "88": {"name": "_lblFinished", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "89": {"params": {"backgroundDown": "ButtonCheckDown", "backgroundUp": "ButtonCheckUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "WhiteCheckButton", "toggle": true}},
+        "90": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "91": {"name": "_mcTabPlacer"}
+      }
+    },
+    "QuestStepSheet": {
+      "source": 245,
+      "omit": [18, 19],
+      "places": {
+        "11": {"name": "_lblStep", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "12": {"params": {"cellRenderer": "UI_QuestsObjectivetItem", "enabled": true, "multipleSelection": false, "rowHeight": 30, "styleName": "SpellLightBrownList"}},
+        "13": {"name": "_lblObjectives", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "14": {"name": "_txtDescription", "params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownLeftSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "15": {"name": "_lstRewards", "params": {"cellRenderer": "UI_QuestRewardRow", "enabled": false, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownList"}},
+        "16": {"name": "_lblRewards", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "17": {"name": "_btnDialog", "params": {"backgroundDown": "ButtonTransparentUp", "backgroundUp": "ButtonTransparentUp", "enabled": true, "icon": "UI_QuestsBubble", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}}
+      }
+    },
+    "QuestStepsSheet": {
+      "source": 246,
+      "places": {
+        "7": {"name": "_lblSteps", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "WhiteLeftSmallLabel", "text": "", "wordWrap": false}},
+        "8": {"name": "_lstSteps", "params": {"cellRenderer": "UI_QuestsStepItem", "enabled": true, "multipleSelection": false, "rowHeight": 20, "styleName": "LightBrownUniformList"}},
+        "9": {"name": "_txtDescription", "params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": true, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownLeftSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}}
+      }
+    },
+    "UI_QuestRow": {
+      "source": 1685,
+      "omit": [3, 5, 7],
+      "places": {
+        "11": {"name": "_mcCheckFinished"},
+        "13": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}}
+      }
+    },
+    "UI_QuestRewardRow": {
+      "source": 1674,
+      "places": {
+        "1": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
+        "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}}
+      }
+    }
   }
 }
