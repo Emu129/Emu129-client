@@ -1076,7 +1076,8 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
                   _loc20_ = this.api.datacenter.Player.data.alignment.index;
                   if(this.api.lang.getAlignmentCanAttack(_loc20_,_loc9_.alignment.index))
                   {
-                     _loc15_.addItem(this.api.lang.getText("ASSAULT"),this.api.kernel.GameManager,this.api.kernel.GameManager.askAttack,[[_loc13_]],this.api.datacenter.Map.bCanAttack);
+                     var bHunted = this.api.datacenter.Basics.pvpHuntedSpriteID != undefined && this.api.datacenter.Basics.pvpHuntedSpriteID == _loc13_;
+                     _loc15_.addItem(this.api.lang.getText("ASSAULT") + (!bHunted ? "" : " " + this.api.lang.getText("HUNTED")),this.api.kernel.GameManager,this.api.kernel.GameManager.askAttack,[[_loc13_]],this.api.datacenter.Map.bCanAttack);
                   }
                }
                if(this.api.datacenter.Player.canAttack && (_loc9_.canBeAttack && !_loc9_.showIsPlayer))

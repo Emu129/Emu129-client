@@ -74,6 +74,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
       super();
       this.initialize(oAPI);
    }
+   var _oHuntMatchmakingStatus;
    function initialize(oAPI)
    {
       super.initialize(oAPI);
@@ -551,6 +552,15 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    function get alignment()
    {
       return this._oAlignment;
+   }
+   function set huntMatchmakingStatus(value)
+   {
+      this._oHuntMatchmakingStatus = value;
+      this.dispatchEvent({type:"huntMatchmakingStatusChanged",status:value});
+   }
+   function get huntMatchmakingStatus()
+   {
+      return this._oHuntMatchmakingStatus;
    }
    function set fakeAlignment(value)
    {

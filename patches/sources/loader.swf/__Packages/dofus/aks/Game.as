@@ -1608,6 +1608,74 @@ class dofus.aks.Game extends dofus.aks.Handler
          this.api.kernel.showMessage(undefined,this.api.lang.getText("ASK_ENABLED_PVP"),"CAUTION_YESNO",{name:"EnabledPVP",listener:this});
       }
    }
+   // Recherche de traque de Dofus Retro (EMU129-146) : I<id> la cible en cours, S<ancien état>|<nouvel état>|<dernier résultat>
+   function onHuntInfos(sExtraData)
+   {
+      var sInfos = sExtraData.substr(1);
+      switch(sExtraData.charAt(0))
+      {
+         case "I":
+            this.api.datacenter.Basics.pvpHuntedSpriteID = sInfos.length != 0 ? sInfos : undefined;
+            break;
+         case "S":
+            var aInfos = sInfos.split("|");
+            this.tellHuntStatus(aInfos[0],aInfos[1],Number(aInfos[2]));
+            this.api.datacenter.Player.huntMatchmakingStatus = new dofus.datacenter.HuntMatchmakingStatus(aInfos[1]);
+         default:
+            return;
+      }
+   }
+   function tellHuntStatus(sOldStatus, sNewStatus, nLastResult)
+   {
+      var sAlignment = "_ALIGN_" + this.api.datacenter.Player.alignment.index;
+      switch(sNewStatus)
+      {
+         case dofus.datacenter.HuntMatchmakingStatus.WAITING_FOR_TARGET:
+            if(sOldStatus == dofus.datacenter.HuntMatchmakingStatus.TARGET_FOUND)
+            {
+               this.tellHunt(this.api.lang.getText("HUNT_NOT_AVAILABLE_ANYMORE"));
+            }
+            else if(sOldStatus == "NOT_IN_MATCHMAKING")
+            {
+               this.tellHunt(this.api.lang.getText("HUNT_LOOKING_FOR_TARGET" + sAlignment));
+            }
+            break;
+         case dofus.datacenter.HuntMatchmakingStatus.TIMEOUT:
+            this.tellHunt(this.api.lang.getText("HUNT_REQUEST_TIMEOUT"));
+            break;
+         case dofus.datacenter.HuntMatchmakingStatus.LEFT:
+            this.tellHunt(this.api.lang.getText("HUNTER_HAS_LEFT_MATCHMAKING"));
+            break;
+         case dofus.datacenter.HuntMatchmakingStatus.STARTED:
+            this.tellHunt(this.api.lang.getText("HUNT_STARTED"));
+            break;
+         case dofus.datacenter.HuntMatchmakingStatus.TARGET_FOUND:
+            var sMessage = this.api.lang.getText("HUNT_FOUND_PART_1" + sAlignment);
+            if(nLastResult == 1)
+            {
+               sMessage += this.api.lang.getText("HUNT_FOUND_PART_2_AFTER_WIN");
+            }
+            else if(nLastResult == 2)
+            {
+               sMessage += this.api.lang.getText("HUNT_FOUND_PART_2_AFTER_DEFEAT");
+            }
+            this.tellHunt(sMessage + ". " + this.api.lang.getText("HUNT_FOUND_PART_3"),dofus.managers.ChatManager.HUNT_FOUND_ID);
+         default:
+            return;
+      }
+   }
+   function tellHunt(sMessage, sUniqId)
+   {
+      this.api.kernel.ChatManager.addText(sMessage,dofus.managers.ChatManager.HUNT_CHAT_COLOR,true,sUniqId);
+   }
+   function acceptHunt()
+   {
+      this.aks.send("GhA");
+   }
+   function toggleHuntSearch()
+   {
+      this.aks.send(!this.api.datacenter.Player.huntMatchmakingStatus.isActive ? "Ghr" : "Ghu");
+   }
    function onGameOver()
    {
       this.api.network.softDisconnect();
