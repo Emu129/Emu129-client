@@ -454,6 +454,10 @@ class dofus.datacenter.Item extends Object
       }
       return {frame:_loc2_ + _loc3_,forceReload:this.isLeavingItem};
    }
+   function get isFoodForMount()
+   {
+      return this._oUnicInfos.rf == true;
+   }
    function get skineable()
    {
       return this._bIsSkineable;

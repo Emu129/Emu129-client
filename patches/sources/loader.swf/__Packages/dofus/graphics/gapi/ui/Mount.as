@@ -14,6 +14,7 @@ class dofus.graphics.gapi.ui.Mount extends dofus.graphics.gapi.core.DofusAdvance
    var _lblPercentXPValue;
    var _mcTextInputBackground;
    var _mvMountViewer;
+   var _sCurrentTab;
    var _tiName;
    var _win;
    var addToQueue;
@@ -24,6 +25,10 @@ class dofus.graphics.gapi.ui.Mount extends dofus.graphics.gapi.core.DofusAdvance
    function Mount()
    {
       super();
+   }
+   function set currentTab(sTab)
+   {
+      this._sCurrentTab = sTab;
    }
    function init()
    {
@@ -69,6 +74,7 @@ class dofus.graphics.gapi.ui.Mount extends dofus.graphics.gapi.core.DofusAdvance
    }
    function initData()
    {
+      this._mvMountViewer.currentTab = this._sCurrentTab;
       this.mountChanged();
    }
    function initTexts()
@@ -107,7 +113,7 @@ class dofus.graphics.gapi.ui.Mount extends dofus.graphics.gapi.core.DofusAdvance
             this.editName(true);
             break;
          case this._btnXP:
-            _loc3_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:this.api.datacenter.Player.mountXPPercent,max:90});
+            _loc3_ = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:this.api.datacenter.Player.mountXPPercent,min:0,max:90});
             _loc3_.addEventListener("validate",this);
             break;
          case this._btnClose:
@@ -123,12 +129,17 @@ class dofus.graphics.gapi.ui.Mount extends dofus.graphics.gapi.core.DofusAdvance
             _loc4_ = this.api.ui.createPopupMenu();
             _loc5_ = this.api.datacenter.Player.mount;
             _loc4_.addStaticItem(_loc5_.name);
+            _loc4_.addItem(this.api.lang.getText("MOUNT_FEED_TOOLTIP"),this,this.feedMount,[],_loc5_.energy < _loc5_.energyMax);
             _loc4_.addItem(this.api.lang.getText("MOUNT_CASTRATE_TOOLTIP"),this,this.castrateMount);
             _loc4_.addItem(this.api.lang.getText("MOUNT_KILL_TOOLTIP"),this,this.killMount);
             _loc4_.show(_root._xmouse,_root._ymouse);
          default:
             return;
       }
+   }
+   function feedMount()
+   {
+      this.api.ui.loadUIComponent("ChooseFeed","ChooseFeed",{itemsType:["isFoodForMount"],item:this.api.datacenter.Player.mount});
    }
    function castrateMount()
    {

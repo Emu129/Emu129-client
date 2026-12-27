@@ -42,6 +42,8 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    var _svCharacterViewer;
    var _winBg;
    var _winLivingItems;
+   var _emvMount;
+   var _winMount;
    var _winPreview;
    var addToQueue;
    var api;
@@ -51,6 +53,9 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    var getStyle;
    var unloadThis;
    static var CLASS_NAME = "Inventory";
+   static var MOUNT_WINDOW_SIZE = {width:222,height:145};
+   static var MOUNT_VIEWER_OFFSET = {x:13,y:32};
+   static var MOUNT_EXCHANGE_TYPE = 15;
    static var CONTAINER_BY_TYPE = {type1:["_ctr0"],type2:["_ctr1"],type3:["_ctr2","_ctr4"],type4:["_ctr3"],type5:["_ctr5"],type6:["_ctrMount"],type8:["_ctr1"],type9:["_ctr8","_ctrMount"],type10:["_ctr6"],type11:["_ctr7"],type12:["_ctr8","_ctr16"],type13:["_ctr9","_ctr10","_ctr11","_ctr12","_ctr13","_ctr14"],type7:["_ctr15"]};
    static var SUPERTYPE_NOT_EQUIPABLE = [9,14,15,16,17,18,6,19,21,20,8,22];
    // Filtres repris du client Dofus Retro 1.50.2 (EMU129-64, 65, 81, 135) : bouton de chacun et nom du filtre
@@ -94,6 +99,51 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
          this._isvItemSetViewer._x = this._winPreview._x;
          this._isvItemSetViewer._y = this._winPreview._y;
       }
+   }
+   // Monture équipée, à la place de l'aperçu du personnage (Dofus Retro, EMU129-145)
+   function showEquippedMount(bShow)
+   {
+      if(this._emvMount == undefined)
+      {
+         if(!bShow)
+         {
+            return undefined;
+         }
+         this.attachMovie("Window","_winMount",this.getNextHighestDepth(),{_x:this._winPreview._x,_y:this._winPreview._y,styleName:"LightBrownWindow",interceptMouseEvent:true,centerScreen:false});
+         this._winMount.setSize(MOUNT_WINDOW_SIZE.width,MOUNT_WINDOW_SIZE.height);
+         this._winMount.title = this.api.lang.getText("MANAGE_MOUNT");
+         this.attachMovie("EquippedMountViewer","_emvMount",this.getNextHighestDepth(),{_x:this._winPreview._x + MOUNT_VIEWER_OFFSET.x,_y:this._winPreview._y + MOUNT_VIEWER_OFFSET.y,styleName:"BrownLeftSmallLabel"});
+      }
+      this._winMount._visible = bShow;
+      this._emvMount._visible = bShow;
+      if(bShow)
+      {
+         this._emvMount.mount = this.api.datacenter.Player.mount;
+         this.showLivingItems(false);
+         this.showCharacterPreview(true);
+         this._winPreview._visible = false;
+         this._svCharacterViewer._visible = false;
+      }
+      else
+      {
+         this.showCharacterPreview(this.api.kernel.OptionsManager.getOption("CharacterPreview"));
+      }
+   }
+   // Clic droit sur la monture équipée
+   function createMountPopupMenu(oMount)
+   {
+      var pmMenu = this.api.ui.createPopupMenu();
+      pmMenu.addStaticItem(oMount.name);
+      pmMenu.addItem(this.api.lang.getText("MOUNT_INVENTORY_ACCES"),this.api.network.Exchange,this.api.network.Exchange.request,[MOUNT_EXCHANGE_TYPE]);
+      pmMenu.show(_root._xmouse,_root._ymouse);
+   }
+   function isMount(mcContainer)
+   {
+      return mcContainer.contentData instanceof dofus.datacenter.Mount;
+   }
+   function onContentLoaded(oEvent)
+   {
+      this.api.datacenter.Player.mount.paint(oEvent.content);
    }
    function showLivingItems(bShow)
    {
@@ -294,6 +344,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this._itvItemViewer.addEventListener("destroyItem",this);
       this._itvItemViewer.addEventListener("targetItem",this);
       this._cbTypes.addEventListener("itemSelected",this);
+      this._ctrMount.addEventListener("onContentLoaded",this);
       var _loc2_;
       var _loc3_;
       var _loc4_;
@@ -627,6 +678,10 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this.hideItemViewer(true);
       this.hideItemSetViewer(true);
       this.showLivingItems(false);
+      if(this._emvMount._visible)
+      {
+         this.showEquippedMount(false);
+      }
    }
    function onMouseUp()
    {
@@ -643,7 +698,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       {
          return undefined;
       }
-      if(oEvent.target.contentData.isCursed)
+      if(this.isMount(oEvent.target) || oEvent.target.contentData.isCursed)
       {
          return undefined;
       }
@@ -702,6 +757,15 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function selectItem(oEvent)
    {
+      if(this.isMount(oEvent.target))
+      {
+         this.showEquippedMount(true);
+         return undefined;
+      }
+      if(this._emvMount._visible)
+      {
+         this.showEquippedMount(false);
+      }
       if(Key.isDown(dofus.Constants.CHAT_INSERT_ITEM_KEY) && oEvent.target.contentData != undefined)
       {
          this.api.kernel.GameManager.insertItemInChat(oEvent.target.contentData);
@@ -718,6 +782,11 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function overItem(oEvent)
    {
+      if(this.isMount(oEvent.target))
+      {
+         this.api.ui.showTooltip(oEvent.target.contentData.getToolTip(),oEvent.target,-20);
+         return undefined;
+      }
       this.gapi.showTooltip(oEvent.target.contentData.name,oEvent.target,-20,undefined,oEvent.target.contentData.style + "ToolTip");
    }
    function outItem(oEvent)
@@ -731,7 +800,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
          return undefined;
       }
       var _loc3_ = oEvent.target.contentData;
-      if(_loc3_ == undefined)
+      if(_loc3_ == undefined || this.isMount(oEvent.target))
       {
          return undefined;
       }
@@ -979,12 +1048,13 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       var _loc3_ = this.api.datacenter.Player.mount;
       if(_loc3_ != undefined)
       {
-         this._ctrMount.contentPath = "UI_InventoryMountIcon";
+         this._ctrMount.contentData = _loc3_;
          this._mcMountCross._visible = false;
       }
       else
       {
-         this._ctrMount.contentPath = "";
+         this._ctrMount.contentData = undefined;
+         this.showEquippedMount(false);
          this._mcMountCross._visible = true;
       }
       this.hideEpisodicContent();

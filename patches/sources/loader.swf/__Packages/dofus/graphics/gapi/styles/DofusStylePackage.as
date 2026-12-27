@@ -185,6 +185,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var OrangeLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:16737792,labelbold:false,labelitalic:false};
    static var LightBrownLeftSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:10,labelcolor:11380094,labelbold:false,labelitalic:false};
    static var WhiteCenterSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"center",labelsize:10,labelcolor:16777215,labelbold:false,labelitalic:false};
+   static var BrownCenterExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"center",labelsize:9,labelcolor:5327420,labelbold:false,labelitalic:false};
    static var WhiteRightSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:16777215,labelbold:false,labelitalic:false};
    static var WhiteRightSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:16777215,labelbold:true,labelitalic:false};
    static var RedRightSmallBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"right",labelsize:10,labelcolor:12648448,labelbold:true,labelitalic:false};
@@ -264,6 +265,8 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var NormalJobViewer = {backgroundcolor:14012330};
    static var SelectedJobViewer = {backgroundcolor:16736512};
    static var BrownProgressBar = {bgcolor:5327420,upcolor:16737792};
+   static var GreenProgressBar = {bgcolor:5327420,upcolor:39168};
+   static var RedProgressBar = {bgcolor:5327420,upcolor:14286848};
    static var BrownProgressBarGain = {bgcolor:5327420,upcolor:16750848,uberupcolor:16737792};
    static var BrownProgressBarLoss = {bgcolor:5327420,upcolor:13369344,uberupcolor:16737792};
    static var StarsDisplayer = {starborder:16777215};
@@ -312,6 +315,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var ChooseCharacterSprite = {overcolor:16699273,selectedcolor:15502850,desabledtransform:{ra:70,rb:12,ga:70,gb:11,ba:70,bb:4}};
    static var LightBrownDataGrid = {labelstyle:"WhiteCenterSmallLabel",liststyle:"LightBrownListNoSelect",titlebgcolor:"0x514A3C"};
    static var LightTitleBrownDataGrid = {labelstyle:"WhiteCenterSmallLabel",liststyle:"LightBrownList",titlebgcolor:"0x93866C"};
+   static var LightTitleLightBrownDataGrid = {labelstyle:"WhiteCenterSmallLabel",liststyle:"LightBrownList2",titlebgcolor:"0x93866C"};
    static var TitleBrownDataGrid = {labelstyle:"WhiteNormalCenterBoldLabel",liststyle:"LightBrownList",titlebgcolor:"0x93866C"};
    static var LightTitleBrownDataGridNoSelectNoOver = {labelstyle:"WhiteCenterSmallLabel",liststyle:"LightBrownListNoSelectNoOver",titlebgcolor:"0x93866C"};
    static var ServersDataGrid = {labelstyle:"WhiteCenterSmallLabel",liststyle:"LightBrownListNoSelectNoOver",titlebgcolor:"0x93866C"};

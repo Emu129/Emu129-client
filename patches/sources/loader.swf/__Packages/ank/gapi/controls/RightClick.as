@@ -105,6 +105,11 @@ class ank.gapi.controls.RightClick
          }
          return true;
       }
+      if(oContent instanceof dofus.datacenter.Mount)
+      {
+         this.api.ui.getComponentAround(mcTarget).createMountPopupMenu(oContent);
+         return true;
+      }
       var oBanner = this.api.ui.getUIComponent("Banner");
       return oBanner.shortcuts.onRightClick(mcTarget) == true || oBanner.onRightClick() == true;
    }

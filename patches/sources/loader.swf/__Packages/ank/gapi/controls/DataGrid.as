@@ -7,6 +7,7 @@ class ank.gapi.controls.DataGrid extends ank.gapi.core.UIBasicComponent
    var _aColumnsWidths;
    var _lstList;
    var _mcTitle;
+   var _oSort;
    var attachMovie;
    var createEmptyMovieClip;
    var dispatchEvent;
@@ -81,8 +82,18 @@ class ank.gapi.controls.DataGrid extends ank.gapi.core.UIBasicComponent
    {
       return this._sCellRenderer;
    }
+   // Remplace les lignes sans perdre le tri choisi sur une colonne (Dofus Retro, EMU129-145)
+   function set dataProviderKeepSort(eaDataProvider)
+   {
+      this._lstList.dataProvider = eaDataProvider;
+      if(this._oSort != undefined)
+      {
+         this._lstList.sortOn(this._oSort.property,this._oSort.option);
+      }
+   }
    function set dataProvider(eaDataProvider)
    {
+      delete this._oSort;
       this._lstList.dataProvider = eaDataProvider;
    }
    function get dataProvider()
@@ -124,6 +135,7 @@ class ank.gapi.controls.DataGrid extends ank.gapi.core.UIBasicComponent
    function sortOn(sPropName, nOption)
    {
       this._lstList.selectedIndex = -1;
+      this._oSort = {property:sPropName,option:nOption};
       this._lstList.sortOn(sPropName,nOption);
    }
    function init()
@@ -223,6 +235,7 @@ class ank.gapi.controls.DataGrid extends ank.gapi.core.UIBasicComponent
    }
    function itemRollOver(oEvent)
    {
+      oEvent.owner = this;
       this.dispatchEvent(oEvent);
    }
    function itemRollOut(oEvent)

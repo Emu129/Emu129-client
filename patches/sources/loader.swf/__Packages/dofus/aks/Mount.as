@@ -81,7 +81,7 @@ class dofus.aks.Mount extends dofus.aks.Handler
    function onData(sExtraData)
    {
       var _loc3_ = this.createMount(sExtraData);
-      this.api.ui.loadUIComponent("MountViewer","MountViewer",{mount:_loc3_});
+      this.api.ui.loadUIComponent("MountViewer","MountViewer",{mount:_loc3_,currentTab:"Stats"});
    }
    function onMountPark(sExtraData)
    {
@@ -117,6 +117,17 @@ class dofus.aks.Mount extends dofus.aks.Handler
    function onLeave()
    {
       this.api.ui.unloadUIComponent("MountParkSale");
+   }
+   // Places de l'étable, de l'enclos et des certificats, comme dans Dofus Retro (EMU129-145) :
+   // étable,max;enclos,max;sac,banque,hôtel de vente,max
+   function onStorageQuantities(sExtraData)
+   {
+      var aPlaces = sExtraData.split(";");
+      this.api.ui.getUIComponent("MountStorage").setStorageCounts(aPlaces[0].split(","),aPlaces[1].split(","),aPlaces[2].split(","));
+   }
+   function sortMounts(eaMounts)
+   {
+      eaMounts.sortOn(["modelID","sex","_sName","level"],[Array.NUMERIC,Array.NUMERIC,Array.CASEINSENSITIVE,Array.NUMERIC]);
    }
    function equipError(errorType)
    {
@@ -193,6 +204,8 @@ class dofus.aks.Mount extends dofus.aks.Handler
       var _loc17_ = _loc4_[20].split(",");
       _loc6_.reprod = Number(_loc17_[0]);
       _loc6_.reprodMax = Number(_loc17_[1]);
+      _loc6_.isMine = _loc4_[21] != "0";
+      _loc6_.ownerName = _loc4_[22];
       return _loc6_;
    }
 }

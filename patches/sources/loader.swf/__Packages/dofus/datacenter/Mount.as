@@ -6,6 +6,8 @@ class dofus.datacenter.Mount extends Object
    var _nPods;
    var _sEffects;
    var _sName;
+   var _sOwnerName;
+   var isMine;
    var chevauchorGfxFile;
    var customColor1;
    var customColor2;
@@ -23,6 +25,10 @@ class dofus.datacenter.Mount extends Object
    var sex;
    var wild;
    var useCustomColor = false;
+   static var MAX_LEVEL = 100;
+   // Endurance et amour nécessaires à la fécondité, et bornes de la sérénité moyenne
+   static var READY_THRESHOLD = 7500;
+   static var SERENITY_NEUTRAL_RANGE = 2000;
    function Mount(nModelID, nChevauchorGfxID, bNewBorn)
    {
       super();
@@ -62,6 +68,33 @@ class dofus.datacenter.Mount extends Object
    function get gfxID()
    {
       return this._lang.g;
+   }
+   // Petite image de la monture, à ses couleurs (EMU129-145)
+   function get iconFile()
+   {
+      return dofus.Constants.GUILDS_MINI_PATH + this._lang.g + ".swf";
+   }
+   function get ownerName()
+   {
+      return this._sOwnerName == undefined || this._sOwnerName == "-1" ? _global.API.lang.getText("UNKNOWN_OWNER") : this._sOwnerName;
+   }
+   function set ownerName(sOwnerName)
+   {
+      this._sOwnerName = sOwnerName;
+   }
+   // Colore une zone d'une image de la monture ; l'image appelle elle-même cette fonction
+   function paint(mcImage)
+   {
+      var ref = this;
+      mcImage.applyRideColor = function(mcZone, nZone)
+      {
+         var nColor = Number(ref["color" + nZone]);
+         if(_global.isNaN(nColor) || nColor == -1)
+         {
+            return undefined;
+         }
+         new Color(mcZone).setTransform({ra:0,ga:0,ba:0,rb:nColor >> 16 & 0xFF,gb:nColor >> 8 & 0xFF,bb:nColor & 0xFF});
+      };
    }
    function set chevauchorGfxID(nID)
    {
@@ -123,22 +156,31 @@ class dofus.datacenter.Mount extends Object
          _loc4_ = _loc4_ + 1;
       }
    }
+   // Infobulle de Dofus Retro (EMU129-145) : nom, race, niveau, expérience, énergie et effets
    function getToolTip()
    {
-      var _loc2_ = this.modelName;
-      _loc2_ += "\n" + _global.API.lang.getText("NAME_BIG") + " : " + this.name;
-      _loc2_ += "\n" + _global.API.lang.getText("LEVEL") + " : " + this.level;
-      _loc2_ += "\n" + _global.API.lang.getText("CREATE_SEX") + " : " + (!this.sex ? _global.API.lang.getText("ANIMAL_MEN") : _global.API.lang.getText("ANIMAL_WOMEN"));
-      _loc2_ += "\n" + _global.API.lang.getText("MOUNTABLE") + " : " + (!this.mountable ? _global.API.lang.getText("NO") : _global.API.lang.getText("YES"));
-      _loc2_ += "\n" + _global.API.lang.getText("WILD") + " : " + (!this.wild ? _global.API.lang.getText("NO") : _global.API.lang.getText("YES"));
-      if(this.fecondation > 0)
+      var oLang = _global.API.lang;
+      var sText = this.name + " (" + this.modelName + ") - " + oLang.getText("LEVEL_SMALL") + " " + this.level + "\n";
+      if(this.level < MAX_LEVEL)
       {
-         _loc2_ += "\n" + _global.API.lang.getText("PREGNANT_SINCE",[this.fecondation]);
+         sText += "\n" + oLang.getText("EXPERIMENT") + " : " + this.format(this.xp) + " / " + this.format(this.xpMax);
       }
-      else if(this.fecondable)
+      sText += "\n" + oLang.getText("ENERGY") + " : " + this.format(this.energy) + " / " + this.format(this.energyMax);
+      var eaEffects = this.effects;
+      if(eaEffects.length > 0)
       {
-         _loc2_ += "\n" + _global.API.lang.getText("FECONDABLE");
+         sText += "\n";
       }
-      return _loc2_;
+      var i = 0;
+      while(i < eaEffects.length)
+      {
+         sText += "\n" + eaEffects[i].description;
+         i = i + 1;
+      }
+      return sText;
+   }
+   function format(nValue)
+   {
+      return new ank.utils.ExtendedString(nValue).addMiddleChar(_global.API.lang.getConfigText("THOUSAND_SEPARATOR"),3);
    }
 }

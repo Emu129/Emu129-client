@@ -10,12 +10,15 @@ class dofus.graphics.gapi.ui.ChooseFeed extends dofus.graphics.gapi.core.DofusAd
    var _lblNoItem;
    var _mcItvIconBg;
    var _oItem;
+   // Lieu de la monture à nourrir dans l'étable ; rien pour la monture équipée
+   var mountPlace;
    var _winBg;
    var addToQueue;
    var api;
    var gapi;
    var unloadThis;
-   static var CLASS_NAME = "LivingItemsViewer";
+   static var CLASS_NAME = "ChooseFeed";
+   static var MOUNT_POSITION = 16;
    function ChooseFeed()
    {
       super();
@@ -58,6 +61,21 @@ class dofus.graphics.gapi.ui.ChooseFeed extends dofus.graphics.gapi.core.DofusAd
       this._winBg.title = this.api.lang.getText("FEED_ITEM");
       this._lblNoItem.text = this.api.lang.getText("SELECT_ITEM");
    }
+   // Le type voulu est un numéro de type, ou le nom d'une propriété de l'objet (Dofus Retro, EMU129-145)
+   function isFood(oItem, oFilter)
+   {
+      var bMatches = typeof oFilter != "string" ? oItem.type == oFilter : oItem[oFilter] == true;
+      return bMatches && !oItem.skineable && oItem.position == -1 && oItem.canBeExchange;
+   }
+   function get isForMount()
+   {
+      return this._oItem instanceof dofus.datacenter.Mount;
+   }
+   function askQuantity(oItem)
+   {
+      var mcPopup = this.gapi.loadUIComponent("PopupQuantity","PopupQuantity",{value:oItem.Quantity,max:oItem.Quantity,min:1,params:{oItem:oItem}});
+      mcPopup.addEventListener("validate",this);
+   }
    function updateData()
    {
       this._eaDataProvider = this.api.datacenter.Player.Inventory;
@@ -72,7 +90,7 @@ class dofus.graphics.gapi.ui.ChooseFeed extends dofus.graphics.gapi.core.DofusAd
          _loc4_ = 0;
          while(_loc4_ < this._aFiltersType.length)
          {
-            if(_loc3_.type == this._aFiltersType[_loc4_] && (!_loc3_.skineable && (_loc3_.position == -1 && _loc3_.canBeExchange)))
+            if(this.isFood(_loc3_,this._aFiltersType[_loc4_]))
             {
                _loc2_.push(_loc3_);
                break;
@@ -95,16 +113,45 @@ class dofus.graphics.gapi.ui.ChooseFeed extends dofus.graphics.gapi.core.DofusAd
       this.unloadThis();
       return true;
    }
-   function validate(oItem, noConfirm)
+   function validate(oEvent)
+   {
+      if(oEvent.value > 0)
+      {
+         this.feed(oEvent.params.oItem,false,Math.min(oEvent.value,oEvent.params.oItem.Quantity));
+      }
+   }
+   function feed(oItem, noConfirm, nQuantity)
    {
       if(!oItem.ID)
       {
          this.api.kernel.showMessage(undefined,this.api.lang.getText("SELECT_ITEM"),"ERROR_BOX",{name:"noSelection",listener:this});
          return undefined;
       }
+      if(nQuantity == undefined)
+      {
+         if(this.isForMount && oItem.Quantity > 1)
+         {
+            this.askQuantity(oItem);
+            return undefined;
+         }
+         nQuantity = 1;
+      }
       if(!noConfirm)
       {
-         this.api.kernel.showMessage(undefined,this.api.lang.getText("CONFIRM_FOOD_LIVING_ITEM"),"CAUTION_YESNO",{name:"Confirm",params:{oItem:oItem},listener:this});
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("CONFIRM_FOOD_LIVING_ITEM"),"CAUTION_YESNO",{name:"Confirm",params:{oItem:oItem,quantity:nQuantity},listener:this});
+         return undefined;
+      }
+      if(this.isForMount)
+      {
+         if(this.mountPlace == undefined)
+         {
+            this.api.network.Items.movement(oItem.ID,MOUNT_POSITION,nQuantity);
+         }
+         else
+         {
+            this.api.network.Exchange.feedMount(this.mountPlace,this._oItem.ID,oItem.ID,nQuantity);
+         }
+         this.callClose();
          return undefined;
       }
       this.api.kernel.SpeakingItemsManager.triggerPrivateEvent(dofus.managers.SpeakingItemsManager.SPEAK_TRIGGER_FEED);
@@ -120,14 +167,14 @@ class dofus.graphics.gapi.ui.ChooseFeed extends dofus.graphics.gapi.core.DofusAd
             this.callClose();
             break;
          case this._btnValid:
-            this.validate(this._cgGrid.selectedItem.contentData);
+            this.feed(this._cgGrid.selectedItem.contentData);
          default:
             return;
       }
    }
    function dblClickItem(oEvent)
    {
-      this.validate(oEvent.target.contentData);
+      this.feed(oEvent.target.contentData);
    }
    function selectItem(oEvent)
    {
@@ -149,7 +196,7 @@ class dofus.graphics.gapi.ui.ChooseFeed extends dofus.graphics.gapi.core.DofusAd
       var _loc0_;
       if((_loc0_ = oEvent.target._name) === "AskYesNoConfirm")
       {
-         this.validate(oEvent.params.oItem,true);
+         this.feed(oEvent.params.oItem,true,oEvent.params.quantity);
       }
    }
 }

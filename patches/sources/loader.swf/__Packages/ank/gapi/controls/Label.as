@@ -161,14 +161,15 @@ class ank.gapi.controls.Label extends ank.gapi.core.UIBasicComponent
    }
    // Flash affiche la première ligne d'un champ trop bas pour elle, Ruffle la coupe : un label d'une ligne
    // reçoit donc de la marge en bas. Rien ne change dans Flash, le texte reste à la même place.
-   // Un champ de saisie, lui, prend les clics sur toute sa hauteur : une ligne lui suffit (EMU129-141).
+   // Un champ de saisie, lui, prend les clics sur toute sa hauteur : une ligne lui suffit (EMU129-141). Le texte d'un
+   // bouton aussi, sinon le bouton se cliquerait encore sous son bord (EMU129-145).
    function getTextFieldHeight()
    {
       if(this._bMultiline)
       {
          return this.__height - 1;
       }
-      return Math.max(this.__height - 1,this._sTextfiledType != "input" ? 40 : 20);
+      return Math.max(this.__height - 1,!(this._sTextfiledType == "input" || this._parent instanceof ank.gapi.controls.Button) ? 40 : 20);
    }
    function draw()
    {

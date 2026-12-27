@@ -150,37 +150,26 @@ class dofus.aks.Exchange extends dofus.aks.Handler
    {
       this.aks.send("EJF" + nJobId,true);
    }
-   function putInShedFromInventory(nMountID)
+   // Montures, avec les paquets de Dofus Retro (EMU129-145). Les lieux sont ceux de MountStorage.
+   function moveMount(nFrom, nTarget, nMountID)
    {
-      this.aks.send("Erp" + nMountID,true);
+      this.aks.send("Efm" + nFrom + "|" + nTarget + "|" + nMountID,true);
    }
-   function putInInventoryFromShed(nMountID)
+   function castrateMount(nFrom, nMountID)
    {
-      this.aks.send("Erg" + nMountID,true);
+      this.aks.send("Efc" + nFrom + "|" + nMountID,true);
    }
-   function putInCertificateFromShed(nMountID)
+   function freeMount(nFrom, nMountID)
    {
-      this.aks.send("Erc" + nMountID,true);
+      this.aks.send("Eff" + nFrom + "|" + nMountID,true);
    }
-   function putInShedFromCertificate(nCertifID)
+   function feedMount(nFrom, nMountID, nFoodID, nQuantity)
    {
-      this.aks.send("ErC" + nCertifID,true);
+      this.aks.send("EfF" + nFrom + "|" + nMountID + "|" + nFoodID + "|" + nQuantity,true);
    }
-   function putInMountParkFromShed(nMountID)
+   function renameMount(nFrom, nMountID, sName)
    {
-      this.aks.send("Efp" + nMountID,true);
-   }
-   function putInShedFromMountPark(nMountID)
-   {
-      this.aks.send("Efg" + nMountID,true);
-   }
-   function killMountInPark(nMountID)
-   {
-      this.aks.send("Eff" + nMountID,false);
-   }
-   function killMount(nMountID)
-   {
-      this.aks.send("Erf" + nMountID,false);
+      this.aks.send("Efr" + nFrom + "|" + nMountID + "|" + sName,true);
    }
    function getItemMiddlePriceInBigStore(nItemID)
    {
@@ -559,36 +548,9 @@ class dofus.aks.Exchange extends dofus.aks.Handler
             this.api.ui.loadUIComponent("Storage","Storage",{isMount:true,data:_loc7_.Storage});
             break;
          case 16:
-            _loc21_ = new ank.utils.ExtendedArray();
-            _loc22_ = new ank.utils.ExtendedArray();
+            // Étable, enclos et certificats du sac, comme dans Dofus Retro (EMU129-145)
             _loc4_ = _loc6_.split("~");
-            _loc23_ = _loc4_[0].split(";");
-            _loc24_ = _loc4_[1].split(";");
-            if(_loc23_ != undefined)
-            {
-               _loc25_ = 0;
-               while(_loc25_ < _loc23_.length)
-               {
-                  if(_loc23_[_loc25_] != "")
-                  {
-                     _loc21_.push(this.api.network.Mount.createMount(_loc23_[_loc25_]));
-                  }
-                  _loc25_ = _loc25_ + 1;
-               }
-            }
-            if(_loc24_ != undefined)
-            {
-               _loc26_ = 0;
-               while(_loc26_ < _loc24_.length)
-               {
-                  if(_loc24_[_loc26_] != "")
-                  {
-                     _loc22_.push(this.api.network.Mount.createMount(_loc24_[_loc26_]));
-                  }
-                  _loc26_ = _loc26_ + 1;
-               }
-            }
-            this.api.ui.loadUIComponent("MountStorage","MountStorage",{mounts:_loc21_,parkMounts:_loc22_});
+            this.api.ui.loadUIComponent("MountStorage","MountStorage",{mounts:this.readMounts(_loc4_[0]),parkMounts:this.readMounts(_loc4_[1]),inventoryMounts:this.readMounts(_loc4_[2]),currentTab:"Stats"});
          default:
             return;
       }
@@ -653,61 +615,53 @@ class dofus.aks.Exchange extends dofus.aks.Handler
          _loc5_.removeItems(_loc8_.index,1);
       }
    }
-   function onMountStorage(sExtraData)
+   function readMounts(sMounts)
    {
-      var _loc3_ = sExtraData.charAt(0);
-      var _loc4_ = false;
-      var _loc5_;
-      var _loc6_;
-      switch(_loc3_)
+      var eaMounts = new ank.utils.ExtendedArray();
+      var aMounts = sMounts.split(";");
+      var i = 0;
+      while(i < aMounts.length)
       {
-         case "~":
-            _loc4_ = true;
-            break;
-         case "+":
-            break;
-         case "-":
-            _loc5_ = Number(sExtraData.substr(1));
-            _loc6_ = this.api.ui.getUIComponent("MountStorage").mounts;
-            for(var a in _loc6_)
-            {
-               if(_loc6_[a].ID == _loc5_)
-               {
-                  _loc6_.removeItems(Number(a),1);
-               }
-            }
-            break;
-         case "E":
-         default:
-            return;
+         if(aMounts[i] != "")
+         {
+            eaMounts.push(this.api.network.Mount.createMount(aMounts[i]));
+         }
+         i = i + 1;
       }
-      this.api.ui.getUIComponent("MountStorage").mounts.push(this.api.network.Mount.createMount(sExtraData.substr(1),_loc4_));
+      this.api.network.Mount.sortMounts(eaMounts);
+      return eaMounts;
    }
+   // Une monture arrive dans un lieu (+), y naît (~) ou le quitte (-)
    function onMountPark(sExtraData)
    {
-      var _loc3_ = sExtraData.charAt(0);
-      var _loc4_;
-      var _loc5_;
-      switch(_loc3_)
+      var mcStorage = this.api.ui.getUIComponent("MountStorage");
+      var eaMounts = mcStorage.getMounts(Number(sExtraData.charAt(0)));
+      var sAction = sExtraData.charAt(1);
+      if(eaMounts == undefined)
       {
-         case "+":
-            this.api.ui.getUIComponent("MountStorage").parkMounts.push(this.api.network.Mount.createMount(sExtraData.substr(1)));
-            break;
-         case "-":
-            _loc4_ = Number(sExtraData.substr(1));
-            _loc5_ = this.api.ui.getUIComponent("MountStorage").parkMounts;
-            for(var a in _loc5_)
-            {
-               if(_loc5_[a].ID == _loc4_)
-               {
-                  _loc5_.removeItems(Number(a),1);
-               }
-            }
-            break;
-         case "E":
-         default:
-            return;
+         return undefined;
       }
+      var nMountID;
+      var i;
+      if(sAction == "-")
+      {
+         nMountID = Number(sExtraData.substr(2));
+         i = eaMounts.length - 1;
+         while(i >= 0)
+         {
+            if(Number(eaMounts[i].ID) == nMountID)
+            {
+               eaMounts.splice(i,1);
+            }
+            i = i - 1;
+         }
+      }
+      else if(sAction == "+" || sAction == "~")
+      {
+         eaMounts.push(this.api.network.Mount.createMount(sExtraData.substr(2),sAction == "~"));
+         this.api.network.Mount.sortMounts(eaMounts);
+      }
+      mcStorage.modelChanged({target:eaMounts});
    }
    function onCraft(bSuccess, sExtraData)
    {
