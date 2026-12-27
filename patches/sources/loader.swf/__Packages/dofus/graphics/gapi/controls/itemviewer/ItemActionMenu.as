@@ -15,7 +15,7 @@ class dofus.graphics.gapi.controls.itemviewer.ItemActionMenu
             oMenu.addItem(oApi.lang.getText("CLICK_TO_BATCH_USE"),oViewer,oViewer.dispatchEvent,[{type:"batchUseItem",item:oItem}]);
          }
       }
-      if(oItem.canBeFavorite && oApi.datacenter.Player.Inventory.findFirstItem("ID",oItem.ID).item == oItem)
+      if(oItem.canBeFavorite && oApi.datacenter.Player.Inventory.findFirstItem("ID",oItem.ID).item.unicID == oItem.unicID)
       {
          oMenu.addItem(oApi.lang.getText(!oItem.isLock ? "FAV_ITEM" : "UNFAV_ITEM"),oApi.network.Items,oApi.network.Items.setFavorite,[oItem.ID,!oItem.isLock],oApi.datacenter.Exchange == undefined);
       }

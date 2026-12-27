@@ -47,7 +47,7 @@ class dofus.graphics.gapi.controls.LivingItemsViewer extends dofus.graphics.gapi
       this._lblStateTitle.text = this.api.lang.getText("STATE");
       this._lblState.text = this.api.lang.getText(this._oItemData.mood != 1 ? (this._oItemData.mood != 0 ? "FAT" : "LEAN") : "SATISFIED_WORD");
       this._lblLevelTitle.text = this.api.lang.getText("LEVEL");
-      this._lblLevel.text = String(this._oItemData.maxSkin);
+      this._lblLevel.text = this._oItemData.maxSkin + " / " + this._oItemData.skinCount;
       this._lblXplTitle.text = this.api.lang.getText("EXPERIMENT");
       this._btnDissociate.label = this.api.lang.getText("DISSOCIATE");
       this._btnFeed.label = this.api.lang.getText("FEED_WORD");

@@ -8,6 +8,7 @@ class dofus.graphics.gapi.controls.itemviewer.ItemViewerItem extends ank.gapi.co
    var _mcList;
    var _oItem;
    var addToQueue;
+   static var ICON_WIDTH = 17;
    function ItemViewerItem()
    {
       super();
@@ -30,13 +31,18 @@ class dofus.graphics.gapi.controls.itemviewer.ItemViewerItem extends ank.gapi.co
             switch(oItem.operator)
             {
                case "+":
-                  this._lbl.styleName = "GreenLeftSmallLabel";
+                  this._lbl.styleName = !oItem.isOver ? "GreenLeftSmallLabel" : "GreenLeftSmallBoldLabel";
                   break;
                case "-":
-                  this._lbl.styleName = "RedLeftSmallLabel";
+                  this._lbl.styleName = !oItem.isOver ? "RedLeftSmallLabel" : "RedLeftSmallBoldLabel";
                   break;
                default:
                   this._lbl.styleName = "BrownLeftSmallLabel";
+            }
+            // Dofus Retro (EMU129-135) : gras au-delà de la fourchette du modèle, bleu pour un effet qu'il n'a pas
+            if(oItem.isExo)
+            {
+               this._lbl.styleName = "BlueLeftSmallLabel";
             }
             if((_loc0_ = oItem.type) !== 995)
             {
@@ -149,7 +155,7 @@ class dofus.graphics.gapi.controls.itemviewer.ItemViewerItem extends ank.gapi.co
    }
    function arrange()
    {
-      this._lbl.setSize(this.__width,this.__height);
+      this._lbl.setSize(this.__width - (!this._ldr._visible ? 0 : ICON_WIDTH),this.__height);
    }
    function showButton(bShow, sIcon)
    {
@@ -165,7 +171,8 @@ class dofus.graphics.gapi.controls.itemviewer.ItemViewerItem extends ank.gapi.co
    {
       this._ldr._visible = bShow;
       this._ldr.contentPath = sIcon;
-      this._ldr._x = this.__width - 17;
+      this._ldr._x = this.__width - ICON_WIDTH;
+      this._lbl.setSize(this.__width - (!bShow ? 0 : ICON_WIDTH),this.__height);
    }
    function moveLabel(x)
    {

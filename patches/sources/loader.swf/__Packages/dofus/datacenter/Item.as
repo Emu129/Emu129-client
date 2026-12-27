@@ -35,6 +35,8 @@ class dofus.datacenter.Item extends Object
    // Marque d'un objet favori, parmi les effets de l'objet (Dofus Retro)
    static var FAVORITE_EFFECT = 2155;
    static var SOUL_STONE_EFFECT = 623;
+   // Amulettes, armes, anneaux, ceintures, bottes, coiffes et capes
+   static var ENHANCEABLE_SUPERTYPES = [false,true,true,true,true,true,false,false,false,false,true,true];
    function Item(nID, nUnicID, nQuantity, nPosition, sEffects, nPrice, nSkin, nMood)
    {
       super();
@@ -124,6 +126,20 @@ class dofus.datacenter.Item extends Object
    function get isLock()
    {
       return this._bIsLock == true;
+   }
+   // Effets possibles du modèle, montrés par la fiche à la place de ceux de l'exemplaire
+   function get baseEffects()
+   {
+      return getItemDescriptionEffects(dofus.utils.ItemStatistics.getBaseEffects(this._nUnicID));
+   }
+   // Un objet qu'une forgemagie peut changer : ses effets se comparent à ceux de son modèle
+   function get isEnhanceable()
+   {
+      return !this.isCeremonial && this._nLivingXp == undefined && !this.isAssociate && dofus.graphics.gapi.controls.inventory.ItemFilter.isEquipment(this) && ENHANCEABLE_SUPERTYPES[this.superType] == true;
+   }
+   function get skinCount()
+   {
+      return LEVEL_STEP.length;
    }
    function get canBeFavorite()
    {
@@ -263,7 +279,18 @@ class dofus.datacenter.Item extends Object
          }
          i = i + 1;
       }
-      return getItemDescriptionEffects(aShown);
+      var aEffects = getItemDescriptionEffects(aShown);
+      if(this.ID > 0 && this.isEnhanceable)
+      {
+         var aBase = dofus.utils.ItemStatistics.getBaseEffects(this._nUnicID);
+         i = 0;
+         while(i < aEffects.length)
+         {
+            dofus.utils.ItemStatistics.compare(aEffects[i],aBase);
+            i = i + 1;
+         }
+      }
+      return aEffects;
    }
    function get visibleEffects()
    {

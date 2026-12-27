@@ -1,6 +1,7 @@
 class dofus.graphics.gapi.ui.ItemUtility extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _btnClose;
+   var _isSearch;
    var _cbReceiptTypes;
    var _eaReceipts;
    var _lblCrafts;
@@ -40,14 +41,42 @@ class dofus.graphics.gapi.ui.ItemUtility extends dofus.graphics.gapi.core.DofusA
    }
    function createChildren()
    {
+      this.createSearch();
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.initData});
       this.hideCraftsViewer(true);
       this.hideReceiptViewer(true);
    }
+   // Recherche de Dofus Retro (EMU129-135), dans les objets fabriqués et dans leurs ingrédients
+   function createSearch()
+   {
+      this._isSearch = new dofus.graphics.gapi.controls.inventory.ItemSearch(this,this.api,this._cbReceiptTypes,357,191,148);
+   }
+   function refreshSearch()
+   {
+      this.setReceiptType(!this._isSearch.isOpen ? this._cbReceiptTypes.selectedItem.id : 0);
+   }
+   function isFound(oReceipt)
+   {
+      if(this._isSearch.accepts(oReceipt.craftItem))
+      {
+         return true;
+      }
+      var i = 0;
+      while(i < oReceipt.items.length)
+      {
+         if(this._isSearch.accepts(oReceipt.items[i]))
+         {
+            return true;
+         }
+         i = i + 1;
+      }
+      return false;
+   }
    function addListeners()
    {
+      this._isSearch.addListeners();
       this._btnClose.addEventListener("click",this);
       this._cbReceiptTypes.addEventListener("itemSelected",this);
    }
@@ -98,7 +127,6 @@ class dofus.graphics.gapi.ui.ItemUtility extends dofus.graphics.gapi.core.DofusA
          }
       }
       var _loc8_ = new ank.utils.ExtendedArray();
-      _loc8_.push({label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),id:0});
       var _loc9_ = new Object();
       var _loc10_;
       var _loc11_;
@@ -118,6 +146,8 @@ class dofus.graphics.gapi.ui.ItemUtility extends dofus.graphics.gapi.core.DofusA
             this._eaReceipts.push(_loc11_);
             _loc10_ = _loc10_ + 1;
          }
+         _loc8_.sortOn("label");
+         _loc8_.splice(0,0,{label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),id:0});
          this._cbReceiptTypes.dataProvider = _loc8_;
          this._cbReceiptTypes.selectedIndex = 0;
          this._lstCrafts.dataProvider = this._eaReceipts;
@@ -165,22 +195,15 @@ class dofus.graphics.gapi.ui.ItemUtility extends dofus.graphics.gapi.core.DofusA
       var _loc3_ = new ank.utils.ExtendedArray();
       var _loc4_;
       var _loc5_;
-      if(nTypeID == 0)
+      _loc4_ = 0;
+      while(_loc4_ < this._eaReceipts.length)
       {
-         _loc3_ = this._eaReceipts;
-      }
-      else
-      {
-         _loc4_ = 0;
-         while(_loc4_ < this._eaReceipts.length)
+         _loc5_ = this._eaReceipts[_loc4_];
+         if((nTypeID == 0 || _loc5_.craftItem.type == nTypeID) && this.isFound(_loc5_))
          {
-            _loc5_ = this._eaReceipts[_loc4_];
-            if(_loc5_.craftItem.type == nTypeID)
-            {
-               _loc3_.push(_loc5_);
-            }
-            _loc4_ = _loc4_ + 1;
+            _loc3_.push(_loc5_);
          }
+         _loc4_ = _loc4_ + 1;
       }
       this._lstCrafts.dataProvider = _loc3_;
       var _loc6_ = this._cbReceiptTypes.dataProvider;

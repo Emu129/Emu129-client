@@ -7,6 +7,7 @@ class dofus.graphics.gapi.controls.inventory.ItemSearch
    var _lblPlaceholder;
    var _mcBackground;
    var _mcOwner;
+   var _nWidth;
    var _oApi;
    var _sQuery;
    var _tiSearch;
@@ -24,7 +25,7 @@ class dofus.graphics.gapi.controls.inventory.ItemSearch
       this._sQuery = "";
       cbTypes._x = nX;
       cbTypes._y = nY;
-      cbTypes.setSize(nWidth,FIELD_HEIGHT);
+      this._nWidth = nWidth;
       this._mcBackground = mcOwner.createEmptyMovieClip("_mcSearchBackground",mcOwner.getNextHighestDepth());
       this._mcBackground._x = nX;
       this._mcBackground._y = nY;
@@ -59,6 +60,8 @@ class dofus.graphics.gapi.controls.inventory.ItemSearch
    // À appeler quand la fenêtre ajoute ses écouteurs
    function addListeners()
    {
+      // Pas plus tôt : la liste reprend sa taille d'origine quand elle s'initialise
+      this._cbTypes.setSize(this._nWidth,FIELD_HEIGHT);
       this._lblPlaceholder.text = this._oApi.lang.getText("NAME_MINIMUM_CHARACTERS",[MIN_CHARACTERS]);
       this._btnSearch.addEventListener("click",this);
       this._btnSearch.addEventListener("over",this);

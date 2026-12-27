@@ -92,4 +92,23 @@ class dofus.datacenter.ItemSet extends Object
          _loc5_ = _loc5_ + 1;
       }
    }
+   // Simulation (EMU129-135) : porter ou retirer un objet de la panoplie sans toucher à l'équipement
+   function toggleItem(nUnicID)
+   {
+      var nWorn = 0;
+      var i = 0;
+      while(i < this._aItems.length)
+      {
+         if(this._aItems[i].item.unicID == nUnicID)
+         {
+            this._aItems[i].isEquiped = !this._aItems[i].isEquiped;
+         }
+         if(this._aItems[i].isEquiped)
+         {
+            nWorn = nWorn + 1;
+         }
+         i = i + 1;
+      }
+      this.setEffects(dofus.utils.ItemStatistics.getSetBonus(this._nID,nWorn));
+   }
 }

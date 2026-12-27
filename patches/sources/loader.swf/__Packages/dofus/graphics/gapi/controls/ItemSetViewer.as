@@ -49,6 +49,7 @@ class dofus.graphics.gapi.controls.ItemSetViewer extends dofus.graphics.gapi.cor
          _loc3_ = this["_ctr" + _loc2_];
          _loc3_.addEventListener("over",this);
          _loc3_.addEventListener("out",this);
+         _loc3_.addEventListener("click",this);
          _loc2_ = _loc2_ + 1;
       }
    }
@@ -79,6 +80,7 @@ class dofus.graphics.gapi.controls.ItemSetViewer extends dofus.graphics.gapi.cor
             _loc6_._visible = true;
             _loc6_.contentData = _loc5_.item;
             _loc6_.borderRenderer = !_loc5_.isEquiped ? "ItemSetViewerItemBorder" : "ItemSetViewerItemBorderNone";
+            _loc6_.cornerIcon = !_loc5_.isEquiped ? "" : "Equipped";
             _loc4_ = _loc4_ + 1;
          }
          this._lstEffects.dataProvider = this._oItemSet.effects;
@@ -99,11 +101,13 @@ class dofus.graphics.gapi.controls.ItemSetViewer extends dofus.graphics.gapi.cor
    }
    function click(oEvent)
    {
-      var _loc0_;
-      if((_loc0_ = oEvent.target._name) === "_btnClose")
+      if(oEvent.target == this._btnClose)
       {
          this.dispatchEvent({type:"close"});
+         return undefined;
       }
+      this._oItemSet.toggleItem(oEvent.target.contentData.unicID);
+      this.updateData();
    }
    function over(oEvent)
    {
@@ -119,7 +123,7 @@ class dofus.graphics.gapi.controls.ItemSetViewer extends dofus.graphics.gapi.cor
          case "_ctr7":
          case "_ctr8":
             _loc3_ = oEvent.target.contentData;
-            this.gapi.showTooltip(_loc3_.name,oEvent.target,-20,undefined,_loc3_.style + "ToolTip");
+            this.gapi.showTooltip(this.api.lang.getText(oEvent.target.cornerIcon == undefined ? "ITEM_NOT_EQUIPPED" : "ITEM_EQUIPPED",[_loc3_.name]) + "\n\n" + this.api.lang.getText("CLICK_TO_SIMULATE_EQUIP_ITEM"),oEvent.target,-50,undefined,_loc3_.style + "ToolTip");
          default:
             return;
       }
