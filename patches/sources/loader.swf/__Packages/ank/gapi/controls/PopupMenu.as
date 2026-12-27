@@ -19,6 +19,8 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
    static var ITEM_HEIGHT = 18;
    // Menu affiché, pour qu'un clic droit ailleurs le ferme (EMU129-132)
    static var currentPopupMenu;
+   static var _nCloseTime = 0;
+   static var CLICK_DURATION = 300;
    var _bOver = false;
    var _bCloseOnMouseUp = true;
    function PopupMenu()
@@ -233,8 +235,14 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
       {
          currentPopupMenu = undefined;
       }
+      _nCloseTime = getTimer();
       Mouse.removeListener(this);
       this.removeMovieClip();
+   }
+   // Un menu est ouvert, ou vient de se fermer : le clic en cours lui était destiné
+   static function hasCaughtClick()
+   {
+      return currentPopupMenu != undefined || getTimer() - _nCloseTime < CLICK_DURATION;
    }
    function onItemOver()
    {

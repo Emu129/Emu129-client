@@ -10,6 +10,14 @@ class dofus.graphics.gapi.controls.itemviewer.ItemActionMenu
       if(oViewer.useButton && oItem.canUse)
       {
          oMenu.addItem(oApi.lang.getText("CLICK_TO_USE"),oViewer,oViewer.dispatchEvent,[{type:"useItem",item:oItem}]);
+         if(oItem.Quantity > 1)
+         {
+            oMenu.addItem(oApi.lang.getText("CLICK_TO_BATCH_USE"),oViewer,oViewer.dispatchEvent,[{type:"batchUseItem",item:oItem}]);
+         }
+      }
+      if(oItem.canBeFavorite && oApi.datacenter.Player.Inventory.findFirstItem("ID",oItem.ID).item == oItem)
+      {
+         oMenu.addItem(oApi.lang.getText(!oItem.isLock ? "FAV_ITEM" : "UNFAV_ITEM"),oApi.network.Items,oApi.network.Items.setFavorite,[oItem.ID,!oItem.isLock],oApi.datacenter.Exchange == undefined);
       }
       oMenu.addItem(oApi.lang.getText("CLICK_TO_INSERT"),oApi.kernel.GameManager,oApi.kernel.GameManager.insertItemInChat,[oItem]);
       if(oViewer.targetButton && oItem.canTarget)
@@ -20,7 +28,7 @@ class dofus.graphics.gapi.controls.itemviewer.ItemActionMenu
       // Un objet qui n'est à personne (ingrédient d'une recette, pièce d'une panoplie) porte le numéro 0
       if(oViewer.destroyButton && (oItem.canDestroy && oItem.ID != 0))
       {
-         oMenu.addItem(oApi.lang.getText("CLICK_TO_DESTROY"),oViewer,oViewer.dispatchEvent,[{type:"destroyItem",item:oItem}]);
+         oMenu.addItem(oApi.lang.getText("CLICK_TO_DESTROY"),oViewer,oViewer.dispatchEvent,[{type:"destroyItem",item:oItem}],!oItem.isLock);
       }
       oMenu.show(_root._xmouse,_root._ymouse);
    }

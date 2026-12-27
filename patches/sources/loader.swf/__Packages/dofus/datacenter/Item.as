@@ -4,7 +4,9 @@ class dofus.datacenter.Item extends Object
    var _aEffects;
    var _bCanBeExchange;
    var _bIsSkineable;
+   var _bIsLock;
    var _itemDateId;
+   var _itemFavorite;
    var _itemLevel;
    var _itemName;
    var _itemPrice;
@@ -24,11 +26,15 @@ class dofus.datacenter.Item extends Object
    var _nUnicID;
    var _oUnicInfos;
    var _sEffects;
+   var _sSearchText;
    var _sGfx;
    var _sRealGfx;
    var api;
    static var LEVEL_STEP = [0,10,21,33,46,60,75,91,108,126,145,165,186,208,231,255,280,306,333,361];
    static var DATE_ID = 0;
+   // Marque d'un objet favori, parmi les effets de l'objet (Dofus Retro)
+   static var FAVORITE_EFFECT = 2155;
+   static var SOUL_STONE_EFFECT = 623;
    function Item(nID, nUnicID, nQuantity, nPosition, sEffects, nPrice, nSkin, nMood)
    {
       super();
@@ -97,6 +103,44 @@ class dofus.datacenter.Item extends Object
    function get name()
    {
       return ank.utils.PatternDecoder.getDescription(this.api.lang.fetchString(this._oUnicInfos.n),this.api.lang.getItemUnicStringText());
+   }
+   // Ce que compare la recherche : le nom, et les monstres d'une pierre d'âme pleine
+   function get searchText()
+   {
+      if(this._sSearchText == undefined)
+      {
+         var sText = this.name;
+         for(var k in this._aEffects)
+         {
+            if(this._aEffects[k][0] == SOUL_STONE_EFFECT)
+            {
+               sText += "|" + this.api.lang.getMonstersText(Number(this._aEffects[k][3])).n;
+            }
+         }
+         this._sSearchText = dofus.utils.TextSearch.normalize(sText);
+      }
+      return this._sSearchText;
+   }
+   function get isLock()
+   {
+      return this._bIsLock == true;
+   }
+   function get canBeFavorite()
+   {
+      return this.ID != 0 && !this.isCeremonial && dofus.graphics.gapi.controls.inventory.ItemFilter.isEquipment(this);
+   }
+   // Petite image du coin d'une case et de la fiche de l'objet
+   function get cornerIconFile()
+   {
+      if(this.isLock)
+      {
+         return "Favorite";
+      }
+      if(this._sRealGfx != undefined)
+      {
+         return "Ceremonial";
+      }
+      return this.canBeExchange != false ? "" : "Chaine_Lock";
    }
    function get description()
    {
@@ -209,7 +253,17 @@ class dofus.datacenter.Item extends Object
    }
    function get effects()
    {
-      return getItemDescriptionEffects(this._aEffects);
+      var aShown = [];
+      var i = 0;
+      while(i < this._aEffects.length)
+      {
+         if(this._aEffects[i][0] != FAVORITE_EFFECT)
+         {
+            aShown.push(this._aEffects[i]);
+         }
+         i = i + 1;
+      }
+      return getItemDescriptionEffects(aShown);
    }
    function get visibleEffects()
    {
@@ -578,6 +632,7 @@ class dofus.datacenter.Item extends Object
       this._itemPrice = this.price;
       this._itemName = this.name;
       this._itemWeight = this.weight;
+      this._itemFavorite = !this.isLock ? 1 : 0;
       if(nSkin != undefined)
       {
          this._nSkin = nSkin;
@@ -646,6 +701,9 @@ class dofus.datacenter.Item extends Object
                break;
             case 983:
                this._bCanBeExchange = false;
+               break;
+            case FAVORITE_EFFECT:
+               this._bIsLock = true;
          }
       }
    }

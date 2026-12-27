@@ -1,6 +1,5 @@
 class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
-   var _aSelectedSuperTypes;
    var _btnClose;
    var _btnFilterEquipement;
    var _btnFilterNonEquipement;
@@ -8,6 +7,10 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    var _btnFilterRessoureces;
    var _btnFilterCeremonial;
    var _btnFilterRunes;
+   var _btnFilterSoul;
+   var _btnFilterFavorites;
+   var _isSearch;
+   var _sFilter;
    var _btnFilterCustomSet;
    var _csCustomSet;
    var _btnSelectedFilterButton;
@@ -50,23 +53,12 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    static var CLASS_NAME = "Inventory";
    static var CONTAINER_BY_TYPE = {type1:["_ctr0"],type2:["_ctr1"],type3:["_ctr2","_ctr4"],type4:["_ctr3"],type5:["_ctr5"],type6:["_ctrMount"],type8:["_ctr1"],type9:["_ctr8","_ctrMount"],type10:["_ctr6"],type11:["_ctr7"],type12:["_ctr8","_ctr16"],type13:["_ctr9","_ctr10","_ctr11","_ctr12","_ctr13","_ctr14"],type7:["_ctr15"]};
    static var SUPERTYPE_NOT_EQUIPABLE = [9,14,15,16,17,18,6,19,21,20,8,22];
-   static var FILTER_EQUIPEMENT = [false,true,true,true,true,true,false,true,true,false,true,true,true,true,false];
-   static var FILTER_NONEQUIPEMENT = [false,false,false,false,false,false,true,false,false,false,false,false,false,false,false];
-   static var FILTER_RESSOURECES = [false,false,false,false,false,false,false,false,false,true,false,false,false,false,false];
-   static var FILTER_QUEST = [false,false,false,false,false,false,false,false,false,false,false,false,false,false,true];
-   // Filtres « Apparats » et « Runes », repris du client Dofus Retro 1.50.2 (EMU129-64, 65, 81) : mêmes textes que sa
-   // lang (ITEM_TYPE_CEREMONIAL, RUNES), mêmes icônes (FilterIcon11 et FilterIcon10, extraites de son loader.swf dans
-   // clips/retro/) et même disposition sur deux rangées que son UI_Inventory.
-   static var CEREMONIAL_FILTER_TEXT = "Objet d\'apparat";
-   static var CEREMONIAL_FILTER_ICON = "retro/inventory-filter-ceremonial.swf";
-   var _bCeremonialFilter = false;
-   static var RUNES_FILTER_TEXT = "Rune de forgemagie";
-   static var RUNE_ITEM_TYPE = 78;
-   static var RUNES_FILTER_ICON = "retro/inventory-filter-runes.swf";
+   // Filtres repris du client Dofus Retro 1.50.2 (EMU129-64, 65, 81, 135) : bouton de chacun et nom du filtre
+   static var FILTER_BY_BUTTON = {_btnFilterEquipement:"equipement",_btnFilterNonEquipement:"nonequipement",_btnFilterRessoureces:"resources",_btnFilterFavorites:"favorites",_btnFilterQuest:"quest",_btnFilterSoul:"soul",_btnFilterRunes:"runes",_btnFilterCeremonial:"ceremonial"};
+   static var DEFAULT_FILTER = "equipement";
    // Positions des boutons de filtre dans l'UI_Inventory du Retro (rangée 1, puis rangée 2).
    static var RETRO_FILTER_ROW1_Y = 76;
    static var RETRO_FILTER_ROW2_Y = 95.8;
-   var _bRunesFilter = false;
    // Panneau « Équipement rapide » (EMU129-60), à la place de la grille
    static var CUSTOM_SET_X = 580.9;
    static var CUSTOM_SET_Y = 145;
@@ -208,18 +200,19 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function createExtraFilters()
    {
-      // Disposition du Retro : rangée 1 = Équipement, Divers, Ressources, (Favoris), Quête ; rangée 2 = (Âmes), Runes,
-      // (Cartes), Apparats, Ensembles. Les filtres entre parenthèses n'existent pas encore ici : leur place reste vide.
+      // Disposition du Retro : rangée 1 = Équipement, Divers, Ressources, Favoris, Quête ; rangée 2 = Âmes, Runes,
+      // (Cartes), Apparats, Ensembles. Le jeu de cartes du Retro n'existe pas ici : sa place reste vide.
       this.placeFilterButton(this._btnFilterEquipement,597,RETRO_FILTER_ROW1_Y);
       this.placeFilterButton(this._btnFilterNonEquipement,619,RETRO_FILTER_ROW1_Y);
       this.placeFilterButton(this._btnFilterRessoureces,641,RETRO_FILTER_ROW1_Y);
       this.placeFilterButton(this._btnFilterQuest,685,RETRO_FILTER_ROW1_Y);
       this._lblFilter._y = 55.5;
-      this._cbTypes._y = 116.6;
-      this.createFilterButton("_btnFilterRunes",619,RETRO_FILTER_ROW2_Y,RUNES_FILTER_ICON);
-      this.createFilterButton("_btnFilterCeremonial",663,RETRO_FILTER_ROW2_Y,CEREMONIAL_FILTER_ICON);
-      this.createFilterButton("_btnFilterCustomSet",685,RETRO_FILTER_ROW2_Y);
-      this._btnFilterCustomSet.icon = "UI_InventoryCustomSetIcon";
+      this.createFilterButton("_btnFilterFavorites",663,RETRO_FILTER_ROW1_Y,"FilterIcon12");
+      this.createFilterButton("_btnFilterSoul",597,RETRO_FILTER_ROW2_Y,"FilterIcon8");
+      this.createFilterButton("_btnFilterRunes",619,RETRO_FILTER_ROW2_Y,"FilterIcon10");
+      this.createFilterButton("_btnFilterCeremonial",663,RETRO_FILTER_ROW2_Y,"FilterIcon11");
+      this.createFilterButton("_btnFilterCustomSet",685,RETRO_FILTER_ROW2_Y,"UI_InventoryCustomSetIcon");
+      this._isSearch = new dofus.graphics.gapi.controls.inventory.ItemSearch(this,this.api,this._cbTypes,583,116.6,108);
    }
    function placeFilterButton(btn, nX, nY)
    {
@@ -228,29 +221,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function createFilterButton(sName, nX, nY, sIcon)
    {
-      // Même taille affichée que les boutons d'origine (posés à l'échelle dans core.swf, d'où _width et non width).
-      var _loc6_ = this._btnFilterQuest;
-      var _loc7_ = _loc6_._width;
-      var _loc8_ = _loc6_._height;
-      this.attachMovie("Button",sName,this.getNextHighestDepth(),{_x:nX,_y:nY,backgroundDown:"ButtonToggleDown",backgroundUp:"ButtonToggleUp",styleName:"FilterButton",toggle:true,label:"",icon:""});
-      var _loc9_ = this[sName];
-      _loc9_.setSize(_loc7_,_loc8_);
-      if(sIcon == undefined)
-      {
-         return undefined;
-      }
-      // Icône chargée depuis clips/, centrée comme Button.displayIcon le fait pour une icône de la bibliothèque.
-      var _loc10_ = _loc9_.createEmptyMovieClip("_mcRetroIcon",41);
-      var _loc11_ = new MovieClipLoader();
-      var _loc12_ = new Object();
-      _loc12_.onLoadInit = function(mc)
-      {
-         var _loc2_ = mc.getBounds(_loc9_);
-         mc._x = (_loc7_ - mc._width) / 2 - (_loc2_.xMin - mc._x);
-         mc._y = (_loc8_ - mc._height) / 2 - (_loc2_.yMin - mc._y);
-      };
-      _loc11_.addListener(_loc12_);
-      _loc11_.loadClip(dofus.Constants.CLIPS_PATH + sIcon,_loc10_);
+      dofus.graphics.gapi.controls.inventory.FilterButton.create(this,sName,nX,nY,sIcon);
    }
    function get customSet()
    {
@@ -259,7 +230,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    function showCustomSet(bShow)
    {
       this._cgGrid._visible = !bShow;
-      this._cbTypes._visible = !bShow;
+      this._isSearch.setVisible(!bShow);
       if(!bShow)
       {
          this._csCustomSet.removeMovieClip();
@@ -272,15 +243,15 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function isItemInFilter(oItem)
    {
-      if(this._bCeremonialFilter)
-      {
-         return oItem.isCeremonial == true;
-      }
-      if(this._bRunesFilter)
-      {
-         return oItem.type == RUNE_ITEM_TYPE;
-      }
-      return this._aSelectedSuperTypes[oItem.superType] == true && !oItem.isCeremonial && oItem.type != RUNE_ITEM_TYPE;
+      return dofus.graphics.gapi.controls.inventory.ItemFilter.accepts(this._sFilter,oItem) && this._isSearch.accepts(oItem);
+   }
+   function getFilterLabel()
+   {
+      return this._sFilter == undefined ? this.api.lang.getText("CUSTOM_SET") : dofus.graphics.gapi.controls.inventory.ItemFilter.getLabel(this.api,this._sFilter);
+   }
+   function refreshSearch()
+   {
+      this.updateData(true);
    }
    function draw()
    {
@@ -311,29 +282,15 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this._cgGrid.addEventListener("overItem",this);
       this._cgGrid.addEventListener("outItem",this);
       this._cgGrid.addEventListener("dblClickItem",this);
-      this._btnFilterEquipement.addEventListener("click",this);
-      this._btnFilterNonEquipement.addEventListener("click",this);
-      this._btnFilterRessoureces.addEventListener("click",this);
-      this._btnFilterQuest.addEventListener("click",this);
-      this._btnFilterCeremonial.addEventListener("click",this);
-      this._btnFilterRunes.addEventListener("click",this);
-      this._btnFilterCustomSet.addEventListener("click",this);
-      this._btnFilterCustomSet.addEventListener("over",this);
-      this._btnFilterCustomSet.addEventListener("out",this);
-      this._btnFilterEquipement.addEventListener("over",this);
-      this._btnFilterNonEquipement.addEventListener("over",this);
-      this._btnFilterRessoureces.addEventListener("over",this);
-      this._btnFilterQuest.addEventListener("over",this);
-      this._btnFilterCeremonial.addEventListener("over",this);
-      this._btnFilterRunes.addEventListener("over",this);
-      this._btnFilterEquipement.addEventListener("out",this);
-      this._btnFilterNonEquipement.addEventListener("out",this);
-      this._btnFilterRessoureces.addEventListener("out",this);
-      this._btnFilterQuest.addEventListener("out",this);
-      this._btnFilterCeremonial.addEventListener("out",this);
-      this._btnFilterRunes.addEventListener("out",this);
+      for(var sButton in FILTER_BY_BUTTON)
+      {
+         this.listenToButton(this[sButton]);
+      }
+      this.listenToButton(this._btnFilterCustomSet);
+      this._isSearch.addListeners();
       this._btnClose.addEventListener("click",this);
       this._itvItemViewer.addEventListener("useItem",this);
+      this._itvItemViewer.addEventListener("batchUseItem",this);
       this._itvItemViewer.addEventListener("destroyItem",this);
       this._itvItemViewer.addEventListener("targetItem",this);
       this._cbTypes.addEventListener("itemSelected",this);
@@ -357,61 +314,49 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
          }
       }
    }
+   function listenToButton(btn)
+   {
+      btn.addEventListener("click",this);
+      btn.addEventListener("over",this);
+      btn.addEventListener("out",this);
+   }
    function initTexts()
    {
       this._lblWeight.text = this.api.lang.getText("WEIGHT");
       this._winPreview.title = this.api.lang.getText("CHARACTER_PREVIEW",[this.api.datacenter.Player.Name]);
       this._winBg.title = this.api.lang.getText("INVENTORY");
-      this._lblFilter.text = this._btnSelectedFilterButton == this._btnFilterCustomSet ? this.api.lang.getText("CUSTOM_SET") : !this._bCeremonialFilter ? (!this._bRunesFilter ? this.api.lang.getText("EQUIPEMENT") : RUNES_FILTER_TEXT) : CEREMONIAL_FILTER_TEXT;
+      this._lblFilter.text = this.getFilterLabel();
       this._lblNoItem.text = this.api.lang.getText("SELECT_ITEM");
       this._winLivingItems.title = this.api.lang.getText("MANAGE_ITEM");
    }
    function initFilter()
    {
-      this._bCeremonialFilter = false;
-      this._bRunesFilter = false;
-      switch(this.api.datacenter.Basics.inventory_filter)
+      var sFilter = this.api.datacenter.Basics.inventory_filter;
+      if(sFilter == "customset")
       {
-         case "customset":
-            this._btnFilterCustomSet.selected = true;
-            this._aSelectedSuperTypes = [];
-            this._btnSelectedFilterButton = this._btnFilterCustomSet;
-            this.showCustomSet(true);
-            return;
-         case "runes":
-            this._btnFilterRunes.selected = true;
-            this._aSelectedSuperTypes = [];
-            this._bRunesFilter = true;
-            this._btnSelectedFilterButton = this._btnFilterRunes;
-            return;
-         case "ceremonial":
-            this._btnFilterCeremonial.selected = true;
-            this._aSelectedSuperTypes = [];
-            this._bCeremonialFilter = true;
-            this._btnSelectedFilterButton = this._btnFilterCeremonial;
-            return;
-         case "nonequipement":
-            this._btnFilterNonEquipement.selected = true;
-            this._aSelectedSuperTypes = FILTER_NONEQUIPEMENT;
-            this._btnSelectedFilterButton = this._btnFilterNonEquipement;
-            return;
-         case "resources":
-            this._btnFilterRessoureces.selected = true;
-            this._aSelectedSuperTypes = FILTER_RESSOURECES;
-            this._btnSelectedFilterButton = this._btnFilterRessoureces;
-            return;
-         case "quest":
-            this._btnFilterQuest.selected = true;
-            this._aSelectedSuperTypes = FILTER_QUEST;
-            this._btnSelectedFilterButton = this._btnFilterQuest;
-            return;
-         case "equipement":
-         default:
-            this._btnFilterEquipement.selected = true;
-            this._aSelectedSuperTypes = FILTER_EQUIPEMENT;
-            this._btnSelectedFilterButton = this._btnFilterEquipement;
-            return;
+         this.selectFilterButton(this._btnFilterCustomSet);
+         return undefined;
       }
+      var btn = this._btnFilterEquipement;
+      for(var sButton in FILTER_BY_BUTTON)
+      {
+         if(FILTER_BY_BUTTON[sButton] == sFilter)
+         {
+            btn = this[sButton];
+         }
+      }
+      this.selectFilterButton(btn);
+   }
+   function selectFilterButton(btn)
+   {
+      this._btnSelectedFilterButton.selected = false;
+      this._btnSelectedFilterButton = btn;
+      btn.selected = true;
+      // Pas de filtre pour les ensembles : leur panneau remplace la grille
+      this._sFilter = FILTER_BY_BUTTON[btn._name];
+      this.api.datacenter.Basics.inventory_filter = this._sFilter != undefined ? this._sFilter : "customset";
+      this._isSearch.close();
+      this.showCustomSet(this._sFilter == undefined);
    }
    function initData()
    {
@@ -514,7 +459,8 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    function updateData(bOnlyGrid)
    {
       var _loc3_ = this.api.datacenter.Basics[CLASS_NAME + "_subfilter_" + this._btnSelectedFilterButton._name];
-      this._nSelectedTypeID = _loc3_ != undefined ? _loc3_ : 0;
+      // Pendant une recherche, le type choisi auparavant ne cache rien
+      this._nSelectedTypeID = _loc3_ != undefined && !this._isSearch.isOpen ? _loc3_ : 0;
       var _loc4_ = new Object();
       if(!bOnlyGrid)
       {
@@ -661,50 +607,8 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       if(oEvent.target != this._btnSelectedFilterButton)
       {
          this.api.sounds.events.onInventoryFilterButtonClick();
-         this._btnSelectedFilterButton.selected = false;
-         this._btnSelectedFilterButton = oEvent.target;
-         this._bCeremonialFilter = false;
-         this._bRunesFilter = false;
-         this.showCustomSet(oEvent.target == this._btnFilterCustomSet);
-         switch(oEvent.target._name)
-         {
-            case "_btnFilterCustomSet":
-               this._aSelectedSuperTypes = [];
-               this._lblFilter.text = this.api.lang.getText("CUSTOM_SET");
-               this.api.datacenter.Basics.inventory_filter = "customset";
-               break;
-            case "_btnFilterRunes":
-               this._aSelectedSuperTypes = [];
-               this._bRunesFilter = true;
-               this._lblFilter.text = RUNES_FILTER_TEXT;
-               this.api.datacenter.Basics.inventory_filter = "runes";
-               break;
-            case "_btnFilterCeremonial":
-               this._aSelectedSuperTypes = [];
-               this._bCeremonialFilter = true;
-               this._lblFilter.text = CEREMONIAL_FILTER_TEXT;
-               this.api.datacenter.Basics.inventory_filter = "ceremonial";
-               break;
-            case "_btnFilterEquipement":
-               this._aSelectedSuperTypes = FILTER_EQUIPEMENT;
-               this._lblFilter.text = this.api.lang.getText("EQUIPEMENT");
-               this.api.datacenter.Basics.inventory_filter = "equipement";
-               break;
-            case "_btnFilterNonEquipement":
-               this._aSelectedSuperTypes = FILTER_NONEQUIPEMENT;
-               this._lblFilter.text = this.api.lang.getText("NONEQUIPEMENT");
-               this.api.datacenter.Basics.inventory_filter = "nonequipement";
-               break;
-            case "_btnFilterRessoureces":
-               this._aSelectedSuperTypes = FILTER_RESSOURECES;
-               this._lblFilter.text = this.api.lang.getText("RESSOURECES");
-               this.api.datacenter.Basics.inventory_filter = "resources";
-               break;
-            case "_btnFilterQuest":
-               this._aSelectedSuperTypes = FILTER_QUEST;
-               this._lblFilter.text = this.api.lang.getText("QUEST_OBJECTS");
-               this.api.datacenter.Basics.inventory_filter = "quest";
-         }
+         this.selectFilterButton(oEvent.target);
+         this._lblFilter.text = this.getFilterLabel();
          this.updateData(true);
       }
       else
@@ -835,7 +739,14 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       {
          if(_loc3_.canUse && this.api.datacenter.Player.canUseObject)
          {
-            this.api.network.Items.use(_loc3_.ID);
+            if(Key.isDown(Key.CONTROL) || Key.isDown(Key.SHIFT))
+            {
+               this.batchUseItem({item:_loc3_});
+            }
+            else
+            {
+               this.api.network.Items.use(_loc3_.ID);
+            }
          }
          else if(this.api.lang.getConfigText("DOUBLE_CLICK_TO_EQUIP"))
          {
@@ -967,6 +878,9 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
                this.askDestroy(oEvent.params.item,_loc3_);
             }
             break;
+         case "batchUse":
+            this.api.network.Items.use(oEvent.params.item.ID,undefined,undefined,undefined,oEvent.value);
+            break;
          case "drop":
             this.gapi.removeCursor();
             if(oEvent.value > 0 && !_global.isNaN(Number(oEvent.value)))
@@ -997,6 +911,21 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
          return undefined;
       }
       this.api.network.Items.use(oEvent.item.ID);
+   }
+   // Plusieurs exemplaires d'un coup, comme dans Dofus Retro : menu de l'objet, ou double-clic avec Ctrl ou Maj
+   function batchUseItem(oEvent)
+   {
+      var oItem = oEvent.item;
+      if(!oItem.canUse || !this.api.datacenter.Player.canUseObject)
+      {
+         return undefined;
+      }
+      var uiQuantity = this.gapi.loadUIComponent("PopupQuantityWithDescription","PopupQuantity",{value:1,min:1,max:Math.min(dofus.aks.Items.MAX_BATCH_USE,oItem.Quantity),describer:this,params:{type:"batchUse",item:oItem}},{bForceLoad:true});
+      uiQuantity.addEventListener("validate",this);
+   }
+   function describeQuantity(nQuantity, oParams)
+   {
+      return this.api.lang.getText("POPUP_QUANTITY_BATCH_USE_ITEM_DESCRIPTION",[nQuantity,oParams.item.name]);
    }
    function destroyItem(oEvent)
    {
@@ -1062,30 +991,13 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function over(oEvent)
    {
-      switch(oEvent.target)
+      var sFilter = FILTER_BY_BUTTON[oEvent.target._name];
+      var sText = sFilter == undefined ? oEvent.target.toolTipText : dofus.graphics.gapi.controls.inventory.ItemFilter.getLabel(this.api,sFilter);
+      if(oEvent.target == this._btnFilterCustomSet)
       {
-         case this._btnFilterEquipement:
-            this.api.ui.showTooltip(this.api.lang.getText("EQUIPEMENT"),oEvent.target,-20);
-            return;
-         case this._btnFilterNonEquipement:
-            this.api.ui.showTooltip(this.api.lang.getText("NONEQUIPEMENT"),oEvent.target,-20);
-            return;
-         case this._btnFilterRessoureces:
-            this.api.ui.showTooltip(this.api.lang.getText("RESSOURECES"),oEvent.target,-20);
-            return;
-         case this._btnFilterQuest:
-            this.api.ui.showTooltip(this.api.lang.getText("QUEST_OBJECTS"),oEvent.target,-20);
-            return;
-         case this._btnFilterCeremonial:
-            this.api.ui.showTooltip(CEREMONIAL_FILTER_TEXT,oEvent.target,-20);
-            return;
-         case this._btnFilterRunes:
-            this.api.ui.showTooltip(RUNES_FILTER_TEXT,oEvent.target,-20);
-            return;
-         default:
-            this.api.ui.showTooltip(oEvent.target.toolTipText,oEvent.target,-20);
-            return;
+         sText = this.api.lang.getText("CUSTOM_SET");
       }
+      this.api.ui.showTooltip(sText,oEvent.target,-20);
    }
    function out(oEvent)
    {

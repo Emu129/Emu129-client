@@ -11,6 +11,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
    var _lblPrice;
    var _lblWeight;
    var _ldrIcon;
+   var _ldrExtraIcon;
    var _ldrTwoHanded;
    var _lstInfos;
    var _mcKamaSymbol;
@@ -23,6 +24,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
    var dispatchEvent;
    var gapi;
    static var CLASS_NAME = "ItemViewer";
+   static var EXTRA_ICON_TEXTS = {Favorite:"FAV_LOCK_INFORMATIONS",Ceremonial:"CEREMONIAL_INFORMATIONS",Chaine_Lock:"ITEM_LOCK_INFORMATIONS"};
    var _nDisplayWidth = 316;
    var _bUseButton = false;
    var _bDestroyButton = false;
@@ -107,6 +109,9 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       this._btnTabCharacteristics._visible = false;
       this._pbEthereal._visible = false;
       this._ldrTwoHanded._visible = false;
+      // Pourquoi l'objet est particulier : favori, apparence changée, lié. Place du Retro.
+      this.attachMovie("Loader","_ldrExtraIcon",this.getNextHighestDepth(),{_x:73,_y:87.6,scaleContent:true,_visible:false});
+      this._ldrExtraIcon.setSize(15,15);
    }
    function initTexts()
    {
@@ -124,6 +129,14 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       this._btnTabConditions.addEventListener("click",this);
       this._pbEthereal.addEventListener("over",this);
       this._pbEthereal.addEventListener("out",this);
+      this._ldrExtraIcon.onRollOver = function()
+      {
+         this._parent.over({target:this});
+      };
+      this._ldrExtraIcon.onRollOut = function()
+      {
+         this._parent.out({target:this});
+      };
       this._ldrTwoHanded.onRollOver = function()
       {
          this._parent.over({target:this});
@@ -190,6 +203,8 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
             this._pbEthereal._visible = false;
          }
          this._ldrTwoHanded._visible = oItem.needTwoHands;
+         this._ldrExtraIcon.contentPath = oItem.cornerIconFile;
+         this._ldrExtraIcon._visible = oItem.cornerIconFile != "";
       }
       else if(this._lblName.text != undefined)
       {
@@ -202,6 +217,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
          this._lblWeight.text = "";
          this._pbEthereal._visible = false;
          this._ldrTwoHanded._visible = false;
+         this._ldrExtraIcon._visible = false;
       }
    }
    function updateCurrentTabInformations()
@@ -277,6 +293,9 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
          case "_pbEthereal":
             _loc3_ = this._oItem.etherealResistance;
             this.gapi.showTooltip(_loc3_.description,oEvent.target,-20);
+            break;
+         case "_ldrExtraIcon":
+            this.gapi.showTooltip(this.api.lang.getText(EXTRA_ICON_TEXTS[this._oItem.cornerIconFile]),oEvent.target,-20);
             break;
          case "_ldrTwoHanded":
             this.gapi.showTooltip(this.api.lang.getText("TWO_HANDS_WEAPON"),this._ldrTwoHanded,-20);

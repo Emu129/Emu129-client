@@ -105,7 +105,8 @@ class ank.gapi.controls.RightClick
          }
          return true;
       }
-      return this.api.ui.getUIComponent("Banner").shortcuts.onRightClick(mcTarget) == true;
+      var oBanner = this.api.ui.getUIComponent("Banner");
+      return oBanner.shortcuts.onRightClick(mcTarget) == true || oBanner.onRightClick() == true;
    }
    // Élément de la carte : ce que ferait Maj + clic. Un joueur n'a pas d'action directe.
    function clickOnMap()
