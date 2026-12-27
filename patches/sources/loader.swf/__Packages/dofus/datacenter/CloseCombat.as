@@ -53,7 +53,7 @@ class dofus.datacenter.CloseCombat extends Object
    }
    function get name()
    {
-      return this.api.lang.getText("CC_DAMAGES");
+      return this._oItem.name != undefined ? this._oItem.name : this.api.lang.getText("CC_DAMAGES");
    }
    function get apCost()
    {

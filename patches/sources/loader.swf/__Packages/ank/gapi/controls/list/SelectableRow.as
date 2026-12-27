@@ -20,6 +20,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
    // un glissement avant le vrai relâchement : la ligne pressée et relâchée sans en être sorti reste un clic (EMU129-141).
    static var _mcPressed;
    var _bDblClickEnabled = false;
+   var _bOver = false;
    function SelectableRow()
    {
       super();
@@ -51,6 +52,7 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
    }
    function setRollOver(bRollOver)
    {
+      this._bOver = bRollOver;
       if(bRollOver)
       {
          _mcRollOver = this;
@@ -81,10 +83,24 @@ class ank.gapi.controls.list.SelectableRow extends ank.gapi.core.UIBasicComponen
    }
    function setValue(sSuggested, oItem, sState)
    {
+      // La ligne sous la souris change de contenu (molette, tri) : le survol suit, comme dans Dofus Retro (EMU129-150)
+      var bChangedUnderMouse = this._bOver && (oItem != this._oItem && this.bg_mc.hitTest(_root._xmouse,_root._ymouse));
+      if(bChangedUnderMouse && (this._bUsed && this._bEnabled))
+      {
+         this.dispatchEvent({type:"itemRollOut",target:this});
+      }
       this._bUsed = oItem != undefined;
       this._oItem = oItem;
       this.cellRenderer_mc.setValue(this._bUsed,sSuggested,oItem);
       this.setState(sState);
+      if(bChangedUnderMouse)
+      {
+         this.over_mc._visible = this._bUsed && this._bEnabled;
+         if(this.over_mc._visible)
+         {
+            this.dispatchEvent({type:"itemRollOver",target:this});
+         }
+      }
    }
    function select()
    {

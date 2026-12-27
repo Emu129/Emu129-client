@@ -2,6 +2,7 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
 {
    var _btnClose;
    var _btnNoCode;
+   var _btnResetCode;
    var _btnValidate;
    var _mcSlotPlacer;
    var _mcSlots;
@@ -16,7 +17,7 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
    static var CLASS_NAME = "KeyCode";
    static var CODE_SLOT_WIDTH = 40;
    var _aKeyCode = new Array();
-   var _nCurrentSelectedSlot = -1;
+   var _nCurrentSelectedSlot = 0;
    function KeyCode()
    {
       super();
@@ -40,13 +41,7 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
          return;
       }
       this._nSlotsCount = nSlotsCount;
-      this._aKeyCode = new Array();
-      var _loc3_ = 0;
-      while(_loc3_ < nSlotsCount)
-      {
-         this._aKeyCode[_loc3_] = "_";
-         _loc3_ = _loc3_ + 1;
-      }
+      this.resetKeyCode();
    }
    function init()
    {
@@ -68,7 +63,7 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
       this.addToQueue({object:this,method:this.initData});
       this.addToQueue({object:this,method:this.initTexts});
       this.drawCodeSlots();
-      this.selectNextSlot();
+      this.resetKeyCode();
       this._mcSlotPlacer._visible = false;
       this._btnNoCode._visible = false;
    }
@@ -89,6 +84,7 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
       this.api.kernel.KeyManager.addKeysListener("onKeys",this);
       this._btnValidate.addEventListener("click",this);
       this._btnNoCode.addEventListener("click",this);
+      this._btnResetCode.addEventListener("click",this);
       this._btnClose.addEventListener("click",this);
    }
    function initTexts()
@@ -170,8 +166,22 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
       var _loc3_ = this._mcSlots["_ctrCode" + this._nCurrentSelectedSlot];
       var _loc4_ = this["_ctrSymbol" + nKey];
       _loc3_.contentData = _loc4_.contentData;
-      this._aKeyCode[this._nCurrentSelectedSlot] = nKey;
+      this._aKeyCode[this._nCurrentSelectedSlot] = nKey == undefined ? "_" : nKey;
       this.selectNextSlot();
+   }
+   // Vider toutes les cases (Dofus Retro, EMU129-150)
+   function resetKeyCode()
+   {
+      this._aKeyCode = [];
+      var i = 0;
+      while(i < this._nSlotsCount)
+      {
+         this._mcSlots["_ctrCode" + i].contentData = undefined;
+         this._aKeyCode[i] = "_";
+         i++;
+      }
+      this.selectSlot(this._nCurrentSelectedSlot,0);
+      this._nCurrentSelectedSlot = 0;
    }
    function validate()
    {
@@ -204,6 +214,9 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
          case "_btnClose":
             this.callClose();
             return;
+         case "_btnResetCode":
+            this.resetKeyCode();
+            return;
          default:
             this.setKeyInCurrentSlot(oEvent.target.params.index);
             return;
@@ -212,7 +225,8 @@ class dofus.graphics.gapi.ui.KeyCode extends dofus.graphics.gapi.core.DofusAdvan
    function drop(oEvent)
    {
       var _loc3_ = this.gapi.getCursor();
-      if(_loc3_ == undefined)
+      // Un sort ou un objet des raccourcis ne se dépose pas dans un code
+      if(_loc3_ == undefined || _loc3_.value == undefined)
       {
          return undefined;
       }

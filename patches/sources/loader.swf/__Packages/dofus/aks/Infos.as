@@ -86,6 +86,10 @@ class dofus.aks.Infos extends dofus.aks.Handler
       }
       this.api.datacenter.Basics.aks_infos_highlightCoords = String(sExtraData).length != 0 ? _loc3_ : undefined;
    }
+   function formatNumber(sValue)
+   {
+      return new ank.utils.ExtendedString(sValue).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+   }
    function onMessage(sExtraData)
    {
       var _loc3_ = new Array();
@@ -144,9 +148,16 @@ class dofus.aks.Infos extends dofus.aks.Handler
                      case 56:
                         _loc11_[0] = this.api.lang.getQuestText(_loc11_[0]);
                         break;
+                     // Grands nombres séparés par milliers, comme dans Dofus Retro (EMU129-150)
+                     case 8:
+                     case 45:
+                        _loc12_ = ank.utils.PatternDecoder.combine(this.api.lang.getText("INFOS_" + _loc10_,[this.formatNumber(_loc11_[0])]),null,_loc11_[0] <= 1);
+                        _loc13_ = false;
+                        break;
                      case 65:
                      case 73:
                         _loc15_ = new dofus.datacenter.Item(0,_loc11_[1]);
+                        _loc11_[0] = this.formatNumber(_loc11_[0]);
                         _loc11_[2] = _loc15_.name;
                         break;
                      case 82:
