@@ -137,6 +137,11 @@ class dofus.graphics.gapi.ui.JobViewer extends dofus.graphics.gapi.core.DofusAdv
    }
    function showJob(oJob)
    {
+      if(oJob.level == undefined && this._jvJob != undefined && this._eaPlayerJobs.findFirstItem("id",oJob.id).index != -1)
+      {
+         // Le serveur envoie les compétences puis le niveau : la fiche attend le niveau, sans revenir au premier onglet
+         return undefined;
+      }
       var _loc3_ = oJob.level != undefined;
       this._lblNoJob._visible = !_loc3_;
       if(!_loc3_)

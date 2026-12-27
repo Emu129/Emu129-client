@@ -334,7 +334,8 @@ class ank.gapi.controls.Container extends ank.gapi.core.UIBasicComponent
       {
          this._mcInteraction.onRelease = function()
          {
-            if(this._parent._sLastMouseAction == "DragOver")
+            // Ruffle fait passer le premier clic après une saisie pour un glisser : sans objet au bout du curseur, c'est un clic
+            if(this._parent._sLastMouseAction == "DragOver" && this._parent.gapi.getCursor() != undefined)
             {
                this._parent.dispatchEvent({type:"drop"});
             }

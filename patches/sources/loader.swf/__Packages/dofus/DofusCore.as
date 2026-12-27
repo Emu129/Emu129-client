@@ -141,9 +141,26 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       ank.gapi.Gapi.WINDOW_SYMBOLS.BigStoreSearch = "AuctionSearch";
       ank.gapi.Gapi.WINDOW_SYMBOLS.PlayerShop = "MerchantShop";
       ank.gapi.Gapi.WINDOW_SYMBOLS.PlayerShopModifier = "MerchantStock";
+      Object.registerClass("ButtonResetUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonResetDown",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ItemSheetBig",dofus.graphics.gapi.controls.ItemViewer);
+      Object.registerClass("RecipeViewer",dofus.graphics.gapi.controls.CraftViewer);
+      Object.registerClass("RecipeViewerItem",dofus.graphics.gapi.controls.craftviewer.CraftViewerCraftItem);
+      Object.registerClass("UI_Workshop",dofus.graphics.gapi.ui.Craft);
+      Object.registerClass("UI_ForgeWorkshop",dofus.graphics.gapi.ui.ForgemagusCraft);
+      Object.registerClass("UI_SharedWorkshop",dofus.graphics.gapi.ui.SecureCraft);
+      Object.registerClass("UI_ArtisanList",dofus.graphics.gapi.ui.CrafterList);
+      Object.registerClass("UI_ArtisanCard",dofus.graphics.gapi.ui.CrafterCard);
+      Object.registerClass("UI_Decraft",dofus.graphics.gapi.ui.Decraft);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Craft = "Workshop";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.ForgemagusCraft = "ForgeWorkshop";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.SecureCraft = "SharedWorkshop";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.CrafterList = "ArtisanList";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.CrafterCard = "ArtisanCard";
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();
+      dofus.aks.Exchange.installHandlers();
    }
    function registerAllClasses()
    {
