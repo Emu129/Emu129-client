@@ -837,6 +837,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                      case "H":
                         this.aks.Guild.onInfosHouses(sData.substr(3));
                         break;
+                     case "I":
+                        this.aks.Guild.onInfos(sData.substr(3));
+                        break;
                      default:
                         this.defaultProcessAction(sType,sAction,bError,sData);
                   }
@@ -880,6 +883,17 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                   break;
                case "U":
                   this.aks.Guild.onUserInterfaceOpen(sData.substr(2));
+                  break;
+               case "R":
+                  // Noms de rang changés par le meneur (EMU129-144)
+                  if(sData.charAt(2) == "E")
+                  {
+                     this.aks.Guild.onRankNameChange(sData.substr(3));
+                  }
+                  else
+                  {
+                     this.defaultProcessAction(sType,sAction,bError,sData);
+                  }
                   break;
                default:
                   this.defaultProcessAction(sType,sAction,bError,sData);

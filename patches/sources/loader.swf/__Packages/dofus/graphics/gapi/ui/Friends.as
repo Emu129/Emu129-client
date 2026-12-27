@@ -101,7 +101,7 @@ class dofus.graphics.gapi.ui.Friends extends dofus.graphics.gapi.core.DofusAdvan
          this._svSpouse.swapDepths(this._mcSpousePlacer);
          this._svSpouse.removeMovieClip();
       }
-      this.attachMovie("SpouseViewer","_svSpouse",10,{_x:this._mcSpousePlacer._x,_y:this._mcSpousePlacer._y,spouse:oSpouse});
+      this.attachMovie("SpouseSheet","_svSpouse",10,{_x:this._mcSpousePlacer._x,_y:this._mcSpousePlacer._y,spouse:oSpouse});
       this._svSpouse.swapDepths(this._mcSpousePlacer);
    }
    function removeFriend(sName)
