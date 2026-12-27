@@ -1,6 +1,7 @@
 {
-  "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136). Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
+  "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136), et depuis les fenêtres de tous les tickets de l’Epic EMU129-130. Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
+  "scriptless": [2025, 2034, 2041],
   "symbols": {
     "UI_TitleAndOrnament": {
       "source": 579,
@@ -254,6 +255,62 @@
         "7": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "UI_PopupQuantityOk", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}},
         "8": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "", "label": "", "radio": false, "selected": false, "styleName": "OrangeButton", "toggle": false}}
       }
-    }
+    },
+    "UI_FightTimeline": {
+      "source": 588,
+      "places": {
+        "1": {"name": "_tl", "params": {"enabled": true, "styleName": "default"}},
+        "3": {"params": {"backgroundDown": "ButtonTimelineUp", "backgroundUp": "ButtonTimelineUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "none", "toggle": false}},
+        "4": {"params": {"backgroundDown": "ButtonTimelineDown", "backgroundUp": "ButtonTimelineDown", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "none", "toggle": false}},
+        "6": {"name": "_txtTableTurnDown"}
+      }
+    },
+    "FightSpriteInfos": {
+      "source": 543,
+      "omit": [54, 55],
+      "places": {
+        "1": {"params": {"enabled": true, "u_180508": false, "styleName": "TranparentBackgroundHidder"}},
+        "47": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightMediumBoldLabel", "text": "", "wordWrap": false}},
+        "48": {"name": "_lblLevel", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "", "wordWrap": false}},
+        "49": {"name": "_lblAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BlueLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "50": {"name": "_lblMP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "GreenLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "51": {"name": "_lblLP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "RedLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "52": {"name": "_lblDodgeAP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BlueLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "53": {"name": "_lblDodgeMP", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "GreenLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "56": {"name": "_lblRes", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallBoldLabel", "text": "", "wordWrap": false}},
+        "57": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallBoldLabel", "text": "", "wordWrap": false}},
+        "58": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "59": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterExtraMediumBoldLabel", "text": "", "wordWrap": true}},
+        "60": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "61": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterExtraMediumBoldLabel", "text": "", "wordWrap": true}},
+        "62": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "63": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterExtraMediumBoldLabel", "text": "", "wordWrap": true}},
+        "64": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "65": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterExtraMediumBoldLabel", "text": "", "wordWrap": true}},
+        "66": {"params": {"autoLoad": true, "centerContent": true, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
+        "67": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterExtraMediumBoldLabel", "text": "", "wordWrap": true}},
+        "81": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "82": {"name": "_lblNeutral", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "DarkBrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "83": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "84": {"name": "_lblEarth", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "DarkBrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "85": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "86": {"name": "_lblFire", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "DarkBrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "87": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "88": {"name": "_lblWater", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "DarkBrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "89": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "90": {"name": "_lblAir", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "DarkBrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "91": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "92": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "93": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "94": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "95": {"params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftExtraSmallLabel", "text": "", "wordWrap": false}},
+        "98": {"name": "_ldrSprite", "params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": false, "styleName": "none"}}
+      }
+    },
+    "ButtonTimelineUp": {"source": 1642},
+    "ButtonTimelineDown": {"source": 1644},
+    "UI_FightOptionTacticModeUp": {"source": 2045},
+    "UI_FightOptionTacticModeDown": {"source": 2046},
+    "HouseIcon": {"source": 314}
   }
 }

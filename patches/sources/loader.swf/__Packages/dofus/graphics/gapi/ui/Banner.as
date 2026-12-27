@@ -244,10 +244,24 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    {
       this._cChat.setText(sText);
    }
-   function showRightPanel(sPanelName, oParams)
+   function hideFightModes()
+   {
+      this._btnTactico._visible = false;
+      this._btnCriatura._visible = false;
+      this._btnAntiLag._visible = false;
+   }
+   function resetFightModes()
+   {
+      this.hideFightModes();
+   }
+   function showRightPanel(sPanelName, oParams, bUpdate)
    {
       if(this._mcRightPanel.className == sPanelName)
       {
+         if(bUpdate)
+         {
+            this._mcRightPanel.update(oParams.data);
+         }
          return undefined;
       }
       if(this._mcRightPanel != undefined)
@@ -258,6 +272,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       oParams._y = this._mcRightPanelPlacer._y;
       var _loc4_ = this.attachMovie(sPanelName,"_mcRightPanel",this.getNextHighestDepth(),oParams);
       _loc4_.swapDepths(this._mcRightPanelPlacer);
+      this._oButtons.setCovered(true);
    }
    function hideRightPanel()
    {
@@ -265,6 +280,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       {
          this._mcRightPanel.swapDepths(this._mcRightPanelPlacer);
          this._mcRightPanel.removeMovieClip();
+         this._oButtons.setCovered(false);
       }
    }
    function updateSmileysEmotes()
@@ -1137,6 +1153,10 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       oPrototype.over = oPrototype.emuOver;
       // Cercle d'expérience de core.swf : la jauge au choix le remplace
       oPrototype.activarCirculoXP = oPrototype.updateGauge;
+      // Modes tactique et créature : dans les boutons de combat, comme dans le Retro (EMU129-137). L'allègement des
+      // combats de core.swf laisse la place aux optimisations des options (EMU129-136).
+      oPrototype.updateMessage = oPrototype.hideFightModes;
+      oPrototype.refrescarModos = oPrototype.resetFightModes;
    }
    function emuClick(oEvent)
    {

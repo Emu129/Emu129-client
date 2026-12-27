@@ -84,6 +84,7 @@ class dofus.graphics.gapi.ui.FightsInfos extends dofus.graphics.gapi.core.DofusA
       this._btnClose2.addEventListener("click",this);
       this._btnJoin.addEventListener("click",this);
       this._dgFights.addEventListener("itemSelected",this);
+      this._dgFights.addEventListener("itemdblClick",this);
       this._lstTeam1.addEventListener("itemSelected",this);
       this._lstTeam2.addEventListener("itemSelected",this);
    }
@@ -123,6 +124,14 @@ class dofus.graphics.gapi.ui.FightsInfos extends dofus.graphics.gapi.core.DofusA
             this.callClose();
          default:
             return;
+      }
+   }
+   function itemdblClick(oEvent)
+   {
+      // Un double-clic rejoint le combat en spectateur, comme dans Dofus Retro (EMU129-137)
+      if(this._btnJoin.enabled)
+      {
+         this.click({target:this._btnJoin});
       }
    }
    function itemSelected(oEvent)

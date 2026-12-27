@@ -142,6 +142,8 @@ class dofus.datacenter.PlayableCharacter extends ank.battlefield.datacenter.Spri
    function setState(stateID, bActivate)
    {
       this._states[stateID] = bActivate;
+      // La fiche du combattant survolé suit ses états (EMU129-137)
+      this.dispatchEvent({type:"statesChanged"});
    }
    function get gfxID()
    {

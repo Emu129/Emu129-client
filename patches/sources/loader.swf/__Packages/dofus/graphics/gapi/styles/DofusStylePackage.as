@@ -194,6 +194,8 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var DarkBrownLeftExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:9,labelcolor:4729614,labelbold:false,labelitalic:false};
    static var BlueLeftExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:9,labelcolor:255,labelbold:false,labelitalic:false};
    static var RedLeftExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:9,labelcolor:7798784,labelbold:false,labelitalic:false};
+   static var DarkRedLeftExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:9,labelcolor:12648448,labelbold:false,labelitalic:false};
+   static var BrownCenterExtraMediumBoldLabel = {labelfont:"Font2",labelembedfonts:true,labelalign:"center",labelsize:7,labelcolor:6697728,labelbold:false,labelitalic:false};
    static var GreenLeftExtraSmallLabel = {labelfont:"Font1",labelembedfonts:true,labelalign:"left",labelsize:9,labelcolor:26112,labelbold:false,labelitalic:false};
    static var BrownLeftPixelLabel = {labelfont:"Font3",labelembedfonts:true,labelalign:"left",labelsize:8,labelcolor:5327420,labelbold:false,labelitalic:false};
    static var LightBrownLeftPixelLabel = {labelfont:"Font3",labelembedfonts:true,labelalign:"left",labelsize:8,labelcolor:11380094,labelbold:false,labelitalic:false};

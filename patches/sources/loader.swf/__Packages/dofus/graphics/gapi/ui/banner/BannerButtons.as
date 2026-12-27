@@ -137,6 +137,22 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
       this._btnMore.icon = !bShow ? "UI_BannerMoreIcon" : "UI_BannerLessIcon";
       this.placeButtons();
    }
+   function setCovered(bCovered)
+   {
+      // Le panneau de droite (fiche du combattant survolé) passe devant les icônes : elles s'effacent (EMU129-137)
+      if(!bCovered)
+      {
+         this.placeButtons();
+         return undefined;
+      }
+      var i = 0;
+      while(i < BUTTONS_IN_BAR && i < this._aLayout.length)
+      {
+         this._banner[this._aLayout[i].name]._visible = false;
+         i = i + 1;
+      }
+      this._btnMore._visible = false;
+   }
    function placeButtons()
    {
       for(var sClip in this._mcPanel)

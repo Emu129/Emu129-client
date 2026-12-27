@@ -17,6 +17,8 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
    var addToQueue;
    var gapi;
    static var CLASS_NAME = "Party";
+   static var MOVED_DOWN_OFFSET = 39;
+   var _bMovedDown = false;
    var _sLeaderID = "0";
    var _sFollowID = "0";
    function Party()
@@ -105,8 +107,28 @@ class dofus.graphics.gapi.ui.Party extends dofus.graphics.gapi.core.DofusAdvance
    {
       this.gapi.hideTooltip();
    }
+   function setMovedDown(bMovedDown)
+   {
+      // Place laissée à l'ordre de jeu quand il est en haut de l'écran, comme dans Dofus Retro (EMU129-137)
+      if(this._bMovedDown == bMovedDown)
+      {
+         return undefined;
+      }
+      this._bMovedDown = bMovedDown;
+      var _loc3_ = [this._btnOpenClose,this._btnBlockJoinerExceptParty,this._mcInfo,this._piMember0,this._piMember1,this._piMember2,this._piMember3,this._piMember4,this._piMember5,this._piMember6,this._piMember7];
+      var _loc4_ = 0;
+      while(_loc4_ < _loc3_.length)
+      {
+         _loc3_[_loc4_]._y += !bMovedDown ? - MOVED_DOWN_OFFSET : MOVED_DOWN_OFFSET;
+         _loc4_ = _loc4_ + 1;
+      }
+   }
    function createChildren()
    {
+      if(dofus.graphics.gapi.ui.Timeline.isUp && this.api.ui.getUIComponent("Timeline") != undefined)
+      {
+         this.setMovedDown(true);
+      }
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.updateData});
       this.addToQueue({object:this,method:this.initOption});

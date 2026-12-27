@@ -7,7 +7,9 @@
 # - les composants gapi (Button, List, Window...) placés dans un symbole pointent vers ceux de core.swf, de même nom ;
 # - les paramètres des composants (on(construct), brouillés dans le Retro) sont réécrits en clair depuis le fichier
 #   de description, qui donne aussi les noms d'instance (certains sont brouillés dans le Retro) ;
-# - aucun script du Retro n'est copié : un symbole qui en contiendrait est refusé.
+# - les champs de texte gardent leur mise en forme, avec la police de core.swf de la même famille ;
+# - aucun script du Retro n'est copié : un symbole qui en contiendrait est refusé, sauf ceux de la liste « scriptless »,
+#   repris sans leur script.
 # Les numéros des symboles du paquet suivent le plus grand numéro de core.swf : apply.pl vérifie qu'ils sont libres.
 import json
 import struct
@@ -18,6 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from retro_swf_tags import read_swf, parse_tags, tag_bytes, write_swf
 
 SHAPES = (2, 22, 32, 83)
+FONTS = (48, 75)
+EDIT_TEXT = 37
 BITMAPS = (6, 20, 21, 35, 36, 90)
 DEFINITIONS = SHAPES + BITMAPS + (39, 7, 10, 11, 13, 14, 33, 34, 37, 46, 48, 60, 75, 84, 91)
 CONSTRUCT = 0x00040000  # ClipEventConstruct
@@ -162,6 +166,23 @@ def exports(swf):
     return names
 
 
+def fonts(swf):
+    """Polices intégrées : numéro, nom, nom d'export et taille des données."""
+    names, found = exports(swf), []
+    for code, data in swf['tags']:
+        if code in FONTS:
+            character = struct.unpack_from('<H', data, 0)[0]
+            family = data[5:5 + data[4]].rstrip(b'\0')
+            found.append((character, family, names.get(character, '').lower(), len(data)))
+    return found
+
+
+def edit_text_font(data):
+    """Position du numéro de police d'un champ de texte, ou None quand il n'en a pas."""
+    pos = skip_rect(data, 2)
+    return pos + 2 if data[pos] & 0x01 else None
+
+
 def place_depth(code, data):
     return struct.unpack_from('<H', data, 2 if code == 70 else 1)[0]
 
@@ -244,8 +265,11 @@ def main():
     for code, data in retro['tags']:
         if code in DEFINITIONS:
             definitions[struct.unpack_from('<H', data, 0)[0]] = (code, data)
+    retro_fonts = {font[0]: font for font in fonts(retro)}
+    core_fonts = fonts(core)
     core_max = max(struct.unpack_from('<H', data, 0)[0] for code, data in core['tags'] if code in DEFINITIONS)
     components = spec.get('components', {})
+    scriptless = spec.get('scriptless', [])
     symbols = spec['symbols']
     roots = {entry['source']: name for name, entry in symbols.items()}
     settings = {entry['source']: entry for entry in symbols.values()}
@@ -258,6 +282,14 @@ def main():
             return None
         name = components.get(name, name)
         return core_ids.get(name)
+
+    def core_font(character):
+        """Police de core.swf : la même famille, de préférence celle du même nom d'export ou de la même taille."""
+        _, family, export_name, size = retro_fonts[character]
+        same = [font for font in core_fonts if font[1] == family]
+        if not same:
+            raise SystemExit('font %s is not in core.swf' % family.decode('latin1'))
+        return max(same, key=lambda font: (font[2] == export_name, font[3] == size))[0]
 
     def copy(character):
         if character in mapping:
@@ -294,9 +326,15 @@ def main():
                                              override.get('params')))
                 elif inner_code in (0, 1, 28):
                     inner.append([inner_code, inner_data])
+                elif inner_code == 12 and character in scriptless:
+                    continue
                 else:
                     raise SystemExit('sprite %d: tag %d not supported (scripts are not copied)' % (character, inner_code))
             data = data[:4] + b''.join(tag_bytes(c, d) for c, d in inner)
+        elif code == EDIT_TEXT:
+            pos = edit_text_font(bytes(data))
+            if pos is not None:
+                struct.pack_into('<H', data, pos, core_font(struct.unpack_from('<H', data, pos)[0]))
         elif code not in BITMAPS:
             raise SystemExit('symbol %d: tag %d not supported' % (character, code))
         struct.pack_into('<H', data, 0, new_id)

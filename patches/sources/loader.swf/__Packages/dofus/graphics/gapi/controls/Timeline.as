@@ -9,7 +9,6 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
    static var ITEM_WIDTH = 34;
    static var ITEM_SUMMONED_HEIGHT_DELTA = 2;
    static var ITEM_SUMMONED_WIDTH = 28;
-   static var HIDE_COLOR = 4473924;
    var _currentDisplayIndex = 0;
    var _itemsList = new Array();
    var _previousCharacList = new Array();
@@ -61,15 +60,25 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
    }
    function hideItem(id)
    {
-      var _loc3_ = this.layout_mc.items_mc["item" + id];
-      var _loc4_ = new Color(_loc3_.sprite);
-      _loc4_.setRGB(HIDE_COLOR);
+      this.setItemHidden(id,true);
    }
    function showItem(id)
    {
-      var _loc3_ = this.layout_mc.items_mc["item" + id];
-      var _loc4_ = new Color(_loc3_.sprite);
-      _loc4_.setTransform({ra:100,ga:100,ba:100,rb:0,gb:0,bb:0});
+      this.setItemHidden(id,false);
+   }
+   function setItemHidden(id, bHidden)
+   {
+      // Un combattant vaincu quitte l'ordre de jeu, comme dans Dofus Retro (EMU129-137) ; le 1.29 le grisait
+      this.layout_mc.items_mc["item" + id].isHidden = bHidden;
+      this.generate();
+   }
+   function itemOver(id)
+   {
+      this.layout_mc.items_mc["item" + id].setHighlighted(true);
+   }
+   function itemOut(id)
+   {
+      this.layout_mc.items_mc["item" + id].setHighlighted(false);
    }
    function startChrono(nDuration)
    {
@@ -125,7 +134,10 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
       var _loc5_ = 0;
       while(_loc5_ < cs.length)
       {
-         _loc4_.push(_loc3_.Sprites.getItemAt(cs[_loc5_]));
+         if(_loc3_.Sprites.getItemAt(cs[_loc5_]) != undefined)
+         {
+            _loc4_.push(_loc3_.Sprites.getItemAt(cs[_loc5_]));
+         }
          _loc5_ = _loc5_ + 1;
       }
       var _loc6_ = _loc4_.length;
@@ -139,7 +151,10 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
       while(_loc5_ < _loc6_)
       {
          _loc8_ = _loc4_[_loc5_];
-         _loc7_ += !_loc8_.isSummoned ? ITEM_WIDTH : ITEM_SUMMONED_WIDTH;
+         if(!this.layout_mc.items_mc["item" + _loc8_.id].isHidden)
+         {
+            _loc7_ += !_loc8_.isSummoned ? ITEM_WIDTH : ITEM_SUMMONED_WIDTH;
+         }
          _loc5_ = _loc5_ + 1;
       }
       var _loc9_;
@@ -170,7 +185,7 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
       var _loc14_;
       var _loc18_;
       var _loc15_;
-      while(_loc5_ < _loc6_)
+      for(; _loc5_ < _loc6_; _loc5_ = _loc5_ + 1)
       {
          _loc16_ = _loc4_[_loc5_];
          _loc12_ = _loc16_.id;
@@ -178,6 +193,15 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
          if(_loc17_ == undefined)
          {
             _loc17_ = this.layout_mc.items_mc.attachMovie("TimelineItem","item" + _loc12_,this._depth++,{index:_loc5_,data:_loc16_,api:this.api,gapi:this.gapi});
+         }
+         _loc17_._visible = !_loc17_.isHidden;
+         if(_loc17_.isHidden)
+         {
+            if(!_loc16_.isSummoned)
+            {
+               this.layout_mc.SummonedLayout["TISB" + _loc17_.index].removeMovieClip();
+            }
+            continue;
          }
          if(_loc16_.isSummoned)
          {
@@ -204,7 +228,11 @@ class dofus.graphics.gapi.controls.Timeline extends dofus.graphics.gapi.core.Dof
          }
          _loc13_ += !_loc16_.isSummoned ? ITEM_WIDTH : ITEM_SUMMONED_WIDTH;
          _loc15_ = _loc17_;
-         _loc5_ = _loc5_ + 1;
+      }
+      if(this._currentDisplayIndex == 0)
+      {
+         // Le premier tour peut commencer avant que l'ordre de jeu soit affiché
+         this._currentDisplayIndex = _loc3_.Game.currentPlayerID;
       }
       this.nextTurn(this._currentDisplayIndex,true);
       this._previousCharacList = _loc4_;

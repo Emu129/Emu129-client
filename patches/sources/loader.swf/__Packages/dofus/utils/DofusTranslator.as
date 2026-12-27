@@ -501,6 +501,15 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
    {
       return this.getValueFromSOXtra("ST")[nID].n;
    }
+   function getStateIsDisplayedBanner(nID)
+   {
+      return this.getValueFromSOXtra("ST")[nID].d == true;
+   }
+   function getStateShortText(nID)
+   {
+      var _loc3_ = this.getValueFromSOXtra("ST")[nID].s;
+      return !(_loc3_ != undefined && _loc3_ != "") ? this.getStateText(nID) : _loc3_;
+   }
    function getGradeHonourPointsBounds(g)
    {
       var _loc3_ = this.getValueFromSOXtra("PP").hp;

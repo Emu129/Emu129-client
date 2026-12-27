@@ -1,7 +1,7 @@
 class dofus.graphics.gapi.controls.timeline.TimelineItem extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _ldrSprite;
-   var _mcBackRect;
+   var backRect_mc;
    var _mcHealth;
    var _oData;
    var _vcChrono;
@@ -9,6 +9,7 @@ class dofus.graphics.gapi.controls.timeline.TimelineItem extends dofus.graphics.
    var api;
    var gapi;
    static var CLASS_NAME = "Timeline";
+   var isHidden = false;
    function TimelineItem()
    {
       super();
@@ -39,7 +40,14 @@ class dofus.graphics.gapi.controls.timeline.TimelineItem extends dofus.graphics.
       this._ldrSprite.contentPath = sFile;
       this._ldrSprite.addEventListener("initialization",this);
       this.api.colors.addSprite(this._ldrSprite,this._oData);
+      // Barre de vie à la couleur de l'équipe, comme dans Dofus Retro (EMU129-137)
+      var _loc3_ = new Color(this._mcHealth);
+      _loc3_.setRGB(dofus.Constants.TEAMS_COLOR[this._oData.Team]);
       this.updateHealth();
+   }
+   function setHighlighted(bHighlighted)
+   {
+      this.backRect_mc._alpha = !bHighlighted ? 100 : 50;
    }
    function updateHealth()
    {
@@ -47,13 +55,11 @@ class dofus.graphics.gapi.controls.timeline.TimelineItem extends dofus.graphics.
    }
    function onRollOver()
    {
-      this._mcBackRect._alpha = 50;
       this._oData.mc.onRollOver();
       this._oData.mc.showEffects(true);
    }
    function onRollOut()
    {
-      this._mcBackRect._alpha = 100;
       this._oData.mc.onRollOut();
       this._oData.mc.showEffects(false);
    }

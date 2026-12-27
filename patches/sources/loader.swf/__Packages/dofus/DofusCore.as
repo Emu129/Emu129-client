@@ -83,6 +83,8 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
    }
    function registerEmuClasses()
    {
+      Object.registerClass("UI_FightTimeline",dofus.graphics.gapi.ui.Timeline);
+      Object.registerClass("FightSpriteInfos",dofus.graphics.gapi.controls.FightSpriteInfos);
       // core.swf remplace registerAllClasses : les classes ajoutées par Emu129 sont enregistrées ici.
       Object.registerClass("UI_TitleAndOrnament",dofus.graphics.gapi.ui.TitleAndOrnament);
       Object.registerClass("UI_JobViewer",dofus.graphics.gapi.ui.JobViewer);
