@@ -198,6 +198,27 @@ class dofus.aks.Exchange extends dofus.aks.Handler
    {
       this.aks.send("Em" + (!bMarked ? "0" : "1"),true);
    }
+   // La forgemagie pour un client (EMU129-156) : remplir le sac, le valider, poser sur l'établi, tout fusionner
+   function changeForgeBag(bAdd, nID, nQuantity)
+   {
+      this.aks.send("EF" + (!bAdd ? "r" : "a") + nID + ";" + nQuantity,true);
+   }
+   function lockForgeBag(bLocked)
+   {
+      this.aks.send("EFb" + (!bLocked ? "0" : "1"),true);
+   }
+   function moveOnForge(bPlaced, nID, nQuantity)
+   {
+      this.aks.send("EFm" + (!bPlaced ? "0" : "1") + ";" + nID + ";" + nQuantity,true);
+   }
+   function forgeAll(bStarted)
+   {
+      this.aks.send("EFl" + (!bStarted ? "0" : "1"),true);
+   }
+   function onForge(sExtraData)
+   {
+      this.craftWindow.onForgeChange(sExtraData);
+   }
    // La fenêtre d'atelier ouverte : la sienne, ou celle que l'on partage avec un client
    function get craftWindow()
    {
@@ -528,7 +549,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
             _loc16_ = Number(_loc4_[1]);
             this.api.ui.unloadUIComponent("AskYesNoIgnoreExchange");
             this.api.ui.unloadUIComponent("AskCancelExchange");
-            this.api.ui.loadUIComponent("SecureCraft","SecureCraft",{skillId:_loc16_,maxItem:_loc15_,jobLevel:Number(_loc4_[2])});
+            this.api.ui.loadUIComponent(!(this.api.lang.getSkillForgemagus(_loc16_) > 0) ? "SecureCraft" : "SecureForgemagusCraft","SecureCraft",{skillId:_loc16_,maxItem:_loc15_,jobLevel:Number(_loc4_[2])});
             break;
          case 14:
             _loc17_ = new ank.utils.ExtendedArray();
