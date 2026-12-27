@@ -160,6 +160,7 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();
+      dofus.aks.Exchange.installHandlers();
    }
    function registerAllClasses()
    {

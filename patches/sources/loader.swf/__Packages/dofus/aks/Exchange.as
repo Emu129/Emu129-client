@@ -384,7 +384,13 @@ class dofus.aks.Exchange extends dofus.aks.Handler
          dofus.SaveTheWorld.getInstance().nextAction();
       }
    }
-   function onCreate(bSuccess, sExtraData)
+   // core.swf remplace onCreate par une version qui oublie le premier élément des listes et ignore les fenêtres du Retro :
+   // DofusCore remet la nôtre après son chargement (EMU129-143).
+   static function installHandlers()
+   {
+      dofus.aks.Exchange.prototype.onCreate = dofus.aks.Exchange.prototype.openExchange;
+   }
+   function openExchange(bSuccess, sExtraData)
    {
       if(!bSuccess)
       {
@@ -482,7 +488,7 @@ class dofus.aks.Exchange extends dofus.aks.Handler
             break;
          case 5:
             _loc7_.Storage = new dofus.datacenter.Storage();
-            this.api.ui.loadUIComponent("Storage","Storage",{data:_loc7_.Storage});
+            this.api.ui.loadUIComponent("Storage","Storage",{type:_loc5_,data:_loc7_.Storage});
             break;
          case 8:
             _loc7_.Storage = new dofus.datacenter.TaxCollectorStorage();
