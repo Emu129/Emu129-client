@@ -4,6 +4,7 @@ class dofus.datacenter.PrismPoint extends Object
    var _nCost;
    var _nMapId;
    var api;
+   var fieldToSort;
    function PrismPoint(map, cost, attackNear)
    {
       super();
@@ -11,6 +12,7 @@ class dofus.datacenter.PrismPoint extends Object
       this._nMapId = map;
       this._nCost = cost;
       this._atkNear = attackNear;
+      this.fieldToSort = this.areaName + this.name;
    }
    function get cost()
    {
@@ -38,7 +40,10 @@ class dofus.datacenter.PrismPoint extends Object
    }
    function get name()
    {
-      var _loc2_ = Number(this.api.lang.getMapText(this._nMapId).sa);
-      return String(this.api.lang.getMapSubAreaText(_loc2_).n).substr(0,2) != "//" ? this.api.lang.getMapSubAreaText(_loc2_).n : String(this.api.lang.getMapSubAreaText(_loc2_).n).substr(2);
+      return this.api.lang.getMapSubAreaName(this.api.lang.getMapText(this._nMapId).sa);
+   }
+   function get areaName()
+   {
+      return this.api.lang.getMapAreaInfos(this.api.lang.getMapText(this._nMapId).sa).area.n;
    }
 }

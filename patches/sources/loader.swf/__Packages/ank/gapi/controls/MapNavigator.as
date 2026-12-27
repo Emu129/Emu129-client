@@ -20,7 +20,9 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
    var _mcMapBorder;
    var _mcMask;
    var _mcXtra;
+   var _oLoadingLayers;
    var _nLastSubAreaID;
+   var _nLayerCount;
    var _nMapHeight;
    var _nMapWidth;
    var _nXRefPress;
@@ -38,6 +40,8 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
    var mn;
    var setMovieClipColor;
    static var CLASS_NAME = "MapNavigator";
+   // Ce que la tache dépasse de chaque case
+   static var SPOT_MARGIN = 6;
    var _nButtonMargin = 5;
    var _bShowGrid = true;
    var _nZoom = 50;
@@ -156,7 +160,8 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
    }
    function setMapPosition(nX, nY)
    {
-      this._mcXtra._xscale = this._mcXtra._yscale = this._nZoom;
+      this._mcXtra._yscale = this._nZoom;
+      this._mcXtra._xscale = this._nZoom;
       if(nX == undefined || nY == undefined)
       {
          return undefined;
@@ -165,8 +170,10 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
       this._nXCurrent = nX;
       this._nYCurrent = nY;
       var _loc4_ = this._ldrMap.content;
-      _loc4_._x = this._mcXtra._x = (- this.virtualWPage) * (0.5 + nX);
-      _loc4_._y = this._mcXtra._y = (- this.virtualHPage) * (0.5 + nY);
+      this._mcXtra._x = (- this.virtualWPage) * (0.5 + nX);
+      _loc4_._x = this._mcXtra._x;
+      this._mcXtra._y = (- this.virtualHPage) * (0.5 + nY);
+      _loc4_._y = this._mcXtra._y;
       var _loc5_ = 15;
       var _loc6_ = 15;
       var _loc7_ = Math.floor(nX - this._nMapWidth / (2 * this.virtualWPage) + 0.5);
@@ -199,12 +206,45 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
          return undefined;
       }
       this.removeAreaClip();
-      var _loc5_ = this._ldrMap.content.attachMovie("subarea_" + nSubAreaID,"_mcSubarea",this._ldrMap.content.getNextHighestDepth());
-      var _loc6_ = new Color(_loc5_);
-      _loc6_.setRGB(nColor);
-      _loc5_._alpha = nAlpha;
-      _loc5_._xscale = _loc5_._yscale = this._nZoom;
+      this.addMapsClip(this.api.kernel.AreasManager.getMapsOfSubArea(nSubAreaID),"_mcSubarea",nColor,nAlpha);
       this._nLastSubAreaID = nSubAreaID;
+   }
+   // Une tache de couleur sur ces cases. Elle passe par une image pour que les cases qui se chevauchent ne se foncent pas.
+   function addMapsClip(aMaps, sName, nColor, nAlpha)
+   {
+      if(this._ldrMap.content == undefined || aMaps.length == 0)
+      {
+         return undefined;
+      }
+      var nMargin = SPOT_MARGIN * this._nZoom / 100;
+      var nXMin = aMaps[0].x;
+      var nXMax = nXMin;
+      var nYMin = aMaps[0].y;
+      var nYMax = nYMin;
+      var i = 1;
+      while(i < aMaps.length)
+      {
+         nXMin = Math.min(nXMin,aMaps[i].x);
+         nXMax = Math.max(nXMax,aMaps[i].x);
+         nYMin = Math.min(nYMin,aMaps[i].y);
+         nYMax = Math.max(nYMax,aMaps[i].y);
+         i = i + 1;
+      }
+      var mcDraw = this.createEmptyMovieClip("_mcSpotDraw",this.getNextHighestDepth());
+      i = 0;
+      while(i < aMaps.length)
+      {
+         this.drawRoundRect(mcDraw,(aMaps[i].x - nXMin) * this.virtualWPage,(aMaps[i].y - nYMin) * this.virtualHPage,this.virtualWPage + 2 * nMargin,this.virtualHPage + 2 * nMargin,nMargin,nColor,100);
+         i = i + 1;
+      }
+      var bmpSpot = new flash.display.BitmapData(Math.ceil((nXMax - nXMin + 1) * this.virtualWPage + 2 * nMargin),Math.ceil((nYMax - nYMin + 1) * this.virtualHPage + 2 * nMargin),true,0);
+      bmpSpot.draw(mcDraw);
+      mcDraw.removeMovieClip();
+      var mcSpot = this._ldrMap.content.createEmptyMovieClip(sName,this._ldrMap.content.getNextHighestDepth());
+      mcSpot.attachBitmap(bmpSpot,0,"auto",true);
+      mcSpot._x = nXMin * this.virtualWPage - nMargin;
+      mcSpot._y = nYMin * this.virtualHPage - nMargin;
+      mcSpot._alpha = nAlpha;
    }
    function removeAreaClip()
    {
@@ -220,13 +260,8 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
       }
       var _loc11_ = this._nWPage * (0.5 + nX);
       var _loc12_ = this._nHPage * (0.5 + nY);
-      var _loc13_ = this._mcXtra.getNextHighestDepth();
-      var _loc14_ = this._mcXtra[sLayer];
-      if(_loc14_ == undefined)
-      {
-         _loc14_ = this._mcXtra.createEmptyMovieClip(sLayer,_loc13_);
-      }
-      _loc13_ = _loc14_.getNextHighestDepth();
+      var _loc14_ = this.createXtraLayer(sLayer);
+      var _loc13_ = _loc14_.getNextHighestDepth();
       var _loc15_ = _loc14_.attachMovie(sLink,"clip" + _loc13_,_loc13_,{_x:_loc11_,_y:_loc12_});
       this._mcXtra[sLayer]["clipByCoord_" + nX + "_" + nY] = _loc15_;
       var _loc16_;
@@ -246,8 +281,39 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
       _loc15_._alpha = nAlpha != undefined ? nAlpha : 100;
       return _loc15_;
    }
+   // Un clip vide au centre d'une case
+   function createXtraClip(sLayer, nX, nY)
+   {
+      var mcLayer = this.createXtraLayer(sLayer);
+      var nDepth = mcLayer.getNextHighestDepth();
+      var mcClip = mcLayer.createEmptyMovieClip("clip" + nDepth,nDepth);
+      mcClip._x = this._nWPage * (0.5 + nX);
+      mcClip._y = this._nHPage * (0.5 + nY);
+      mcClip.mn = this;
+      mcClip.onRelease = function()
+      {
+         this.mn.click({target:this.mn._btnLocateClick});
+      };
+      return mcClip;
+   }
+   // Les calques posés par-dessus les autres, quel que soit leur ordre d'arrivée
+   function getLayerBaseDepth(sLayer)
+   {
+      switch(sLayer)
+      {
+         case "hintClusters":
+            return 10000;
+         case "highlight":
+            return 20000;
+         case "flag":
+            return 30000;
+         default:
+            return 0;
+      }
+   }
    function loadXtraLayer(sFile, sLayer)
    {
+      this._oLoadingLayers[sLayer] = true;
       var _loc4_ = this.createXtraLayer(sLayer);
       var _loc5_ = new MovieClipLoader();
       _loc5_.addListener(this);
@@ -255,11 +321,11 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
    }
    function createXtraLayer(sLayer)
    {
-      var _loc3_ = this._mcXtra.getNextHighestDepth();
       var _loc4_ = this._mcXtra[sLayer];
       if(_loc4_ == undefined)
       {
-         _loc4_ = this._mcXtra.createEmptyMovieClip(sLayer,_loc3_);
+         this._nLayerCount = this._nLayerCount + 1;
+         _loc4_ = this._mcXtra.createEmptyMovieClip(sLayer,this.getLayerBaseDepth(sLayer) + this._nLayerCount);
       }
       return _loc4_;
    }
@@ -272,6 +338,7 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
       if(sLayer != undefined)
       {
          this._mcXtra[sLayer].removeMovieClip();
+         delete this._oLoadingLayers[sLayer];
       }
       else
       {
@@ -279,11 +346,14 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
          {
             this._mcXtra[k].removeMovieClip();
          }
+         this._oLoadingLayers = {};
       }
    }
    function init()
    {
       super.init(false,CLASS_NAME);
+      this._oLoadingLayers = {};
+      this._nLayerCount = 0;
    }
    function createChildren()
    {
@@ -354,18 +424,36 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
       this._btnSW.setSize(_loc4_,_loc5_);
       this._btnS.setSize(_loc4_ - 2,_loc5_);
       this._btnSE.setSize(_loc4_,_loc5_);
-      this._btnNW._x = this._btnW._x = this._btnSW._x = 1;
-      this._btnN._x = this._btnS._x = _loc4_ + 2;
-      this._btnNE._x = this._btnE._x = this._btnSE._x = _loc4_ * 2 + 1;
-      this._btnNW._y = this._btnN._y = this._btnNE._y = 1;
-      this._btnW._y = this._btnE._y = _loc5_ + 2;
-      this._btnSW._y = this._btnS._y = this._btnSE._y = _loc5_ * 2 + 1;
+      this._btnSW._x = 1;
+      this._btnW._x = 1;
+      this._btnNW._x = 1;
+      this._btnS._x = _loc4_ + 2;
+      this._btnN._x = this._btnS._x;
+      this._btnSE._x = _loc4_ * 2 + 1;
+      this._btnE._x = this._btnSE._x;
+      this._btnNE._x = this._btnSE._x;
+      this._btnNE._y = 1;
+      this._btnN._y = 1;
+      this._btnNW._y = 1;
+      this._btnE._y = _loc5_ + 2;
+      this._btnW._y = this._btnE._y;
+      this._btnSE._y = _loc5_ * 2 + 1;
+      this._btnS._y = this._btnSE._y;
+      this._btnSW._y = this._btnSE._y;
       this._mcMapBorder._width = _loc6_ + 2;
       this._mcMapBorder._height = _loc7_ + 2;
-      this._mcMapBorder._x = this._mcMapBorder._y = this._nButtonMargin + 1;
-      this._mcMask._width = this._mcMapBackground._width = _loc6_;
-      this._mcMask._height = this._mcMapBackground._height = _loc7_;
-      this._btnLocateClick._x = this._btnLocateClick._y = this._mcMask._x = this._mcMask._y = this._mcMapBackground._x = this._mcMapBackground._y = this._nButtonMargin + 2;
+      this._mcMapBorder._y = this._nButtonMargin + 1;
+      this._mcMapBorder._x = this._mcMapBorder._y;
+      this._mcMapBackground._width = _loc6_;
+      this._mcMask._width = _loc6_;
+      this._mcMapBackground._height = _loc7_;
+      this._mcMask._height = _loc7_;
+      this._mcMapBackground._y = this._nButtonMargin + 2;
+      this._mcMapBackground._x = this._mcMapBackground._y;
+      this._mcMask._y = this._mcMapBackground._y;
+      this._mcMask._x = this._mcMapBackground._y;
+      this._btnLocateClick._y = this._mcMapBackground._y;
+      this._btnLocateClick._x = this._mcMapBackground._y;
       this._mcMap._x = this.__width / 2;
       this._mcMap._y = this.__height / 2;
       this._mcGrid._x = (- this.__width) / 2 + this._nButtonMargin + 2;
@@ -379,11 +467,22 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
    function draw()
    {
       var _loc2_ = this.getStyle();
-      this._btnNW.styleName = this._btnN.styleName = this._btnNE.styleName = this._btnW.styleName = this._btnE.styleName = this._btnSW.styleName = this._btnS.styleName = this._btnSE.styleName = _loc2_.buttonstyle;
+      this.addToQueue({object:this,method:this.drawButtons});
       this.setMovieClipColor(this._mcBorder,_loc2_.bordercolor);
       this.setMovieClipColor(this._mcMapBorder,_loc2_.bordercolor);
       this.setMovieClipColor(this._mcGrid,_loc2_.gridcolor);
       this.setMovieClipColor(this._mcMapBackground,_loc2_.bgcolor);
+   }
+   // À l'image suivante : donné trop tôt, le style n'atteint pas toujours le fond des boutons, qui restent magenta
+   function drawButtons()
+   {
+      var aButtons = [this._btnNW,this._btnN,this._btnNE,this._btnW,this._btnE,this._btnSW,this._btnS,this._btnSE];
+      var i = 0;
+      while(i < aButtons.length)
+      {
+         aButtons[i].styleName = this.getStyle().buttonstyle;
+         i = i + 1;
+      }
    }
    function drawGrid(bZoomAccept)
    {
@@ -539,7 +638,7 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
             {
                _loc5_ = this.getRealFromCoordinates(_loc4_.x,_loc4_.y);
                this._ldrMap.localToGlobal(_loc5_);
-               this.gapi.showTooltip(_loc4_.x + ", " + _loc4_.y,_loc5_.x,_loc5_.y - 20);
+               this.gapi.showTooltip("[" + _loc4_.x + ", " + _loc4_.y + "]",_loc5_.x,_loc5_.y - 20);
                this.dispatchEvent({type:"overMap",coordinates:_loc4_});
                this._sLastMapEvent = "overMap";
                this._oLastCoordsOver = _loc4_;
@@ -597,8 +696,7 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
             {
                case "zoom+":
                case "zoom-":
-                  this._nZoom += this._sInteractionMode != "zoom+" ? -5 : 5;
-                  this.setZoom();
+                  this.zoom = this._nZoom + (this._sInteractionMode != "zoom+" ? -5 : 5);
                   break;
                case "select":
                   this.dispatchEvent({type:"select",coordinates:_loc5_});
@@ -621,6 +719,20 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
    function onLoadInit(m)
    {
       this.dispatchEvent({type:"xtraLayerLoad",mc:m});
+      this.onLayerLoaded(m._name);
+   }
+   function onLoadError(m)
+   {
+      this.onLayerLoaded(m._name);
+   }
+   function onLayerLoaded(sLayer)
+   {
+      delete this._oLoadingLayers[sLayer];
+      for(var sLoading in this._oLoadingLayers)
+      {
+         return undefined;
+      }
+      this.dispatchEvent({type:"xtraLayersLoaded"});
    }
    function onClickTimer()
    {

@@ -13,6 +13,14 @@ class dofus.aks.Waypoints extends dofus.aks.Handler
    {
       this.aks.send("WU" + nWaypointID,true);
    }
+   function save()
+   {
+      this.aks.send("WS",true);
+   }
+   function onSaved(sExtraData)
+   {
+      this.api.ui.getUIComponent("Waypoints").setSavedMap(Number(sExtraData));
+   }
    function onCreate(sExtraData)
    {
       var _loc3_ = sExtraData.split("|");

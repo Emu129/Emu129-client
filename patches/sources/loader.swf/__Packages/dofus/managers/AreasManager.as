@@ -1,6 +1,7 @@
 class dofus.managers.AreasManager extends dofus.utils.ApiElement
 {
    var _oAreasCoords;
+   var _oSubAreaMaps;
    var _oSubAreasCoords;
    var api;
    static var _sSelf = null;
@@ -18,6 +19,7 @@ class dofus.managers.AreasManager extends dofus.utils.ApiElement
       super.initialize(oAPI);
       this._oAreasCoords = new Object();
       this._oSubAreasCoords = new Object();
+      this._oSubAreaMaps = {};
       var _loc4_ = this.api.lang.getAllMapsInfos();
       var _loc5_;
       var _loc6_;
@@ -33,8 +35,18 @@ class dofus.managers.AreasManager extends dofus.utils.ApiElement
          {
             this._oAreasCoords[_loc8_] = _loc6_;
             this._oSubAreasCoords[_loc8_] = _loc5_.sa;
+            if(this._oSubAreaMaps[_loc5_.sa] == undefined)
+            {
+               this._oSubAreaMaps[_loc5_.sa] = [];
+            }
+            this._oSubAreaMaps[_loc5_.sa].push({x:_loc5_.x,y:_loc5_.y});
          }
       }
+   }
+   // Les cases que ce territoire occupe sur la carte du monde
+   function getMapsOfSubArea(nSubAreaID)
+   {
+      return this._oSubAreaMaps[nSubAreaID];
    }
    function getAreaIDFromCoordinates(nX, nY, nSuperAreaID)
    {

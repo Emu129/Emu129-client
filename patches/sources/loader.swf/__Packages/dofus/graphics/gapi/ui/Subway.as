@@ -7,19 +7,17 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
    var _lblCost;
    var _lblDescription;
    var _lblName;
-   var _lblPrismNotice;
    var _lstSubway;
    var _mcTabPlacer;
+   var _sfSearch;
+   var _tiSearch;
    var _winBg;
    var addToQueue;
    var attachMovie;
    var getNextHighestDepth;
    var initialized;
    static var CLASS_NAME = "Subway";
-   static var SUBWAY_TYPE_SUBWAY = 1;
-   static var SUBWAY_TYPE_PRISM = 2;
    var _nCurrentCategory = 0;
-   var _nType = SUBWAY_TYPE_SUBWAY;
    function Subway()
    {
       super();
@@ -35,47 +33,25 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
          }
       },params:[eaData]});
    }
-   function set type(type)
-   {
-      this._nType = type;
-   }
    function init()
    {
       super.init(false,CLASS_NAME);
    }
    function callClose()
    {
-      switch(this._nType)
-      {
-         case SUBWAY_TYPE_SUBWAY:
-            this.api.network.Subway.leave();
-            break;
-         case SUBWAY_TYPE_PRISM:
-            this.api.network.Subway.prismLeave();
-      }
+      this.api.network.Subway.leave();
       return true;
    }
    function createChildren()
    {
+      this._sfSearch = new dofus.graphics.gapi.controls.SearchField(this,this.api,this._tiSearch);
       this.addToQueue({object:this,method:this.initTexts});
       this.addToQueue({object:this,method:this.addListeners});
       this.addToQueue({object:this,method:this.initData});
    }
    function initTexts()
    {
-      switch(this._nType)
-      {
-         case SUBWAY_TYPE_SUBWAY:
-            this._winBg.title = this.api.lang.getText("SUBWAY_LIST");
-            this._lblPrismNotice._visible = false;
-            this._lblDescription._visible = true;
-            break;
-         case SUBWAY_TYPE_PRISM:
-            this._winBg.title = this.api.lang.getText("PRISM_LIST");
-            this._lblPrismNotice._visible = true;
-            this._lblDescription._visible = false;
-            this._lblPrismNotice.text = this.api.lang.getText("PRISM_NOTICE");
-      }
+      this._winBg.title = this.api.lang.getText("SUBWAY_LIST");
       this._lblCoords.text = this.api.lang.getText("COORDINATES_SMALL");
       this._lblName.text = this.api.lang.getText("PLACE");
       this._lblCost.text = this.api.lang.getText("COST");
@@ -83,29 +59,20 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
       this._btnClose2.label = this.api.lang.getText("CLOSE");
       var _loc2_;
       var _loc3_;
-      switch(this._nType)
+      for(var a in this._eaData)
       {
-         case SUBWAY_TYPE_SUBWAY:
-            for(var a in this._eaData)
-            {
-               _loc2_ = new Object();
-               _loc2_._y = this._mcTabPlacer._y;
-               _loc2_._height = 20;
-               _loc2_.backgroundDown = "ButtonTabDown";
-               _loc2_.backgroundUp = "ButtonTabUp";
-               _loc2_.styleName = "BrownTabButton";
-               _loc2_.toggle = true;
-               _loc2_.selected = true;
-               _loc2_.enabled = true;
-               _loc2_.label = " " + this._eaData[a][0].category + " ";
-               _loc3_ = ank.gapi.controls.Button(this.attachMovie("Button","_btnTab" + a,this.getNextHighestDepth(),_loc2_));
-               _loc3_.addEventListener("click",this);
-            }
-            break;
-         case SUBWAY_TYPE_PRISM:
-            this._lstSubway.dataProvider = this._eaData;
-         default:
-            return;
+         _loc2_ = new Object();
+         _loc2_._y = this._mcTabPlacer._y;
+         _loc2_._height = 20;
+         _loc2_.backgroundDown = "ButtonTabDown";
+         _loc2_.backgroundUp = "ButtonTabUp";
+         _loc2_.styleName = "BrownTabButton";
+         _loc2_.toggle = true;
+         _loc2_.selected = true;
+         _loc2_.enabled = true;
+         _loc2_.label = " " + this._eaData[a][0].category + " ";
+         _loc3_ = ank.gapi.controls.Button(this.attachMovie("Button","_btnTab" + a,this.getNextHighestDepth(),_loc2_));
+         _loc3_.addEventListener("click",this);
       }
    }
    function addListeners()
@@ -113,13 +80,10 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
       this._btnClose.addEventListener("click",this);
       this._btnClose2.addEventListener("click",this);
       this._lstSubway.addEventListener("itemSelected",this);
+      this._sfSearch.addListeners();
    }
    function initData()
    {
-      if(this._nType != SUBWAY_TYPE_SUBWAY)
-      {
-         return undefined;
-      }
       if(this._eaData != undefined && this._eaData.length > 0)
       {
          for(var a in this._eaData)
@@ -131,19 +95,18 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function updateCurrentTabInformations()
    {
-      if(this._nType != SUBWAY_TYPE_SUBWAY)
-      {
-         return undefined;
-      }
       this._eaData[this._nCurrentCategory].sortOn("fieldToSort",Array.CASEINSENSITIVE);
-      this._lstSubway.dataProvider = this._eaData[this._nCurrentCategory];
+      this.refreshSearch();
+   }
+   function refreshSearch()
+   {
+      this._lstSubway.dataProvider = this._sfSearch.filter(this._eaData[this._nCurrentCategory],function(oSubway)
+      {
+         return oSubway.name;
+      });
    }
    function setCurrentTab(nCategoryID)
    {
-      if(this._nType != SUBWAY_TYPE_SUBWAY)
-      {
-         return undefined;
-      }
       var _loc3_ = this["_btnTab" + this._nCurrentCategory];
       var _loc4_ = this["_btnTab" + nCategoryID];
       _loc3_.selected = true;
@@ -156,10 +119,6 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function setTabsPreferedSize()
    {
-      if(this._nType != SUBWAY_TYPE_SUBWAY)
-      {
-         return undefined;
-      }
       var _loc2_ = this._mcTabPlacer._x;
       var _loc3_;
       for(var a in this._eaData)
@@ -190,20 +149,11 @@ class dofus.graphics.gapi.ui.Subway extends dofus.graphics.gapi.core.DofusAdvanc
       var _loc4_ = _loc3_.cost;
       if(this.api.datacenter.Player.Kama < _loc4_)
       {
-         this.api.kernel.showMessage(undefined,this.api.lang.getText("NOT_ENOUGH_RICH"),"ERROR_BOX");
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("NOT_ENOUGH_RICH"),"ERROR_CHAT");
       }
       else
       {
-         switch(this._nType)
-         {
-            case SUBWAY_TYPE_SUBWAY:
-               this.api.network.Subway.use(_loc3_.mapID);
-               break;
-            case SUBWAY_TYPE_PRISM:
-               this.api.network.Subway.prismUse(_loc3_.mapID);
-            default:
-               return;
-         }
+         this.api.network.Subway.use(_loc3_.mapID);
       }
    }
 }

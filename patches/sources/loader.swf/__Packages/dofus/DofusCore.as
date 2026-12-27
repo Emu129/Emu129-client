@@ -114,6 +114,17 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("SpellSheetItem",dofus.graphics.gapi.controls.spellfullinfosvieweritem.SpellFullInfosViewerItem);
       ank.gapi.Gapi.WINDOW_SYMBOLS.Spells = "SpellBook";
       ank.gapi.Gapi.WINDOW_SYMBOLS.SpellInfos = "SpellSheet";
+      Object.registerClass("UI_WorldMap",dofus.graphics.gapi.ui.MapExplorer);
+      Object.registerClass("UI_ZaapList",dofus.graphics.gapi.ui.Waypoints);
+      Object.registerClass("ZaapListItem",dofus.graphics.gapi.ui.waypoints.WaypointsItem);
+      Object.registerClass("UI_ZaapiList",dofus.graphics.gapi.ui.Subway);
+      Object.registerClass("ZaapiListItem",dofus.graphics.gapi.ui.subway.SubwayItem);
+      Object.registerClass("UI_PrismList",dofus.graphics.gapi.ui.Prism);
+      Object.registerClass("PrismListItem",dofus.graphics.gapi.ui.prism.PrismItem);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.MapExplorer = "WorldMap";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Waypoints = "ZaapList";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Subway = "ZaapiList";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.Prism = "PrismList";
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();

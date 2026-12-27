@@ -885,6 +885,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "V":
                   this.aks.Waypoints.onLeave();
                   break;
+               case "S":
+                  this.aks.Waypoints.onSaved(sData.substr(2));
+                  break;
                case "U":
                   this.aks.Waypoints.onUseError();
                   break;

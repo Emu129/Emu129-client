@@ -88,11 +88,11 @@ class dofus.aks.Subway extends dofus.aks.Handler
          _loc5_.push(new dofus.datacenter.PrismPoint(_loc8_,_loc10_,_loc9_));
          _loc6_ = _loc6_ + 1;
       }
-      this.api.ui.loadUIComponent("Subway","Subway",{data:_loc5_,type:dofus.graphics.gapi.ui.Subway.SUBWAY_TYPE_PRISM});
+      this.api.ui.loadUIComponent("Prism","Prism",{data:_loc5_});
    }
    function onPrismLeave()
    {
-      this.api.ui.unloadUIComponent("Subway");
+      this.api.ui.unloadUIComponent("Prism");
    }
    function onUseError()
    {

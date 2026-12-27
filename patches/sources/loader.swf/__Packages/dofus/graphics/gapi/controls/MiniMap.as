@@ -1,5 +1,6 @@
 class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
+   var _aHintClusters;
    var _bTimerEnable;
    var _ldrBitmapMap;
    var _ldrHints;
@@ -15,14 +16,15 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
    var _oMap;
    var addToQueue;
    var gapi;
-   var label;
-   var oHint;
    var oMap;
    var tooltipText;
    static var CLASS_NAME = "MiniMap";
    static var HIDE_FLAG_ZONE = [[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,0,0,1,0,0,1],[1,0,0,0,0,0,1],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,1],[1,0,0,0,0,0,1],[1,1,0,0,0,1,1]];
    static var MAP_IMG_WIDTH = 15;
    static var MAP_IMG_HEIGHT = 15;
+   static var HINT_CLUSTERS_DEPTH = 1000;
+   static var DUNGEON_HINTS_DEPTH = 1001;
+   static var DUNGEON_AREA = -1;
    var _aFlags = new Array();
    var _nMapScale = 40;
    var _nTileWidth = 40;
@@ -149,7 +151,7 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
       _loc12_ = {ra:0,ga:0,ba:0,rb:_loc8_,gb:_loc9_,bb:_loc10_};
       _loc11_.setTransform(_loc12_);
       this._aFlags.push({x:nX,y:nY,color:nColor,mcDirection:_loc7_});
-      _loc7_.tooltipText = nX + "," + nY + (!sLabel.length ? "" : " (" + sLabel + ")");
+      _loc7_.tooltipText = "[" + nX + ", " + nY + "]" + (!sLabel.length ? "" : " " + sLabel);
       _loc15_.tooltipText = _loc7_.tooltipText;
       _loc15_.gapi = this.gapi;
       _loc7_.gapi = this.gapi;
@@ -170,12 +172,13 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
       var _loc2_;
       var _loc3_;
       var _loc4_;
+      this._mcHintsContainer = this._ldrHints.content;
+      this._mcHintsContainer._mcDungeonHints.removeMovieClip();
       if(_global.isNaN(this.dungeonID))
       {
          _loc2_ = this.api.lang.getHintsCategories();
          _loc2_[-1] = {n:this.api.lang.getText("OPTION_GRID"),c:"Yellow"};
          _loc3_ = this.api.kernel.OptionsManager.getOption("MapFilters");
-         this._mcHintsContainer = this._ldrHints.content;
          _loc4_ = -1;
          while(_loc4_ < _loc2_.length)
          {
@@ -185,6 +188,84 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
             }
             _loc4_ = _loc4_ + 1;
          }
+         this.rebuildHintClusters();
+      }
+      else
+      {
+         this.clearHintClusters();
+         _loc4_ = 0;
+         while(_loc4_ < this.api.lang.getHintsCategories().length)
+         {
+            this._mcHintsContainer["hints" + _loc4_].removeMovieClip();
+            _loc4_ = _loc4_ + 1;
+         }
+         this.drawDungeonHints();
+      }
+   }
+   // Entrée, salle du maître et autres repères de l'étage du donjon où l'on est
+   function drawDungeonHints()
+   {
+      var mcLayer = this._mcHintsContainer.createEmptyMovieClip("_mcDungeonHints",DUNGEON_HINTS_DEPTH);
+      var aMaps = this.dungeon.m;
+      var nWidth = this._nMapScale / 100 * this._nTileWidth;
+      var nHeight = this._nMapScale / 100 * this._nTileHeight;
+      for(var nMapID in aMaps)
+      {
+         var oMap = aMaps[nMapID];
+         if(oMap.i != undefined && oMap.z == this._oMap.z)
+         {
+            var mcHint = mcLayer.attachMovie(oMap.i,"hint" + nMapID,mcLayer.getNextHighestDepth(),{_x:nWidth * (oMap.x + 0.5),_y:nHeight * (oMap.y + 0.5),_xscale:this._nMapScale,_yscale:this._nMapScale});
+            this.addDungeonTooltip(mcHint,oMap);
+         }
+      }
+   }
+   function addDungeonTooltip(mc, oMap)
+   {
+      if(oMap.n != undefined)
+      {
+         mc.label = "[" + oMap.x + ", " + oMap.y + "] " + oMap.n;
+         mc.gapi = this.gapi;
+         mc.onRollOver = function()
+         {
+            this.gapi.showTooltip(this.label,this,-20,{bXLimit:false,bYLimit:false});
+         };
+         mc.onRollOut = function()
+         {
+            this.gapi.hideTooltip();
+         };
+      }
+      this.addClickEvent(mc);
+   }
+   function clearHintClusters()
+   {
+      dofus.graphics.gapi.controls.HintCluster.destroyAll(this._aHintClusters);
+      this._aHintClusters = [];
+   }
+   // Un seul point de survol par case, pour tous ses repères
+   function rebuildHintClusters()
+   {
+      this.clearHintClusters();
+      var aHints = [];
+      var i = 0;
+      while(i < this.api.lang.getHintsCategories().length)
+      {
+         dofus.graphics.gapi.controls.HintCluster.collect(this._mcHintsContainer["hints" + i],aHints);
+         i = i + 1;
+      }
+      if(this._mcHintsContainer._mcHintClusters == undefined)
+      {
+         this._mcHintsContainer.createEmptyMovieClip("_mcHintClusters",HINT_CLUSTERS_DEPTH);
+      }
+      var mcClusters = this._mcHintsContainer._mcHintClusters;
+      var oCells = dofus.graphics.gapi.controls.HintCluster.groupByCell(aHints);
+      for(var sCell in oCells)
+      {
+         var nDepth = mcClusters.getNextHighestDepth();
+         var mcTarget = mcClusters.createEmptyMovieClip("cluster" + nDepth,nDepth);
+         mcTarget._x = oCells[sCell][0]._x;
+         mcTarget._y = oCells[sCell][0]._y;
+         this._aHintClusters.push(new dofus.graphics.gapi.controls.HintCluster(this.gapi,oCells[sCell],mcTarget,this._nMapScale / 100 * this._nTileWidth,this._nMapScale / 100 * this._nTileHeight));
+         this.addClickEvent(mcTarget);
       }
    }
    function get dungeonID()
@@ -214,30 +295,42 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
    {
       this.api.gfx.addEventListener("mapLoaded",this);
       this._ldrBitmapMap.addEventListener("initialization",this);
+      this._ldrHints.addEventListener("initialization",this);
+      this.api.datacenter.Conquest.addEventListener("worldDataChanged",this);
+   }
+   // Un clic ouvre la carte du monde ; le double clic d'un maître du jeu sur une case l'y emmène
+   function addClickEvent(mc)
+   {
+      var mcMiniMap = this;
+      if(this.api.datacenter.Player.isAuthorized)
+      {
+         mc.onRelease = function()
+         {
+            mcMiniMap.onAdminClick();
+         };
+      }
+      else
+      {
+         mc.onRelease = function()
+         {
+            mcMiniMap.click();
+         };
+      }
    }
    function initMap()
    {
       this._mcBitmapContainer.removeMovieClip();
       this._mcBitmapContainer = this._ldrBitmapMap.content.createEmptyMovieClip("_mcBitmapContainer",1);
       this._mcBitmapContainer._visible = false;
-      if(this.api.datacenter.Player.isAuthorized)
-      {
-         this._mcBitmapContainer.onMouseUp = this.onMouseUp;
-         this._mcBitmapContainer.onRelease = function()
-         {
-         };
-      }
-      else
-      {
-         this._mcBitmapContainer.onRelease = this.click;
-      }
+      this.addClickEvent(this._mcBitmapContainer);
+      this.addClickEvent(this._mcCursor);
       this._mcCursor._xscale = this._nMapScale;
       this._mcCursor._yscale = this._nMapScale;
       this._mcCursor.oMap = this._oMap;
       this._mcCursor.gapi = this.gapi;
       this._mcCursor.onRollOver = function()
       {
-         this.gapi.showTooltip(this.oMap.x + "," + this.oMap.y,this,-20,{bXLimit:false,bYLimit:false});
+         this.gapi.showTooltip("[" + this.oMap.x + ", " + this.oMap.y + "]" + (this.oMap.z == undefined || this.oMap.n == undefined ? "" : " " + this.oMap.n),this,-20,{bXLimit:false,bYLimit:false});
       };
       this._mcCursor.onRollOut = function()
       {
@@ -283,8 +376,14 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
    function initDungeon()
    {
       this._mcBitmapContainer.removeMovieClip();
-      this._mcBitmapContainer = this._ldrBitmapMap.createEmptyMovieClip("_mcDongeonContainer",1);
-      this._mcBg.onRelease = this.click;
+      var mcParchment = this._ldrBitmapMap.content.parchment;
+      mcParchment._width = this._mcBg._width * 1.5;
+      mcParchment._height = this._mcBg._height;
+      mcParchment._x = (- mcParchment._width) * 0.65;
+      mcParchment._y = (- mcParchment._height) / 2;
+      this._mcBitmapContainer = this._ldrBitmapMap.content.createEmptyMovieClip("_mcBitmapContainer",1);
+      this.addClickEvent(this._mcBg);
+      this.addClickEvent(this._mcCursor);
       this._mcCursor._xscale = this._nMapScale;
       this._mcCursor._yscale = this._nMapScale;
       var _loc2_ = this.dungeon.m;
@@ -302,19 +401,7 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
             _loc6_._yscale = this._nMapScale;
             _loc6_._x = _loc6_._width * _loc5_.x + _loc6_._width / 2 + 1;
             _loc6_._y = _loc6_._height * _loc5_.y + _loc6_._height / 2 + 1;
-            if(_loc5_.n != undefined)
-            {
-               _loc6_.label = _loc5_.n + " (" + _loc5_.x + "," + _loc5_.y + ")";
-               _loc6_.gapi = this.gapi;
-               _loc6_.onRollOver = function()
-               {
-                  this.gapi.showTooltip(this.label,this,-20,{bXLimit:false,bYLimit:false});
-               };
-               _loc6_.onRollOut = function()
-               {
-                  this.gapi.hideTooltip();
-               };
-            }
+            this.addDungeonTooltip(_loc6_,_loc5_);
          }
       }
    }
@@ -335,14 +422,17 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
          }
          return false;
       }
+      if(this._nCurrentArea != DUNGEON_AREA)
+      {
+         this._nCurrentArea = DUNGEON_AREA;
+         this._ldrBitmapMap.contentPath = dofus.Constants.MAP_DUNGEON_FILE;
+         return true;
+      }
       this.initDungeon();
-      this._nCurrentArea = -1;
+      return false;
    }
    function showHintsCategory(categoryID, bShow)
    {
-      var _loc4_ = this.api.kernel.OptionsManager.getOption("MapFilters");
-      _loc4_[categoryID] = bShow;
-      this.api.kernel.OptionsManager.setOption("MapFilters",_loc4_);
       var _loc5_ = "hints" + categoryID;
       if(!this._mcHintsContainer[_loc5_])
       {
@@ -357,7 +447,7 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
       var _loc12_;
       if(bShow)
       {
-         _loc6_ = this.api.lang.getHintsByCategory(categoryID);
+         _loc6_ = categoryID != dofus.graphics.gapi.ui.MapExplorer.FILTER_CONQUEST_ID ? this.api.lang.getHintsByCategory(categoryID) : dofus.datacenter.Hint.getPrismHints();
          _loc7_ = this._nMapScale / 100 * this._nTileWidth;
          _loc8_ = this._nMapScale / 100 * this._nTileHeight;
          _loc9_ = 0;
@@ -380,15 +470,6 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
                _loc12_._x = _loc7_ * _loc10_.x + _loc7_ / 2;
                _loc12_._y = _loc8_ * _loc10_.y + _loc8_ / 2;
                _loc12_.oHint = _loc10_;
-               _loc12_.gapi = this.gapi;
-               _loc12_.onRollOver = function()
-               {
-                  this.gapi.showTooltip(this.oHint.x + "," + this.oHint.y + " (" + this.oHint.name + ")",this,-20,{bXLimit:false,bYLimit:false});
-               };
-               _loc12_.onRollOut = function()
-               {
-                  this.gapi.hideTooltip();
-               };
             }
             else
             {
@@ -401,43 +482,16 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
          this._ldrHints.content[_loc5_].removeMovieClip();
       }
    }
-   function getConquestAreaList()
-   {
-      var _loc2_ = this.api.datacenter.Conquest.worldDatas;
-      var _loc3_ = new Array();
-      var _loc4_ = new String();
-      var _loc5_ = 0;
-      var _loc7_;
-      var _loc6_;
-      while(_loc5_ < _loc2_.areas.length)
-      {
-         if(_loc2_.areas[_loc5_].alignment == 1)
-         {
-            _loc7_ = this.api.lang.getText("BONTARIAN_PRISM");
-            _loc6_ = 420;
-         }
-         else
-         {
-            _loc7_ = this.api.lang.getText("BRAKMARIAN_PRISM");
-            _loc6_ = 421;
-         }
-         _loc3_.push({g:_loc6_,m:_loc2_.areas[_loc5_].prism,n:_loc7_,superAreaID:this.api.lang.getMapAreaText(_loc2_.areas[_loc5_].id).a});
-         _loc5_ = _loc5_ + 1;
-      }
-      return _loc3_;
-   }
    function updateDataMap()
    {
       if(_global.isNaN(this.dungeonID))
       {
          this._oMap = this.api.datacenter.Map;
-         this._mcHintsContainer._visible = true;
          this._mcFlagsContainer._visible = true;
       }
       else
       {
          this._oMap = this.dungeonCurrentMap;
-         this._mcHintsContainer._visible = false;
          this._mcFlagsContainer._visible = false;
       }
       this._mcCursor.oMap = this._oMap;
@@ -454,7 +508,10 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
       this._mcHintsContainer._y = this._mcBitmapContainer._y;
       this._mcFlagsContainer._x = this._mcBitmapContainer._x;
       this._mcFlagsContainer._y = this._mcBitmapContainer._y;
-      this.drawMap();
+      if(_global.isNaN(this.dungeonID))
+      {
+         this.drawMap();
+      }
       var _loc4_;
       var _loc5_;
       var _loc6_;
@@ -514,7 +571,24 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
    }
    function initialization(oEvent)
    {
-      this.initMap();
+      if(oEvent.target == this._ldrHints)
+      {
+         this.updateMap();
+      }
+      else if(_global.isNaN(this.dungeonID))
+      {
+         this.initMap();
+      }
+      else
+      {
+         this.initDungeon();
+         this.updateMap();
+      }
+   }
+   function worldDataChanged(oEvent)
+   {
+      this._mcHintsContainer["hints" + dofus.graphics.gapi.ui.MapExplorer.FILTER_CONQUEST_ID].removeMovieClip();
+      this.updateHints();
    }
    function click()
    {
@@ -536,7 +610,7 @@ class dofus.graphics.gapi.controls.MiniMap extends dofus.graphics.gapi.core.Dofu
          }
       }
    }
-   function onMouseUp()
+   function onAdminClick()
    {
       var _loc2_;
       var _loc3_;

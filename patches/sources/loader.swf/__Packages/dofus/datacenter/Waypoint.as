@@ -14,7 +14,7 @@ class dofus.datacenter.Waypoint extends Object
       this._bCurrent = bCurrent;
       this._bRespawn = bRespawn;
       this._nCost = nCost;
-      this.fieldToSort = this.name + nID;
+      this.fieldToSort = this.areaName + this.subareaName;
    }
    function get id()
    {
@@ -27,6 +27,18 @@ class dofus.datacenter.Waypoint extends Object
    function get coordinates()
    {
       return this.api.lang.getMapText(this._nID).x + ", " + this.api.lang.getMapText(this._nID).y;
+   }
+   function get subareaName()
+   {
+      return this.api.lang.getMapSubAreaName(this.api.lang.getMapText(this._nID).sa);
+   }
+   function get areaName()
+   {
+      return this.api.lang.getMapAreaInfos(this.api.lang.getMapText(this._nID).sa).area.n;
+   }
+   function set isRespawn(bRespawn)
+   {
+      this._bRespawn = bRespawn;
    }
    function get isRespawn()
    {
