@@ -2,6 +2,9 @@ class dofus.aks.Emotes extends dofus.aks.Handler
 {
    var aks;
    var api;
+   // Attitudes assis et allongé, toujours montrées
+   static var EMOTE_SIT = 1;
+   static var EMOTE_REST = 19;
    function Emotes(oAKS, oAPI)
    {
       super.initialize(oAKS,oAPI);
@@ -40,6 +43,10 @@ class dofus.aks.Emotes extends dofus.aks.Handler
       var _loc7_ = Number(_loc4_[2]);
       var _loc8_ = !_global.isNaN(_loc6_) ? "emote" + _loc6_ : "static";
       this.api.gfx.convertHeightToFourSpriteDirection(_loc5_);
+      if(_loc6_ != EMOTE_SIT && _loc6_ != EMOTE_REST && this.api.kernel.OptionsManager.isOptimized("AntiLagHideEmotes"))
+      {
+         _loc8_ = "static";
+      }
       if(_global.isNaN(_loc7_) && _global.isNaN(_loc6_))
       {
          this.api.gfx.setForcedSpriteAnim(_loc5_,_loc8_);

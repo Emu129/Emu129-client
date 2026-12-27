@@ -70,7 +70,7 @@ class dofus.graphics.battlefield.HealthBarOverHead extends dofus.graphics.battle
       {
          this._nFrom = this._nLP;
          this._nLP = _loc2_;
-         this._nStart = getTimer();
+         this._nStart = !_global.API.kernel.OptionsManager.getOption("AnimateHPBar") ? getTimer() - ANIMATION_DELAY : getTimer();
       }
       if(this._nFrom == this._nLP)
       {

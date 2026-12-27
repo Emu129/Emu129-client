@@ -1,9 +1,12 @@
 class dofus.managers.OptionsManager extends dofus.utils.ApiElement
 {
    var _so;
+   var _bWindowInactive;
    var api;
    var dispatchEvent;
-   static var DEFAULT_VALUES = {loaded:true,Grid:false,Transparency:false,SpriteInfos:true,SpriteMove:false,MapInfos:false,AutoHideSmileys:false,StringCourse:true,PointsOverHead:true,ChatEffects:true,CreaturesMode:50,Buff:true,GuildMessageSound:false,BannerShortcuts:false,BannerGaugeMode:"xp",BannerLayout:"",BannerLayoutLocked:false,StartTurnSound:true,TipsOnStart:true,DisplayStyle:"normal",DebugSizeIndex:0,ServerPortIndex:0,MovableBar:false,ViewAllMonsterInGroup:true,MovableBarSize:5,ShortcutSet:1,ShortcutSetDefault:1,CharacterPreview:true,MapFilters:[0,1,0,1],Aura:true,AudioMusicVol:60,AudioEffectVol:100,AudioEnvVol:60,AudioMusicMute:false,AudioEffectMute:false,AudioEnvMute:false,FloatingTipsCoord:new com.ankamagames.types.Point(415,30),DisplayingFreshTips:true,CensorshipFilter:true,BigStoreSellFilter:false,RememberAccountName:false,LastAccountNameUsed:"",DefaultQuality:"high",ConquestFilter:-2,FightGroupAutoLock:false,BannerIllustrationMode:"artwork",AskForWrongCraft:true,AdvancedLineOfSight:false,RemindTurnTime:true,HideSpellBar:false,SeeAllSpell:true,UseSpeakingItems:true,ConfirmDropItem:true,TimestampInChat:false,ViewDicesDammages:false,SeeDamagesColor:true,RegroupDamage:true,ViewHPAsBar:true,ShowFixRes:false,RightClickToCast:true,StylePoint:true,TargetCellOnly:false,ColorfulTactic:true,GlowOnCurrentPlayer:true,HideSpellAnimation:false,HideHitAnimation:false,HideCriticalHitAnimation:false,HideDeathAnimation:false,HideFighters:false,HideMerchants:false,NightMode:true,RemasteredSpellIconsPack:"remastered",AssetsPack:"remastered"};
+   static var DEFAULT_VALUES = {loaded:true,Grid:false,Transparency:false,SpriteInfos:true,SpriteMove:false,MapInfos:false,AutoHideSmileys:false,StringCourse:true,PointsOverHead:true,ChatEffects:true,CreaturesMode:50,Buff:true,GuildMessageSound:false,BannerShortcuts:false,BannerGaugeMode:"xp",BannerLayout:"",BannerLayoutLocked:false,StartTurnSound:true,TipsOnStart:true,DisplayStyle:"normal",DebugSizeIndex:0,ServerPortIndex:0,MovableBar:false,ViewAllMonsterInGroup:true,MovableBarSize:5,ShortcutSet:1,ShortcutSetDefault:1,CharacterPreview:true,MapFilters:[0,1,0,1],Aura:true,AudioMusicVol:60,AudioEffectVol:100,AudioEnvVol:60,AudioMusicMute:false,AudioEffectMute:false,AudioEnvMute:false,FloatingTipsCoord:new com.ankamagames.types.Point(415,30),DisplayingFreshTips:true,CensorshipFilter:true,BigStoreSellFilter:false,RememberAccountName:false,LastAccountNameUsed:"",DefaultQuality:"high",ConquestFilter:-2,FightGroupAutoLock:false,BannerIllustrationMode:"artwork",AskForWrongCraft:true,AdvancedLineOfSight:false,RemindTurnTime:true,HideSpellBar:false,SeeAllSpell:true,UseSpeakingItems:true,ConfirmDropItem:true,TimestampInChat:false,ViewDicesDammages:false,SeeDamagesColor:true,RegroupDamage:true,ViewHPAsBar:true,ShowFixRes:false,RightClickToCast:true,StylePoint:true,TargetCellOnly:false,ColorfulTactic:true,GlowOnCurrentPlayer:true,AnimateHPBar:true,HideInventoryItemsCornerIcon:false,HideSpritesUIFullscreen:true,EnableAntiLag:true,AntiLagForeground:false,AntiLagHideSpellAnimation:true,AntiLagHideHit:true,AntiLagHideCriticalHit:true,AntiLagHideDie:false,AntiLagHideStringCourse:true,AntiLagHidePoints:true,AntiLagHideTimeline:false,AntiLagHideSpritesFight:false,AntiLagHideEmotes:true,AntiLagOptimizeMovement:true,AntiLagHideSpritesExceptPartyMembers:false,AntiLagHideMerchants:false,AntiLagHideChildMonsters:false,NightMode:true,RemasteredSpellIconsPack:"remastered",AssetsPack:"remastered"};
+   // Masquages d'EMU129-61, appliqués tout le temps, et les options du Retro qui les remplacent (EMU129-136)
+   static var FORMER_HIDING_OPTIONS = {HideSpellAnimation:"AntiLagHideSpellAnimation",HideHitAnimation:"AntiLagHideHit",HideCriticalHitAnimation:"AntiLagHideCriticalHit",HideDeathAnimation:"AntiLagHideDie",HideFighters:"AntiLagHideSpritesFight",HideMerchants:"AntiLagHideMerchants"};
    static var _sSelf = null;
    // Styles d'icônes de sorts du client Dofus Retro (option « Icônes de sorts ») : un dossier par style
    static var SPELL_ICONS_PACKS = ["remastered","contrast","classic"];
@@ -62,6 +65,7 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
       {
          this._so.clear();
       }
+      this.convertHidingOptions();
       for(var k in DEFAULT_VALUES)
       {
          if(this._so.data[k] == undefined)
@@ -71,6 +75,62 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
       }
       this._so.flush();
       this.applySpellIconsPack(this._so.data.RemasteredSpellIconsPack);
+      this.watchWindow();
+   }
+   function watchWindow()
+   {
+      // La page web ne répond que lorsque la fenêtre du jeu perd ou reprend la main. Dans le jeu installé, personne ne
+      // répond : la demande échoue et le jeu se considère toujours au premier plan.
+      var ref = this;
+      var answer = new LoadVars();
+      answer.onLoad = function(bSuccess)
+      {
+         if(bSuccess && this.active != undefined)
+         {
+            ref.setWindowActive(this.active == "1");
+            ref.watchWindow();
+         }
+      };
+      answer.load("window-activity?active=" + (!this._bWindowInactive ? 1 : 0));
+   }
+   function convertHidingOptions()
+   {
+      var data = this._so.data;
+      var isUsed = false;
+      for(var former in FORMER_HIDING_OPTIONS)
+      {
+         isUsed = isUsed || data[former] == true;
+      }
+      for(var former in FORMER_HIDING_OPTIONS)
+      {
+         if(isUsed)
+         {
+            data[FORMER_HIDING_OPTIONS[former]] = data[former] == true;
+         }
+         delete data[former];
+      }
+      if(isUsed)
+      {
+         // Le joueur masquait déjà des éléments au premier plan : il garde exactement ce qu'il avait choisi
+         data.AntiLagForeground = true;
+         data.AntiLagHideStringCourse = false;
+         data.AntiLagHidePoints = false;
+         data.AntiLagHideEmotes = false;
+         data.AntiLagOptimizeMovement = false;
+      }
+   }
+   function setWindowActive(bActive)
+   {
+      if(this._bWindowInactive == !bActive)
+      {
+         return undefined;
+      }
+      this._bWindowInactive = !bActive;
+      this.api.gfx.refreshOptimizations();
+   }
+   function isOptimized(sKey)
+   {
+      return this.getOption("EnableAntiLag") && (this._bWindowInactive == true || this.getOption("AntiLagForeground")) && this.getOption(sKey) == true;
    }
    function applySpellIconsPack(sPack)
    {
@@ -310,11 +370,20 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          case "GlowOnCurrentPlayer":
             this.api.gfx.showCurrentPlayerGlow();
             break;
-         case "HideFighters":
-            this.api.gfx.refreshFightersVisibility();
+         case "EnableAntiLag":
+         case "AntiLagForeground":
+         case "AntiLagHideTimeline":
+         case "AntiLagHideSpritesFight":
+         case "AntiLagHideSpritesExceptPartyMembers":
+         case "AntiLagHideMerchants":
+         case "AntiLagHideChildMonsters":
+            this.api.gfx.refreshOptimizations();
             break;
-         case "HideMerchants":
-            this.api.gfx.refreshMerchantsVisibility();
+         case "HideSpritesUIFullscreen":
+            this.api.gfx.refreshSpritesVisibility();
+            break;
+         case "HideInventoryItemsCornerIcon":
+            this.api.datacenter.Player.Inventory.dispatchEvent({type:"modelChanged",eventName:"updateAll"});
             break;
          case "TimestampInChat":
             this.api.kernel.ChatManager.refresh();

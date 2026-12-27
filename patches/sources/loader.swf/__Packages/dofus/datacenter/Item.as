@@ -148,6 +148,10 @@ class dofus.datacenter.Item extends Object
    // Petite image du coin d'une case et de la fiche de l'objet
    function get cornerIconFile()
    {
+      if(this.api.kernel.OptionsManager.getOption("HideInventoryItemsCornerIcon"))
+      {
+         return "";
+      }
       if(this.isLock)
       {
          return "Favorite";

@@ -63,16 +63,16 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       switch(String(sAnimation).toLowerCase())
       {
          case "hit":
-            return this.api.kernel.OptionsManager.getOption("HideHitAnimation");
+            return this.api.kernel.OptionsManager.isOptimized("AntiLagHideHit");
          case "die":
-            return this.api.kernel.OptionsManager.getOption("HideDeathAnimation");
+            return this.api.kernel.OptionsManager.isOptimized("AntiLagHideDie");
          default:
             return false;
       }
    }
    function spriteLaunchVisualEffect(sID, oEffectData, nCellNum, nDisplayType, mSpriteAnimation, sTargetID, oSpriteToHideDuringAnimation, bForceVisible)
    {
-      if(this.api.datacenter.Game.isFight && this.api.kernel.OptionsManager.getOption("HideSpellAnimation"))
+      if(this.api.datacenter.Game.isFight && this.api.kernel.OptionsManager.isOptimized("AntiLagHideSpellAnimation"))
       {
          return undefined;
       }
@@ -80,7 +80,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function addSpriteExtraClipOnTimer(sID, sFile, nColor, bTop, nDuration)
    {
-      if(sFile == dofus.Constants.CRITICAL_HIT_XTRA_FILE && this.api.kernel.OptionsManager.getOption("HideCriticalHitAnimation"))
+      if(sFile == dofus.Constants.CRITICAL_HIT_XTRA_FILE && this.api.kernel.OptionsManager.isOptimized("AntiLagHideCriticalHit"))
       {
          return undefined;
       }
@@ -89,21 +89,69 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    function addSprite(sID, oSprite)
    {
       super.addSprite(sID,oSprite);
-      if(oSprite instanceof dofus.datacenter.OfflineCharacter && this.api.kernel.OptionsManager.getOption("HideMerchants"))
+      this.applyVisibility(this.api.datacenter.Sprites.getItemAt(sID));
+   }
+   function addLinkedSprite(sID, sParentID, nChildIndex, oSprite)
+   {
+      super.addLinkedSprite(sID,sParentID,nChildIndex,oSprite);
+      this.applyVisibility(this.api.datacenter.Sprites.getItemAt(sID));
+   }
+   function refreshOptimizations()
+   {
+      this.refreshSpritesVisibility();
+      this.refreshFightersVisibility();
+      this.refreshTimelineVisibility();
+   }
+   function applyVisibility(oSprite)
+   {
+      oSprite.isOptimizedOut = this.isOptimizedOut(oSprite);
+      if(oSprite.isOptimizedOut)
       {
-         this.hideSprite(sID,true);
+         oSprite.mc.setVisible(false);
       }
    }
-   function refreshMerchantsVisibility()
+   function refreshSpritesVisibility()
    {
       var _loc2_ = this.api.datacenter.Sprites.getItems();
+      var _loc3_;
       for(var k in _loc2_)
       {
-         if(_loc2_[k] instanceof dofus.datacenter.OfflineCharacter)
+         // Seuls les personnages dont l'état change sont touchés : les autres peuvent être cachés pour une autre raison
+         _loc3_ = this.isOptimizedOut(_loc2_[k]);
+         if(_loc3_ != (_loc2_[k].isOptimizedOut == true))
          {
-            this.hideSprite(k,this.api.kernel.OptionsManager.getOption("HideMerchants"));
+            _loc2_[k].isOptimizedOut = _loc3_;
+            _loc2_[k].mc.setVisible(!_loc3_);
          }
       }
+   }
+   function isOptimizedOut(oSprite)
+   {
+      // Hors combat, comme dans Dofus Retro (EMU129-136) : derrière une grande fenêtre, ou en arrière-plan selon les options
+      if(oSprite == undefined || (this.api.datacenter.Game.isFight || oSprite.id == this.api.datacenter.Player.ID))
+      {
+         return false;
+      }
+      var _loc3_ = this.api.kernel.OptionsManager;
+      if(oSprite.linkedParent != undefined)
+      {
+         return this.isOptimizedOut(oSprite.linkedParent) || oSprite instanceof dofus.datacenter.MonsterGroup && _loc3_.isOptimized("AntiLagHideChildMonsters");
+      }
+      var _loc4_ = this.api.ui.isScreenCovered() && _loc3_.getOption("HideSpritesUIFullscreen");
+      if(oSprite instanceof dofus.datacenter.OfflineCharacter)
+      {
+         return _loc4_ || _loc3_.isOptimized("AntiLagHideMerchants");
+      }
+      if(oSprite instanceof dofus.datacenter.Character)
+      {
+         return _loc4_ || _loc3_.isOptimized("AntiLagHideSpritesExceptPartyMembers") && !this.isPartyMember(oSprite.id);
+      }
+      return _loc4_ && (oSprite instanceof dofus.datacenter.MonsterGroup || oSprite instanceof dofus.datacenter.PrismSprite);
+   }
+   function isPartyMember(sID)
+   {
+      var _loc3_ = this.api.ui.getUIComponent("Party").getMember(sID);
+      return _loc3_ != undefined && _loc3_ != null;
    }
    function refreshFightersVisibility()
    {
@@ -112,9 +160,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
          return undefined;
       }
       // Même masquage que le bouton de combat : les cercles d'équipe restent visibles
-      var _loc2_ = this.api.kernel.OptionsManager.getOption("HideFighters");
-      this.api.datacenter.Basics.gfx_isSpritesHidden = _loc2_;
-      if(_loc2_)
+      if(this.api.datacenter.Basics.gfx_isSpritesHidden || this.api.kernel.OptionsManager.isOptimized("AntiLagHideSpritesFight"))
       {
          this.spriteHandler.maskAllSprites();
       }
@@ -122,6 +168,10 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       {
          this.spriteHandler.unmaskAllSprites();
       }
+   }
+   function refreshTimelineVisibility()
+   {
+      this.api.ui.getUIComponent("Timeline")._visible = !this.api.kernel.OptionsManager.isOptimized("AntiLagHideTimeline");
    }
    function showCurrentPlayerGlow()
    {
@@ -178,7 +228,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function addSpritePoints(sID, sValue, nColor, bGrouped)
    {
-      if(!this.api.kernel.OptionsManager.getOption("PointsOverHead"))
+      if(!this.api.kernel.OptionsManager.getOption("PointsOverHead") || this.api.kernel.OptionsManager.isOptimized("AntiLagHidePoints"))
       {
          return undefined;
       }
