@@ -245,7 +245,7 @@ class dofus.aks.Game extends dofus.aks.Handler
          this.api.ui.loadUIComponent("CenterText","CenterText",{text:this.api.lang.getText("GAME_LAUNCH"),background:true,timer:2000},{bForceLoad:true});
       }
       this.api.ui.getUIComponent("FightOptionButtons").onGameRunning();
-      this.api.ui.loadUIComponent("Timeline","Timeline");
+      this.api.ui.loadUIComponent("FightTimeline","Timeline");
       this.api.gfx.refreshTimelineVisibility();
       this.api.ui.unloadUIComponent("ChallengeMenu");
       this.api.gfx.unSelect(true);
@@ -267,6 +267,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       var _loc3_ = sExtraData.split("|");
       var _loc4_ = _loc3_[0];
       var _loc5_ = Number(_loc3_[1]) / 1000;
+      this.api.datacenter.Game.currentTableTurn = Number(_loc3_[2]);
       var _loc6_ = this.api.datacenter.Sprites.getItemAt(_loc4_);
       _loc6_.GameActionsManager.clear();
       this.api.gfx.unSelect(true);
@@ -295,6 +296,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       {
          this.api.gfx.setInteraction(ank.battlefield.Constants.INTERACTION_CELL_NONE);
          this.api.ui.getUIComponent("Timeline").startChrono(_loc5_);
+         this.api.gfx.showSpectatedFighter();
       }
       var _loc7_;
       if(this.api.kernel.OptionsManager.getOption("StringCourse") && !this.api.kernel.OptionsManager.isOptimized("AntiLagHideStringCourse"))

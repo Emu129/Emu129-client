@@ -1,5 +1,14 @@
 class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battlefield
 {
+   static var CREATURE_GFX = "900";
+   static var BOSS_CREATURE_GFX = "901";
+   static var ALLIED_SUMMON_CREATURE_GFX = "902";
+   static var ENEMY_SUMMON_CREATURE_GFX = "903";
+   static var CAWOTTE_CREATURE_GFX = "904";
+   static var TREE_CREATURE_GFX = "905";
+   static var CAWOTTE_GFX = 1277;
+   static var TREE_GFX = 1183;
+   var _sTimelineItemID;
    var _bCellOverForwarded;
    var _mcGlowing;
    var _mcRollOverObject;
@@ -89,6 +98,10 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    function addSprite(sID, oSprite)
    {
       super.addSprite(sID,oSprite);
+      if(this.api.datacenter.Game.isCreatureMode)
+      {
+         this.setSpriteCreatureMode(this.api.datacenter.Sprites.getItemAt(sID),true);
+      }
       this.applyVisibility(this.api.datacenter.Sprites.getItemAt(sID));
    }
    function addLinkedSprite(sID, sParentID, nChildIndex, oSprite)
@@ -1481,12 +1494,13 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
          case 5:
             _loc13_ = this.api.lang.getHousesDoorText(this.api.datacenter.Map.id,_loc4_.num);
             _loc14_ = dofus.datacenter.House(this.api.datacenter.Houses.getItemAt(_loc13_));
-            if(_loc14_.guildName.length > 0)
+            // Nom de la maison et de son propriétaire au survol de la porte, comme dans Dofus Retro (EMU129-137)
+            if(_loc14_ != undefined)
             {
                _loc15_ = new dofus.datacenter.Character("porte",ank.battlefield.mc.Sprite,"",_loc4_.num,0,0);
                this.api.datacenter.Sprites.addItemAt("porte",_loc15_);
                this.api.gfx.addSprite("porte");
-               this.addSpriteOverHeadItem("porte","text",dofus.graphics.battlefield.GuildOverHead,[this.api.lang.getText("GUILD_HOUSE"),_loc14_.guildName,_loc14_.guildEmblem]);
+               this.addSpriteOverHeadItem("porte","text",dofus.graphics.battlefield.PropertyOverHead,[_loc14_]);
             }
             break;
          case 13:
@@ -1536,8 +1550,86 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       this.removeSpriteOverHeadLayer("itemOnCell","text");
       this.removeSprite("itemOnCell",false);
    }
+   function refreshCreatureMode()
+   {
+      // Mode créature du Retro (EMU129-137) : une silhouette simple par sorte de combattant, sans monture
+      var _loc2_ = this.api.datacenter.Sprites.getItems();
+      for(var k in _loc2_)
+      {
+         this.setSpriteCreatureMode(_loc2_[k],this.api.datacenter.Game.isCreatureMode == true);
+      }
+   }
+   function setSpriteCreatureMode(oSprite, bEnabled)
+   {
+      if(oSprite == undefined || (oSprite.isClear || oSprite.LP == undefined))
+      {
+         return undefined;
+      }
+      if(bEnabled)
+      {
+         if(oSprite.creatureModeFile == undefined)
+         {
+            oSprite.creatureModeFile = this.getCreatureFile(oSprite);
+            oSprite.normalGfxFile = oSprite.gfxFile;
+            oSprite.normalMount = oSprite.mount;
+            oSprite.mount = undefined;
+            this.setSpriteGfx(oSprite.id,oSprite.creatureModeFile);
+         }
+         return undefined;
+      }
+      if(oSprite.creatureModeFile == undefined)
+      {
+         return undefined;
+      }
+      oSprite.mount = oSprite.normalMount;
+      // Un sort a pu changer son apparence entre-temps : elle est gardée
+      if(oSprite.gfxFile == oSprite.creatureModeFile)
+      {
+         this.setSpriteGfx(oSprite.id,oSprite.normalGfxFile);
+      }
+      delete oSprite.creatureModeFile;
+      delete oSprite.normalGfxFile;
+      delete oSprite.normalMount;
+   }
+   function getCreatureFile(oSprite)
+   {
+      var _loc3_ = CREATURE_GFX;
+      if(oSprite instanceof dofus.datacenter.Character)
+      {
+         _loc3_ = oSprite.Guild + "2";
+      }
+      else if(oSprite instanceof dofus.datacenter.TaxCollector || (oSprite instanceof dofus.datacenter.PrismSprite || this.api.lang.getMonstersText(oSprite._nNameID).d))
+      {
+         _loc3_ = BOSS_CREATURE_GFX;
+      }
+      else if(oSprite.gfxID == CAWOTTE_GFX)
+      {
+         _loc3_ = CAWOTTE_CREATURE_GFX;
+      }
+      else if(oSprite.gfxID == TREE_GFX)
+      {
+         _loc3_ = TREE_CREATURE_GFX;
+      }
+      else if(oSprite.isSummoned)
+      {
+         _loc3_ = oSprite.Team != this.api.datacenter.Player.data.Team ? ENEMY_SUMMON_CREATURE_GFX : ALLIED_SUMMON_CREATURE_GFX;
+      }
+      return dofus.Constants.CLIPS_PERSOS_PATH + _loc3_ + ".swf";
+   }
+   function showSpectatedFighter()
+   {
+      // Le spectateur voit la fiche de celui qui joue, sauf quand il en survole un autre, comme dans le Retro
+      var _loc2_ = this.api.datacenter.Sprites.getItemAt(this.api.datacenter.Game.currentPlayerID);
+      if(this.api.datacenter.Game.isSpectator && (this._sTimelineItemID == undefined && (_loc2_ != undefined && this.api.kernel.OptionsManager.getOption("SpriteInfos"))))
+      {
+         this.api.ui.getUIComponent("Banner").showRightPanel("FightSpriteInfos",{data:_loc2_},true);
+      }
+   }
    function showSpriteInfosIfWeNeed(oSprite)
    {
+      // Le combattant survolé ressort aussi dans l'ordre de jeu, comme dans Dofus Retro (EMU129-137)
+      this._sTimelineItemID = oSprite.id;
+      this.api.ui.getUIComponent("Timeline").itemOver(oSprite.id);
       if(this.api.ui.isCursorHidden())
       {
          if(this.api.kernel.OptionsManager.getOption("SpriteInfos"))
@@ -1546,13 +1638,16 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
             {
                this.api.gfx.drawZone(oSprite.cellNum,0,oSprite.MP,"move",dofus.Constants.CELL_MOVE_RANGE_COLOR,"C");
             }
-            this.api.ui.getUIComponent("Banner").showRightPanel("BannerSpriteInfos",{data:oSprite});
+            this.api.ui.getUIComponent("Banner").showRightPanel("FightSpriteInfos",{data:oSprite});
          }
       }
    }
    function hideSpriteInfos()
    {
+      this.api.ui.getUIComponent("Timeline").itemOut(this._sTimelineItemID);
+      this._sTimelineItemID = undefined;
       this.api.ui.getUIComponent("Banner").hideRightPanel();
+      this.showSpectatedFighter();
       this.api.gfx.clearZoneLayer("move");
    }
 }
