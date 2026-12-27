@@ -125,6 +125,22 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       ank.gapi.Gapi.WINDOW_SYMBOLS.Waypoints = "ZaapList";
       ank.gapi.Gapi.WINDOW_SYMBOLS.Subway = "ZaapiList";
       ank.gapi.Gapi.WINDOW_SYMBOLS.Prism = "PrismList";
+      Object.registerClass("ItemSheetLite",dofus.graphics.gapi.controls.ItemViewer);
+      Object.registerClass("AuctionBuyPrices",dofus.graphics.gapi.ui.bigstore.BigStorePricesGrid);
+      Object.registerClass("AuctionSellPrices",dofus.graphics.gapi.ui.bigstore.BigStorePricesGrid);
+      Object.registerClass("AuctionPriceItem",dofus.graphics.gapi.ui.bigstore.BigStorePriceItem);
+      Object.registerClass("UI_AuctionBuy",dofus.graphics.gapi.ui.BigStoreBuy);
+      Object.registerClass("UI_AuctionSell",dofus.graphics.gapi.ui.BigStoreSell);
+      Object.registerClass("UI_AuctionSearch",dofus.graphics.gapi.ui.BigStoreSearch);
+      Object.registerClass("UI_MerchantShop",dofus.graphics.gapi.ui.PlayerShop);
+      Object.registerClass("UI_MerchantStock",dofus.graphics.gapi.ui.PlayerShopModifier);
+      Object.registerClass("UI_BigStoreContainerBackground",dofus.graphics.gapi.ui.inventory.ContainerBackground);
+      Object.registerClass("UI_BigStoreContainerHighlight",dofus.graphics.gapi.ui.inventory.ContainerHighlight);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.BigStoreBuy = "AuctionBuy";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.BigStoreSell = "AuctionSell";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.BigStoreSearch = "AuctionSearch";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.PlayerShop = "MerchantShop";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.PlayerShopModifier = "MerchantStock";
       // De même, core.swf redéfinit la barre de raccourcis et la barre du bas : leurs gestes sont remis ici.
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();

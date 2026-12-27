@@ -321,6 +321,10 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var RegisterLeftComboBox = {labelstyle:"BrownLeftSmallLabel",buttonstyle:"OrangeButton",liststyle:"ComboBoxRegisterList",listbordercolor:10392448,bgcolor:15066081,bordercolor:10392448,highlightcolor:15066081};
    static var ConsoleLogger = {font:"_sans",embedfonts:false,size:12};
    static var DofusFps = {labelstyle:"WhiteCenterSmallLabel",backalpha:50,backcolor:0};
+   static var BigStoreGrid = {scrollbarstyle:"BrownScrollBar",containerbackground:"UI_BigStoreContainerBackground",containerhighlight:"UI_BigStoreContainerHighlight",containerstyle:"BigStoreGridContainer",containermargin:5};
+   static var BigStoreGridContainer = {labelstyle:"WhiteLeftSansLabel"};
+   static var BrownRightSmallTextArea = {font:"Font1",embedfonts:true,align:"right",size:10,color:5327420,bold:false,italic:false,scrollbarstyle:"BrownScrollBar"};
+   static var WhiteAllRoundStylizedRectangle = {cornerradius:{tl:5,tr:5,br:5,bl:5},bgcolor:16777215};
    function DofusStylePackage()
    {
       super();
