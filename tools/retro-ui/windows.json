@@ -2354,6 +2354,51 @@
         "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}},
         "3": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": true, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "default"}}
       }
+    },
+    "UI_SharedForgeWorkshop": {
+      "source": 727,
+      "omit": [15, 47],
+      "places": {
+        "1": {"params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "10": {"name": "_winSignature", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "DarkBrownWindowStraightUp", "title": ""}},
+        "11": {"name": "_winInventory", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "12": {"name": "_winSkill", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "DarkBrownWindow", "title": ""}},
+        "13": {"name": "_winForge", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindowNoTitleRounded", "title": ""}},
+        "14": {"params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindowRightBottom", "title": ""}},
+        "16": {"params": {"enabled": true, "scrollBar": true, "selectable": true, "styleName": "InventoryGrid", "visibleColumnCount": 6, "visibleRowCount": 6}},
+        "17": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "18": {"name": "_lblSkill", "params": {"enabled": true, "html": false, "multiline": true, "styleName": "WhiteLeftMediumBoldLabel", "text": "", "wordWrap": true}},
+        "19": {"params": {"backgroundRenderer": "UI_ForgemagusContainerBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_ForgemagusContainerHighlight", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "20": {"name": "_lblItemTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "21": {"name": "_lblRuneTitle", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownCenterMediumBoldLabel", "text": "", "wordWrap": false}},
+        "22": {"name": "_lblSignatureTitle", "params": {"enabled": true, "html": true, "multiline": false, "styleName": "WhiteLeftMediumLabel", "text": "", "wordWrap": false}},
+        "23": {"name": "_btnOneShot", "params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "24": {"params": {"backgroundRenderer": "UI_ForgemagusContainerBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_ForgemagusContainerHighlight", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "25": {"params": {"backgroundRenderer": "UI_ForgemagusContainerBackground", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_ForgemagusContainerHighlight", "id": 1, "margin": 2, "showLabel": true, "styleName": "InventoryGridContainer"}},
+        "26": {"name": "_btnLoop", "params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "27": {"params": {"disableBackground": false, "enabled": true, "maximum": 100, "minimum": 0, "renderer": "ProgressBarDefaultRenderer", "showAnimOnLoad": false, "showGradient": false, "styleName": "BrownProgressBar", "uberMaximum": 100, "uberMinimum": 0, "value": 0}},
+        "29": {"name": "_mcKamaSymbol2"},
+        "32": {"name": "_mcKamaSymbol"},
+        "35": {"name": "_lblKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "0", "wordWrap": false}},
+        "36": {"name": "_mcForge"},
+        "39": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "FilterIcon4", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "40": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "FilterIcon0", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "41": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "FilterIcon5", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "42": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "FilterIcon8", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "43": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "FilterIcon10", "label": "", "selected": true, "styleName": "FilterButton", "toggle": true}},
+        "44": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "FilterIcon9", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "45": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "46": {"name": "_cgCoop", "params": {"enabled": true, "scrollBar": true, "selectable": true, "styleName": "InventoryGrid", "visibleColumnCount": 4, "visibleRowCount": 4}},
+        "49": {"name": "_mcPayKama"},
+        "52": {"name": "_lblPayKama", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownRightSmallLabel", "text": "0", "wordWrap": false}},
+        "53": {"name": "_lblPay", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftMediumBoldLabel", "text": "", "wordWrap": false}},
+        "54": {"params": {"enabled": true, "styleName": "WhiteAllRoundStylizedRectangle"}},
+        "55": {"params": {"enabled": true, "html": false, "maxChars": -1, "restrict": "none", "styleName": "BrownLeftMediumLabel", "text": ""}},
+        "56": {"params": {"background": "ComboBoxNormal", "u_16141a": "ButtonTransparentUp", "buttonBackgroundUp": "ButtonTransparentUp", "buttonIcon": "ComboBoxButtonNormalIcon", "u_16141d": 20, "cellRenderer": "DefaultCellRenderer", "enabled": true, "u_180d07": false, "u_181212": 0, "u_181213": 4, "u_181214": 0, "u_181215": 0, "u_181518": 4, "u_181519": 4, "u_181c01": "this._parent", "rowCount": 10, "rowHeight": 20, "styleName": "OrangeLeftComboBox"}},
+        "57": {"params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "Loupe", "label": "", "selected": false, "styleName": "FilterButton", "toggle": true}},
+        "58": {"name": "_winItemViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "59": {"name": "_itvItemViewer", "params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "Loupe", "label": "", "selected": false, "styleName": "LightBrownItemViewer", "toggle": false, "cellRenderer": "ItemViewerItem", "multipleSelection": false, "rowHeight": 20, "AUTORIZADO": false, "u_170515": false, "radio": false, "html": false, "multiline": false, "text": "0", "wordWrap": false, "destroyButton": false, "displayPrice": false, "showBaseEffects": false, "displayWidth": 316, "u_1b0d1c": false, "u_1b1613": false, "u_18060f": false}}
+      }
     }
   }
 }

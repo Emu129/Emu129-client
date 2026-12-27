@@ -148,12 +148,14 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("RecipeViewerItem",dofus.graphics.gapi.controls.craftviewer.CraftViewerCraftItem);
       Object.registerClass("UI_Workshop",dofus.graphics.gapi.ui.Craft);
       Object.registerClass("UI_ForgeWorkshop",dofus.graphics.gapi.ui.ForgemagusCraft);
+      Object.registerClass("UI_SharedForgeWorkshop",dofus.graphics.gapi.ui.SecureForgemagusCraft);
       Object.registerClass("UI_SharedWorkshop",dofus.graphics.gapi.ui.SecureCraft);
       Object.registerClass("UI_ArtisanList",dofus.graphics.gapi.ui.CrafterList);
       Object.registerClass("UI_ArtisanCard",dofus.graphics.gapi.ui.CrafterCard);
       Object.registerClass("UI_Decraft",dofus.graphics.gapi.ui.Decraft);
       ank.gapi.Gapi.WINDOW_SYMBOLS.Craft = "Workshop";
       ank.gapi.Gapi.WINDOW_SYMBOLS.ForgemagusCraft = "ForgeWorkshop";
+      ank.gapi.Gapi.WINDOW_SYMBOLS.SecureForgemagusCraft = "SharedForgeWorkshop";
       ank.gapi.Gapi.WINDOW_SYMBOLS.SecureCraft = "SharedWorkshop";
       ank.gapi.Gapi.WINDOW_SYMBOLS.CrafterList = "ArtisanList";
       Object.registerClass("UI_FriendsRetro",dofus.graphics.gapi.ui.Friends);

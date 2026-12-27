@@ -700,6 +700,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "d":
                   this.aks.Exchange.onCraftLoopStart(sData.substr(2));
                   break;
+               case "F":
+                  this.aks.Exchange.onForge(sData.substr(2));
+                  break;
                case "x":
                   this.aks.Exchange.onCraftMark(sData.substr(2));
                   break;
