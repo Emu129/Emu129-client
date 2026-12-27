@@ -575,9 +575,9 @@
         <item type="sendCommand" label="Niveau 200" command="GUILD LEVEL 200 %p" />
         <item type="prepareCommand" label="Autre niveau (ta guilde)…" command="GUILD LEVEL " />
       </item>
-      <item type="menu" label="10 membres nécessaires">
+      <item type="menu" label="Nombre minimum de membres">
         <item type="sendCommand" label="En dispenser sa guilde" command="GUILD FREE %p" />
-        <item type="sendCommand" label="Les exiger à nouveau" command="GUILD STRICT %p" />
+        <item type="sendCommand" label="L'exiger à nouveau" command="GUILD STRICT %p" />
       </item>
       <item type="prepareCommand" label="Renommer ta guilde…" command="GUILD RENAME " />
       <item type="menu" label="Dissoudre">
