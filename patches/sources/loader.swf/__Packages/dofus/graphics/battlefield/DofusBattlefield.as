@@ -24,6 +24,11 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    // « Ouvrir » un coffre et « Fouiller » une poubelle
    static var SKILL_OPEN_STORAGE = 104;
    static var SKILL_SEARCH_STORAGE = 153;
+   // Objets de carte qui marquent une sortie
+   static var TRIGGER_OBJECTS = [1029,1030,4088];
+   var _bMapSpritesHidden = false;
+   var _bMonsterTooltips = false;
+   var _nLastTriggersTime = 0;
    function DofusBattlefield()
    {
       super();
@@ -150,7 +155,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       {
          return this.isOptimizedOut(oSprite.linkedParent) || oSprite instanceof dofus.datacenter.MonsterGroup && _loc3_.isOptimized("AntiLagHideChildMonsters");
       }
-      var _loc4_ = this.api.ui.isScreenCovered() && _loc3_.getOption("HideSpritesUIFullscreen");
+      var _loc4_ = this._bMapSpritesHidden || this.api.ui.isScreenCovered() && _loc3_.getOption("HideSpritesUIFullscreen");
       if(oSprite instanceof dofus.datacenter.OfflineCharacter)
       {
          return _loc4_ || _loc3_.isOptimized("AntiLagHideMerchants");
@@ -160,6 +165,82 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
          return _loc4_ || _loc3_.isOptimized("AntiLagHideSpritesExceptPartyMembers") && !this.isPartyMember(oSprite.id);
       }
       return _loc4_ && (oSprite instanceof dofus.datacenter.MonsterGroup || oSprite instanceof dofus.datacenter.PrismSprite);
+   }
+   // Touche tenue : la carte sans personnages, marchands, groupes de monstres ni prismes (Dofus Retro, EMU129-150)
+   function hideMapSprites(bHide)
+   {
+      if(this._bMapSpritesHidden == bHide || bHide && (this.api.datacenter.Game.isFight || this.api.kernel.TutorialManager.isTutorialMode))
+      {
+         return undefined;
+      }
+      this._bMapSpritesHidden = bHide;
+      this.refreshSpritesVisibility();
+   }
+   // Touche tenue : le nom et les niveaux de tous les groupes de monstres de la carte (Dofus Retro, EMU129-150)
+   function showMonsterTooltips(bShow)
+   {
+      if(this._bMonsterTooltips == bShow || bShow && (this.api.datacenter.Game.isFight || this.api.kernel.TutorialManager.isTutorialMode))
+      {
+         return undefined;
+      }
+      this._bMonsterTooltips = bShow;
+      var oSprites = this.api.datacenter.Sprites.getItems();
+      for(var sID in oSprites)
+      {
+         var oSprite = oSprites[sID];
+         if(oSprite instanceof dofus.datacenter.MonsterGroup && !oSprite.hasParent)
+         {
+            if(bShow)
+            {
+               this.onSpriteRollOver(oSprite.mc);
+               this.selectSprite(oSprite.id,false);
+            }
+            else
+            {
+               this.onSpriteRollOut(oSprite.mc);
+            }
+         }
+      }
+   }
+   // Un drapeau sur chaque sortie de la carte (Dofus Retro, EMU129-150)
+   function showMapTriggers()
+   {
+      if(this.api.datacenter.Game.isFight || getTimer() - this._nLastTriggersTime < dofus.Constants.CLICK_MIN_DELAY)
+      {
+         return undefined;
+      }
+      this._nLastTriggersTime = getTimer();
+      var oCells = this.mapHandler.getCellsData();
+      for(var i in oCells)
+      {
+         var oCell = oCells[i];
+         if(oCell.active && (this.isTriggerObject(oCell.layerObject1Num) || this.isTriggerObject(oCell.layerObject2Num)))
+         {
+            var oEffect = new ank.battlefield.datacenter.VisualEffect();
+            oEffect.file = dofus.Constants.CLIPS_PATH + "flag.swf";
+            oEffect.bInFrontOfSprite = true;
+            oEffect.bTryToBypassContainerColor = true;
+            this.visualEffectHandler.addEffect(this.api.datacenter.Player.data,oEffect,Number(oCell.num),11,undefined,true);
+         }
+      }
+   }
+   function isTriggerObject(nObjectID)
+   {
+      var i = 0;
+      while(i < TRIGGER_OBJECTS.length)
+      {
+         if(TRIGGER_OBJECTS[i] == nObjectID)
+         {
+            return true;
+         }
+         i++;
+      }
+      return false;
+   }
+   function endMapPreview()
+   {
+      this.showMonsterTooltips(false);
+      this.hideMapSprites(false);
    }
    function isPartyMember(sID)
    {
@@ -785,7 +866,14 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                      return undefined;
                   }
                }
-               this.api.kernel.GameManager.showPlayerPopupMenu(_loc3_,undefined);
+               if(Key.isDown(Key.CONTROL) && !this.api.datacenter.Player.isAuthorized)
+               {
+                  this.api.kernel.GameManager.showStackedPlayersMenu(_loc3_.cellNum);
+               }
+               else
+               {
+                  this.api.kernel.GameManager.showPlayerPopupMenu(_loc3_,undefined);
+               }
                break;
             }
             if(_loc3_ instanceof dofus.datacenter.NonPlayableCharacter)

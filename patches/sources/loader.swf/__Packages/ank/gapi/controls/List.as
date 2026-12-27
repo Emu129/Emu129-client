@@ -149,7 +149,37 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
    }
    function sortOn(sPropName, nOption)
    {
-      this._eaDataProvider.sortOn(sPropName,nOption);
+      // Deux lignes à égalité gardent leur ordre, comme dans Dofus Retro (EMU129-150)
+      var nLength = this._eaDataProvider.length;
+      if(nLength == 0 || typeof this._eaDataProvider[0] != "object")
+      {
+         this._eaDataProvider.sortOn(sPropName,nOption);
+         this.modelChanged();
+         return undefined;
+      }
+      var aNames = !(sPropName instanceof Array) ? [sPropName] : sPropName.concat();
+      var aOptions = [];
+      var i = 0;
+      while(i < aNames.length)
+      {
+         aOptions.push(!(nOption instanceof Array) ? (nOption != undefined ? Number(nOption) : 0) : nOption[i]);
+         i++;
+      }
+      i = 0;
+      while(i < nLength)
+      {
+         this._eaDataProvider[i].__sortIndex = i;
+         i++;
+      }
+      aNames.push("__sortIndex");
+      aOptions.push(Array.NUMERIC);
+      this._eaDataProvider.sortOn(aNames,aOptions);
+      i = 0;
+      while(i < nLength)
+      {
+         delete this._eaDataProvider[i].__sortIndex;
+         i++;
+      }
       this.modelChanged();
    }
    function init()

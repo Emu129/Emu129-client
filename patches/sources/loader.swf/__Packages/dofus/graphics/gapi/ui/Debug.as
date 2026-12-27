@@ -144,6 +144,13 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
       }
       this.initFocus();
    }
+   // Réduite, normale, puis grande (raccourci du Dofus Retro, EMU129-150)
+   function changeSize()
+   {
+      var oOptions = this.api.kernel.OptionsManager;
+      oOptions.setOption("DebugSizeIndex",(oOptions.getOption("DebugSizeIndex") + 1) % 3);
+      this.applySizeIndex();
+   }
    function minimize()
    {
       this._cLogs._visible = false;
@@ -190,10 +197,7 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
             _loc3_ = false;
             break;
          case "TEAM_MESSAGE":
-            _loc4_ = this.api.kernel.OptionsManager.getOption("DebugSizeIndex") + 1;
-            _loc4_ %= 3;
-            this.api.kernel.OptionsManager.setOption("DebugSizeIndex",_loc4_);
-            this.applySizeIndex();
+            this.changeSize();
             break;
          case "ACCEPT_CURRENT_DIALOG":
             if(this._tiCommandLine.focused)
@@ -270,10 +274,7 @@ class dofus.graphics.gapi.ui.Debug extends dofus.graphics.gapi.core.DofusAdvance
             System.setClipboard(this._cLogs.text);
             break;
          case this._btnMinimize:
-            _loc3_ = this.api.kernel.OptionsManager.getOption("DebugSizeIndex") + 1;
-            _loc3_ %= 3;
-            this.api.kernel.OptionsManager.setOption("DebugSizeIndex",_loc3_);
-            this.applySizeIndex();
+            this.changeSize();
          default:
             return;
       }

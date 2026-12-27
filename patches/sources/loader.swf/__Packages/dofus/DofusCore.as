@@ -242,6 +242,8 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("UI_QuestRewardRow",dofus.graphics.gapi.ui.quests.QuestsStepRewardItem);
       Object.registerClass("QuestStepSheet",dofus.graphics.gapi.controls.QuestStepViewer);
       Object.registerClass("QuestStepsSheet",dofus.graphics.gapi.controls.QuestStepListViewer);
+      Object.registerClass("UI_CodePad",dofus.graphics.gapi.ui.KeyCode);
+      ank.gapi.Gapi.WINDOW_SYMBOLS.KeyCode = "CodePad";
       dofus.graphics.gapi.controls.MouseShortcuts.installHandlers();
       dofus.graphics.gapi.ui.Banner.installHandlers();
       dofus.aks.Exchange.installHandlers();

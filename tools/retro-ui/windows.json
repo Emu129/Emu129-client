@@ -2173,6 +2173,31 @@
         "1": {"name": "_lblName", "params": {"enabled": true, "html": false, "multiline": false, "styleName": "BrownLeftSmallLabel", "text": "", "wordWrap": false}},
         "2": {"params": {"autoLoad": true, "centerContent": false, "contentPath": "", "enabled": false, "fallbackContentPath": "", "forceReload": false, "scaleContent": true, "styleName": "none"}}
       }
+    },
+    "UI_CodePad": {
+      "source": 999,
+      "places": {
+        "1": {"name": "_mcHidder", "params": {"enabled": true, "handCursor": false, "styleName": "TranparentBackgroundHidder"}},
+        "2": {"name": "_winCode", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
+        "3": {"params": {"enabled": true, "styleName": "MediumBrownAllRoundStylizedRectangle"}},
+        "4": {"params": {"enabled": true, "styleName": "MediumBrownAllRoundStylizedRectangle"}},
+        "5": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "6": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "7": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "8": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "9": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "10": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "11": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "12": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "13": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "14": {"params": {"backgroundRenderer": "UI_KeyCodeSymbolContainer", "borderRenderer": "", "dragAndDrop": true, "enabled": true, "highlightFront": true, "highlightRenderer": "UI_KeyCodeSymbolHighlight", "id": 1, "margin": 2, "showLabel": false, "styleName": "none"}},
+        "15": {"name": "_mcSlotPlacer"},
+        "17": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "18": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}},
+        "19": {"name": "_txtDescription", "params": {"u_160802": false, "border": false, "editable": false, "enabled": true, "html": false, "maxChars": -1, "restrict": "none", "u_1a1113": 0, "scrollBarRight": true, "selectable": false, "styleName": "BrownLeftSmallTextArea", "styleSheet": "", "text": "", "url": "", "wordWrap": true}},
+        "20": {"params": {"backgroundDown": "ButtonCloseDown", "backgroundUp": "ButtonCloseUp", "enabled": true, "icon": "", "label": "", "selected": false, "styleName": "OrangeButton", "toggle": false}},
+        "21": {"params": {"backgroundDown": "ButtonCraftDown", "backgroundUp": "ButtonCraftUp", "enabled": true, "icon": "Recall", "label": "", "selected": false, "styleName": "OrangeWhiteBorderButton", "toggle": false}}
+      }
     }
   }
 }
