@@ -1,0 +1,254 @@
+// Parcours d'un joueur dans le vrai client : connexion, création du personnage, déplacement, inventaire, combat.
+// Chaque étape n'est réussie que si le serveur a répondu, ou si l'écran montre ce qui est attendu.
+//
+//   node tests/play/journey.mjs <adresse de la page> <dossier des captures>     (voir run.sh, qui lance tout)
+import { Game } from './game.mjs';
+import { cellDistance, cellPosition, decodeCells } from './cells.mjs';
+
+const [url, output] = process.argv.slice(2);
+
+const ACCOUNT = 'admin';
+const NAME = 'Essaiclient';
+const ITEM = 39;            // Petite Amulette du Hibou
+const MONSTER = 31;         // Larve Bleue
+const MEETING_CELL = 425;   // sur la carte de départ (10298)
+const SIDE_CELL = 424;
+// Sort d'attaque que chaque classe connaît dès le niveau 1, de Féca à Pandawa : la classe est tirée au sort par le client.
+const ATTACK_SPELLS = [3, 21, 51, 43, 61, 83, 102, 125, 141, 161, 183, 432, 692];
+
+const SCREENS = {
+  loader: { name: 'The server choice of the loader', area: [640, 157, 25, 10], color: [255, 101, 0] },
+  custom: { name: 'The selected "Perso" line', area: [525, 69, 20, 12], color: [255, 153, 17] },
+  login: { name: 'The login screen', area: [104, 180, 40, 16], color: [250, 244, 238] },
+  servers: { name: 'The server choice', area: [240, 452, 120, 16], color: [213, 211, 208] },
+  server: { name: 'The chosen server', area: [590, 372, 60, 16], color: [161, 152, 142] },
+  creation: { name: 'The character creation', area: [575, 458, 70, 16], color: [239, 158, 39] },
+  cinematic: { name: 'The introduction', area: [10, 10, 14, 14], color: [207, 108, 47] },
+  skip: { name: 'The question of the introduction', area: [290, 242, 28, 14], color: [246, 108, 24] },
+  welcome: { name: 'The welcome window', area: [360, 344, 48, 14], color: [246, 102, 13] },
+  inventory: { name: 'The inventory', area: [252, 90, 12, 100], color: [81, 74, 60] },
+  levelUp: { name: 'The level up window', area: [345, 256, 20, 12], color: [251, 98, 5] },
+  fightResult: { name: 'The fight result', area: [572, 320, 12, 12], color: [250, 95, 0] },
+};
+
+const spellSlot = position => [530 + 28.5 * (position - 1), 498];
+
+const game = await Game.open(url, output);
+const see = async (screen, settle = 500) => {
+  await game.screen(screen);
+  await game.wait(settle);
+};
+
+// Console du maître du jeu : Ctrl + ², touche que Playwright ne connaît pas.
+async function command(text, answer) {
+  await game.page.keyboard.down('Control');
+  await game.wait(300);
+  await game.key({ key: '²', code: 'Backquote', ctrlKey: true });
+  await game.wait(500);
+  await game.page.keyboard.up('Control');
+  await game.wait(1000);
+  const since = game.messages.length;
+  await game.type(text);
+  await game.page.keyboard.press('Enter');
+  const found = await game.message(answer, since);
+  await game.click([29, 30]);
+  await game.wait(800);
+  return found;
+}
+
+function fighterCells(message) {
+  const cells = new Map();
+  for (const [, cell, id] of message.matchAll(/\|\+(\d+);\d+;[^;]*;(-?\d+);/g)) cells.set(Number(id), Number(cell));
+  return cells;
+}
+
+const steps = {
+  async 'choose the server of the loader'() {
+    // Sans carte graphique, un avertissement de Ruffle assombrit le jeu : un clic l'enlève.
+    await game.reach(SCREENS.loader, () => game.click([5, 300]), 15);
+    await game.reach(SCREENS.custom, () => game.click([570, 75]));
+    await game.click([680, 163]);
+    // Le champ du compte prend la main une seconde après l'affichage.
+    await see(SCREENS.login, 2500);
+  },
+
+  async 'log in'() {
+    await game.until(/^AlK1/, async () => {
+      await game.fill([189, 190], ACCOUNT);
+      await game.fill([189, 253], ACCOUNT);
+      await game.click([160, 316]);
+    });
+    await see(SCREENS.servers);
+  },
+
+  async 'enter the game server'() {
+    await game.reach(SCREENS.server, () => game.click([297, 459]));
+    await game.until(/^ATK0/, () => game.click([616, 379]));
+    await see(SCREENS.creation, 3000);
+  },
+
+  async 'create a character'() {
+    const [, id] = await game.until(new RegExp(`^ASK\\|(\\d+)\\|${NAME}\\|`), async () => {
+      await game.fill([370, 468], NAME);
+      await game.click([608, 466]);
+    });
+    game.playerId = Number(id);
+    game.spells = (await game.message(/^SL(\d.*)/))[1];
+    await game.message(/^GDM\|10298\|/);
+  },
+
+  async 'skip the introduction'() {
+    await see(SCREENS.cinematic);
+    await game.reach(SCREENS.skip, () => game.click([17, 17]));
+    await game.click([304, 249]);
+    await see(SCREENS.welcome);
+    await game.click([384, 351]);
+    await game.wait(1500);
+  },
+
+  async 'walk on the map'() {
+    await walk(MEETING_CELL);
+  },
+
+  async 'put on an item of the inventory'() {
+    await command(`ITEM ${ITEM}`, new RegExp(`^OAKO\\w+~${ITEM.toString(16)}~1~`));
+    await game.reach(SCREENS.inventory, () => game.click([546, 452]));
+    await game.shot('inventory');
+    await game.until(/^OM\w+\|0/, () => game.doubleClick([596, 161]));
+    await game.wait(500);
+    await game.click([718, 32]);
+    await game.wait(1000);
+  },
+
+  async 'attack a monster'() {
+    const since = game.messages.length;
+    const [, group] = await command(`MOBSPAWN ${MONSTER}`, new RegExp(`^GM\\|\\+${MEETING_CELL};\\d+;[^;]*;(-\\d+);${MONSTER};`));
+    // Le personnage est sur la case du groupe : le premier pas engage souvent le combat, sinon le menu du groupe.
+    await walk(SIDE_CELL);
+    for (let tries = 5; ; tries--) {
+      try {
+        await game.message(/^GJK/, since, 4000);
+        break;
+      } catch (error) {
+        if (tries === 0) throw error;
+      }
+      const [x, y] = cellPosition(groupCell(group, since));
+      await game.click([x, y]);
+      await game.wait(1500);
+      await game.click([x + 18, y + 11]);
+    }
+    game.startCells = await game.message(/^GP(\w*)\|(\w*)\|(\d)/, since);
+    // Le personnage a une fiche de combattant dès le placement ; le groupe de la carte n'en avait pas.
+    const [placed] = await game.message(new RegExp(`^GM(?=.*;${NAME};)(?=.*;${MONSTER};).*`), since);
+    game.fighters = fighterCells(placed.slice(2));
+    game.monsterId = [...game.fighters.keys()].find(id => id !== game.playerId);
+    await game.wait(3000);
+  },
+
+  async 'take a start cell'() {
+    const [, first, second, team] = game.startCells;
+    const monsterCell = game.fighters.get(game.monsterId);
+    const cells = decodeCells(team === '0' ? first : second)
+      .filter(cell => cell !== game.fighters.get(game.playerId))
+      .filter(cell => cellPosition(cell)[0] < 640 && cellPosition(cell)[1] < 420)
+      .sort((a, b) => cellDistance(a, monsterCell) - cellDistance(b, monsterCell));
+    await game.until(new RegExp(`^GIC\\|(?:.*\\|)?${game.playerId};${cells[0]};`), () => game.click(cellPosition(cells[0])));
+    game.fighters.set(game.playerId, cells[0]);
+    await game.wait(1500);
+  },
+
+  async 'start the fight'() {
+    await game.until(/^GS$/, () => game.click([690, 406]));
+  },
+
+  async 'show and hide the creature mode'() {
+    await game.message(new RegExp(`^GTS${game.playerId}\\|`));
+    await game.wait(2500);
+    const [x, y] = cellPosition(game.fighters.get(game.playerId));
+    const look = [x - 10, y - 45, 20, 40];
+    const toggle = [690, 378];
+    const normal = await game.color(look);
+    await game.click(toggle);
+    await game.differs({ name: 'The creature mode', area: look, color: normal });
+    await game.wait(500);
+    const creature = await game.color(look);
+    await game.shot('creature-mode');
+    await game.click(toggle);
+    await game.closer({ name: 'The normal look', area: look, color: normal, other: creature });
+  },
+
+  async 'cast a spell'() {
+    const known = game.spells.split(';').map(spell => spell.split('~')).find(([id]) => ATTACK_SPELLS.includes(Number(id)));
+    if (!known) throw new Error(`No attack spell among ${game.spells}`);
+    const slot = spellSlot(known[2].charCodeAt(0) - 'a'.charCodeAt(0));
+    const cast = new RegExp(`^GA;300;${game.playerId};${known[0]},`);
+    let since = 0;
+    // Le monstre s'approche à chaque tour : un sort de contact peut attendre quelques tours.
+    for (let turn = 1; ; turn++) {
+      await game.message(new RegExp(`^GTS${game.playerId}\\|`), since);
+      since = game.messages.length;
+      await game.wait(2500);
+      await game.click(slot);
+      await game.wait(600);
+      await game.click(cellPosition(monsterCellNow()));
+      try {
+        await game.message(cast, since, 5000);
+        await game.shot('spell');
+        await game.wait(3000);
+        return;
+      } catch (error) {
+        if (turn === 5) throw error;
+        await game.until(new RegExp(`^GTF${game.playerId}`), () => game.click([486, 533]));
+      }
+    }
+  },
+
+  async 'win the fight'() {
+    const since = game.messages.length;
+    await command('WIN', /^GE\d+/);
+    await game.message(/^GDM\|10298\|/, since);
+    await see(SCREENS.levelUp);
+    await game.click([371, 263]);
+    await see(SCREENS.fightResult);
+    await game.shot('fight-result');
+    await game.click([606, 326]);
+    await game.wait(1000);
+  },
+
+  async 'walk again after the fight'() {
+    await walk(MEETING_CELL);
+  },
+};
+
+function walk(cell) {
+  return game.until(/^GA0;1;/, () => game.click(cellPosition(cell)), { timeout: 5000 }).then(() => game.wait(5000));
+}
+
+// Un groupe se promène : sa case est la fin de son dernier trajet, GA0;1;<groupe>;<cases sur trois lettres, direction comprise>.
+function groupCell(group, since) {
+  const move = game.messages.slice(since).findLast(message => message.startsWith(`GA0;1;${group};`));
+  return move ? decodeCells(move.slice(-2))[0] : MEETING_CELL;
+}
+
+// Dernière case du monstre donnée par le bilan du tour : GTM|id;mort;vie;PA;PM;case;…
+function monsterCellNow() {
+  const summary = game.messages.findLast(message => message.startsWith('GTM|'));
+  const monster = summary?.split('|').map(fighter => fighter.split(';')).find(([id]) => Number(id) === game.monsterId);
+  return monster ? Number(monster[5]) : game.fighters.get(game.monsterId);
+}
+
+let current;
+try {
+  for (const [name, step] of Object.entries(steps)) {
+    current = name;
+    await step();
+    await game.shot(name.replaceAll(' ', '-'));
+    game.log(`ok  ${name}`);
+  }
+} catch (error) {
+  await game.shot('failure').catch(() => {});
+  game.log(`FAILED  ${current}: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  await game.browser.close();
+}

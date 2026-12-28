@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Automated journey in the real game, played in the web client",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

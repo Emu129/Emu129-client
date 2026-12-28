@@ -145,7 +145,7 @@ class dofus.graphics.gapi.ui.FightOptionButtons extends dofus.graphics.gapi.core
             // Mode créature du Retro : les personnages prennent une silhouette simple (EMU129-137)
             this.api.datacenter.Game.isCreatureMode = !(this.api.datacenter.Game.isCreatureMode == true);
             this._btnToggleSprites.selected = this.api.datacenter.Game.isCreatureMode;
-            this.api.gfx.refreshCreatureMode();
+            this.api.gfx.creatureMode.refresh();
             break;
          case this._btnTactic:
             this.toggleTacticMode();

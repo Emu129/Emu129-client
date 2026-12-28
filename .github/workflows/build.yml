@@ -95,6 +95,53 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+  # Le vrai client joué dans un navigateur contre un vrai serveur : connexion, personnage, inventaire, combat (tests/play).
+  play:
+    name: Play in the web client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: client
+
+      - uses: actions/checkout@v7
+        with:
+          repository: Emu129/Emu129-client-ruffle
+          path: ruffle
+
+      - uses: actions/checkout@v7
+        with:
+          repository: Emu129/Emu129
+          path: server
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: server/**/pom.xml
+
+      # Trois préparations indépendantes : le serveur, le client avec ses patchs, Ruffle et le navigateur.
+      - name: Prepare the server, the client and the browser
+        run: |
+          (cd server && ./mvnw -B -q package -pl emu-bootstrap -am -DskipTests -Dcheckstyle.skip) & server=$!
+          CLIENT_VERSION="dev ${GITHUB_SHA::7}" bash ruffle/tools/prepare.sh client "$PWD/ruffle/dist/client" & client=$!
+          (cd client/tests/play && npm ci --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium) & browser=$!
+          wait $server && wait $client && wait $browser
+          bash ruffle/tools/download-ruffle.sh WEB
+
+      - name: Play the journey
+        run: bash client/tests/play/run.sh server ruffle play-output
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Journey screenshots
+          path: play-output
+          if-no-files-found: ignore
+          retention-days: 3
+
   # Le client Ruffle (Emu129-client-ruffle) est construit à partir de ce dépôt : sans cela, le site et l'Uplauncher
   # gardent l'ancien client. Jeton RUFFLE_BUILD_TOKEN : voir le README d'Emu129-client-ruffle.
   ruffle:

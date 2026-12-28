@@ -16,7 +16,7 @@ l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher).
 - `icons/` : œuf Dofus, l'icône de `Dofus.exe` en grand format, tirée de `client/clips/items/23/2.swf`.
 - `adobe.env` : lecteur Flash téléchargé par la CI pour son essai, avec son empreinte.
 - `tools/check-flash-client.sh` : essai du client dans ce lecteur, jusqu'à l'écran de connexion et au menu du clic droit.
-- `tests/` : tests de `patches/apply.pl` et de `tools/home-server.pl` (`prove tests`).
+- `tests/` : tests de `patches/apply.pl` et de `tools/home-server.pl` (`prove tests`), et parcours en jeu (`tests/play`).
 - `.github/workflows/build.yml` : essai des patchs et du client sous Flash, puis construction d'Emu129-client-ruffle.
 
 ## Tests
@@ -27,11 +27,27 @@ La CI lance, dans cet ordre :
 - `prove tests` : `patches/apply.pl` et `tools/home-server.pl` sur de faux SWF et de faux patchs (erreurs comprises :
   rien n'est écrit dans le client quand un patch échoue), avec leur couverture dans le résumé du job ;
 - les vrais patchs sur le vrai client : chaque classe de `patches/sources` doit être recompilée par FFDec ;
-- le client patché dans le lecteur Flash, jusqu'à l'écran de connexion et au menu du clic droit.
+- le client patché dans le lecteur Flash, jusqu'à l'écran de connexion et au menu du clic droit ;
+- en parallèle, `tests/play` : un joueur automatique dans le client web, contre un vrai serveur Emu129 à la base neuve.
+  Il se connecte, crée un personnage, marche, équipe un objet, attaque un monstre, essaie le mode créature, lance un sort,
+  gagne et repart. Chaque étape attend la réponse du serveur ou l'image prévue. Captures dans l'artefact « Journey
+  screenshots » du job.
 
 Les classes ActionScript 2 elles-mêmes n'ont ni tests unitaires, ni couverture, ni tests de mutation : aucun outil ne
-sait le faire pour du code compilé dans un SWF. Elles sont vérifiées par la compilation, par l'essai sous Flash et par
-les essais en jeu.
+sait le faire pour du code compilé dans un SWF. Elles sont vérifiées par la compilation, par l'essai sous Flash, par ce
+parcours et par les essais en jeu.
+
+Pour lancer le parcours ailleurs que dans la CI (deux minutes environ), avec Emu129 et Emu129-client-ruffle à côté de ce dépôt :
+
+```
+(cd ../Emu129 && ./mvnw -q package -pl emu-bootstrap -am -DskipTests)
+(cd ../Emu129-client-ruffle && bash tools/prepare.sh ../Emu129-client dist/client && bash tools/download-ruffle.sh WEB)
+(cd tests/play && npm ci && npx playwright install chromium)
+bash tests/play/run.sh ../Emu129 ../Emu129-client-ruffle /tmp/journey
+```
+
+Un bouton déplacé change sa place ou sa couleur dans `tests/play/journey.mjs` (`SCREENS`). La carte de départ, l'objet et le monstre y
+sont aussi, en tête du fichier.
 
 ## Installer
 
@@ -150,6 +166,12 @@ java -jar dist/ffdec/ffdec-cli.jar -selectclass dofus.graphics.gapi.ui.ItemSelec
 puis copie `export/scripts/__Packages/...` dans `patches/sources/loader.swf/__Packages/...`, en fins de ligne LF.
 Commite-la d'abord telle quelle, puis modifie-la. Pour un autre SWF, ajoute `patches/sources/<fichier>.md5`
 avec l'empreinte de l'original. `apply.pl` remplace la classe du même nom ; une nouvelle classe (absente du SWF) y est d'abord créée, vide, puis compilée. Une classe de `loader.swf` attachée à un symbole de `core.swf` s'enregistre dans `DofusCore.registerEmuClasses`.
+
+Le code que nous ajoutons va dans nos propres classes, sous `patches/sources/loader.swf/__Packages/emu129/` (paquet `emu129`,
+même découpage que le client : `emu129.battlefield`…). La classe d'Ankama ne garde que l'appel, en une ligne : on lit
+d'un coup d'œil ce qui vient d'eux et ce qui vient de nous. Restent dans la classe d'Ankama les corrections de son propre
+code et les méthodes qu'elle doit redéfinir. L'existant y passe un écran à la fois, quand un ticket le touche ; le terrain
+(`DofusBattlefield`) a commencé avec `CreatureMode`, `GroupedPoints`, `MapPreview` et `SpritesVisibility` (EMU129-227).
 
 Pour lire une fenêtre de Dofus Retro avant de la refaire, exporte ses classes et ses symboles dans un dossier hors du dépôt (quelques secondes ; sans nom, les fenêtres Titres, Mes métiers et Équipement rapide) :
 

@@ -490,7 +490,7 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
    function onKeyUp()
    {
       // Infobulles, sorties et sprites masqués : le temps que la touche est tenue, comme dans Dofus Retro (EMU129-150)
-      this.api.gfx.endMapPreview();
+      this.api.gfx.mapPreview.end();
       var _loc2_ = Key.getCode();
       delete this._bPressedKeys[_loc2_];
    }
@@ -529,15 +529,15 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
             }
             break;
          case "SHOWMONSTERSTOOLTIP":
-            this.api.gfx.showMonsterTooltips(true);
+            this.api.gfx.mapPreview.showMonsterTooltips(true);
             _loc3_ = false;
             break;
          case "SHOWTRIGGERS":
-            this.api.gfx.showMapTriggers();
+            this.api.gfx.mapPreview.showTriggers();
             _loc3_ = false;
             break;
          case "HIDESPRITES":
-            this.api.gfx.hideMapSprites(true);
+            this.api.gfx.mapPreview.hideSprites(true);
             _loc3_ = false;
             break;
          case "SHOW_CELL":

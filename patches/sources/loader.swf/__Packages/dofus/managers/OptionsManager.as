@@ -146,7 +146,7 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          return undefined;
       }
       this._bWindowInactive = !bActive;
-      this.api.gfx.refreshOptimizations();
+      this.api.gfx.spritesVisibility.refreshAll();
    }
    function isOptimized(sKey)
    {
@@ -404,10 +404,10 @@ class dofus.managers.OptionsManager extends dofus.utils.ApiElement
          case "AntiLagHideSpritesExceptPartyMembers":
          case "AntiLagHideMerchants":
          case "AntiLagHideChildMonsters":
-            this.api.gfx.refreshOptimizations();
+            this.api.gfx.spritesVisibility.refreshAll();
             break;
          case "HideSpritesUIFullscreen":
-            this.api.gfx.refreshSpritesVisibility();
+            this.api.gfx.spritesVisibility.refreshSprites();
             break;
          case "HideInventoryItemsCornerIcon":
             this.api.datacenter.Player.Inventory.dispatchEvent({type:"modelChanged",eventName:"updateAll"});
