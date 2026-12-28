@@ -51,6 +51,9 @@ const MORE_BUTTON = [720, 452];
 
 const CHAT_INPUT = [150, 541];
 
+// Boutons ronds de la barre du bas, de gauche à droite.
+const bannerButton = position => [488 + 29 * (position - 1), 452];
+
 const spellSlot = position => [530 + 28.5 * (position - 1), 498];
 
 const game = await Game.open(url, output);
@@ -161,12 +164,22 @@ const steps = {
 
   async 'put on an item of the inventory'() {
     await command(`ITEM ${ITEM}`, new RegExp(`^OAKO\\w+~${ITEM.toString(16)}~1~`));
-    await game.reach(SCREENS.inventory, () => game.click([546, 452]));
+    await game.reach(SCREENS.inventory, () => game.click(bannerButton(3)));
     await game.shot('inventory');
     await game.until(/^OM\w+\|0/, () => game.doubleClick([596, 161]));
     await game.wait(500);
     await game.click([718, 32]);
     await game.wait(1000);
+  },
+
+  // L'inventaire, qu'on vient d'ouvrir, faisait perdre la souris à la barre : l'icône glissée restait affichée et son
+  // bouton ne répondait plus (EMU129-270).
+  async 'swap two buttons of the bar'() {
+    await game.drag(bannerButton(3), bannerButton(2));
+    await game.shot('swapped-buttons');
+    await toggleInventory(bannerButton(2));
+    await game.drag(bannerButton(2), bannerButton(3));
+    await toggleInventory(bannerButton(3));
   },
 
   // Après un Obvijevan (« modèle~type~apparence »), le familier garde son propre dessin (EMU129-274).
@@ -300,6 +313,13 @@ async function say(text, channel, received, keys = 'Enter') {
   await game.type(text);
   await game.page.keyboard.press(keys, { delay: 200 });
   await game.message(new RegExp(`^cMK${channel}\\|\\d+\\|${NAME}\\|${received}\\|`), since, 10_000);
+  await game.wait(500);
+}
+
+async function toggleInventory(button) {
+  await game.reach(SCREENS.inventory, () => game.click(button), 2);
+  await game.click([718, 32]);
+  await game.differs(SCREENS.inventory);
   await game.wait(500);
 }
 
