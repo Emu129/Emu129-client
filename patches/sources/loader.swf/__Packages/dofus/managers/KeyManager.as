@@ -12,6 +12,10 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
    var _bPressedKeys = new Array();
    var _bCtrlDown = false;
    var _bShiftDown = true;
+   // Ruffle croit Ctrl enfoncé alors qu'il ne l'est plus (EMU129-267)
+   var _bCtrlStuck = false;
+   // Touches qui changent un texte avec Ctrl ou sans texte tapé : retour arrière, Inser, Suppr, V (coller), X (couper)
+   static var EDITING_KEYS = {c8:true,c45:true,c46:true,c86:true,c88:true};
    static var _sSelf = null;
    // Jeu de raccourcis « Clavier français - France » : les codes de touche qu'il attend sont ceux de Flash sous
    // Windows (la touche & vaut 49, comme le 1 qu'elle porte). Ruffle, lui, déduit le code du caractère tapé :
@@ -448,6 +452,24 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
       }
       return _loc6_;
    }
+   // Ruffle ne voit pas le relâchement de Ctrl quand la fenêtre a perdu la main : Entrée devenait Ctrl + Entrée et tout le
+   // tchat partait en guilde (EMU129-267). Un caractère tapé dans le tchat prouve que Ctrl n'est plus tenu : avec Ctrl, une
+   // touche n'écrit rien. On ignore alors Ctrl jusqu'à son prochain appui.
+   function onTextTyped()
+   {
+      if(Key.isDown(Key.CONTROL) && !dofus.managers.KeyManager.EDITING_KEYS["c" + Key.getCode()])
+      {
+         this._bCtrlStuck = true;
+      }
+   }
+   function isControlHeld(nPressedKey)
+   {
+      if(nPressedKey == Key.CONTROL || !Key.isDown(Key.CONTROL))
+      {
+         this._bCtrlStuck = false;
+      }
+      return Key.isDown(Key.CONTROL) && !this._bCtrlStuck;
+   }
    function onSetChange(nSetID)
    {
       this._nCurrentSet = nSetID;
@@ -457,7 +479,7 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
    {
       var _loc2_ = Key.getCode();
       var _loc3_ = Key.getAscii();
-      var _loc4_ = Key.isDown(Key.CONTROL);
+      var _loc4_ = this.isControlHeld(_loc2_);
       var _loc5_ = Key.isDown(Key.SHIFT);
       if(this._lastCtrlState != _loc4_)
       {

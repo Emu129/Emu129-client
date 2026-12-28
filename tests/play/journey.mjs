@@ -41,6 +41,8 @@ const CIRCLE_LOOK = [400, 484, 36, 32];
 const CLOCK_LINE = [440, 490];
 const MAP_LINE = [440, 544];
 
+const CHAT_INPUT = [150, 541];
+
 const spellSlot = position => [530 + 28.5 * (position - 1), 498];
 
 const game = await Game.open(url, output);
@@ -119,6 +121,21 @@ const steps = {
   async 'change the content of the circle with the right button'() {
     await chooseContent('The minimap', MAP_LINE);
     await chooseContent('The clock instead of the minimap', CLOCK_LINE);
+  },
+
+  // Le canal d'un message est le symbole qui suit cMK : aucun pour le général, % pour la guilde.
+  async 'speak in the channels of the chat'() {
+    await command('GUILD NEW Essaiguilde', /^gS/);
+    await game.click(CHAT_INPUT);
+    await say('general', '', 'general');
+    await say('/g guild', '%', 'guild');
+    await say('/b trade', ':', 'trade');
+    await say('/r recruitment', '\\?', 'recruitment');
+    // Ctrl resté enfoncé pour le jeu (EMU129-267) : sans clic, qui le relâcherait.
+    await game.loseControlKey();
+    await say('still general', '', 'still general');
+    await say('/s general again', '', 'general again');
+    await say('control enter', '%', 'control enter', 'Control+Enter');
   },
 
   async 'walk on the map'() {
@@ -241,6 +258,14 @@ const steps = {
     await walk(MEETING_CELL);
   },
 };
+
+async function say(text, channel, received, keys = 'Enter') {
+  const since = game.messages.length;
+  await game.type(text);
+  await game.page.keyboard.press(keys, { delay: 200 });
+  await game.message(new RegExp(`^cMK${channel}\\|\\d+\\|${NAME}\\|${received}\\|`), since, 10_000);
+  await game.wait(500);
+}
 
 async function chooseContent(name, line) {
   const before = await game.color(CIRCLE_LOOK);

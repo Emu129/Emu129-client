@@ -351,6 +351,10 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       {
          this._parent.onKillFocus();
       };
+      this._txtConsole.onChanged = function()
+      {
+         this._parent.api.kernel.KeyManager.onTextTyped();
+      };
       this._txtConsole.maxChars = dofus.Constants.MAX_MESSAGE_LENGTH + dofus.Constants.MAX_MESSAGE_LENGTH_MARGIN;
       ank.battlefield.Battlefield.useCacheAsBitmapOnStaticAnim = this.api.lang.getConfigText("USE_CACHEASBITMAP_ON_STATICANIM");
    }
