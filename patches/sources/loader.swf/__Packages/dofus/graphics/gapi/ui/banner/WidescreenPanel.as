@@ -1,21 +1,28 @@
-// Affichage « Moderne (16/9) » de Dofus Retro (EMU129-155) : le jeu garde sa taille et se cale à gauche de la fenêtre, le
-// chat prend la place libre à sa droite et une mini carte le remplace dans la barre du bas. Dans le Retro, l'application
-// dessine ce panneau. Ici c'est le jeu, avec les contrôles du chat, pour que le navigateur et le jeu installé l'aient tous deux.
+// Affichage « Moderne (16/9) » de Dofus Retro (EMU129-155) : le jeu laisse de la place d'un côté de la fenêtre, le chat s'y
+// installe et une mini carte le remplace dans la barre du bas. Dans le Retro, l'application dessine ce panneau. Ici c'est le
+// jeu, avec les contrôles du chat, pour que le navigateur et le jeu installé l'aient tous deux.
+// Mêmes règles que le Retro (EMU129-256, EMU129-258) : le jeu rétrécit s'il ne reste pas MIN_WIDTH pixels à côté de lui, le
+// panneau change de côté avec la flèche de son en-tête, et sa largeur peut être limitée sur un grand écran.
 class dofus.graphics.gapi.ui.banner.WidescreenPanel
 {
    var api;
    var _banner;
    var _mcBackground;
+   var _mcBorders;
    var _mcMap;
    var _nInterval;
-   var _nWidth;
+   var _oLayout;
    var _oPlaces;
    static var DISPLAY_STYLE = "widescreenpanels";
-   static var MIN_WIDTH = 150;
+   // En pixels de la fenêtre, comme dans le Retro
+   static var MIN_WIDTH = 330;
+   static var MIN_GAME_WIDTH = 742;
+   static var LARGE_WIDTH = 700;
    static var CHECK_DELAY = 1000;
    static var MARGIN = 5;
    static var HEADER_HEIGHT = 24;
    static var CONSOLE_HEIGHT = 21;
+   static var ARROW_SIZE = 14;
    static var ALWAYS_ON_FILTER = 1;
    static var BORDER_COLOR = 16777215;
    static var HEADER_COLOR = 5327420;
@@ -30,13 +37,12 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    {
       this._banner = oBanner;
       this.api = oBanner.api;
-      this._nWidth = 0;
       this._nInterval = _global.setInterval(this,"update",CHECK_DELAY);
       this.update();
    }
    function get isShown()
    {
-      return this._nWidth > 0;
+      return this._oLayout != undefined;
    }
    function get map()
    {
@@ -50,39 +56,88 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          this.destroy();
          return undefined;
       }
-      var isWanted = this.api.kernel.OptionsManager.getOption("DisplayStyle") == DISPLAY_STYLE;
-      var nWidth = !isWanted ? 0 : getFreeWidth();
-      this.setWidth(nWidth < MIN_WIDTH ? 0 : nWidth);
-   }
-   // Au centre, le lecteur noircit les côtés du jeu, qui a en plus son propre cache noir
-   function placeGame(bOnLeft)
-   {
-      Stage.align = !bOnLeft ? "" : "L";
-      this.api.ui._parent.MASK._visible = !bOnLeft;
-      _root._loaderBorder._visible = !bOnLeft;
+      var oOptions = this.api.kernel.OptionsManager;
+      var isWanted = oOptions.getOption("DisplayStyle") == DISPLAY_STYLE;
+      this.setLayout(!isWanted ? undefined : computeLayout(getWindowSize(),oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth")));
    }
    function destroy()
    {
       _global.clearInterval(this._nInterval);
-      this.placeGame(false);
-      this.api.ui.sideWidth = 0;
+      this.placeGame(undefined);
    }
-   // Place à droite du jeu quand il occupe toute la hauteur de la fenêtre, dans les unités du jeu
-   static function getFreeWidth()
+   static function getWindowSize()
    {
       Stage.scaleMode = "noScale";
-      var nWindowWidth = Stage.width;
-      var nWindowHeight = Stage.height;
+      var oSize = {width:Stage.width,height:Stage.height};
       Stage.scaleMode = "showAll";
-      if(!(nWindowHeight > 0))
-      {
-         return 0;
-      }
-      return Math.floor(nWindowWidth * Stage.height / nWindowHeight - Stage.width);
+      return oSize;
    }
-   function setWidth(nWidth)
+   // Place du jeu dans la scène (x, y, scale), et du panneau en unités du jeu. Rien si la fenêtre est trop petite pour les deux.
+   static function computeLayout(oWindow, bOnRight, bLimited)
    {
-      if(nWidth == this._nWidth)
+      var nGameWidth = Math.min(oWindow.width,oWindow.height * Stage.width / Stage.height);
+      var nPanelWidth = oWindow.width - nGameWidth;
+      if(nPanelWidth > LARGE_WIDTH && bLimited)
+      {
+         nPanelWidth /= 2;
+      }
+      // Taille d'une unité de la scène, qui remplit la fenêtre, puis du jeu une fois rétréci
+      var nStageUnit = nGameWidth / Stage.width;
+      if(nPanelWidth < MIN_WIDTH)
+      {
+         nPanelWidth = MIN_WIDTH;
+         nGameWidth = oWindow.width - MIN_WIDTH;
+      }
+      if(!(nGameWidth >= MIN_GAME_WIDTH))
+      {
+         return undefined;
+      }
+      var nUnit = nGameWidth / Stage.width;
+      // Le panneau touche le bord de la fenêtre : la place qu'il ne prend pas reste de l'autre côté du jeu
+      var nGameLeft = !bOnRight ? nPanelWidth : oWindow.width - nPanelWidth - nGameWidth;
+      var nScale = nUnit / nStageUnit;
+      var nHeight = Math.ceil(oWindow.height / nUnit);
+      var nWidth = Math.ceil(nPanelWidth / nUnit);
+      return {x:nGameLeft / nStageUnit,y:Stage.height * (1 - nScale) / 2,scale:nScale,left:!bOnRight ? - nWidth : Stage.width,top:(Stage.height - nHeight) / 2,width:nWidth,height:nHeight,windowWidth:oWindow.width / nUnit,isOnRight:bOnRight};
+   }
+   static function isSameLayout(oFirst, oSecond)
+   {
+      if(oFirst == undefined || oSecond == undefined)
+      {
+         return oFirst == oSecond;
+      }
+      for(var k in oFirst)
+      {
+         if(oFirst[k] != oSecond[k])
+         {
+            return false;
+         }
+      }
+      return true;
+   }
+   // Au centre, le lecteur noircit les côtés du jeu, qui a en plus son propre cache noir. Ailleurs, c'est le panneau qui le fait.
+   function placeGame(oLayout)
+   {
+      var isPlaced = oLayout != undefined;
+      if(isPlaced)
+      {
+         ank.utils.RootCoordinates.install();
+      }
+      else
+      {
+         this._mcBorders.removeMovieClip();
+      }
+      Stage.align = !isPlaced ? "" : "L";
+      _root._x = !isPlaced ? 0 : oLayout.x;
+      _root._y = !isPlaced ? 0 : oLayout.y;
+      _root._xscale = _root._yscale = !isPlaced ? 100 : 100 * oLayout.scale;
+      this.api.ui._parent.MASK._visible = !isPlaced;
+      _root._loaderBorder._visible = !isPlaced;
+      this.api.ui.sideArea = !isPlaced ? undefined : {left:oLayout.left,right:oLayout.left + oLayout.width};
+   }
+   function setLayout(oLayout)
+   {
+      if(isSameLayout(oLayout,this._oLayout))
       {
          return undefined;
       }
@@ -91,9 +146,8 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          this.savePlaces();
          this.showMap();
       }
-      this._nWidth = nWidth;
-      this.api.ui.sideWidth = nWidth;
-      this.placeGame(this.isShown);
+      this._oLayout = oLayout;
+      this.placeGame(oLayout);
       if(this.isShown)
       {
          this.drawBackground();
@@ -105,6 +159,10 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          removeClip(this._mcMap);
          this.restorePlaces();
       }
+   }
+   function changeSide()
+   {
+      this.api.kernel.OptionsManager.setOption("WidescreenPanelOnRight",!this._oLayout.isOnRight);
    }
    // Le canal des informations ne se coupe pas : sa case est rangée hors de l'écran, et y reste
    function getMovedParts()
@@ -158,22 +216,22 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    function moveChat()
    {
       var chat = this._banner.chat;
-      var nLeft = Stage.width;
-      var nHeight = Stage.height;
-      var nTextTop = MARGIN + HEADER_HEIGHT;
-      var nConsoleTop = nHeight - MARGIN - CONSOLE_HEIGHT;
+      var nLeft = this._oLayout.left;
+      var nWidth = this._oLayout.width;
+      var nTextTop = this._oLayout.top + MARGIN + HEADER_HEIGHT;
+      var nConsoleTop = this._oLayout.top + this._oLayout.height - MARGIN - CONSOLE_HEIGHT;
       chat._txtChat._x = nLeft - chat._x + MARGIN + 2;
       chat._txtChat._y = nTextTop - chat._y + 2;
-      chat._txtChat.setSize(this._nWidth - 2 * MARGIN - 4,nConsoleTop - nTextTop - 4);
-      this.moveFilters(nLeft);
+      chat._txtChat.setSize(nWidth - 2 * MARGIN - 4,nConsoleTop - nTextTop - 4);
+      this.moveFilters();
       this._banner._btnHelp._x = nLeft + MARGIN + 1;
       this._banner._btnHelp._y = nConsoleTop + 1;
       this._banner._txtConsole._x = nLeft + MARGIN + 22;
       this._banner._txtConsole._y = nConsoleTop + 3;
-      this._banner._txtConsole._width = this._nWidth - 2 * MARGIN - 24;
+      this._banner._txtConsole._width = nWidth - 2 * MARGIN - 24;
    }
-   // Les canaux gardent leur ordre de la barre, alignés à droite de l'en-tête
-   function moveFilters(nLeft)
+   // Les canaux gardent leur ordre de la barre, alignés à droite de l'en-tête, avant la flèche
+   function moveFilters()
    {
       var chat = this._banner.chat;
       var filters = [];
@@ -185,35 +243,85 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          }
       }
       filters.sortOn("x",Array.NUMERIC);
-      var nStep = Math.min(16,(this._nWidth - 2 * MARGIN - 8) / filters.length);
+      var nRight = this.getArrowLeft() - 6;
+      var nStep = Math.min(16,(nRight - this._oLayout.left - MARGIN - 4) / filters.length);
       var i = 0;
       while(i < filters.length)
       {
-         filters[i].control._x = nLeft + this._nWidth - MARGIN - 6 - (filters.length - i) * nStep - chat._x;
-         filters[i].control._y = MARGIN + (HEADER_HEIGHT - 12) / 2 - chat._y;
+         filters[i].control._x = nRight - (filters.length - i) * nStep - chat._x;
+         filters[i].control._y = this._oLayout.top + MARGIN + (HEADER_HEIGHT - 12) / 2 - chat._y;
          i = i + 1;
       }
+   }
+   function getArrowLeft()
+   {
+      return this._oLayout.left + this._oLayout.width - MARGIN - 5 - ARROW_SIZE;
    }
    function drawBackground()
    {
       this._mcBackground = this._banner.createEmptyMovieClip("_mcWidescreenBackground",BACKGROUND_DEPTH);
-      var nLeft = Stage.width;
-      var nHeight = Stage.height;
-      var nInnerWidth = this._nWidth - 2 * MARGIN;
-      // Le fond déborde de la scène : une fraction de pixel laisserait voir la carte au bord de la fenêtre
-      this.fill(nLeft,-2,this._nWidth + 4,nHeight + 4,BORDER_COLOR);
-      this.fill(nLeft + MARGIN,MARGIN,nInnerWidth,HEADER_HEIGHT,HEADER_COLOR);
-      this.fill(nLeft + MARGIN,MARGIN + HEADER_HEIGHT,nInnerWidth,nHeight - 3 * MARGIN - HEADER_HEIGHT - CONSOLE_HEIGHT,CHAT_COLOR);
-      this.fill(nLeft + MARGIN,nHeight - MARGIN - CONSOLE_HEIGHT,nInnerWidth,CONSOLE_HEIGHT,CHAT_COLOR);
-      // Sans ce gestionnaire, un clic sur le panneau irait à la carte
-      this._mcBackground.onPress = function()
+      var mcArea = this._mcBackground.createEmptyMovieClip("_mcArea",1);
+      var layout = this._oLayout;
+      var nLeft = layout.left;
+      var nTop = layout.top;
+      var nWidth = layout.width;
+      var nHeight = layout.height;
+      var nInnerWidth = nWidth - 2 * MARGIN;
+      // Le fond déborde de la fenêtre : une fraction de pixel laisserait voir la carte au bord
+      drawRectangle(mcArea,!layout.isOnRight ? nLeft - 4 : nLeft,nTop - 2,nWidth + 4,nHeight + 4,BORDER_COLOR);
+      drawRectangle(mcArea,nLeft + MARGIN,nTop + MARGIN,nInnerWidth,HEADER_HEIGHT,HEADER_COLOR);
+      drawRectangle(mcArea,nLeft + MARGIN,nTop + MARGIN + HEADER_HEIGHT,nInnerWidth,nHeight - 3 * MARGIN - HEADER_HEIGHT - CONSOLE_HEIGHT,CHAT_COLOR);
+      drawRectangle(mcArea,nLeft + MARGIN,nTop + nHeight - MARGIN - CONSOLE_HEIGHT,nInnerWidth,CONSOLE_HEIGHT,CHAT_COLOR);
+      stopClicks(mcArea);
+      this.drawArrow();
+      this.drawBorders();
+   }
+   // Autour du jeu, la carte et la barre du bas débordent : du noir les cache, à la place de MASK, jusqu'aux bords de la fenêtre
+   function drawBorders()
+   {
+      var layout = this._oLayout;
+      var mcRoot = this.api.ui._parent;
+      this._mcBorders.removeMovieClip();
+      this._mcBorders = mcRoot.createEmptyMovieClip("_mcWidescreenBorders",mcRoot.getNextHighestDepth());
+      if(layout.top < 0)
+      {
+         drawRectangle(this._mcBorders,0,layout.top - 2,Stage.width,2 - layout.top,0);
+         drawRectangle(this._mcBorders,0,Stage.height,Stage.width,2 - layout.top,0);
+      }
+      var nFreeWidth = layout.windowWidth - Stage.width - layout.width;
+      if(nFreeWidth > 1)
+      {
+         drawRectangle(this._mcBorders,!layout.isOnRight ? Stage.width : - nFreeWidth - 2,layout.top - 2,nFreeWidth + 2,layout.height + 4,0);
+      }
+      stopClicks(this._mcBorders);
+   }
+   // Sans ce gestionnaire, un clic irait à la carte
+   static function stopClicks(mc)
+   {
+      mc.onPress = function()
       {
       };
-      this._mcBackground.useHandCursor = false;
+      mc.useHandCursor = false;
    }
-   function fill(nX, nY, nWidth, nHeight, nColor)
+   // La flèche montre le côté où ira le panneau, comme dans le Retro
+   function drawArrow()
    {
-      drawRectangle(this._mcBackground,nX,nY,nWidth,nHeight,nColor);
+      var mcArrow = this._mcBackground.createEmptyMovieClip("_mcArrow",2);
+      mcArrow._x = this.getArrowLeft();
+      mcArrow._y = this._oLayout.top + MARGIN + (HEADER_HEIGHT - ARROW_SIZE) / 2;
+      drawRectangle(mcArrow,0,0,ARROW_SIZE,ARROW_SIZE,CHAT_COLOR);
+      var nTip = !this._oLayout.isOnRight ? ARROW_SIZE - 3 : 3;
+      mcArrow.beginFill(HEADER_COLOR,100);
+      mcArrow.moveTo(nTip,ARROW_SIZE / 2);
+      mcArrow.lineTo(ARROW_SIZE - nTip,3);
+      mcArrow.lineTo(ARROW_SIZE - nTip,ARROW_SIZE - 3);
+      mcArrow.lineTo(nTip,ARROW_SIZE / 2);
+      mcArrow.endFill();
+      var ref = this;
+      mcArrow.onRelease = function()
+      {
+         ref.changeSide();
+      };
    }
    static function drawRectangle(mc, nX, nY, nWidth, nHeight, nColor)
    {

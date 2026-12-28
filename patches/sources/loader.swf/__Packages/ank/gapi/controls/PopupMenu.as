@@ -200,7 +200,8 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
          _loc9_ = _loc9_ + 1;
       }
       this.setSize(_loc7_ + 16,_loc8_ + 4);
-      var _loc11_ = (!bMaximize ? this.gapi.screenWidth : Stage.width) + this.gapi.getSideWidth(x);
+      var _loc11_ = !bMaximize ? this.gapi.getMaxX(x) : Math.max(Stage.width,this.gapi.getMaxX(x));
+      var nMinX = this.gapi.getMinX(x);
       var _loc12_ = !bMaximize ? this.gapi.screenHeight : Stage.height;
       if(bUseRightCorner == true)
       {
@@ -210,9 +211,9 @@ class ank.gapi.controls.PopupMenu extends ank.gapi.core.UIBasicComponent
       {
          this._x = _loc11_ - this.__width;
       }
-      else if(x < 0)
+      else if(x < nMinX)
       {
-         this._x = 0;
+         this._x = nMinX;
       }
       else
       {

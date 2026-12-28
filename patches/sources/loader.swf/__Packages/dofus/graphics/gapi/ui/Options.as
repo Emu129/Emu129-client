@@ -114,6 +114,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
          {type:"title",text:"OPTION_TITLE_SCREEN"},
          {type:"combo",option:"DefaultQuality",text:"OPTION_DEFAULTQUALITY"},
          {type:"combo",option:"DisplayStyle",text:"OPTION_DISPLAYSTYLE"},
+         {type:"check",option:"LimitWidescreenPanelWidth",text:"OPTION_ELECTRON_LIMIT_WIDESCREEN_WIDTH"},
          {type:"title",text:"MAP"},
          {type:"check",option:"NightMode",text:"OPTION_NIGHT_MODE"},
          {type:"check",option:"Aura",text:"OPTION_AURA"},
