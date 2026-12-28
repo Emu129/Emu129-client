@@ -13,6 +13,10 @@ const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
 const MEETING_CELL = 425;   // sur la carte de départ (10298)
 const SIDE_CELL = 424;
+// Objets portés, en hexadécimal comme dans le protocole. Dessins : Salar 18/81, Dakal 18/82.
+const [LIVING_HAT, LIVING_CAPE, SALAR, DAKAL] = [9234, 9233, 13018, 13022].map(template => template.toString(16));
+const ACCESSORIES_FIELD = 12;   // place des objets portés dans la description d'un personnage (GM)
+const OTHER_PLAYER = 99999;
 // Sort d'attaque que chaque classe connaît dès le niveau 1, de Féca à Pandawa : la classe est tirée au sort par le client.
 const ATTACK_SPELLS = [3, 21, 51, 43, 61, 83, 102, 125, 141, 161, 183, 432, 692];
 
@@ -162,6 +166,25 @@ const steps = {
     await game.until(/^OM\w+\|0/, () => game.doubleClick([596, 161]));
     await game.wait(500);
     await game.click([718, 32]);
+    await game.wait(1000);
+  },
+
+  // Après un Obvijevan (« modèle~type~apparence »), le familier garde son propre dessin (EMU129-274).
+  async 'show a pet after a living item'() {
+    game.receive(`Oa${game.playerId}|,${LIVING_HAT}~16~1,,${SALAR},`);
+    await game.accessory('18/81');
+    await game.wait(1500);
+    await game.shot('salar');
+    // Un autre personnage arrive avec une cape vivante : c'est le nôtre, tel que le serveur l'a décrit, sous un autre nom.
+    const [character] = await game.message(new RegExp(`(?<=^GM\\|\\+)[^|]*;${game.playerId};${NAME};[^|]*`));
+    const fields = character.split(';');
+    Object.assign(fields, { 0: SIDE_CELL, 3: OTHER_PLAYER, 4: 'Autrejoueur', [ACCESSORIES_FIELD]: `,,${LIVING_CAPE}~17~1,${DAKAL},` });
+    game.receive(`GM|+${fields.join(';')}`);
+    await game.accessory('18/82');
+    await game.wait(1500);
+    await game.shot('dakal');
+    game.receive(`GM|-${OTHER_PLAYER}`);
+    game.receive(`Oa${game.playerId}|,,,,`);
     await game.wait(1000);
   },
 
