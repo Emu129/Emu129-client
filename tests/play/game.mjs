@@ -91,9 +91,9 @@ export class Game {
     await this.wait(300);
   }
 
-  async click([x, y]) {
+  async click([x, y], button = 'left') {
     await this.hover([x, y]);
-    await this.page.mouse.click(x, y, { delay: 150 });
+    await this.page.mouse.click(x, y, { delay: 150, button });
   }
 
   // Le jeu veut les deux clics en moins de 250 ms : ils partent ensemble, sans attendre la page qui dessine lentement.
@@ -113,6 +113,14 @@ export class Game {
     await this.page.keyboard.press('End');
     for (let i = 0; i < text.length; i++) await this.page.keyboard.press('Backspace');
     await this.type(text);
+  }
+
+  // Appui sur Ctrl dont le jeu ne voit pas le relâchement, comme quand la fenêtre perd la main entre les deux.
+  async loseControlKey() {
+    await this.page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Control', code: 'ControlLeft', location: 1, ctrlKey: true, bubbles: true,
+    })));
+    await this.wait(300);
   }
 
   // Touche que Playwright ne sait pas taper.

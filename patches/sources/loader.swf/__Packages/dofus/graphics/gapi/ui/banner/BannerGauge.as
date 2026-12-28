@@ -126,9 +126,19 @@ class dofus.graphics.gapi.ui.banner.BannerGauge
          this.updateIllustration();
       }
    }
+   // Le cercle entier, jauge comprise
    function isUnderMouse()
    {
-      var oBounds = this._banner._mcCircleXtraMaskBig.getBounds(this._banner);
+      return this.isDiscUnderMouse(this._banner._mcCircleXtraMaskBig);
+   }
+   // Le centre, là où l'illustration se voit quand la jauge l'entoure
+   function isIllustrationUnderMouse()
+   {
+      return this.isDiscUnderMouse(this._banner._mcCircleXtraMask);
+   }
+   function isDiscUnderMouse(mcDisc)
+   {
+      var oBounds = mcDisc.getBounds(this._banner);
       var nRadius = (oBounds.xMax - oBounds.xMin) / 2;
       var nX = this._banner._xmouse - (oBounds.xMin + oBounds.xMax) / 2;
       var nY = this._banner._ymouse - (oBounds.yMin + oBounds.yMax) / 2;
