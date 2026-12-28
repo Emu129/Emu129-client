@@ -1148,6 +1148,12 @@ class dofus.aks.Game extends dofus.aks.Handler
          else
          {
             this.api.gfx.initializeCell(_loc7_,1);
+            // Ramassé sous la souris, l'objet laissait son nom affiché (EMU129-220)
+            if(this.api.datacenter.Sprites.getItemAt("itemOnCell").cellNum == _loc7_)
+            {
+               this.api.gfx.removeSpriteOverHeadLayer("itemOnCell","text");
+               this.api.gfx.removeSprite("itemOnCell",false);
+            }
          }
          _loc5_ = _loc5_ + 1;
       }
