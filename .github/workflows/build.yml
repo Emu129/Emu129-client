@@ -29,9 +29,6 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Test the tools that read Dofus Retro
-        run: python3 tools/retro-names/test_tools.py
-
       # patches/apply.pl et tools/home-server.pl sur un faux client, avec leur couverture dans le résumé du job.
       - name: Test the patch tools
         run: |
@@ -94,6 +91,43 @@ jobs:
           path: screenshots
           if-no-files-found: ignore
           retention-days: 1
+
+  # Outils Python : ceux qui lisent Dofus Retro et ceux qui en reprennent des éléments, sur des fichiers inventés.
+  python-tools:
+    name: Python tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MINIMUM_MUTATION_SCORE: 85
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/requirements-test.txt
+
+      - run: pip install -q -r tools/requirements-test.txt
+
+      - name: Test the tools
+        run: |
+          coverage run -m pytest -q tools
+          {
+            echo "### Python tools (lines and branches)"
+            coverage report --format=markdown
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # mutmut modifie tools/retro-names de toutes les façons possibles : les tests doivent le voir.
+      - name: Mutation tests
+        working-directory: tools/retro-names
+        run: |
+          mutmut run > mutmut.log 2>&1 || { tail -c 3000 mutmut.log; exit 1; }
+          mutmut export-cicd-stats
+          score=$(jq '((.killed + .timeout) * 100 / .total) | floor' mutants/mutmut-cicd-stats.json)
+          echo "### Mutation tests of tools/retro-names: $score % killed (minimum $MINIMUM_MUTATION_SCORE %)" | tee -a "$GITHUB_STEP_SUMMARY"
+          mutmut results
+          [ "$score" -ge "$MINIMUM_MUTATION_SCORE" ]
 
   # Le vrai client joué dans un navigateur contre un vrai serveur : connexion, personnage, inventaire, combat (tests/play).
   play:

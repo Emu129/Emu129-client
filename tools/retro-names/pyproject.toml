@@ -1,0 +1,4 @@
+[tool.mutmut]
+source_paths = ["add_manual_names.py", "align_names.py", "aslex.py", "diff_classes.py", "refine_names.py", "render_sources.py"]
+pytest_add_cli_args_test_selection = ["test_tools.py", "test_units.py"]
+also_copy = ["table.tsv", "test_tools.py", "test_units.py"]
