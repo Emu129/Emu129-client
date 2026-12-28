@@ -8,7 +8,7 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    var _mcLayer_UI_Ultimate;
    var _nLastSetCursorTimer;
    var _nScreenHeight;
-   var sideWidth;
+   var sideArea;
    var _nScreenWidth;
    var _oAPI;
    var _oUIComponentsList;
@@ -60,10 +60,15 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
       this._oUIComponentsList = new Object();
       this._eaUIComponentsInstances = new ank.utils.ExtendedArray();
    }
-   // Place gagnée à droite pour une infobulle ou un menu demandé dans le panneau à côté du jeu (affichage 16/9)
-   function getSideWidth(nX)
+   // Bords entre lesquels tient une infobulle ou un menu demandé en nX : ceux du jeu, étendus au panneau de l'affichage 16/9
+   // quand la demande en vient
+   function getMinX(nX)
    {
-      return nX > this.screenWidth && this.sideWidth != undefined ? this.sideWidth : 0;
+      return nX < 0 && this.sideArea != undefined ? this.sideArea.left : 0;
+   }
+   function getMaxX(nX)
+   {
+      return nX > this.screenWidth && this.sideArea != undefined ? this.sideArea.right : this.screenWidth;
    }
    function setScreenSize(nWidth, nHeight)
    {

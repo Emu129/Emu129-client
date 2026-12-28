@@ -331,7 +331,7 @@ class ank.battlefield.mc.Sprite extends MovieClip
    function basicMove(speed, cosRot, sinRot)
    {
       var _loc5_ = getTimer() - this._nLastTimer;
-      var _loc6_ = speed * (_loc5_ <= 50 ? _loc5_ : 50);
+      var _loc6_ = speed * (_loc5_ <= 125 ? _loc5_ : 125);
       this._x += _loc6_ * cosRot;
       this._y += _loc6_ * sinRot;
       this._nDistance -= _loc6_;

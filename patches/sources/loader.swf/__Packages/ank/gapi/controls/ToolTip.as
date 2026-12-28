@@ -64,14 +64,15 @@ class ank.gapi.controls.ToolTip extends ank.gapi.core.UIBasicComponent
    {
       var nMouseX = this._parent._xmouse;
       var nMouseY = this._parent._ymouse;
-      var nMaxX = this.gapi.screenWidth + this.gapi.getSideWidth(nMouseX);
+      var nMinX = this.gapi.getMinX(nMouseX);
+      var nMaxX = this.gapi.getMaxX(nMouseX);
       var nMaxY = this.gapi.screenHeight;
       var nLeft = nMouseX + H_PADDING;
       var nTop = nMouseY + OFFSET;
       if(nLeft + this.__width > nMaxX - RIGHT_MARGIN)
       {
          nLeft = nMouseX - this.__width - H_PADDING;
-         if(nLeft <= 0)
+         if(nLeft <= nMinX)
          {
             nLeft = nMaxX - this.__width - H_PADDING;
          }
