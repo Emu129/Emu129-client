@@ -102,6 +102,7 @@ class dofus.graphics.gapi.controls.FightChallengeIcon extends dofus.graphics.gap
    }
    function over(e)
    {
+      this.api.gfx.challengeTarget.show(this.challenge);
       var _loc3_ = this.api.lang.getFightChallenge(this.challenge.id);
       var _loc4_ = "<b>" + _loc3_.n + "</b>\n\n";
       if(this.challenge.isTrial)
@@ -139,6 +140,7 @@ class dofus.graphics.gapi.controls.FightChallengeIcon extends dofus.graphics.gap
    }
    function out(e)
    {
+      this.api.gfx.challengeTarget.hide();
       this.gapi.hideTooltip();
    }
    function virtualEvent(context, callback, target)

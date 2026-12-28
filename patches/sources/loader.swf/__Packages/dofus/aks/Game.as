@@ -1867,12 +1867,21 @@ class dofus.aks.Game extends dofus.aks.Handler
       var _loc3_ = sExtraData.split("|");
       var _loc4_ = _loc3_[0];
       var _loc5_ = Number(_loc3_[1]);
+      // Le survol d'un challenge n'écrit rien dans le tchat (EMU129-280)
+      var bChallengeHovered = this.api.gfx.challengeTarget.isAnswer(_loc4_);
+      if(bChallengeHovered && !this.api.gfx.challengeTarget.highlight(_loc4_))
+      {
+         return undefined;
+      }
       var _loc6_ = this.api.datacenter.Sprites.getItemAt(_loc4_);
       var _loc7_ = new ank.battlefield.datacenter.VisualEffect();
       _loc7_.file = dofus.Constants.CLIPS_PATH + "flag.swf";
       _loc7_.bInFrontOfSprite = true;
       _loc7_.bTryToBypassContainerColor = true;
-      this.api.kernel.showMessage(undefined,this.api.lang.getText("PLAYER_SET_FLAG",[_loc6_.name,_loc5_]),"INFO_CHAT");
+      if(!bChallengeHovered)
+      {
+         this.api.kernel.showMessage(undefined,this.api.lang.getText("PLAYER_SET_FLAG",[_loc6_.name,_loc5_]),"INFO_CHAT");
+      }
       this.api.gfx.spriteLaunchVisualEffect(_loc4_,_loc7_,_loc5_,11,undefined,undefined,undefined,true);
    }
    function onFightChallenge(sExtraData)
