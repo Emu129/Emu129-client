@@ -13,7 +13,7 @@ const isColor = (seen, color) => colorDistance(seen, color) <= COLOR_TOLERANCE;
 
 export class Game {
   constructor(browser, page, output) {
-    Object.assign(this, { browser, page, output, messages: [], shots: 0, startedAt: Date.now() });
+    Object.assign(this, { browser, page, output, messages: [], accessories: [], shots: 0, startedAt: Date.now() });
   }
 
   // `automaticLogin` : le compte et le jeton que le site donne à la page d'un joueur connecté.
@@ -40,11 +40,16 @@ export class Game {
         const response = await route.fetch();
         await route.fulfill({ response, body: (await response.text()).replace('name="Local"', 'name="En ligne"') });
       });
-      await page.routeWebSocket(/\/ws\//, socket => {
-        socket.connectToServer();
-        game.connection = socket;
-      });
     }
+    await page.routeWebSocket(/\/ws\//, socket => {
+      socket.connectToServer();
+      game.connection = socket;
+    });
+    // Un accessoire porté est un fichier à part : accessories/<type>/<dessin>.swf.
+    page.on('request', request => {
+      const [, accessory] = /\/accessories\/(\d+\/\d+)\.swf/.exec(request.url()) ?? [];
+      if (accessory) game.accessories.push(accessory);
+    });
     page.on('crash', () => game.record('page:crash'));
     page.on('pageerror', error => game.record(`page:error ${error.message}`));
     await page.addInitScript(delay => {
@@ -70,6 +75,20 @@ export class Game {
   // Coupe la connexion en cours, comme un serveur qui s'arrête.
   cut() {
     return this.connection.close();
+  }
+
+  // Fait croire au jeu que le serveur lui envoie ce message.
+  receive(message) {
+    this.connection.send(Buffer.from(`${message}\0`));
+  }
+
+  // Attend que le jeu charge le dessin d'un objet porté, par exemple 18/81 pour le Salar.
+  async accessory(expected, timeout = 20_000) {
+    const deadline = Date.now() + timeout;
+    while (!this.accessories.includes(expected)) {
+      if (Date.now() > deadline) throw new Error(`Accessory ${expected} never loaded, only: ${this.accessories.join(' ')}`);
+      await this.wait(100);
+    }
   }
 
   log(text) {
