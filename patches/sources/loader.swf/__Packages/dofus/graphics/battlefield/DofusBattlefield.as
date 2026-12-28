@@ -14,6 +14,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    static var SKILL_OPEN_STORAGE = 104;
    static var SKILL_SEARCH_STORAGE = 153;
    // Nos ajouts, chacun dans sa classe du paquet emu129
+   var challengeTarget;
    var creatureMode;
    var groupedPoints;
    var mapPreview;
@@ -21,6 +22,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    function DofusBattlefield()
    {
       super();
+      this.challengeTarget = new emu129.battlefield.ChallengeTarget(this);
       this.creatureMode = new emu129.battlefield.CreatureMode(this);
       this.groupedPoints = new emu129.battlefield.GroupedPoints(this);
       this.mapPreview = new emu129.battlefield.MapPreview(this);
