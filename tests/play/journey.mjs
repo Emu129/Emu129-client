@@ -33,6 +33,9 @@ const SCREENS = {
   inventory: { name: 'The inventory', area: [252, 90, 12, 100], color: [81, 74, 60] },
   // Bord intérieur de la colonne du bouton « + », à gauche de sa première case.
   moreButtons: { name: 'The column of the "+" button', area: [704, 408, 3, 18], color: [213, 207, 170] },
+  options: { name: 'The options window', area: [470, 408, 20, 10], color: [251, 109, 22] },
+  // Sous le champ « Pack graphique et sonore », sur le titre « Ecran » que la liste ouverte recouvre.
+  packList: { name: 'The open list of the packs', area: [400, 186, 50, 30], color: [255, 255, 255] },
   levelUp: { name: 'The level up window', area: [345, 256, 20, 12], color: [251, 98, 5] },
   fightResult: { name: 'The fight result', area: [572, 320, 12, 12], color: [250, 95, 0] },
 };
@@ -48,6 +51,12 @@ const CLOCK_LINE = [440, 490];
 const MAP_LINE = [440, 544];
 
 const MORE_BUTTON = [720, 452];
+
+// Fenêtre d'options, onglet Affichage : elle s'ouvre 50 pixels plus haut que sa place d'origine.
+const OPTIONS_BUTTON = [699, 8];
+const DISPLAY_TAB = [430, 64];
+const PACK_FIELD = [330, 174];
+const CLOSE_OPTIONS = [554, 38];
 
 const CHAT_INPUT = [150, 541];
 
@@ -159,6 +168,20 @@ const steps = {
     await game.wait(500);
     await game.shot('more-buttons');
     await game.click(MORE_BUTTON);
+    await game.wait(500);
+  },
+
+  // La liste d'une fenêtre décalée s'ouvrait 50 pixels trop haut, sur le champ du dessus (EMU129-309).
+  async 'open a list of the options under its field'() {
+    await game.reach(SCREENS.options, () => game.click(OPTIONS_BUTTON));
+    await game.click(DISPLAY_TAB);
+    await game.wait(1500);
+    await game.reach(SCREENS.packList, () => game.click(PACK_FIELD), 1);
+    await game.shot('options-list');
+    await game.click(PACK_FIELD);
+    await game.differs(SCREENS.packList);
+    await game.click(CLOSE_OPTIONS);
+    await game.differs(SCREENS.options);
     await game.wait(500);
   },
 

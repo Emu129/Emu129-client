@@ -325,8 +325,11 @@ class ank.gapi.controls.ComboBox extends ank.gapi.core.UIBasicComponent
       // Dans l'interface : au-dessus des fenêtres, sous les menus et les infobulles
       this._mcComboBoxPopup = _loc2_.createEmptyMovieClip("_mcComboBoxPopup",_loc2_ == _global.API.ui ? 39 : _loc2_.getNextHighestDepth());
       this._mcComboBoxPopup.comboBox = this;
-      this.drawRoundRect(this._mcComboBoxPopup,this._nListX,this._nListY,this._nListWidth,this._nListHeight,0,this.getStyle().listbordercolor);
-      this._mcComboBoxPopup.attachMovie("List","_lstCombo",this._mcComboBoxPopup.getNextHighestDepth(),{styleName:this.getStyle().liststyle,rowHeight:this._nRowHeight,_x:this._nListX + 1,_y:this._nListY,_width:this._nListWidth - 2,_height:this._nListHeight - 1,dataProvider:this._eaDataProvider,selectedIndex:this._nSelectedIndex,cellRenderer:this._sCellRenderer});
+      // La fenêtre peut être décalée (Options, 50 pixels plus haut) : la place à l'écran devient une place dans la fenêtre (EMU129-309)
+      var oPosition = {x:this._nListX,y:this._nListY};
+      _loc2_.globalToLocal(oPosition);
+      this.drawRoundRect(this._mcComboBoxPopup,oPosition.x,oPosition.y,this._nListWidth,this._nListHeight,0,this.getStyle().listbordercolor);
+      this._mcComboBoxPopup.attachMovie("List","_lstCombo",this._mcComboBoxPopup.getNextHighestDepth(),{styleName:this.getStyle().liststyle,rowHeight:this._nRowHeight,_x:oPosition.x + 1,_y:oPosition.y,_width:this._nListWidth - 2,_height:this._nListHeight - 1,dataProvider:this._eaDataProvider,selectedIndex:this._nSelectedIndex,cellRenderer:this._sCellRenderer});
       this._lstCombo = this._mcComboBoxPopup._lstCombo;
       this._lstCombo.addEventListener("itemSelected",this);
       this._btnOpen.selected = true;
