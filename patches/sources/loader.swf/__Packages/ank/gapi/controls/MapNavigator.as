@@ -206,7 +206,7 @@ class ank.gapi.controls.MapNavigator extends ank.gapi.core.UIAdvancedComponent
          return undefined;
       }
       this.removeAreaClip();
-      this.addMapsClip(this.api.kernel.AreasManager.getMapsOfSubArea(nSubAreaID),"_mcSubarea",nColor,nAlpha);
+      this.addMapsClip(this.api.kernel.AreasManager.getMapsAround(nSubAreaID),"_mcSubarea",nColor,nAlpha);
       this._nLastSubAreaID = nSubAreaID;
    }
    // Une tache de couleur sur ces cases. Elle passe par une image pour que les cases qui se chevauchent ne se foncent pas.
