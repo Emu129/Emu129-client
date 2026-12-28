@@ -1756,6 +1756,8 @@ class dofus.aks.Game extends dofus.aks.Handler
          if(this.api.datacenter.Game.isRunning)
          {
             this.api.gfx.addSpriteExtraClip(oSprite.id,dofus.Constants.CIRCLE_FILE,dofus.Constants.TEAMS_COLOR[oSprite.Team]);
+            // Une créature invoquée est posée après l'arrivée du nouvel ordre de jeu, qui la laissait de côté
+            this.api.ui.getUIComponent("Timeline").update();
          }
          else if(oSprite.Aura != 0 && (oSprite.Aura != undefined && this.api.kernel.OptionsManager.getOption("Aura")))
          {
