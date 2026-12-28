@@ -246,8 +246,10 @@ class dofus.Kernel extends dofus.utils.ApiElement
             {
                return undefined;
             }
+            this.ChatManager.addText(sMsg,dofus.Constants.INFO_CHAT_COLOR,true,sUniqId);
             break;
          case "INFO_CHAT":
+            this.ChatManager.addText(sMsg,dofus.Constants.INFO_CHAT_COLOR,true,sUniqId);
             break;
          case "PVP_CHAT":
             sMsg = this.api.kernel.ChatManager.parseInlinePos(sMsg);
@@ -288,10 +290,7 @@ class dofus.Kernel extends dofus.utils.ApiElement
          case "DEBUG_INFO":
             this.api.datacenter.Basics.aks_a_logs += "<br/><font color=\"#00FF00\">" + sMsg + "</font>";
             this.api.ui.getUIComponent("Debug").refresh();
-         default:
-            return;
       }
-      this.ChatManager.addText(sMsg,dofus.Constants.INFO_CHAT_COLOR,true,sUniqId);
    }
    function manualLogon()
    {
