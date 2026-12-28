@@ -31,6 +31,9 @@ const SCREENS = {
   fightResult: { name: 'The fight result', area: [572, 320, 12, 12], color: [250, 95, 0] },
 };
 
+// Le menu d'un groupe s'ouvre sous la souris, ou remonte jusqu'ici pour ne pas couvrir le bandeau. « Attaquer » est 27 pixels plus bas.
+const LOWEST_MENU = 375;
+
 const spellSlot = position => [530 + 28.5 * (position - 1), 498];
 
 const game = await Game.open(url, output);
@@ -135,7 +138,7 @@ const steps = {
       const [x, y] = cellPosition(groupCell(group, since));
       await game.click([x, y]);
       await game.wait(1500);
-      await game.click([x + 18, y + 11]);
+      await game.click([x + 18, Math.min(y, LOWEST_MENU) + 27]);
     }
     game.startCells = await game.message(/^GP(\w*)\|(\w*)\|(\d)/, since);
     // Le personnage a une fiche de combattant dès le placement ; le groupe de la carte n'en avait pas.
@@ -167,6 +170,9 @@ const steps = {
     const [x, y] = cellPosition(game.fighters.get(game.playerId));
     const look = [x - 10, y - 45, 20, 40];
     const toggle = [690, 378];
+    // Après « Prêt », la souris est sur le portrait du personnage, ce qui le colore et montre ses déplacements.
+    await game.hover(toggle);
+    await game.wait(1500);
     const normal = await game.color(look);
     await game.click(toggle);
     await game.differs({ name: 'The creature mode', area: look, color: normal });
