@@ -1,4 +1,4 @@
-# Icône d'objet vivant clips/items/113/139.swf.
+# Icônes d'objets vivants : clips/items/113/139.swf ici, et les autres par les patchs item-icon-*.pl qui reprennent celui-ci.
 # Icônes des objets vivants (clips/items/113) : elles ont été réexportées en ActionScript 3, que le client 1.29
 # (ActionScript 1 et 2) ne pilote pas. Le client choisit l'apparence et l'humeur avec gotoAndStop("H<n>"), mais un
 # SWF AS3 chargé dans un SWF AS2 joue toutes ses images en boucle, sous Flash comme sous Ruffle : l'icône passait

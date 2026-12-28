@@ -16,7 +16,22 @@ l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher).
 - `icons/` : œuf Dofus, l'icône de `Dofus.exe` en grand format, tirée de `client/clips/items/23/2.swf`.
 - `adobe.env` : lecteur Flash téléchargé par la CI pour son essai, avec son empreinte.
 - `tools/check-flash-client.sh` : essai du client dans ce lecteur, jusqu'à l'écran de connexion et au menu du clic droit.
+- `tests/` : tests de `patches/apply.pl` et de `tools/home-server.pl` (`prove tests`).
 - `.github/workflows/build.yml` : essai des patchs et du client sous Flash, puis construction d'Emu129-client-ruffle.
+
+## Tests
+
+La CI lance, dans cet ordre :
+
+- `python3 tools/retro-names/test_tools.py` : les outils qui lisent Dofus Retro, sur un faux client ;
+- `prove tests` : `patches/apply.pl` et `tools/home-server.pl` sur de faux SWF et de faux patchs (erreurs comprises :
+  rien n'est écrit dans le client quand un patch échoue), avec leur couverture dans le résumé du job ;
+- les vrais patchs sur le vrai client : chaque classe de `patches/sources` doit être recompilée par FFDec ;
+- le client patché dans le lecteur Flash, jusqu'à l'écran de connexion et au menu du clic droit.
+
+Les classes ActionScript 2 elles-mêmes n'ont ni tests unitaires, ni couverture, ni tests de mutation : aucun outil ne
+sait le faire pour du code compilé dans un SWF. Elles sont vérifiées par la compilation, par l'essai sous Flash et par
+les essais en jeu.
 
 ## Installer
 
