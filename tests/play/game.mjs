@@ -73,9 +73,9 @@ export class Game {
     await this.wait(300);
   }
 
-  async click([x, y]) {
+  async click([x, y], button = 'left') {
     await this.hover([x, y]);
-    await this.page.mouse.click(x, y, { delay: 150 });
+    await this.page.mouse.click(x, y, { delay: 150, button });
   }
 
   // Le jeu veut les deux clics en moins de 250 ms : ils partent ensemble, sans attendre la page qui dessine lentement.

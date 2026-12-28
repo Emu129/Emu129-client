@@ -1243,9 +1243,14 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       this.showSmileysEmotesPanel(false);
       this.gapi.loadUIAutoHideComponent("Characteristics","Characteristics");
    }
-   // Clic droit : la jauge, si la souris est sur le cercle
+   // Clic droit sur le cercle : au centre, le menu de l'illustration ; autour, celui de la jauge (EMU129-263)
    function onRightClick()
    {
+      if(this._oGauge.isIllustrationUnderMouse() && !this.isIllustrationCovered())
+      {
+         this.showCircleMenu();
+         return true;
+      }
       if(this.api.datacenter.Game.isFight || !this._oGauge.isUnderMouse())
       {
          return false;
@@ -1256,9 +1261,13 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    // La mini-carte entend aussi les clics donnés sur ce qui la recouvre
    function isCircleCovered()
    {
+      return ank.gapi.controls.PopupMenu.hasCaughtClick() || this.isIllustrationCovered();
+   }
+   function isIllustrationCovered()
+   {
       var nX = _root._xmouse;
       var nY = _root._ymouse;
-      return ank.gapi.controls.PopupMenu.hasCaughtClick() || this._btnGiveUp._visible && this._btnGiveUp.hitTest(nX,nY,true) || this._hHeart.hitTest(nX,nY,true);
+      return this._btnGiveUp._visible && this._btnGiveUp.hitTest(nX,nY,true) || this._hHeart.hitTest(nX,nY,true);
    }
    function showCircleMenu()
    {
