@@ -7,7 +7,9 @@
 # - les scripts *.pl de ce dossier, qui réécrivent du bytecode sur place (taille inchangée). Celui qui a un champ
 #   « output » passe après tous les autres et écrit son résultat dans un nouveau fichier ;
 # - les paquets de symboles symbols/<fichier SWF>/*.swf (faits par tools/transplant-retro-ui.py) : leurs symboles et
-#   leurs noms exportés sont ajoutés au SWF, avant sa première image. Leurs numéros doivent être libres dans le SWF ;
+#   leurs noms exportés sont ajoutés au SWF, avant sa première image. Leurs numéros doivent être libres dans le SWF.
+#   Ceux de symbols/<fichier SWF>/repairs/*.swf (faits par tools/repair-interface.py) remplacent au contraire les symboles
+#   de même numéro, une fois les autres paquets ajoutés ;
 # - les classes ActionScript 2 de sources/<fichier SWF>/__Packages/..., recompilées dans le SWF par JPEXS FFDec
 #   (tools/download-ffdec.sh, ou la variable FFDEC_JAR). Chacune remplace la classe du même nom ; une classe qui
 #   n'existe pas dans le SWF y est d'abord créée, vide, pour que FFDec la compile.
@@ -66,7 +68,7 @@ for my $file (sort keys %sources) {
 my %symbols;
 find({ no_chdir => 1, wanted => sub {
     return unless -f && /\.swf$/;
-    my ($file) = File::Spec->abs2rel($_, "$here/symbols") =~ m{^(.+?\.swf)[/\\][^/\\]+$} or die "$_: not under symbols/<file>.swf/\n";
+    my ($file) = File::Spec->abs2rel($_, "$here/symbols") =~ m{^(.+?\.swf)[/\\](?:repairs[/\\])?[^/\\]+$} or die "$_: not under symbols/<file>.swf/\n";
     $file =~ s{\\}{/}g;
     die "symbols/$file: no other patch of this file gives the expected original\n" unless exists $md5{$file};
     push @{ $symbols{$file} }, $_;
@@ -94,8 +96,10 @@ for my $file (sort keys %patches) {
         die "$name: the patch must keep the size of the uncompressed SWF\n" unless length $swf == $size;
         print "$file: $name\n";
     }
-    for my $pack (sort @{ $symbols{$file} // [] }) {
-        $swf = add_symbols($swf, $pack);
+    my $repairs = qr{[/\\]repairs[/\\][^/\\]+$};
+    my @packs = sort @{ $symbols{$file} // [] };
+    for my $pack ((grep { !/$repairs/ } @packs), (grep { /$repairs/ } @packs)) {
+        $swf = $pack =~ $repairs ? replace_symbols($swf, $pack) : add_symbols($swf, $pack);
         print "$file: symbols/", File::Spec->abs2rel($pack, "$here/symbols"), "\n";
     }
     $swf = add_class_slots($file, $swf) if $sources{$file};
@@ -163,11 +167,46 @@ sub tag_bytes {
     return pack('vV', ($code << 6) | 63, length $data) . $data;
 }
 
+sub read_pack {
+    my ($pack) = @_;
+    my $packed = read_file($pack);
+    return $packed if substr($packed, 0, 3) ne 'CWS';
+    return substr($packed, 0, 8) . (uncompress(substr($packed, 8)) // die "$pack: unreadable SWF\n");
+}
+
+# Remplace, dans un SWF décompressé, les symboles qu'un paquet redéfinit : celui de même numéro laisse sa place au nouveau.
+# Les symboles dont le numéro est libre sont les pièces du remplaçant qui les suit dans le paquet : ils vont juste devant.
+sub replace_symbols {
+    my ($swf, $pack) = @_;
+    my $packed = read_pack($pack);
+    my @target = grep { $definition{$_->[0]} } tags($swf);
+    my %known = map { unpack('v', substr($swf, $_->[2], 2)) => 1 } @target;
+    my (%replacement, $number);
+    my $pieces = '';
+    for my $tag (grep { $definition{$_->[0]} } tags($packed)) {
+        my ($code, undef, $pos, $length) = @$tag;
+        my $data = substr($packed, $pos, $length);
+        $number = unpack 'v', $data;
+        $pieces .= tag_bytes($code, $data);
+        next unless $known{$number};
+        $replacement{$number} = $pieces;
+        $pieces = '';
+    }
+    die "$pack: symbol $number is not in the SWF\n" if $pieces ne '';
+    # De la fin vers le début : les positions des balises qui restent à traiter ne bougent pas.
+    for my $tag (reverse @target) {
+        my (undef, $start, $pos, $length) = @$tag;
+        my $content = $replacement{unpack 'v', substr($swf, $pos, 2)} // next;
+        substr($swf, $start, $pos + $length - $start) = $content;
+    }
+    substr($swf, 4, 4) = pack 'V', length $swf;
+    return $swf;
+}
+
 # Insère, devant la première image du SWF (décompressé), les symboles et les noms exportés d'un paquet.
 sub add_symbols {
     my ($swf, $pack) = @_;
-    my $packed = read_file($pack);
-    $packed = substr($packed, 0, 8) . (uncompress(substr($packed, 8)) // die "$pack: unreadable SWF\n") if substr($packed, 0, 3) eq 'CWS';
+    my $packed = read_pack($pack);
     my @target = tags($swf);
     my $max = 0;
     for my $tag (grep { $definition{$_->[0]} } @target) {

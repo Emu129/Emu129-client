@@ -257,6 +257,36 @@ subtest 'a symbol number already used is refused' => sub {
     is(read_file("$dir/client/a.swf"), $ORIGINAL, 'client is intact');
 };
 
+subtest 'a repaired symbol takes the place of the one with its number' => sub {
+    my $before = swf(sprite(1), sprite(2), sprite(3), class_code(1, 'AAAA'), $SHOW_FRAME, $END);
+    my $shape = pack('v', 2) . 'repaired drawing';
+    my %files = (
+        'client/a.swf' => $before,
+        'patches/a.pl' => replace_patch('a.swf', md5_hex($before), 'AAAA', 'BBBB'),
+    );
+    my $piece = pack('v', 60000) . 'piece';
+    my $dir = workspace(
+        %files,
+        'patches/symbols/a.swf/repairs/icons.swf' => swf(tag(2, $piece), tag(2, $shape), $SHOW_FRAME, $END),
+        'patches/symbols/a.swf/windows.swf'       => swf(sprite(4), $SHOW_FRAME, $END),
+    );
+    my ($code, $output) = apply($dir, "$dir/client");
+    is($code, 0, 'succeeds') or diag($output);
+    is($output, "a.swf: a.pl\na.swf: symbols/a.swf/windows.swf\na.swf: symbols/a.swf/repairs/icons.swf\n",
+        'repairs come after the added symbols');
+    my $expected = swf(sprite(1), tag_long(2, $piece), tag_long(2, $shape), sprite(3), class_code(1, 'BBBB'),
+        tag_long(39, pack('vv', 4, 1) . tag(1, '') . tag(0, '')), $SHOW_FRAME, $END);
+    my $patched = read_file("$dir/client/a.swf");
+    is(body($patched), body($expected), 'only this symbol changes, at the same place, with its piece before it');
+    is(unpack('V', substr($patched, 4, 4)), 8 + length body($patched), 'the length in the header follows');
+
+    $dir = workspace(%files, 'patches/symbols/a.swf/repairs/icons.swf' => swf(sprite(4), $SHOW_FRAME, $END));
+    ($code, $output) = apply($dir, "$dir/client");
+    isnt($code, 0, 'unknown number: fails');
+    like($output, qr{icons\.swf: symbol 4 is not in the SWF}, 'unknown number: says which one');
+    is(read_file("$dir/client/a.swf"), $before, 'unknown number: client is intact');
+};
+
 subtest 'symbols need a SWF with a frame and a known original' => sub {
     my $no_frame = swf(sprite(1), class_code(1, 'AAAA'), $END);
     my $dir = workspace(
