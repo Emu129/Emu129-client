@@ -16,7 +16,8 @@ export class Game {
     Object.assign(this, { browser, page, output, messages: [], shots: 0, startedAt: Date.now() });
   }
 
-  static async open(url, output) {
+  // `automaticLogin` : le compte et le jeton que le site donne à la page d'un joueur connecté.
+  static async open(url, output, automaticLogin) {
     const browser = await chromium.launch({
       args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     });
@@ -32,6 +33,18 @@ export class Game {
         }
       });
     });
+    if (automaticLogin) {
+      await page.route('**/api/session/play-token', route => route.fulfill({ json: automaticLogin }));
+      // Le site vise le serveur « En ligne » de son config.xml ; ici, le seul serveur est « Local ».
+      await page.route('**/config.xml*', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replace('name="Local"', 'name="En ligne"') });
+      });
+      await page.routeWebSocket(/\/ws\//, socket => {
+        socket.connectToServer();
+        game.connection = socket;
+      });
+    }
     page.on('crash', () => game.record('page:crash'));
     page.on('pageerror', error => game.record(`page:error ${error.message}`));
     await page.addInitScript(delay => {
@@ -52,6 +65,11 @@ export class Game {
 
   record(message) {
     this.messages.push(message);
+  }
+
+  // Coupe la connexion en cours, comme un serveur qui s'arrête.
+  cut() {
+    return this.connection.close();
   }
 
   log(text) {
