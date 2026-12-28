@@ -103,6 +103,20 @@ export class Game {
     await Promise.all([mouse.down(), mouse.up(), mouse.down(), mouse.up()]);
   }
 
+  // Par étapes : le jeu ne commence le déplacement qu'une fois la souris sortie de l'objet, bouton enfoncé.
+  async drag(from, [x, y]) {
+    const { mouse } = this.page;
+    await this.hover(from);
+    await mouse.down();
+    await this.wait(300);
+    await mouse.move(from[0], from[1] - 25, { steps: 3 });
+    await this.wait(300);
+    await mouse.move(x, y, { steps: 3 });
+    await this.wait(300);
+    await mouse.up();
+    await this.wait(500);
+  }
+
   type(text) {
     return this.page.keyboard.type(text, { delay: 80 });
   }
