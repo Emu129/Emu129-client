@@ -375,7 +375,7 @@ class ank.gapi.Gapi extends ank.utils.QueueEmbedMovieClip
    function refreshCoveredSprites()
    {
       this._bScreenCovered = this.isScreenCovered();
-      this.api.gfx.refreshSpritesVisibility();
+      this.api.gfx.spritesVisibility.refreshSprites();
    }
    function isScreenCovered()
    {

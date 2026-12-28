@@ -1,37 +1,30 @@
 class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battlefield
 {
-   static var CREATURE_GFX = "900";
-   static var BOSS_CREATURE_GFX = "901";
-   static var ALLIED_SUMMON_CREATURE_GFX = "902";
-   static var ENEMY_SUMMON_CREATURE_GFX = "903";
-   static var CAWOTTE_CREATURE_GFX = "904";
-   static var TREE_CREATURE_GFX = "905";
-   static var CAWOTTE_GFX = 1277;
-   static var TREE_GFX = 1183;
    var _sTimelineItemID;
    var _bCellOverForwarded;
    var _mcGlowing;
    var _mcRollOverObject;
    var _mcRollOverSprite;
    var _nCellInteraction;
-   var _nPointsInterval;
    var _oCellSprite;
    var _oAPI;
-   var _oPointsBuffer;
    var dispatchEvent;
    var mapHandler;
-   static var POINTS_GROUPING_DELAY = 50;
    // « Ouvrir » un coffre et « Fouiller » une poubelle
    static var SKILL_OPEN_STORAGE = 104;
    static var SKILL_SEARCH_STORAGE = 153;
-   // Objets de carte qui marquent une sortie
-   static var TRIGGER_OBJECTS = [1029,1030,4088];
-   var _bMapSpritesHidden = false;
-   var _bMonsterTooltips = false;
-   var _nLastTriggersTime = 0;
+   // Nos ajouts, chacun dans sa classe du paquet emu129
+   var creatureMode;
+   var groupedPoints;
+   var mapPreview;
+   var spritesVisibility;
    function DofusBattlefield()
    {
       super();
+      this.creatureMode = new emu129.battlefield.CreatureMode(this);
+      this.groupedPoints = new emu129.battlefield.GroupedPoints(this);
+      this.mapPreview = new emu129.battlefield.MapPreview(this);
+      this.spritesVisibility = new emu129.battlefield.SpritesVisibility(this);
    }
    function get api()
    {
@@ -70,19 +63,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
    }
    function isHiddenAnimation(sAnimation)
    {
-      if(!this.api.datacenter.Game.isFight)
-      {
-         return false;
-      }
-      switch(String(sAnimation).toLowerCase())
-      {
-         case "hit":
-            return this.api.kernel.OptionsManager.isOptimized("AntiLagHideHit");
-         case "die":
-            return this.api.kernel.OptionsManager.isOptimized("AntiLagHideDie");
-         default:
-            return false;
-      }
+      return this.spritesVisibility.isHiddenAnimation(sAnimation);
    }
    function spriteLaunchVisualEffect(sID, oEffectData, nCellNum, nDisplayType, mSpriteAnimation, sTargetID, oSpriteToHideDuringAnimation, bForceVisible)
    {
@@ -105,167 +86,14 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       super.addSprite(sID,oSprite);
       if(this.api.datacenter.Game.isCreatureMode)
       {
-         this.setSpriteCreatureMode(this.api.datacenter.Sprites.getItemAt(sID),true);
+         this.creatureMode.applyTo(this.api.datacenter.Sprites.getItemAt(sID));
       }
-      this.applyVisibility(this.api.datacenter.Sprites.getItemAt(sID));
+      this.spritesVisibility.applyTo(this.api.datacenter.Sprites.getItemAt(sID));
    }
    function addLinkedSprite(sID, sParentID, nChildIndex, oSprite)
    {
       super.addLinkedSprite(sID,sParentID,nChildIndex,oSprite);
-      this.applyVisibility(this.api.datacenter.Sprites.getItemAt(sID));
-   }
-   function refreshOptimizations()
-   {
-      this.refreshSpritesVisibility();
-      this.refreshFightersVisibility();
-      this.refreshTimelineVisibility();
-   }
-   function applyVisibility(oSprite)
-   {
-      oSprite.isOptimizedOut = this.isOptimizedOut(oSprite);
-      if(oSprite.isOptimizedOut)
-      {
-         oSprite.mc.setVisible(false);
-      }
-   }
-   function refreshSpritesVisibility()
-   {
-      var _loc2_ = this.api.datacenter.Sprites.getItems();
-      var _loc3_;
-      for(var k in _loc2_)
-      {
-         // Seuls les personnages dont l'état change sont touchés : les autres peuvent être cachés pour une autre raison
-         _loc3_ = this.isOptimizedOut(_loc2_[k]);
-         if(_loc3_ != (_loc2_[k].isOptimizedOut == true))
-         {
-            _loc2_[k].isOptimizedOut = _loc3_;
-            _loc2_[k].mc.setVisible(!_loc3_);
-         }
-      }
-   }
-   function isOptimizedOut(oSprite)
-   {
-      // Hors combat, comme dans Dofus Retro (EMU129-136) : derrière une grande fenêtre, ou en arrière-plan selon les options
-      if(oSprite == undefined || (this.api.datacenter.Game.isFight || oSprite.id == this.api.datacenter.Player.ID))
-      {
-         return false;
-      }
-      var _loc3_ = this.api.kernel.OptionsManager;
-      if(oSprite.linkedParent != undefined)
-      {
-         return this.isOptimizedOut(oSprite.linkedParent) || oSprite instanceof dofus.datacenter.MonsterGroup && _loc3_.isOptimized("AntiLagHideChildMonsters");
-      }
-      var _loc4_ = this._bMapSpritesHidden || this.api.ui.isScreenCovered() && _loc3_.getOption("HideSpritesUIFullscreen");
-      if(oSprite instanceof dofus.datacenter.OfflineCharacter)
-      {
-         return _loc4_ || _loc3_.isOptimized("AntiLagHideMerchants");
-      }
-      if(oSprite instanceof dofus.datacenter.Character)
-      {
-         return _loc4_ || _loc3_.isOptimized("AntiLagHideSpritesExceptPartyMembers") && !this.isPartyMember(oSprite.id);
-      }
-      return _loc4_ && (oSprite instanceof dofus.datacenter.MonsterGroup || oSprite instanceof dofus.datacenter.PrismSprite);
-   }
-   // Touche tenue : la carte sans personnages, marchands, groupes de monstres ni prismes (Dofus Retro, EMU129-150)
-   function hideMapSprites(bHide)
-   {
-      if(this._bMapSpritesHidden == bHide || bHide && (this.api.datacenter.Game.isFight || this.api.kernel.TutorialManager.isTutorialMode))
-      {
-         return undefined;
-      }
-      this._bMapSpritesHidden = bHide;
-      this.refreshSpritesVisibility();
-   }
-   // Touche tenue : le nom et les niveaux de tous les groupes de monstres de la carte (Dofus Retro, EMU129-150)
-   function showMonsterTooltips(bShow)
-   {
-      if(this._bMonsterTooltips == bShow || bShow && (this.api.datacenter.Game.isFight || this.api.kernel.TutorialManager.isTutorialMode))
-      {
-         return undefined;
-      }
-      this._bMonsterTooltips = bShow;
-      var oSprites = this.api.datacenter.Sprites.getItems();
-      for(var sID in oSprites)
-      {
-         var oSprite = oSprites[sID];
-         if(oSprite instanceof dofus.datacenter.MonsterGroup && !oSprite.hasParent)
-         {
-            if(bShow)
-            {
-               this.onSpriteRollOver(oSprite.mc);
-               this.selectSprite(oSprite.id,false);
-            }
-            else
-            {
-               this.onSpriteRollOut(oSprite.mc);
-            }
-         }
-      }
-   }
-   // Un drapeau sur chaque sortie de la carte (Dofus Retro, EMU129-150)
-   function showMapTriggers()
-   {
-      if(this.api.datacenter.Game.isFight || getTimer() - this._nLastTriggersTime < dofus.Constants.CLICK_MIN_DELAY)
-      {
-         return undefined;
-      }
-      this._nLastTriggersTime = getTimer();
-      var oCells = this.mapHandler.getCellsData();
-      for(var i in oCells)
-      {
-         var oCell = oCells[i];
-         if(oCell.active && (this.isTriggerObject(oCell.layerObject1Num) || this.isTriggerObject(oCell.layerObject2Num)))
-         {
-            var oEffect = new ank.battlefield.datacenter.VisualEffect();
-            oEffect.file = dofus.Constants.CLIPS_PATH + "flag.swf";
-            oEffect.bInFrontOfSprite = true;
-            oEffect.bTryToBypassContainerColor = true;
-            this.visualEffectHandler.addEffect(this.api.datacenter.Player.data,oEffect,Number(oCell.num),11,undefined,true);
-         }
-      }
-   }
-   function isTriggerObject(nObjectID)
-   {
-      var i = 0;
-      while(i < TRIGGER_OBJECTS.length)
-      {
-         if(TRIGGER_OBJECTS[i] == nObjectID)
-         {
-            return true;
-         }
-         i++;
-      }
-      return false;
-   }
-   function endMapPreview()
-   {
-      this.showMonsterTooltips(false);
-      this.hideMapSprites(false);
-   }
-   function isPartyMember(sID)
-   {
-      var _loc3_ = this.api.ui.getUIComponent("Party").getMember(sID);
-      return _loc3_ != undefined && _loc3_ != null;
-   }
-   function refreshFightersVisibility()
-   {
-      if(!this.api.datacenter.Game.isRunning)
-      {
-         return undefined;
-      }
-      // Même masquage que le bouton de combat : les cercles d'équipe restent visibles
-      if(this.api.datacenter.Basics.gfx_isSpritesHidden || this.api.kernel.OptionsManager.isOptimized("AntiLagHideSpritesFight"))
-      {
-         this.spriteHandler.maskAllSprites();
-      }
-      else
-      {
-         this.spriteHandler.unmaskAllSprites();
-      }
-   }
-   function refreshTimelineVisibility()
-   {
-      this.api.ui.getUIComponent("Timeline")._visible = !this.api.kernel.OptionsManager.isOptimized("AntiLagHideTimeline");
+      this.spritesVisibility.applyTo(this.api.datacenter.Sprites.getItemAt(sID));
    }
    function showCurrentPlayerGlow()
    {
@@ -326,39 +154,12 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       {
          return undefined;
       }
-      if(bGrouped || (!this.api.datacenter.Game.isFight || !this.api.kernel.OptionsManager.getOption("RegroupDamage")))
+      if(!bGrouped && this.groupedPoints.isEnabled())
       {
-         super.addSpritePoints(sID,sValue,nColor);
+         this.groupedPoints.addValue(sID,sValue,nColor);
          return undefined;
       }
-      // Dégâts regroupés, comme dans Dofus Retro (EMU129-61) : une seule valeur par couleur pour les coups d'une même action
-      if(this._oPointsBuffer == undefined)
-      {
-         this._oPointsBuffer = new Object();
-      }
-      var _loc6_ = sID + "|" + nColor;
-      if(this._oPointsBuffer[_loc6_] == undefined)
-      {
-         this._oPointsBuffer[_loc6_] = {id:sID,color:nColor,value:0};
-      }
-      this._oPointsBuffer[_loc6_].value += Number(sValue);
-      _global.clearInterval(this._nPointsInterval);
-      this._nPointsInterval = _global.setInterval(this,"showGroupedPoints",POINTS_GROUPING_DELAY);
-   }
-   function showGroupedPoints()
-   {
-      _global.clearInterval(this._nPointsInterval);
-      var _loc2_ = this._oPointsBuffer;
-      this._oPointsBuffer = new Object();
-      var _loc3_;
-      for(var k in _loc2_)
-      {
-         _loc3_ = _loc2_[k];
-         if(_loc3_.value != 0 && this.api.datacenter.Sprites.getItemAt(_loc3_.id) != undefined)
-         {
-            this.addSpritePoints(_loc3_.id,String(_loc3_.value),_loc3_.color,true);
-         }
-      }
+      super.addSpritePoints(sID,sValue,nColor);
    }
    function onInitError()
    {
@@ -1632,72 +1433,6 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
       this.removeSprite("porte",false);
       this.removeSpriteOverHeadLayer("itemOnCell","text");
       this.removeSprite("itemOnCell",false);
-   }
-   function refreshCreatureMode()
-   {
-      // Mode créature du Retro (EMU129-137) : une silhouette simple par sorte de combattant, sans monture
-      var _loc2_ = this.api.datacenter.Sprites.getItems();
-      for(var k in _loc2_)
-      {
-         this.setSpriteCreatureMode(_loc2_[k],this.api.datacenter.Game.isCreatureMode == true);
-      }
-   }
-   function setSpriteCreatureMode(oSprite, bEnabled)
-   {
-      if(oSprite == undefined || (oSprite.isClear || oSprite.LP == undefined))
-      {
-         return undefined;
-      }
-      if(bEnabled)
-      {
-         if(oSprite.creatureModeFile == undefined)
-         {
-            oSprite.creatureModeFile = this.getCreatureFile(oSprite);
-            oSprite.normalGfxFile = oSprite.gfxFile;
-            oSprite.normalMount = oSprite.mount;
-            oSprite.mount = undefined;
-            this.setSpriteGfx(oSprite.id,oSprite.creatureModeFile);
-         }
-         return undefined;
-      }
-      if(oSprite.creatureModeFile == undefined)
-      {
-         return undefined;
-      }
-      oSprite.mount = oSprite.normalMount;
-      // Un sort a pu changer son apparence entre-temps : elle est gardée
-      if(oSprite.gfxFile == oSprite.creatureModeFile)
-      {
-         this.setSpriteGfx(oSprite.id,oSprite.normalGfxFile);
-      }
-      delete oSprite.creatureModeFile;
-      delete oSprite.normalGfxFile;
-      delete oSprite.normalMount;
-   }
-   function getCreatureFile(oSprite)
-   {
-      var _loc3_ = CREATURE_GFX;
-      if(oSprite instanceof dofus.datacenter.Character)
-      {
-         _loc3_ = oSprite.Guild + "2";
-      }
-      else if(oSprite instanceof dofus.datacenter.TaxCollector || (oSprite instanceof dofus.datacenter.PrismSprite || this.api.lang.getMonstersText(oSprite._nNameID).d))
-      {
-         _loc3_ = BOSS_CREATURE_GFX;
-      }
-      else if(oSprite.gfxID == CAWOTTE_GFX)
-      {
-         _loc3_ = CAWOTTE_CREATURE_GFX;
-      }
-      else if(oSprite.gfxID == TREE_GFX)
-      {
-         _loc3_ = TREE_CREATURE_GFX;
-      }
-      else if(oSprite.isSummoned)
-      {
-         _loc3_ = oSprite.Team != this.api.datacenter.Player.data.Team ? ENEMY_SUMMON_CREATURE_GFX : ALLIED_SUMMON_CREATURE_GFX;
-      }
-      return dofus.Constants.CLIPS_PERSOS_PATH + _loc3_ + ".swf";
    }
    function showSpectatedFighter()
    {

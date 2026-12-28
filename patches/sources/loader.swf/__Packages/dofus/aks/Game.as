@@ -249,7 +249,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       }
       this.api.ui.getUIComponent("FightOptionButtons").onGameRunning();
       this.api.ui.loadUIComponent("FightTimeline","Timeline");
-      this.api.gfx.refreshTimelineVisibility();
+      this.api.gfx.spritesVisibility.refreshTimeline();
       this.api.ui.unloadUIComponent("ChallengeMenu");
       this.api.gfx.unSelect(true);
       this.api.gfx.drawGrid();
@@ -258,7 +258,7 @@ class dofus.aks.Game extends dofus.aks.Handler
       this.api.kernel.GameManager.signalFightActivity();
       this.api.datacenter.Game.isRunning = true;
       this.api.gfx.refreshTargetCellOnly();
-      this.api.gfx.refreshFightersVisibility();
+      this.api.gfx.spritesVisibility.refreshFighters();
       var _loc4_ = this.api.datacenter.Sprites.getItems();
       for(var k in _loc4_)
       {
