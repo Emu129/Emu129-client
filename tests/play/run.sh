@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Joue tests/play/journey.mjs, puis reconnect.mjs : un vrai serveur Emu129 neuf, la vraie page du client Ruffle, un navigateur sans écran.
+# Joue tests/play/journey.mjs, reconnect.mjs et widescreen.mjs : un vrai serveur Emu129 neuf, la vraie page du client Ruffle, un navigateur sans écran.
 #
 #   tests/play/run.sh <Emu129 (jar construit)> <Emu129-client-ruffle (dist/client et dist/ruffle prêts)> <dossier des captures>
 #
@@ -21,7 +21,7 @@ trap stop EXIT
 
 mkdir "$work/site" "$work/server"
 ln -s "$ruffle/dist/client" "$ruffle/dist/ruffle" "$work/site/"
-cp "$ruffle/web/index.html" "$work/site/"
+cp "$ruffle"/web/{index.html,chat.js,chat.css} "$work/site/"
 javac -d "$work/classes" "$ruffle"/web/*.java
 
 # Lancé dans un dossier vide : la base est neuve, avec le seul compte admin (maître du jeu).
@@ -42,3 +42,5 @@ done
 node "$here/journey.mjs" http://127.0.0.1:8000/ "$output"
 mkdir -p "$output/reconnect"
 node "$here/reconnect.mjs" http://127.0.0.1:8000/ http://127.0.0.1:8080 "$output/reconnect"
+mkdir -p "$output/widescreen"
+node "$here/widescreen.mjs" http://127.0.0.1:8000/ http://127.0.0.1:8080 "$output/widescreen"

@@ -74,9 +74,24 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    {
       this._bChatAutoFocus = bChatAutoFocus;
    }
+   // Tchat dessiné par la page web, quand il est affiché (EMU129-306)
+   function get webChat()
+   {
+      return !this._oWidescreenPanel.webChat.isShown ? undefined : this._oWidescreenPanel.webChat;
+   }
+   // Le tchat est dans le panneau 16/9, en mode sombre
+   function get isChatDark()
+   {
+      return this._oWidescreenPanel.isDark;
+   }
+   function get chatPrefix()
+   {
+      return this._sChatPrefix;
+   }
    function set txtConsole(sText)
    {
       this._txtConsole.text = sText;
+      this.webChat.setText(sText);
    }
    function get chat()
    {
@@ -123,6 +138,11 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function insertChat(sText)
    {
+      if(this.webChat != undefined)
+      {
+         this.webChat.insert(sText);
+         return undefined;
+      }
       this._txtConsole.text += sText;
    }
    function showNextTurnButton(bShow)
@@ -259,6 +279,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    function setChatAutoScroll(bAutoScroll)
    {
       this._cChat.isAutoScrollingEnabled = bAutoScroll;
+      this.webChat.updateState();
    }
    function setChatText(sText)
    {
@@ -507,18 +528,28 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
    }
    function setChatFocus()
    {
+      if(this.webChat != undefined)
+      {
+         this.webChat.focus();
+         return undefined;
+      }
       Selection.setFocus(this._txtConsole);
    }
    function isChatFocus()
    {
-      return eval(Selection.getFocus())._name == "_txtConsole";
+      return this.webChat.isTyping || eval(Selection.getFocus())._name == "_txtConsole";
    }
    function placeCursorAtTheEnd()
    {
+      if(this.webChat != undefined)
+      {
+         this.webChat.focus();
+         return undefined;
+      }
       Selection.setFocus(this._txtConsole);
       Selection.setSelection(this._txtConsole.text.length,dofus.Constants.MAX_MESSAGE_LENGTH + dofus.Constants.MAX_MESSAGE_LENGTH_MARGIN);
    }
-   function setChatFocusWithLastKey()
+   function setChatFocusWithLastKey(sKey)
    {
       if(!this._bChatAutoFocus)
       {
@@ -528,12 +559,18 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       {
          return undefined;
       }
+      if(this.webChat != undefined)
+      {
+         this.webChat.type(sKey);
+         return undefined;
+      }
       this.setChatFocus();
       this.placeCursorAtTheEnd();
    }
    function setChatPrefix(sPrefix)
    {
       this._sChatPrefix = sPrefix;
+      this.webChat.setPrefix(sPrefix);
       if(sPrefix != "")
       {
          this._btnHelp.label = sPrefix;
@@ -649,7 +686,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          this._lastKeyIsShortcut = false;
          return undefined;
       }
-      this.setChatFocusWithLastKey();
+      this.setChatFocusWithLastKey(sKey);
    }
    function onShortcut(sShortcut)
    {

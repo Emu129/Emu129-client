@@ -11,13 +11,29 @@ const COLOR_TOLERANCE = 14;
 const colorDistance = (a, b) => Math.max(...a.map((value, i) => Math.abs(value - b[i])));
 const isColor = (seen, color) => colorDistance(seen, color) <= COLOR_TOLERANCE;
 
+async function post(api, path, options) {
+  const response = await fetch(`${api}/api${path}`, { method: 'POST', ...options });
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response;
+}
+
+// Le compte et le jeton que le site donne à la page d'un joueur connecté.
+export async function automaticLogin(api) {
+  const session = await post(api, '/session', {
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin', password: 'admin' }),
+  });
+  const cookie = session.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+  return (await post(api, '/session/play-token', { headers: { Cookie: cookie } })).json();
+}
+
 export class Game {
   constructor(browser, page, output) {
     Object.assign(this, { browser, page, output, messages: [], accessories: [], shots: 0, startedAt: Date.now() });
   }
 
-  // `automaticLogin` : le compte et le jeton que le site donne à la page d'un joueur connecté.
-  static async open(url, output, automaticLogin) {
+  // `login` : celui d'automaticLogin, pour un joueur connecté sur le site.
+  static async open(url, output, login) {
     const browser = await chromium.launch({
       args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     });
@@ -33,8 +49,8 @@ export class Game {
         }
       });
     });
-    if (automaticLogin) {
-      await page.route('**/api/session/play-token', route => route.fulfill({ json: automaticLogin }));
+    if (login) {
+      await page.route('**/api/session/play-token', route => route.fulfill({ json: login }));
       // Le site vise le serveur « En ligne » de son config.xml ; ici, le seul serveur est « Local ».
       await page.route('**/config.xml*', async route => {
         const response = await route.fetch();

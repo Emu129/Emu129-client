@@ -79,6 +79,18 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    {
       this._aMessages = new Array();
       this._nMessageCounterInfo = 0;
+      this.api.ui.getUIComponent("Banner").webChat.clear();
+   }
+   // Prêts à afficher
+   function get messages()
+   {
+      var i = 0;
+      while(i < this._aMessages.length)
+      {
+         checkHtml(this._aMessages[i]);
+         i = i + 1;
+      }
+      return this._aMessages;
    }
    function setTypes(aTypes)
    {
@@ -420,15 +432,42 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
       {
          _loc6_ = "[" + this.api.kernel.NightManager.time + "] ";
       }
-      this._aMessages.push({textStyleLeft:"<font color=\"#" + sColor + "\"><br />",text:sText,textStyleRight:"</font>",type:_loc7_,uniqId:sUniqId,timestamp:_loc6_,lf:false});
+      this._aMessages.push({textStyleLeft:getStyleLeft(sColor),color:sColor,text:sText,textStyleRight:"</font>",type:_loc7_,uniqId:sUniqId,timestamp:_loc6_,lf:false});
       if(this._aMessages.length > MAX_ALL_LENGTH)
       {
          this._aMessages.shift();
       }
+      var oWebChat = this.api.ui.getUIComponent("Banner").webChat;
+      if(oWebChat != undefined)
+      {
+         checkHtml(this._aMessages[this._aMessages.length - 1]);
+         oWebChat.addMessage(this._aMessages[this._aMessages.length - 1]);
+         return undefined;
+      }
       this.refresh();
+   }
+   static function getStyleLeft(sColor)
+   {
+      return "<font color=\"#" + sColor + "\"><br />";
+   }
+   static function checkHtml(oMessage)
+   {
+      if(!oMessage.htmlSyntaxChecked)
+      {
+         var oResult = safeHtml(oMessage.text);
+         oMessage.lf = !oResult.v || oMessage.lf;
+         oMessage.text = oResult.t;
+         oMessage.htmlSyntaxChecked = true;
+      }
    }
    function refresh(bForceRefresh)
    {
+      var oWebChat = this.api.ui.getUIComponent("Banner").webChat;
+      if(oWebChat != undefined)
+      {
+         oWebChat.updateState();
+         return undefined;
+      }
       var _loc3_ = this._aMessages.length;
       var _loc4_ = new String();
       var _loc5_ = 0;
@@ -438,27 +477,23 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
       }
       var _loc6_ = _loc3_ - 1;
       var _loc7_;
-      var _loc8_;
+      var isDark = this.api.ui.getUIComponent("Banner").isChatDark;
+      var sStyleLeft;
       while(_loc5_ < MAX_VISIBLE && _loc6_ >= 0)
       {
          _loc7_ = this._aMessages[_loc6_];
          if(this._aVisibleTypes[_loc7_.type] == true)
          {
             _loc5_ = _loc5_ + 1;
-            if(!_loc7_.htmlSyntaxChecked)
-            {
-               _loc8_ = safeHtml(_loc7_.text);
-               _loc7_.lf = !_loc8_.v || _loc7_.lf;
-               _loc7_.text = _loc8_.t;
-               _loc7_.htmlSyntaxChecked = true;
-            }
+            checkHtml(_loc7_);
+            sStyleLeft = !isDark ? _loc7_.textStyleLeft : getStyleLeft(dofus.graphics.gapi.ui.banner.WidescreenPanel.getTextColor(_loc7_.color));
             if(this.api.kernel.OptionsManager.getOption("TimestampInChat"))
             {
-               _loc4_ = (!_loc7_.lf ? "" : "<br/>") + _loc7_.textStyleLeft + _loc7_.timestamp + _loc7_.text + _loc7_.textStyleRight + _loc4_;
+               _loc4_ = (!_loc7_.lf ? "" : "<br/>") + sStyleLeft + _loc7_.timestamp + _loc7_.text + _loc7_.textStyleRight + _loc4_;
             }
             else
             {
-               _loc4_ = (!_loc7_.lf ? "" : "<br/>") + _loc7_.textStyleLeft + _loc7_.text + _loc7_.textStyleRight + _loc4_;
+               _loc4_ = (!_loc7_.lf ? "" : "<br/>") + sStyleLeft + _loc7_.text + _loc7_.textStyleRight + _loc4_;
             }
          }
          _loc6_ = _loc6_ - 1;

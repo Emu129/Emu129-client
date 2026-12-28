@@ -470,6 +470,15 @@ class dofus.managers.KeyManager extends dofus.utils.ApiElement
       }
       return Key.isDown(Key.CONTROL) && !this._bCtrlStuck;
    }
+   // Une touche tapée dans le tchat de la page (EMU129-306) : seuls comptent les raccourcis valables pendant la saisie
+   function processChatKey(nKeyCode, nAscii, bCtrl, bShift)
+   {
+      this.processShortcuts(this._aAnyTimeShortcuts,this.normalizeKeyCode(nKeyCode,nAscii),bCtrl,bShift);
+   }
+   function forgetPressedKeys()
+   {
+      this._bPressedKeys = new Array();
+   }
    function onSetChange(nSetID)
    {
       this._nCurrentSet = nSetID;
