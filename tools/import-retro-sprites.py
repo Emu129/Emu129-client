@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ajoute au client des sprites propres à Dofus Retro (monstres d'Ilyzaelle, de Qu'Tan, du Sanctuaire de Pandala — EMU129-283 à 285).
+"""Ajoute au client des sprites propres à Dofus Retro (monstres d'Ilyzaelle, de Qu'Tan, du Sanctuaire de Pandala, de la Source — EMU129-283 à 288).
 
     python3 tools/import-retro-sprites.py <dossier clips du client Retro> 1718 1719 …
 

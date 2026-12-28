@@ -22,8 +22,10 @@ def main(path, url, symbol):
         return
     index = next(i for i, (code, _) in enumerate(tags) if code == DEFINE_SPRITE)
     export = tags[index][1]
-    # Les imports sont numérotés de 1 au clip [export] et posés à moins de deux profondeurs par import
-    number = struct.unpack_from('<H', export)[0] + 1
+    # Un numéro que ni le clip [export] ni un import n'utilise ; les imports sont posés à moins de deux profondeurs chacun
+    used = [struct.unpack_from('<H', export)[0]]
+    used += [struct.unpack_from('<H', data, data.index(b'\0') + 3)[0] for code, data in tags if code == IMPORT_ASSETS]
+    number = max(used) + 1
     place = struct.pack('<BHH', 6, number * 2, number) + b'\0'
     place = struct.pack('<H', PLACE_OBJECT2 << 6 | len(place)) + place
     tags[index] = [DEFINE_SPRITE, export[:SPRITE_HEADER] + place + export[SPRITE_HEADER:]]
