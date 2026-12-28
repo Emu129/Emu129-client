@@ -122,17 +122,20 @@ const steps = {
 
   async 'attack a monster'() {
     const since = game.messages.length;
-    await command(`MOBSPAWN ${MONSTER}`, new RegExp(`^GM\\|\\+${MEETING_CELL};.*;${MONSTER};`));
+    const [, group] = await command(`MOBSPAWN ${MONSTER}`, new RegExp(`^GM\\|\\+${MEETING_CELL};\\d+;[^;]*;(-\\d+);${MONSTER};`));
     // Le personnage est sur la case du groupe : le premier pas engage souvent le combat, sinon le menu du groupe.
     await walk(SIDE_CELL);
-    try {
-      await game.message(/^GJK/, since, 4000);
-    } catch {
-      await game.until(/^GJK/, async () => {
-        await game.click(cellPosition(MEETING_CELL));
-        await game.wait(1500);
-        await game.click([256, 402]);
-      });
+    for (let tries = 5; ; tries--) {
+      try {
+        await game.message(/^GJK/, since, 4000);
+        break;
+      } catch (error) {
+        if (tries === 0) throw error;
+      }
+      const [x, y] = cellPosition(groupCell(group, since));
+      await game.click([x, y]);
+      await game.wait(1500);
+      await game.click([x + 18, y + 11]);
     }
     game.startCells = await game.message(/^GP(\w*)\|(\w*)\|(\d)/, since);
     // Le personnage a une fiche de combattant dès le placement ; le groupe de la carte n'en avait pas.
@@ -167,9 +170,11 @@ const steps = {
     const normal = await game.color(look);
     await game.click(toggle);
     await game.differs({ name: 'The creature mode', area: look, color: normal });
+    await game.wait(500);
+    const creature = await game.color(look);
     await game.shot('creature-mode');
     await game.click(toggle);
-    await game.screen({ name: 'The normal look', area: look, color: normal }, 20_000);
+    await game.closer({ name: 'The normal look', area: look, color: normal, other: creature });
   },
 
   async 'cast a spell'() {
@@ -217,6 +222,12 @@ const steps = {
 
 function walk(cell) {
   return game.until(/^GA0;1;/, () => game.click(cellPosition(cell)), { timeout: 5000 }).then(() => game.wait(5000));
+}
+
+// Un groupe se promène : sa case est la fin de son dernier trajet, GA0;1;<groupe>;<cases sur trois lettres, direction comprise>.
+function groupCell(group, since) {
+  const move = game.messages.slice(since).findLast(message => message.startsWith(`GA0;1;${group};`));
+  return move ? decodeCells(move.slice(-2))[0] : MEETING_CELL;
 }
 
 // Dernière case du monstre donnée par le bilan du tour : GTM|id;mort;vie;PA;PM;case;…

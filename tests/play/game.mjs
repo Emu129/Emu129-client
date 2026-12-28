@@ -8,6 +8,9 @@ const VIEWPORT = { width: 742, height: 556 };
 const FRAME_DELAY_MS = 125;
 const COLOR_TOLERANCE = 14;
 
+const colorDistance = (a, b) => Math.max(...a.map((value, i) => Math.abs(value - b[i])));
+const isColor = (seen, color) => colorDistance(seen, color) <= COLOR_TOLERANCE;
+
 export class Game {
   constructor(browser, page, output) {
     Object.assign(this, { browser, page, output, messages: [], shots: 0, startedAt: Date.now() });
@@ -146,12 +149,17 @@ export class Game {
 
   // Attend qu'un bouton ou une fenêtre soit dessiné.
   screen(screen, timeout = 90_000) {
-    return this.#look(screen, same => same, timeout);
+    return this.#look(screen, seen => isColor(seen, screen.color), timeout);
   }
 
   // Attend que l'écran ne montre plus cette couleur.
   differs(screen, timeout = 20_000) {
-    return this.#look(screen, same => !same, timeout);
+    return this.#look(screen, seen => !isColor(seen, screen.color), timeout);
+  }
+
+  // Attend une couleur plus proche de `color` que de `other` : un personnage animé ne rend jamais deux fois la même image.
+  closer(screen, timeout = 20_000) {
+    return this.#look(screen, seen => colorDistance(seen, screen.color) < colorDistance(seen, screen.other), timeout);
   }
 
   // Refait `action` jusqu'à voir l'écran voulu.
@@ -170,7 +178,7 @@ export class Game {
     const deadline = Date.now() + timeout;
     for (;;) {
       const seen = await this.color(area);
-      if (expected(seen.every((value, i) => Math.abs(value - color[i]) <= COLOR_TOLERANCE))) return;
+      if (expected(seen)) return;
       if (Date.now() > deadline) throw new Error(`${name} never appeared: ${area} is ${seen}, reference ${color}`);
       await this.wait(300);
     }
