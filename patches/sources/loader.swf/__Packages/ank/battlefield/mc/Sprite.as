@@ -515,7 +515,10 @@ class ank.battlefield.mc.Sprite extends MovieClip
             _loc6_.mcAnim.removeMovieClip();
             if(_loc6_.attachMovie(_loc8_,"mcAnim",10,{lastAnimation:_loc12_}) == undefined)
             {
-               _loc6_.attachMovie("static" + _loc10_,"mcAnim",10,{lastAnimation:_loc12_});
+               if(_loc6_.attachMovie("static" + _loc10_,"mcAnim",10,{lastAnimation:_loc12_}) == undefined)
+               {
+                  this.attachSideAnim(anim + _loc7_,_loc12_);
+               }
                ank.utils.Logger.err("L\'anim (" + _loc8_ + ") n\'existe pas !");
             }
             if(ank.battlefield.Battlefield.useCacheAsBitmapOnStaticAnim)
@@ -554,6 +557,15 @@ class ank.battlefield.mc.Sprite extends MovieClip
          {
             this.sprite.updateChevauchorPosition();
          };
+      }
+   }
+   // Les monstres n'ont que des vues de côté. Un joueur qui en prend l'allure marche aussi tout droit : il disparaissait.
+   function attachSideAnim(sAnim, sLastAnim)
+   {
+      var sSide = this._oData.direction == 6 ? "L" : "R";
+      if(this._mcGfx.attachMovie(sAnim + sSide,"mcAnim",10,{lastAnimation:sLastAnim}) == undefined)
+      {
+         this._mcGfx.attachMovie("static" + sSide,"mcAnim",10,{lastAnimation:sLastAnim});
       }
    }
    function updateCarriedPosition()
