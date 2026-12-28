@@ -8,3 +8,5 @@ __pycache__/
 .coverage
 cover_db/
 node_modules/
+mutants/
+.pytest_cache/

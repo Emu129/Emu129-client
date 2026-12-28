@@ -1,0 +1,8 @@
+# Outils Python (coverage run -m pytest tools)
+[run]
+branch = True
+source = tools
+omit =
+    tools/tests/*
+    tools/retro-names/test_*.py
+    tools/retro-names/mutants/*

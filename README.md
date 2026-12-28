@@ -23,12 +23,14 @@ l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher).
 
 La CI lance, dans cet ordre :
 
-- `python3 tools/retro-names/test_tools.py` : les outils qui lisent Dofus Retro, sur un faux client ;
 - `prove tests` : `patches/apply.pl` et `tools/home-server.pl` sur de faux SWF et de faux patchs (erreurs comprises :
   rien n'est écrit dans le client quand un patch échoue), avec leur couverture dans le résumé du job ;
 - les vrais patchs sur le vrai client : chaque classe de `patches/sources` doit être recompilée par FFDec ;
 - le client patché dans le lecteur Flash, jusqu'à l'écran de connexion et au menu du clic droit ;
-- en parallèle, `tests/play` : un joueur automatique dans le client web, contre un vrai serveur Emu129 à la base neuve.
+- en parallèle, les outils Python (`tools/`), sur des SWF et des classes inventés : tests, couverture dans le résumé du
+  job, puis tests de mutation de `tools/retro-names/` avec mutmut (85 % de mutants tués au moins). Les outils qui
+  demandent les fichiers du Retro et ne servent qu'une fois (icônes, musiques, animations) n'ont pas de tests ;
+- en parallèle aussi, `tests/play` : un joueur automatique dans le client web, contre un vrai serveur Emu129 à la base neuve.
   Il se connecte, crée un personnage, marche, équipe un objet, attaque un monstre, essaie le mode créature, lance un sort,
   gagne et repart. Chaque étape attend la réponse du serveur ou l'image prévue. Captures dans l'artefact « Journey
   screenshots » du job.
@@ -36,6 +38,14 @@ La CI lance, dans cet ordre :
 Les classes ActionScript 2 elles-mêmes n'ont ni tests unitaires, ni couverture, ni tests de mutation : aucun outil ne
 sait le faire pour du code compilé dans un SWF. Elles sont vérifiées par la compilation, par l'essai sous Flash, par ce
 parcours et par les essais en jeu.
+
+Pour lancer les tests des outils Python :
+
+```
+pip install -r tools/requirements-test.txt
+coverage run -m pytest tools && coverage report
+(cd tools/retro-names && mutmut run && mutmut results)
+```
 
 Pour lancer le parcours ailleurs que dans la CI (deux minutes environ), avec Emu129 et Emu129-client-ruffle à côté de ce dépôt :
 
@@ -189,7 +199,7 @@ python3 -I tools/retro-names/diff_classes.py --retro /tmp/retro-readable --v129 
 python3 -I tools/read-window-layout.py <loader.swf du Retro> UI_StatsJob --names tools/retro-names/table.tsv
 ```
 
-La première commande écrit les vrais noms (un nom inconnu devient `u_<code>`, avec ses deux voisins connus en tête du fichier), la deuxième compare une classe à la nôtre (`summary` : toutes les classes ; `method` : une méthode), la troisième donne la position, la taille, le nom et les réglages de chaque élément d'une fenêtre, du Retro ou du 1.29. Pour ajouter un nom trouvé en lisant le code, écris-le dans `manual.tsv`, puis lance `add_manual_names.py table.tsv manual.tsv table.tsv`, qui refuse un nom hors de l'ordre alphabétique. Pour refaire la table avec une autre version du Retro : `align_names.py`, puis `refine_names.py`, deux ou trois fois de suite. La CI vérifie ces outils sur un client inventé (`test_tools.py`).
+La première commande écrit les vrais noms (un nom inconnu devient `u_<code>`, avec ses deux voisins connus en tête du fichier), la deuxième compare une classe à la nôtre (`summary` : toutes les classes ; `method` : une méthode), la troisième donne la position, la taille, le nom et les réglages de chaque élément d'une fenêtre, du Retro ou du 1.29. Pour ajouter un nom trouvé en lisant le code, écris-le dans `manual.tsv`, puis lance `add_manual_names.py table.tsv manual.tsv table.tsv`, qui refuse un nom hors de l'ordre alphabétique. Pour refaire la table avec une autre version du Retro : `align_names.py`, puis `refine_names.py`, deux ou trois fois de suite. La CI vérifie ces outils sur un client inventé (`test_tools.py`, `test_units.py`).
 
 Pour reprendre des symboles (fenêtres, icônes) d'un autre SWF, comme le `loader.swf` de Dofus Retro, décris-les dans `tools/retro-ui/<nom>.json` (symboles à copier, nom et paramètres des composants placés), puis fabrique le paquet :
 
