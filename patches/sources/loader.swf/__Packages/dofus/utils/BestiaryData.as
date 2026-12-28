@@ -81,23 +81,28 @@ class dofus.utils.BestiaryData
    {
       if(_oDrops[nMonsterID] == undefined)
       {
-         var aTexts = split(getMonsters()[nMonsterID].d);
+         var aDrops = readDrops(getMonsters()[nMonsterID].d,false);
          if(_bAllItemDrops)
          {
-            aTexts = aTexts.concat(split(getMonsters()[nMonsterID].e));
-         }
-         var aDrops = [];
-         var i = 0;
-         while(i < aTexts.length)
-         {
-            var aDrop = splitNumbers(aTexts[i].split(":").join(","));
-            aDrops.push(new dofus.datacenter.ItemDrop(aDrop[0],aDrop[1],aDrop[2],aDrop[3]));
-            i = i + 1;
+            aDrops = aDrops.concat(readDrops(getMonsters()[nMonsterID].e,true));
          }
          aDrops.sort(compareRates);
          _oDrops[nMonsterID] = aDrops;
       }
       return _oDrops[nMonsterID];
+   }
+   static function readDrops(sList, bAdded)
+   {
+      var aTexts = split(sList);
+      var aDrops = [];
+      var i = 0;
+      while(i < aTexts.length)
+      {
+         var aDrop = splitNumbers(aTexts[i].split(":").join(","));
+         aDrops.push(new dofus.datacenter.ItemDrop(aDrop[0],aDrop[1],aDrop[2],aDrop[3],bAdded));
+         i = i + 1;
+      }
+      return aDrops;
    }
    static function compareRates(oFirst, oSecond)
    {
