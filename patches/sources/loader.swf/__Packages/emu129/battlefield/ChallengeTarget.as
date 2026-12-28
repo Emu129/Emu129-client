@@ -38,7 +38,6 @@ class emu129.battlefield.ChallengeTarget
       }
       delete this._sSpriteID;
       delete this._oChallenge;
-      delete this._nAskTime;
    }
    // Le drapeau d'un monstre (numéro négatif) peu après la demande est sa réponse ; ceux des joueurs montrent une case
    function isAnswer(sSpriteID)
@@ -48,18 +47,21 @@ class emu129.battlefield.ChallengeTarget
    // Met la cible en évidence. Rend vrai s'il faut aussi planter le drapeau.
    function highlight(sSpriteID)
    {
-      delete this._nAskTime;
-      if(!this.api.datacenter.Sprites.getItemAt(sSpriteID).isVisible)
+      // La souris a pu quitter l'icône avant la réponse
+      var oChallenge = this._oChallenge;
+      if(oChallenge == undefined || !this.api.datacenter.Sprites.getItemAt(sSpriteID).isVisible)
       {
          return false;
       }
+      this.hide();
+      this._oChallenge = oChallenge;
       this._sSpriteID = sSpriteID;
       this._mcBattlefield.selectSprite(sSpriteID,true);
-      if(this._nLastFlagID == this._oChallenge.id && getTimer() - this._nLastFlagTime < FLAG_DURATION)
+      if(this._nLastFlagID == oChallenge.id && getTimer() - this._nLastFlagTime < FLAG_DURATION)
       {
          return false;
       }
-      this._nLastFlagID = this._oChallenge.id;
+      this._nLastFlagID = oChallenge.id;
       this._nLastFlagTime = getTimer();
       return true;
    }
