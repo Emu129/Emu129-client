@@ -32,6 +32,20 @@ jobs:
       - name: Test the tools that read Dofus Retro
         run: python3 tools/retro-names/test_tools.py
 
+      # patches/apply.pl et tools/home-server.pl sur un faux client, avec leur couverture dans le résumé du job.
+      - name: Test the patch tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libdevel-cover-perl >/dev/null
+          KEEP_TEST_FILES=1 PERL5OPT='-MDevel::Cover=-db,cover_db,-silent,1,-select,apply.pl,-select,home-server.pl,-ignore,prove,-ignore,\.t$' prove tests
+          {
+            echo "### Patch tools (statements, branches, conditions, subroutines, total)"
+            echo '```'
+            cover -silent -report text cover_db | sed -n '/^File/,/^Total/p'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -rf cover_db
+
       # FFDec recompile les classes de patches/sources.
       - uses: actions/setup-java@v6
         with:
@@ -44,13 +58,6 @@ jobs:
       # Les SWF du dépôt sont ceux d'origine : seule la copie de la CI est modifiée.
       - name: Apply the patches
         run: CLIENT_VERSION="dev ${GITHUB_SHA::7}" perl patches/apply.pl client --no-backup
-
-      - name: Test the home server tool
-        run: |
-          mkdir home-server
-          cp client/config.xml home-server/
-          perl tools/home-server.pl home-server 192.0.2.1
-          grep -q '<connserver name="En ligne" ip="192.0.2.1" port="450"' home-server/config.xml
 
       # Les textes du jeu (lang) sont ceux du serveur : sans eux, le client s'arrête avant l'écran de connexion.
       - uses: actions/checkout@v7
