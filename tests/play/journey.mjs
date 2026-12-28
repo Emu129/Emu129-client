@@ -34,6 +34,13 @@ const SCREENS = {
 // Le menu d'un groupe s'ouvre sous la souris, ou remonte jusqu'ici pour ne pas couvrir le bandeau. « Attaquer » est 27 pixels plus bas.
 const LOWEST_MENU = 375;
 
+// Cercle de la barre du bas. Son menu, ouvert par un clic droit au centre, s'arrête au bas de l'écran : ses dernières lignes
+// sont toujours au même endroit.
+const CIRCLE = [418, 505];
+const CIRCLE_LOOK = [400, 484, 36, 32];
+const CLOCK_LINE = [440, 490];
+const MAP_LINE = [440, 544];
+
 const spellSlot = position => [530 + 28.5 * (position - 1), 498];
 
 const game = await Game.open(url, output);
@@ -107,6 +114,11 @@ const steps = {
     await see(SCREENS.welcome);
     await game.click([384, 351]);
     await game.wait(1500);
+  },
+
+  async 'change the content of the circle with the right button'() {
+    await chooseContent('The minimap', MAP_LINE);
+    await chooseContent('The clock instead of the minimap', CLOCK_LINE);
   },
 
   async 'walk on the map'() {
@@ -183,6 +195,10 @@ const steps = {
     await game.closer({ name: 'The normal look', area: look, color: normal, other: creature });
   },
 
+  async 'change the content of the circle in a fight'() {
+    await chooseContent('The minimap in a fight', MAP_LINE);
+  },
+
   async 'cast a spell'() {
     const known = game.spells.split(';').map(spell => spell.split('~')).find(([id]) => ATTACK_SPELLS.includes(Number(id)));
     if (!known) throw new Error(`No attack spell among ${game.spells}`);
@@ -225,6 +241,18 @@ const steps = {
     await walk(MEETING_CELL);
   },
 };
+
+async function chooseContent(name, line) {
+  const before = await game.color(CIRCLE_LOOK);
+  await game.click(CIRCLE, 'right');
+  await game.wait(800);
+  await game.shot('circle-menu');
+  await game.click(line);
+  await game.hover([200, 478]);
+  await game.differs({ name, area: CIRCLE_LOOK, color: before });
+  await game.wait(500);
+  await game.shot('circle');
+}
 
 function walk(cell) {
   return game.until(/^GA0;1;/, () => game.click(cellPosition(cell)), { timeout: 5000 }).then(() => game.wait(5000));
