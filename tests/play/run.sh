@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Joue tests/play/journey.mjs : un vrai serveur Emu129 neuf, la vraie page du client Ruffle, un navigateur sans écran.
+# Joue tests/play/journey.mjs, puis reconnect.mjs : un vrai serveur Emu129 neuf, la vraie page du client Ruffle, un navigateur sans écran.
 #
 #   tests/play/run.sh <Emu129 (jar construit)> <Emu129-client-ruffle (dist/client et dist/ruffle prêts)> <dossier des captures>
 #
@@ -40,3 +40,5 @@ for port in $login_port 5555 8000 8080; do
   done
 done
 node "$here/journey.mjs" http://127.0.0.1:8000/ "$output"
+mkdir -p "$output/reconnect"
+node "$here/reconnect.mjs" http://127.0.0.1:8000/ http://127.0.0.1:8080 "$output/reconnect"

@@ -90,6 +90,8 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
    var getURL;
    var owner;
    static var CLASS_NAME = "Login";
+   // Compte et jeton de la connexion automatique, gardés pour revenir en jeu sans relancer le client.
+   static var oAutomaticLogin;
    var _bHideNext = false;
    var _nLastRegisterTime = 0;
    function Login()
@@ -114,10 +116,29 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
          {
             this.getURL("JavaScript:WriteLog(\'AutoLogin;" + sLogin + "/" + sPass + "\')");
          }
+         dofus.graphics.gapi.ui.Login.oAutomaticLogin = {account:sLogin,password:sPass};
          delete _root.htmlLogin;
          delete _root.htmlPassword;
          this.click({target:this._btnOK});
       }
+      else
+      {
+         this.fillAutomaticLogin();
+      }
+   }
+   function fillAutomaticLogin()
+   {
+      var oLogin = dofus.graphics.gapi.ui.Login.oAutomaticLogin;
+      if(oLogin != undefined)
+      {
+         this._tiAccount.text = oLogin.account;
+         this._tiPassword.text = oLogin.password;
+      }
+   }
+   function forgetAutomaticLogin()
+   {
+      delete dofus.graphics.gapi.ui.Login.oAutomaticLogin;
+      this._tiPassword.text = "";
    }
    function init()
    {
@@ -755,6 +776,11 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
       if(!dofus.Constants.DEBUG && this._tiPassword.text != undefined)
       {
          this._tiPassword.text = "";
+         // L'écran reste affiché quand le serveur ne répond pas : le joueur peut réessayer avec OK.
+         if(sLogin == dofus.graphics.gapi.ui.Login.oAutomaticLogin.account)
+         {
+            this.fillAutomaticLogin();
+         }
       }
       if(sLogin == undefined)
       {

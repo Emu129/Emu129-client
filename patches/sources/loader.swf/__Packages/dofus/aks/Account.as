@@ -318,6 +318,7 @@ class dofus.aks.Account extends dofus.aks.Handler
                this.api.ui.getUIComponent("ChooseNickName").nickAlreadyUsed = true;
                return undefined;
             case "f":
+               this.api.ui.getUIComponent("Login").forgetAutomaticLogin();
                if(this.api.config.isStreaming)
                {
                   _loc5_ = this.api.lang.getText("ACCESS_DENIED_MINICLIP");
