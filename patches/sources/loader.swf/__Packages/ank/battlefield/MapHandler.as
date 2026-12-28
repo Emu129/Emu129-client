@@ -748,6 +748,8 @@ class ank.battlefield.MapHandler
       }
       if(_loc5_[nCellNum].nPermanentLevel <= nPermanentLevel)
       {
+         // Qui se tient sur la cellule y reste : sans cela, le prochain sprite posé là prendrait sa profondeur et l'effacerait.
+         _loc6_.allSpritesOn = _loc5_[nCellNum].allSpritesOn;
          _loc5_[nCellNum] = _loc6_;
          this.build(_loc4_,nCellNum);
          _loc4_.originalsCellsBackup.removeItemAt(String(nCellNum));
