@@ -60,6 +60,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    static var SPELL_ICONS_REMASTERED_TEXT = "Par défaut";
    static var SPELL_ICONS_CONTRAST_TEXT = "Contrasté";
    static var SPELL_ICONS_CLASSIC_TEXT = "Classique (Noir et blanc)";
+   static var DARK_CHAT_TEXT = "Appliquer le mode sombre sur le chat";
    static var ASSETS_PACK_TITLE_TEXT = "Pack graphique et sonore";
    static var ASSETS_PACK_REMASTERED_TEXT = "Remastered";
    static var ASSETS_PACK_CLASSIC_TEXT = "Classique";
@@ -114,7 +115,8 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
          {type:"title",text:"OPTION_TITLE_SCREEN"},
          {type:"combo",option:"DefaultQuality",text:"OPTION_DEFAULTQUALITY"},
          {type:"combo",option:"DisplayStyle",text:"OPTION_DISPLAYSTYLE"},
-         {type:"check",option:"LimitWidescreenPanelWidth",text:"OPTION_ELECTRON_LIMIT_WIDESCREEN_WIDTH"},
+         {type:"check",option:"DarkChat",label:DARK_CHAT_TEXT,sub:true},
+         {type:"check",option:"LimitWidescreenPanelWidth",text:"OPTION_ELECTRON_LIMIT_WIDESCREEN_WIDTH",sub:true},
          {type:"title",text:"MAP"},
          {type:"check",option:"NightMode",text:"OPTION_NIGHT_MODE"},
          {type:"check",option:"Aura",text:"OPTION_AURA"},
@@ -346,7 +348,7 @@ class dofus.graphics.gapi.ui.Options extends dofus.graphics.gapi.core.DofusAdvan
    function createOptionRow(oRow, y)
    {
       var offset = !oRow.sub ? 0 : SUB_OFFSET_X;
-      var text = this.api.lang.getText(oRow.text);
+      var text = oRow.label == undefined ? this.api.lang.getText(oRow.text) : oRow.label;
       var control;
       switch(oRow.type)
       {

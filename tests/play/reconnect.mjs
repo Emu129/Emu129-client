@@ -2,7 +2,7 @@
 // compte et le jeton : OK suffit pour revenir, sans relancer le client.
 //
 //   node tests/play/reconnect.mjs <adresse de la page> <adresse de l'API> <dossier des captures>     (voir run.sh)
-import { Game } from './game.mjs';
+import { Game, automaticLogin } from './game.mjs';
 
 const [url, api, output] = process.argv.slice(2);
 
@@ -11,21 +11,6 @@ const OK_BUTTON = [160, 316];
 const QUESTION = { name: 'The question after the cut', area: [262, 308, 20, 12], color: [255, 97, 0] };
 const YES_BUTTON = [303, 315];
 const NO_BUTTON = [443, 315];
-
-async function post(path, options) {
-  const response = await fetch(`${api}/api${path}`, { method: 'POST', ...options });
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response;
-}
-
-async function automaticLogin() {
-  const session = await post('/session', {
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'admin', password: 'admin' }),
-  });
-  const cookie = session.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
-  return (await post('/session/play-token', { headers: { Cookie: cookie } })).json();
-}
 
 async function comeBack(name, action) {
   await game.cut();
@@ -41,7 +26,7 @@ async function comeBack(name, action) {
   game.log(`ok  come back after a cut: ${name}`);
 }
 
-const game = await Game.open(url, output, await automaticLogin());
+const game = await Game.open(url, output, await automaticLogin(api));
 try {
   await game.message(/^AlK1/);
   await game.message(/^AxK/);

@@ -1,6 +1,6 @@
 // Affichage « Moderne (16/9) » de Dofus Retro (EMU129-155) : le jeu laisse de la place d'un côté de la fenêtre, le chat s'y
-// installe et une mini carte le remplace dans la barre du bas. Dans le Retro, l'application dessine ce panneau. Ici c'est le
-// jeu, avec les contrôles du chat, pour que le navigateur et le jeu installé l'aient tous deux.
+// installe et une mini carte le remplace dans la barre du bas. Dans le Retro, l'application dessine ce panneau. Dans le
+// navigateur, la page fait de même (WebChat, EMU129-306) ; dans le jeu installé, c'est le jeu, avec les contrôles du chat.
 // Mêmes règles que le Retro (EMU129-256, EMU129-258) : le jeu rétrécit s'il ne reste pas MIN_WIDTH pixels à côté de lui, le
 // panneau change de côté avec la flèche de son en-tête, et sa largeur peut être limitée sur un grand écran.
 class dofus.graphics.gapi.ui.banner.WidescreenPanel
@@ -13,6 +13,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    var _nInterval;
    var _oLayout;
    var _oPlaces;
+   var _oWebChat;
    static var DISPLAY_STYLE = "widescreenpanels";
    // En pixels de la fenêtre, comme dans le Retro
    static var MIN_WIDTH = 330;
@@ -24,9 +25,20 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    static var CONSOLE_HEIGHT = 21;
    static var ARROW_SIZE = 14;
    static var ALWAYS_ON_FILTER = 1;
-   static var BORDER_COLOR = 16777215;
-   static var HEADER_COLOR = 5327420;
-   static var CHAT_COLOR = 14012330;
+   // Couleurs du Retro
+   static var BORDER_COLOR = 9208680;
+   static var LINE_COLOR = 14012330;
+   static var DARK_CHAT_COLOR = 1315341;
+   static var LIGHT_CHAT_COLOR = 14012330;
+   static var CONSOLE_COLOR = 16777215;
+   static var ARROW_COLOR = 3831992;
+   static var MAP_COLOR = 14012330;
+   // Couleurs des canaux, choisies pour le fond clair de la barre, et celles qui les remplacent sur le fond noir
+   static var TEXT_COLORS = "009900:46DF46,009901:46DF46,C10000:FF4646,EB420C:FF7A4D,111111:FFFFFF,222222:E6E6E6,232323:CFCFCF,0066FF:5AA2FF,006699:3DB8EB,663399:B98AE6,DD7700:FF9A2E,737373:ABABAB,663300:CF955A,0000CC:8C8CFF,A3005A:F0559F";
+   // Hauteur du texte en pixels de la fenêtre, et dans le style du chat
+   static var TEXT_SIZE = 14;
+   static var STYLE_TEXT_SIZE = 10;
+   static var CONSOLE_TEXT_HEIGHT = 15;
    // Des profondeurs laissées libres par les symboles de core.swf : sous le chat dans la barre, sous les émoticônes dans le chat
    static var BACKGROUND_DEPTH = -16378;
    static var MAP_DEPTH = -15932;
@@ -37,12 +49,29 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    {
       this._banner = oBanner;
       this.api = oBanner.api;
+      if(dofus.graphics.gapi.ui.banner.WebChat.isAvailable())
+      {
+         this._oWebChat = new dofus.graphics.gapi.ui.banner.WebChat(this,oBanner);
+      }
       this._nInterval = _global.setInterval(this,"update",CHECK_DELAY);
       this.update();
    }
    function get isShown()
    {
       return this._oLayout != undefined;
+   }
+   function get isDark()
+   {
+      return this.isShown && this._oLayout.isDark;
+   }
+   static function getTextColor(sColor)
+   {
+      var nIndex = TEXT_COLORS.indexOf(sColor.toUpperCase() + ":");
+      return nIndex < 0 ? sColor : TEXT_COLORS.substr(nIndex + 7,6);
+   }
+   function get webChat()
+   {
+      return this._oWebChat;
    }
    function get map()
    {
@@ -58,11 +87,26 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       }
       var oOptions = this.api.kernel.OptionsManager;
       var isWanted = oOptions.getOption("DisplayStyle") == DISPLAY_STYLE;
-      this.setLayout(!isWanted ? undefined : computeLayout(getWindowSize(),oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth")));
+      if(this._oWebChat != undefined)
+      {
+         this._oWebChat.setLayout(isWanted,oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth"),oOptions.getOption("DarkChat"));
+         return undefined;
+      }
+      var oLayout = !isWanted ? undefined : computeLayout(getWindowSize(),oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth"));
+      if(oLayout != undefined)
+      {
+         oLayout.isDark = oOptions.getOption("DarkChat");
+      }
+      this.setLayout(oLayout);
    }
    function destroy()
    {
       _global.clearInterval(this._nInterval);
+      if(this._oWebChat != undefined)
+      {
+         this._oWebChat.destroy();
+         return undefined;
+      }
       this.placeGame(undefined);
    }
    static function getWindowSize()
@@ -98,7 +142,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       var nScale = nUnit / nStageUnit;
       var nHeight = Math.ceil(oWindow.height / nUnit);
       var nWidth = Math.ceil(nPanelWidth / nUnit);
-      return {x:nGameLeft / nStageUnit,y:Stage.height * (1 - nScale) / 2,scale:nScale,left:!bOnRight ? - nWidth : Stage.width,top:(Stage.height - nHeight) / 2,width:nWidth,height:nHeight,windowWidth:oWindow.width / nUnit,isOnRight:bOnRight};
+      return {x:nGameLeft / nStageUnit,y:Stage.height * (1 - nScale) / 2,scale:nScale,left:!bOnRight ? - nWidth : Stage.width,top:(Stage.height - nHeight) / 2,width:nWidth,height:nHeight,windowWidth:oWindow.width / nUnit,textScale:Math.min(1,TEXT_SIZE / (STYLE_TEXT_SIZE * nUnit)),isOnRight:bOnRight};
    }
    static function isSameLayout(oFirst, oSecond)
    {
@@ -159,10 +203,32 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          removeClip(this._mcMap);
          this.restorePlaces();
       }
+      this.api.kernel.ChatManager.refresh(true);
+   }
+   // La page a fait la place du panneau à côté du jeu : il ne reste ici qu'à cacher le chat et à montrer la mini carte
+   function setWebLayout(bShown)
+   {
+      if(bShown)
+      {
+         this.savePlaces();
+         this.showMap();
+      }
+      else
+      {
+         removeClip(this._mcMap);
+         this.restorePlaces();
+      }
+      var parts = this.getMovedParts();
+      var i = 0;
+      while(i < parts.length)
+      {
+         parts[i]._visible = !bShown && this._oPlaces[parts[i]._name].isVisible;
+         i = i + 1;
+      }
    }
    function changeSide()
    {
-      this.api.kernel.OptionsManager.setOption("WidescreenPanelOnRight",!this._oLayout.isOnRight);
+      this.api.kernel.OptionsManager.setOption("WidescreenPanelOnRight",!this.api.kernel.OptionsManager.getOption("WidescreenPanelOnRight"));
    }
    // Le canal des informations ne se coupe pas : sa case est rangée hors de l'écran, et y reste
    function getMovedParts()
@@ -191,7 +257,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       var i = 0;
       while(i < parts.length)
       {
-         this._oPlaces[parts[i]._name] = {x:parts[i]._x,y:parts[i]._y};
+         this._oPlaces[parts[i]._name] = {x:parts[i]._x,y:parts[i]._y,isVisible:parts[i]._visible};
          i = i + 1;
       }
       this._oPlaces.chat = {width:chat._txtChat.width,height:chat._txtChat.height};
@@ -208,6 +274,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          parts[i]._y = this._oPlaces[parts[i]._name].y;
          i = i + 1;
       }
+      scaleText(this._banner._txtConsole,1);
       chat._txtChat.setSize(this._oPlaces.chat.width,this._oPlaces.chat.height);
       this._banner._txtConsole._width = this._oPlaces.console.width;
       this._banner.getInstanceAtDepth(CONSOLE_BACKGROUND_DEPTH)._visible = true;
@@ -222,13 +289,22 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       var nConsoleTop = this._oLayout.top + this._oLayout.height - MARGIN - CONSOLE_HEIGHT;
       chat._txtChat._x = nLeft - chat._x + MARGIN + 2;
       chat._txtChat._y = nTextTop - chat._y + 2;
-      chat._txtChat.setSize(nWidth - 2 * MARGIN - 4,nConsoleTop - nTextTop - 4);
+      var nScale = this._oLayout.textScale;
+      // setSize remet le contrôle à l'échelle 1
+      chat._txtChat.setSize((nWidth - 2 * MARGIN - 4) / nScale,(nConsoleTop - nTextTop - 4) / nScale);
+      scaleText(chat._txtChat,nScale);
+      scaleText(this._banner._txtConsole,nScale);
       this.moveFilters();
       this._banner._btnHelp._x = nLeft + MARGIN + 1;
       this._banner._btnHelp._y = nConsoleTop + 1;
       this._banner._txtConsole._x = nLeft + MARGIN + 22;
-      this._banner._txtConsole._y = nConsoleTop + 3;
+      this._banner._txtConsole._y = nConsoleTop + (CONSOLE_HEIGHT - CONSOLE_TEXT_HEIGHT * nScale) / 2;
       this._banner._txtConsole._width = nWidth - 2 * MARGIN - 24;
+   }
+   // Le jeu grossit avec la fenêtre, pas le texte du tchat
+   static function scaleText(mc, nScale)
+   {
+      mc._xscale = mc._yscale = 100 * nScale;
    }
    // Les canaux gardent leur ordre de la barre, alignés à droite de l'en-tête, avant la flèche
    function moveFilters()
@@ -269,9 +345,9 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       var nInnerWidth = nWidth - 2 * MARGIN;
       // Le fond déborde de la fenêtre : une fraction de pixel laisserait voir la carte au bord
       drawRectangle(mcArea,!layout.isOnRight ? nLeft - 4 : nLeft,nTop - 2,nWidth + 4,nHeight + 4,BORDER_COLOR);
-      drawRectangle(mcArea,nLeft + MARGIN,nTop + MARGIN,nInnerWidth,HEADER_HEIGHT,HEADER_COLOR);
-      drawRectangle(mcArea,nLeft + MARGIN,nTop + MARGIN + HEADER_HEIGHT,nInnerWidth,nHeight - 3 * MARGIN - HEADER_HEIGHT - CONSOLE_HEIGHT,CHAT_COLOR);
-      drawRectangle(mcArea,nLeft + MARGIN,nTop + nHeight - MARGIN - CONSOLE_HEIGHT,nInnerWidth,CONSOLE_HEIGHT,CHAT_COLOR);
+      drawRectangle(mcArea,nLeft,nTop + MARGIN + HEADER_HEIGHT - 1,nWidth,nHeight - 3 * MARGIN - HEADER_HEIGHT - CONSOLE_HEIGHT + 2,LINE_COLOR);
+      drawRectangle(mcArea,nLeft,nTop + MARGIN + HEADER_HEIGHT,nWidth,nHeight - 3 * MARGIN - HEADER_HEIGHT - CONSOLE_HEIGHT,!layout.isDark ? LIGHT_CHAT_COLOR : DARK_CHAT_COLOR);
+      drawRectangle(mcArea,nLeft + MARGIN,nTop + nHeight - MARGIN - CONSOLE_HEIGHT,nInnerWidth,CONSOLE_HEIGHT,CONSOLE_COLOR);
       stopClicks(mcArea);
       this.drawArrow();
       this.drawBorders();
@@ -309,9 +385,9 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       var mcArrow = this._mcBackground.createEmptyMovieClip("_mcArrow",2);
       mcArrow._x = this.getArrowLeft();
       mcArrow._y = this._oLayout.top + MARGIN + (HEADER_HEIGHT - ARROW_SIZE) / 2;
-      drawRectangle(mcArrow,0,0,ARROW_SIZE,ARROW_SIZE,CHAT_COLOR);
+      drawRectangle(mcArrow,0,0,ARROW_SIZE,ARROW_SIZE,CONSOLE_COLOR);
       var nTip = !this._oLayout.isOnRight ? ARROW_SIZE - 3 : 3;
-      mcArrow.beginFill(HEADER_COLOR,100);
+      mcArrow.beginFill(ARROW_COLOR,100);
       mcArrow.moveTo(nTip,ARROW_SIZE / 2);
       mcArrow.lineTo(ARROW_SIZE - nTip,3);
       mcArrow.lineTo(ARROW_SIZE - nTip,ARROW_SIZE - 3);
@@ -345,7 +421,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       this._mcMap = this._banner.chat.createEmptyMovieClip("_mcWidescreenMap",MAP_DEPTH);
       this._mcMap._x = area.x;
       this._mcMap._y = area.y;
-      drawRectangle(this._mcMap,0,0,area.width,area.height,CHAT_COLOR);
+      drawRectangle(this._mcMap,0,0,area.width,area.height,MAP_COLOR);
       // La carte du symbole est centrée en (50, 50)
       this._mcMap.attachMovie("MiniMap","_mcMiniMap",1,{_x:area.width / 2 - 50,_y:area.height / 2 - 50,gapi:this.api.ui,wideArea:{width:area.width,height:area.height}});
       var mcMask = this._mcMap.createEmptyMovieClip("_mcMask",2);

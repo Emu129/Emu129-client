@@ -1,0 +1,242 @@
+// Tchat de l'affichage « Moderne (16/9) » (EMU129-306) : la page le dessine à côté du jeu, qui garde toute la logique.
+// Se joue après journey.mjs : le personnage existe et a une guilde.
+//
+//   node tests/play/widescreen.mjs <adresse de la page> <adresse de l'API> <dossier des captures>     (voir run.sh)
+import assert from 'node:assert/strict';
+import { Game, automaticLogin } from './game.mjs';
+
+const [url, api, output] = process.argv.slice(2);
+
+const NAME = 'Essaiclient';
+const SMALL = { width: 742, height: 556 };
+const WIDE = { width: 1280, height: 720 };
+const PANEL_WIDTH = 330;
+const GAME_WIDTH = WIDE.width - PANEL_WIDTH;
+
+const SERVER = [117, 270];
+const CHARACTER = [116, 300];
+const CHAT_INPUT = [150, 541];
+// En 1280 × 720, le jeu en 4/3 est au milieu
+const OPTIONS_BUTTON = [1064, 10];
+const DISPLAY_TAB = [707, 83];
+const SCREEN_SIZES = [720, 315];
+const WIDESCREEN = [660, 366];
+// Une fois le jeu à gauche du panneau
+const DARK_CHAT = [286, 345];
+const MAP = [500, 300];
+const INVENTORY_BUTTON = [700, 582];
+const WORN_AMULET = [515, 122];     // mise par journey.mjs
+const CLOSE_INVENTORY = [919, 45];
+// Les menus s'ouvrent contre le panneau, en bas pour celui des canaux
+const PREFIX_MENU = [GAME_WIDTH - 60, 480, 40, 200];
+
+const game = await Game.open(url, output, await automaticLogin(api));
+const { page } = game;
+const input = page.locator('#chat .chat-entry input');
+const button = name => page.locator(`#chat [data-button=${name}]`);
+const line = (list, text) => page.locator(`#chat .chat-${list} .chat-message`, { hasText: text });
+const channel = type => page.locator(`#chat .chat-filters input[data-type="${type}"]`);
+
+const said = (text, symbol = '') => new RegExp(`^cMK${symbol}\\|\\d+\\|${NAME}\\|${text}\\|`);
+
+async function say(text, received = text, symbol = '', keys = 'Enter') {
+  const since = game.messages.length;
+  await input.fill(text);
+  await input.press(keys);
+  await game.message(said(received, symbol), since, 10_000);
+}
+
+async function eventually(expected, read, name) {
+  let seen;
+  for (let tries = 0; tries < 50; tries++) {
+    seen = await read();
+    if (seen === expected) return;
+    await game.wait(100);
+  }
+  assert.equal(seen, expected, name);
+}
+
+const steps = {
+  async 'enter the game'() {
+    await game.message(/^AxK/);
+    await game.wait(3000);
+    // Sans carte graphique, un avertissement de Ruffle prend le premier clic.
+    await game.click([5, 300]);
+    await game.until(/^ALK/, () => game.doubleClick(SERVER));
+    await game.wait(2000);
+    await game.until(/^GDM\|/, () => game.doubleClick(CHARACTER));
+    await game.wait(3000);
+    assert.equal(await page.locator('#chat').isVisible(), false, 'no panel in 4/3');
+  },
+
+  async 'choose the widescreen display'() {
+    await page.setViewportSize(WIDE);
+    await game.wait(1500);
+    for (const place of [OPTIONS_BUTTON, DISPLAY_TAB, SCREEN_SIZES, WIDESCREEN]) {
+      await game.click(place);
+      await game.wait(1200);
+    }
+    await page.locator('#chat').waitFor({ state: 'visible', timeout: 10_000 });
+    const box = await page.locator('#game').boundingBox();
+    assert.deepEqual([box.x, box.width], [0, GAME_WIDTH]);
+  },
+
+  async 'choose the beige chat, then the black one'() {
+    const background = () => page.locator('#chat').evaluate(chat => getComputedStyle(chat).backgroundColor);
+    assert.equal(await background(), 'rgb(20, 18, 13)');
+    await game.click(DARK_CHAT);
+    await eventually('rgb(213, 207, 170)', background, 'beige chat');
+    await game.shot('beige-chat');
+    await game.click(DARK_CHAT);
+    await eventually('rgb(20, 18, 13)', background, 'black chat');
+    await page.keyboard.press('Escape');
+    await game.wait(1000);
+  },
+
+  async 'send a message from the page'() {
+    await say('un <3 généreux', 'un &lt;3 généreux');
+    await line('conversation', 'un <3 généreux').waitFor();
+    assert.equal(await input.inputValue(), '');
+  },
+
+  async 'start a message while the game has the keyboard'() {
+    await game.click(MAP);
+    await game.wait(1000);
+    await page.keyboard.type('on y va ?', { delay: 40 });
+    await eventually('on y va ?', () => input.inputValue(), 'typed text');
+    const since = game.messages.length;
+    await page.keyboard.press('Enter');
+    await game.message(said('on y va \\?'), since, 10_000);
+  },
+
+  async 'find the previous messages'() {
+    await input.press('ArrowUp');
+    await eventually('on y va ?', () => input.inputValue(), 'last message');
+    await input.press('ArrowUp');
+    await eventually('un <3 généreux', () => input.inputValue(), 'message before');
+    await input.fill('');
+  },
+
+  async 'show the commands in the information list'() {
+    await input.fill('!help');
+    await input.press('Enter');
+    await line('information', '!help').waitFor();
+  },
+
+  async 'send to the guild with Ctrl and Enter'() {
+    await say('la guilde', 'la guilde', '%', 'Control+Enter');
+    await line('conversation', 'la guilde').waitFor();
+  },
+
+  async 'open the menu of the channels'() {
+    await game.click(MAP);
+    const color = await game.color(PREFIX_MENU);
+    await button('prefix').click();
+    await game.differs({ name: 'The menu of the channels', area: PREFIX_MENU, color });
+    await game.shot('prefix-menu');
+    await page.locator('#chat .chat-information').click();
+    await game.closer({ name: 'The map without the menu', area: PREFIX_MENU, color, other: [213, 207, 170] });
+  },
+
+  async 'open the menu of a player'() {
+    const name = line('conversation', 'on y va ?').locator('a').first();
+    const { y } = await name.boundingBox();
+    const area = [GAME_WIDTH - 60, Math.round(y) + 4, 40, 30];
+    const color = await game.color(area);
+    await name.click();
+    await game.differs({ name: 'The menu of the player', area, color });
+    await game.shot('player-menu');
+    await page.locator('#chat .chat-information').click();
+    await game.wait(500);
+  },
+
+  // Maj est enfoncé pendant que la saisie de la page a la main : le jeu doit le savoir au clic.
+  async 'insert an item with Shift and a click'() {
+    await game.click(INVENTORY_BUTTON);
+    await game.wait(2500);
+    await input.fill('je vends ');
+    await page.keyboard.down('Shift');
+    await game.click(WORN_AMULET);
+    await game.wait(300);
+    await page.keyboard.up('Shift');
+    await eventually('je vends [Petite Amulette du Hibou]', () => input.inputValue(), 'inserted item');
+    await page.keyboard.press('Enter');
+    await line('conversation', 'je vends').locator('a', { hasText: 'Petite Amulette du Hibou' }).waitFor();
+    await game.click(CLOSE_INVENTORY);
+    await game.wait(700);
+  },
+
+  async 'hide and show a channel'() {
+    const message = line('conversation', 'on y va ?');
+    await channel(2).uncheck();
+    await message.waitFor({ state: 'hidden' });
+    assert.equal(await line('conversation', 'la guilde').isVisible(), true);
+    await channel(2).check();
+    await message.waitFor({ state: 'visible' });
+  },
+
+  async 'search in the messages'() {
+    await button('search').click();
+    await page.keyboard.type('GENEREUX');
+    await line('conversation', 'on y va ?').waitFor({ state: 'hidden' });
+    assert.equal(await line('conversation', 'un <3 généreux').isVisible(), true);
+    await page.keyboard.press('Escape');
+    await line('conversation', 'on y va ?').waitFor({ state: 'visible' });
+  },
+
+  async 'select the text of a message'() {
+    await line('conversation', 'on y va ?').click({ clickCount: 3 });
+    assert.match(await page.evaluate(() => getSelection().toString()), /Essaiclient : on y va \?/);
+    await game.click(MAP);
+  },
+
+  async 'move the chat to the other side and back'() {
+    const left = async () => (await page.locator('#game').boundingBox()).x;
+    await button('side').click();
+    await eventually(PANEL_WIDTH, left, 'game on the right');
+    await game.wait(1000);
+    await game.shot('chat-on-the-left');
+    await button('side').click();
+    await eventually(0, left, 'game on the left');
+  },
+
+  async 'give the chat back to the game in a small window'() {
+    await page.setViewportSize(SMALL);
+    await page.locator('#chat').waitFor({ state: 'hidden' });
+    await game.wait(1500);
+    await game.click(CHAT_INPUT);
+    const since = game.messages.length;
+    await game.type('petit');
+    await page.keyboard.press('Enter');
+    await game.message(said('petit'), since, 10_000);
+    await game.wait(500);
+    await game.shot('small-window');
+    await page.setViewportSize(WIDE);
+    await line('conversation', 'petit').waitFor();
+    assert.equal(await line('conversation', 'on y va ?').isVisible(), true, 'the messages come back');
+  },
+
+  async 'clear the chat'() {
+    await button('clear').click();
+    assert.equal(await page.locator('#chat .chat-message').count(), 0);
+    await say('après', 'après');
+    await line('conversation', 'après').waitFor();
+    assert.equal(await page.locator('#chat .chat-conversation .chat-message').count(), 1);
+  },
+};
+
+let current;
+try {
+  for (const [name, step] of Object.entries(steps)) {
+    current = name;
+    await step();
+    await game.shot(name.replaceAll(' ', '-'));
+    game.log(`ok  ${name}`);
+  }
+} catch (error) {
+  await game.shot('failure').catch(() => {});
+  game.log(`FAILED  ${current}: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  await game.browser.close();
+}
