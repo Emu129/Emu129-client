@@ -68,18 +68,21 @@ export class Game {
   }
 
   // La souris arrive avant le clic, comme celle d'un joueur : le jeu ne connaît la cible qu'après son survol.
-  async click([x, y]) {
+  async hover([x, y]) {
     await this.page.mouse.move(x, y);
     await this.wait(300);
+  }
+
+  async click([x, y]) {
+    await this.hover([x, y]);
     await this.page.mouse.click(x, y, { delay: 150 });
   }
 
+  // Le jeu veut les deux clics en moins de 250 ms : ils partent ensemble, sans attendre la page qui dessine lentement.
   async doubleClick([x, y]) {
-    await this.page.mouse.move(x, y);
-    await this.wait(300);
-    await this.page.mouse.click(x, y, { delay: 60 });
-    await this.wait(60);
-    await this.page.mouse.click(x, y, { delay: 60 });
+    const { mouse } = this.page;
+    await this.hover([x, y]);
+    await Promise.all([mouse.down(), mouse.up(), mouse.down(), mouse.up()]);
   }
 
   type(text) {

@@ -647,6 +647,8 @@ class ank.battlefield.mc.Sprite extends MovieClip
          if(!this._bGfxLoaded)
          {
             this._bGfxLoaded = true;
+            // Le chargement du modèle efface l'aura (EMU129-262)
+            this.showGlow();
             if(this._oData.isMounting)
             {
                this._mcChevauchor = this._mcGfx.createEmptyMovieClip("chevauchor",20);
