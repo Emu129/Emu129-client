@@ -20,10 +20,13 @@ const CHAT_INPUT = [150, 541];
 const OPTIONS_BUTTON = [1064, 10];
 const DISPLAY_TAB = [707, 83];
 const SCREEN_SIZES = [720, 315];
-const WIDESCREEN = [660, 301];
+const WIDESCREEN = [660, 366];
 // Une fois le jeu à gauche du panneau
 const DARK_CHAT = [286, 345];
 const MAP = [500, 300];
+const INVENTORY_BUTTON = [700, 582];
+const WORN_AMULET = [515, 122];     // mise par journey.mjs
+const CLOSE_INVENTORY = [919, 45];
 // Les menus s'ouvrent contre le panneau, en bas pour celui des canaux
 const PREFIX_MENU = [GAME_WIDTH - 60, 480, 40, 200];
 
@@ -145,6 +148,22 @@ const steps = {
     await game.shot('player-menu');
     await page.locator('#chat .chat-information').click();
     await game.wait(500);
+  },
+
+  // Maj est enfoncé pendant que la saisie de la page a la main : le jeu doit le savoir au clic.
+  async 'insert an item with Shift and a click'() {
+    await game.click(INVENTORY_BUTTON);
+    await game.wait(2500);
+    await input.fill('je vends ');
+    await page.keyboard.down('Shift');
+    await game.click(WORN_AMULET);
+    await game.wait(300);
+    await page.keyboard.up('Shift');
+    await eventually('je vends [Petite Amulette du Hibou]', () => input.inputValue(), 'inserted item');
+    await page.keyboard.press('Enter');
+    await line('conversation', 'je vends').locator('a', { hasText: 'Petite Amulette du Hibou' }).waitFor();
+    await game.click(CLOSE_INVENTORY);
+    await game.wait(700);
   },
 
   async 'hide and show a channel'() {
