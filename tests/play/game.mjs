@@ -97,6 +97,14 @@ export class Game {
     await this.type(text);
   }
 
+  // Appui sur Ctrl dont le jeu ne voit pas le relâchement, comme quand la fenêtre perd la main entre les deux.
+  async loseControlKey() {
+    await this.page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Control', code: 'ControlLeft', location: 1, ctrlKey: true, bubbles: true,
+    })));
+    await this.wait(300);
+  }
+
   // Touche que Playwright ne sait pas taper.
   async key(options) {
     for (const event of ['keydown', 'keyup']) {
