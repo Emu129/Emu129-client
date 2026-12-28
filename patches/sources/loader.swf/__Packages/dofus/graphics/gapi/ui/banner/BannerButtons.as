@@ -16,17 +16,20 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
    var _bLocked;
    var _nX;
    var _nY;
+   // iconX, iconY : milieu du dessin dans son icône, dont le cadre invisible est centré sur 0 (EMU129-276).
    // Numéros du Retro. Son bouton Évènement (12) attend son écran.
-   static var BUTTONS = [{id:1,name:"_btnStatsJob"},{id:2,name:"_btnSpells"},{id:3,name:"_btnInventory"},{id:4,name:"_btnQuests"},{id:5,name:"_btnMap"},{id:6,name:"_btnFriends"},{id:7,name:"_btnGuild"},{id:8,name:"_btnPvP"},{id:9,name:"_btnMount"},{id:10,name:"_btnJobs",icon:"UI_BannerJobIcon",window:"JobViewer",tooltip:"YOUR_JOBS"},{id:11,name:"_btnAchievement",icon:"UI_BannerAchievementIcon",window:"Achievements",tooltip:"YOUR_ACHIEVEMENTS"},{id:13,name:"_btnTitle",icon:"UI_BannerTitleIcon",window:"TitleAndOrnament",tooltip:"YOUR_TITLES"},{id:14,name:"_btnEncyclopedia",icon:"UI_BannerEncyclopediaIcon",window:"Encyclopedia",tooltip:"ENCYCLOPEDIA"}];
+   static var BUTTONS = [{id:1,name:"_btnStatsJob",iconX:2,iconY:-2},{id:2,name:"_btnSpells",iconX:3,iconY:-5},{id:3,name:"_btnInventory",iconX:0,iconY:0},{id:4,name:"_btnQuests",iconX:3,iconY:-4.1},{id:5,name:"_btnMap",iconX:2,iconY:-2},{id:6,name:"_btnFriends",iconX:2,iconY:-3},{id:7,name:"_btnGuild",iconX:2,iconY:-2},{id:8,name:"_btnPvP",iconX:-0.2,iconY:-1.9},{id:9,name:"_btnMount",iconX:1.8,iconY:-1.8},{id:10,name:"_btnJobs",iconX:1.9,iconY:-3.5,icon:"UI_BannerJobIcon",window:"JobViewer",tooltip:"YOUR_JOBS"},{id:11,name:"_btnAchievement",iconX:1.7,iconY:-2.4,icon:"UI_BannerAchievementIcon",window:"Achievements",tooltip:"YOUR_ACHIEVEMENTS"},{id:13,name:"_btnTitle",iconX:1.4,iconY:-2.3,icon:"UI_BannerTitleIcon",window:"TitleAndOrnament",tooltip:"YOUR_TITLES"},{id:14,name:"_btnEncyclopedia",iconX:2.1,iconY:-1,icon:"UI_BannerEncyclopediaIcon",window:"Encyclopedia",tooltip:"ENCYCLOPEDIA"}];
    static var BUTTONS_IN_BAR = 8;
    static var BUTTON_SIZE = 24;
    static var BUTTON_MARGIN = 5;
-   // Case de la colonne dépliée : 36x37, dont la partie visible va de y=2 à y=31
-   static var CELL_WIDTH = 36;
+   // Case de la colonne dépliée, bords compris : de x=-1 à x=34.85, dont le masque montre la partie de y=0 à y=29.5
+   static var CELL_CENTER = 16.9;
    static var CELL_HEIGHT = 29;
-   static var CELL_TOP = 2;
-   static var PANEL_END_HEIGHT = 14;
-   static var PANEL_BOTTOM_MARGIN = 5.4;
+   static var CELL_MASK_HEIGHT = 29.5;
+   // Le haut arrondi couvre le début de la première case, dont les bords droits dépasseraient des coins (EMU129-276)
+   static var PANEL_END_Y = -2.5;
+   static var PANEL_END_BOTTOM = 8.5;
+   static var PANEL_BOTTOM_MARGIN = 7.4;
    static var DRAGGED_SIZE = 32;
    function BannerButtons(oBanner)
    {
@@ -182,7 +185,8 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
          this._mcPanel[sClip].removeMovieClip();
       }
       var nMoreX = this._btnMore._x;
-      var nY = this._nY - PANEL_BOTTOM_MARGIN - CELL_TOP;
+      var nY = this._nY - PANEL_BOTTOM_MARGIN;
+      var nCellX = nMoreX + BUTTON_SIZE / 2 - CELL_CENTER;
       var mcCell;
       var i = 0;
       while(i < this._aLayout.length)
@@ -193,17 +197,21 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
             btn._x = this._nX + i * (BUTTON_SIZE + BUTTON_MARGIN);
             btn._y = this._nY;
             btn._visible = true;
+            // Dans la barre, l'icône garde sa place d'origine
+            btn.icon = btn.icon;
          }
          else
          {
             nY -= CELL_HEIGHT;
             btn._x = nMoreX;
-            btn._y = nY + CELL_TOP + (CELL_HEIGHT - BUTTON_SIZE) / 2;
+            btn._y = nY + (CELL_HEIGHT - BUTTON_SIZE) / 2;
             btn._visible = this._bExpanded;
+            btn.iconClip._x = BUTTON_SIZE / 2 - this._aLayout[i].iconX;
+            btn.iconClip._y = BUTTON_SIZE / 2 - this._aLayout[i].iconY;
             if(this._bExpanded)
             {
                mcCell = this._mcPanel.attachMovie("MoreButtonBackground","_mcCell" + i,i);
-               mcCell._x = nMoreX - (CELL_WIDTH - BUTTON_SIZE) / 2;
+               mcCell._x = nCellX;
                mcCell._y = nY;
             }
          }
@@ -212,9 +220,11 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
       this._btnMore._visible = this._aLayout.length > BUTTONS_IN_BAR;
       if(this._bExpanded)
       {
+         mcCell._mcMask._y = PANEL_END_BOTTOM;
+         mcCell._mcMask._height = CELL_MASK_HEIGHT - PANEL_END_BOTTOM;
          mcCell = this._mcPanel.attachMovie("MoreButtonBannerEnd","_mcEnd",i);
-         mcCell._x = nMoreX - (CELL_WIDTH - BUTTON_SIZE) / 2;
-         mcCell._y = nY + CELL_TOP - PANEL_END_HEIGHT;
+         mcCell._x = nCellX;
+         mcCell._y = nY + PANEL_END_Y;
       }
    }
    // Le bouton garde ses gestes ; s'y ajoute le départ de la souris, bouton enfoncé

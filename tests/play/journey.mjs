@@ -27,6 +27,8 @@ const SCREENS = {
   skip: { name: 'The question of the introduction', area: [290, 242, 28, 14], color: [246, 108, 24] },
   welcome: { name: 'The welcome window', area: [360, 344, 48, 14], color: [246, 102, 13] },
   inventory: { name: 'The inventory', area: [252, 90, 12, 100], color: [81, 74, 60] },
+  // Bord intérieur de la colonne du bouton « + », à gauche de sa première case.
+  moreButtons: { name: 'The column of the "+" button', area: [704, 408, 3, 18], color: [213, 207, 170] },
   levelUp: { name: 'The level up window', area: [345, 256, 20, 12], color: [251, 98, 5] },
   fightResult: { name: 'The fight result', area: [572, 320, 12, 12], color: [250, 95, 0] },
 };
@@ -40,6 +42,8 @@ const CIRCLE = [418, 505];
 const CIRCLE_LOOK = [400, 484, 36, 32];
 const CLOCK_LINE = [440, 490];
 const MAP_LINE = [440, 544];
+
+const MORE_BUTTON = [720, 452];
 
 const CHAT_INPUT = [150, 541];
 
@@ -140,6 +144,15 @@ const steps = {
 
   async 'walk on the map'() {
     await walk(MEETING_CELL);
+  },
+
+  async 'unfold the buttons of the bottom bar'() {
+    await game.reach(SCREENS.moreButtons, () => game.click(MORE_BUTTON));
+    await game.hover([200, 478]);
+    await game.wait(500);
+    await game.shot('more-buttons');
+    await game.click(MORE_BUTTON);
+    await game.wait(500);
   },
 
   async 'put on an item of the inventory'() {
