@@ -98,8 +98,9 @@ class dofus.aks.Items extends dofus.aks.Handler
          else
          {
             _loc8_ = _global.parseInt(_loc5_[_loc7_],16);
-            _loc10_;
-            _loc9_;
+            // Pas d'Obvijevan : le type et l'apparence de l'objet d'avant ne valent pas pour celui-ci (EMU129-274)
+            _loc10_ = undefined;
+            _loc9_ = undefined;
          }
          if(!_global.isNaN(_loc8_))
          {

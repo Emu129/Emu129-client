@@ -518,8 +518,9 @@ class dofus.managers.CharactersManager extends dofus.utils.ApiElement
             else
             {
                _loc7_ = _global.parseInt(_loc5_[_loc6_],16);
-               _loc9_;
-               _loc8_;
+               // Pas d'Obvijevan : le type et l'apparence de l'objet d'avant ne valent pas pour celui-ci (EMU129-274)
+               _loc9_ = undefined;
+               _loc8_ = undefined;
             }
             if(!_global.isNaN(_loc7_))
             {
