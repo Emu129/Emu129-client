@@ -25,6 +25,10 @@ class dofus.datacenter.ItemDrop extends dofus.datacenter.Item
       var nOwn = Number(_global.API.datacenter.Player.Discernment);
       return _global.isNaN(nOwn) ? 0 : nOwn;
    }
+   function get rate()
+   {
+      return this._nRate;
+   }
    function get isRare()
    {
       return this._nRate <= RARE_RATE;

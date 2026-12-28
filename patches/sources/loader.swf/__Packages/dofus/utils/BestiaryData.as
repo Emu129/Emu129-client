@@ -4,6 +4,20 @@ class dofus.utils.BestiaryData
 {
    static var _oGrades = {};
    static var _oDrops = {};
+   // Vrai si ce serveur de jeu fait aussi tomber les équipements (EMU129-318) : le fichier lang, commun à tous les
+   // serveurs, garde ces butins à part (e et BSE)
+   static var _bAllItemDrops = false;
+   // Annoncé à chaque entrée en jeu : le joueur peut avoir changé de serveur
+   static function showAllItemDrops(bAllItemDrops)
+   {
+      if(bAllItemDrops == _bAllItemDrops)
+      {
+         return undefined;
+      }
+      _bAllItemDrops = bAllItemDrops;
+      _oDrops = {};
+      dofus.graphics.gapi.controls.encyclopedia.ItemsTab.forgetEntries();
+   }
    static function getMonsters()
    {
       return _global.API.lang.getValueFromSOXtra("BST");
@@ -68,6 +82,10 @@ class dofus.utils.BestiaryData
       if(_oDrops[nMonsterID] == undefined)
       {
          var aTexts = split(getMonsters()[nMonsterID].d);
+         if(_bAllItemDrops)
+         {
+            aTexts = aTexts.concat(split(getMonsters()[nMonsterID].e));
+         }
          var aDrops = [];
          var i = 0;
          while(i < aTexts.length)
@@ -76,14 +94,24 @@ class dofus.utils.BestiaryData
             aDrops.push(new dofus.datacenter.ItemDrop(aDrop[0],aDrop[1],aDrop[2],aDrop[3]));
             i = i + 1;
          }
+         aDrops.sort(compareRates);
          _oDrops[nMonsterID] = aDrops;
       }
       return _oDrops[nMonsterID];
    }
+   static function compareRates(oFirst, oSecond)
+   {
+      return oSecond.rate != oFirst.rate ? oSecond.rate - oFirst.rate : oFirst.unicID - oSecond.unicID;
+   }
    // Monstres qui laissent cet objet
    static function getOwners(nItemID)
    {
-      return splitNumbers(_global.API.lang.getValueFromSOXtra("BSD")[nItemID]);
+      var aOwners = splitNumbers(_global.API.lang.getValueFromSOXtra("BSD")[nItemID]);
+      return !_bAllItemDrops ? aOwners : aOwners.concat(splitNumbers(_global.API.lang.getValueFromSOXtra("BSE")[nItemID]));
+   }
+   static function isDropped(nItemID)
+   {
+      return _global.API.lang.getValueFromSOXtra("BSD")[nItemID] != undefined || _bAllItemDrops && _global.API.lang.getValueFromSOXtra("BSE")[nItemID] != undefined;
    }
    // Cartes des groupes qui restent sur place
    static function getFixedMaps(nMonsterID)
