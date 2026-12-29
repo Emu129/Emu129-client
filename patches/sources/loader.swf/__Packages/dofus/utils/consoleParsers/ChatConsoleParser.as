@@ -290,6 +290,12 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
                }
                this.api.network.Fights.blockSpectators();
                break;
+            case "BANQUE":
+               this.api.network.Exchange.openBankAnywhere();
+               break;
+            case "ZAAP":
+               this.api.network.Waypoints.openAnywhere();
+               break;
             case "AWAY":
                this.api.network.Basics.away();
                break;

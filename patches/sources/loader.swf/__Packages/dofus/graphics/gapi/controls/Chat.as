@@ -122,8 +122,8 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
       // Le canal Évènement de Dofus Retro prend la place du canal Rencontres, qui passe à gauche des autres
       this.attachMovie("Button","_btnFilter10",this.getNextHighestDepth(),{_x:this._btnFilter8._x,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"EventCheckButton"});
       this._btnFilter8._x = this._btnFilter0._x - 14;
-      // Le canal VIP prend sa place, pour les seuls joueurs VIP (EMU129-345)
-      if(this.api.datacenter.Player.isVip)
+      // Le canal VIP prend sa place : tout le monde le lit, seuls les VIP y écrivent (EMU129-345, EMU129-375)
+      if(this.api.datacenter.Player.vipRemainingTime != undefined)
       {
          this.attachMovie("Button","_btnFilter11",this.getNextHighestDepth(),{_x:this._btnFilter8._x,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"VipCheckButton"});
       }

@@ -12,6 +12,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    var _isSearch;
    var _sFilter;
    var _btnFilterCustomSet;
+   var _btnBank;
    var _csCustomSet;
    var _btnSelectedFilterButton;
    var _cbTypes;
@@ -251,7 +252,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    function createExtraFilters()
    {
       // Disposition du Retro : rangée 1 = Équipement, Divers, Ressources, Favoris, Quête ; rangée 2 = Âmes, Runes,
-      // (Cartes), Apparats, Ensembles. Le jeu de cartes du Retro n'existe pas ici : sa place reste vide.
+      // (Cartes), Apparats, Ensembles. Le jeu de cartes du Retro n'existe pas ici : sa place va à la banque des VIP.
       this.placeFilterButton(this._btnFilterEquipement,597,RETRO_FILTER_ROW1_Y);
       this.placeFilterButton(this._btnFilterNonEquipement,619,RETRO_FILTER_ROW1_Y);
       this.placeFilterButton(this._btnFilterRessoureces,641,RETRO_FILTER_ROW1_Y);
@@ -262,6 +263,8 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this.createFilterButton("_btnFilterRunes",619,RETRO_FILTER_ROW2_Y,"FilterIcon10");
       this.createFilterButton("_btnFilterCeremonial",663,RETRO_FILTER_ROW2_Y,"FilterIcon11");
       this.createFilterButton("_btnFilterCustomSet",685,RETRO_FILTER_ROW2_Y,"UI_InventoryCustomSetIcon");
+      this.createFilterButton("_btnBank",641,RETRO_FILTER_ROW2_Y,"UI_InventoryBankIcon");
+      dofus.utils.VipPerk.show(this.api,this._btnBank);
       this._isSearch = new dofus.graphics.gapi.controls.inventory.ItemSearch(this,this.api,this._cbTypes,583,116.6,108);
    }
    function placeFilterButton(btn, nX, nY)
@@ -337,6 +340,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
          this.listenToButton(this[sButton]);
       }
       this.listenToButton(this._btnFilterCustomSet);
+      this.listenToButton(this._btnBank);
       this._isSearch.addListeners();
       this._btnClose.addEventListener("click",this);
       this._itvItemViewer.addEventListener("useItem",this);
@@ -649,6 +653,12 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       if(oEvent.target == this._btnClose)
       {
          this.callClose();
+         return undefined;
+      }
+      if(oEvent.target == this._btnBank)
+      {
+         this._btnBank.selected = false;
+         this.api.network.Exchange.openBankAnywhere();
          return undefined;
       }
       if(this._mcArrowAnimation._visible)
@@ -1066,6 +1076,10 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       if(oEvent.target == this._btnFilterCustomSet)
       {
          sText = this.api.lang.getText("CUSTOM_SET");
+      }
+      else if(oEvent.target == this._btnBank)
+      {
+         sText = dofus.utils.VipPerk.getTooltip(this.api,"VIP_BANK");
       }
       this.api.ui.showTooltip(sText,oEvent.target,-20);
    }

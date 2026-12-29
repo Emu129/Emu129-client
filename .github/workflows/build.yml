@@ -144,9 +144,20 @@ jobs:
           repository: Emu129/Emu129-client-ruffle
           path: ruffle
 
+      # Un ticket qui touche les deux dépôts a la même branche des deux côtés : le client se joue alors avec ce serveur-là.
+      - name: Choose the server branch
+        id: server
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [ -n "$BRANCH" ] && git ls-remote --exit-code --heads https://github.com/Emu129/Emu129 "refs/heads/$BRANCH" >/dev/null; then
+            echo "ref=refs/heads/$BRANCH" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v7
         with:
           repository: Emu129/Emu129
+          ref: ${{ steps.server.outputs.ref }}
           path: server
 
       - uses: actions/setup-java@v6

@@ -9,6 +9,11 @@ class dofus.aks.Waypoints extends dofus.aks.Handler
    {
       this.aks.send("WV",true);
    }
+   // Sans être devant un zaap, pour les VIP (EMU129-375)
+   function openAnywhere()
+   {
+      this.aks.send("VZ",true);
+   }
    function use(nWaypointID)
    {
       this.aks.send("WU" + nWaypointID,true);

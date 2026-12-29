@@ -76,6 +76,8 @@ class dofus.graphics.gapi.ui.Waypoints extends dofus.graphics.gapi.core.DofusAdv
    {
       if(this._eaData != undefined)
       {
+         // Ouverte loin d'un zaap (EMU129-375), la liste n'a pas de zaap où se sauvegarder
+         this._btnSave.enabled = this._eaData.findFirstItem("isCurrent",true).index != -1;
          this._eaData.sortOn("fieldToSort",Array.CASEINSENSITIVE);
          this.refreshSearch();
       }

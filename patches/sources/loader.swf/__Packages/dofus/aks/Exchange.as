@@ -13,6 +13,11 @@ class dofus.aks.Exchange extends dofus.aks.Handler
    {
       this.aks.send("EV",true);
    }
+   // Sans banquier, pour les VIP (EMU129-375)
+   function openBankAnywhere()
+   {
+      this.aks.send("VB",true);
+   }
    // Personnage ou marchand avec qui l'échange a été demandé
    function get targetID()
    {
@@ -498,6 +503,8 @@ class dofus.aks.Exchange extends dofus.aks.Handler
             break;
          case 5:
             _loc7_.Storage = new dofus.datacenter.Storage();
+            // Ouverte par le bouton de l'inventaire, la banque prend sa place
+            this.api.ui.unloadUIComponent("Inventory");
             this.api.ui.loadUIComponent("Storage","Storage",{type:_loc5_,data:_loc7_.Storage});
             break;
          case 8:

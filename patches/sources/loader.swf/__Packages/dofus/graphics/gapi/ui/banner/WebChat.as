@@ -56,14 +56,14 @@ class dofus.graphics.gapi.ui.banner.WebChat
    {
       this._bIsStopped = true;
    }
-   // Avant l'entrée en jeu, les cases que la barre du bas aura : pas de case pour les maîtres du jeu, le canal VIP pour un VIP
+   // Avant l'entrée en jeu, les cases que la barre du bas aura : pas de case pour les maîtres du jeu
    function hasFilter(nType)
    {
       if(this._banner != undefined)
       {
          return this._banner.chat["_btnFilter" + nType] != undefined;
       }
-      return nType != dofus.managers.ChatManager.TYPE_ADMIN && (nType != dofus.managers.ChatManager.TYPE_VIP || this.api.datacenter.Player.isVip);
+      return nType != dofus.managers.ChatManager.TYPE_ADMIN && (nType != dofus.managers.ChatManager.TYPE_VIP || this.api.datacenter.Player.vipRemainingTime != undefined);
    }
    // Le canal des informations d'erreur ne se coupe pas : il n'a pas de case
    function getFilters()
