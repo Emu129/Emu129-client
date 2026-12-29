@@ -1161,6 +1161,10 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
             {
                this.aks.Chat.onDicesRolled(sData.substr(2));
             }
+            else if(sAction == "T")
+            {
+               this.aks.Season.onPacket(sData.substr(2));
+            }
          default:
             return;
       }

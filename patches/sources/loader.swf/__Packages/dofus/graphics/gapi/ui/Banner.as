@@ -632,6 +632,10 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          this.gapi.loadUIAutoHideComponent(sWindow,sWindow,oParams);
       }
    }
+   function showSeasonButtons()
+   {
+      this._oButtons.showSeasonButtons();
+   }
    function showMoreButtons(bShow)
    {
       this._oButtons.showMoreButtons(bShow);
