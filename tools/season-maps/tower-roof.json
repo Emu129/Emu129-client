@@ -1,0 +1,31 @@
+{
+  "id": 20552,
+  "version": "2612290000",
+  "x": -6,
+  "y": -40,
+  "subArea": 20500,
+  "width": 15,
+  "height": 17,
+  "background": 212,
+  "ambiance": 0,
+  "music": 118,
+  "outdoor": true,
+  "capabilities": 3,
+  "cells": {
+    "176": {
+      "object1": 6661,
+      "active": 1
+    },
+    "451": {
+      "object2": 6660,
+      "active": 1
+    }
+  },
+  "floor": [
+    {
+      "cells": "176,177,190,191,192,205,206,220",
+      "active": 1,
+      "movement": 4
+    }
+  ]
+}
