@@ -419,8 +419,11 @@ async function showOtherPlayer(changes) {
   game.receive(`GM|+${fields.join(';')}`);
 }
 
+// Le raccourci de la console laisse un « ² » dans le chat quand il avait le curseur : la ligne est vidée d'abord.
 async function typeInChat(text) {
   await game.click(CHAT_INPUT);
+  await game.page.keyboard.press('End');
+  for (let i = 0; i < 3; i++) await game.page.keyboard.press('Backspace', { delay: 50 });
   await game.type(text);
   await game.page.keyboard.press('Enter');
 }
