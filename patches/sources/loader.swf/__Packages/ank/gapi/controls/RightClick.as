@@ -124,6 +124,10 @@ class ank.gapi.controls.RightClick
       {
          return true;
       }
+      if(this.api.ui.getUIComponent("SpellsCollection").onRightClick(mcTarget) == true)
+      {
+         return true;
+      }
       if(this.api.ui.getUIComponent("MapExplorer").onRightClick() == true)
       {
          return true;

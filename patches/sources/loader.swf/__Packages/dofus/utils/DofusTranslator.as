@@ -169,6 +169,11 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
    {
       return this.getValueFromSOXtra("S")[nSpellID];
    }
+   // Tous les sorts, par numéro
+   function getSpellTexts()
+   {
+      return this.getValueFromSOXtra("S");
+   }
    function getEffectText(nEffectID)
    {
       return this.getValueFromSOXtra("E")[nEffectID];
