@@ -176,8 +176,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
-  # Le client Ruffle (Emu129-client-ruffle) est construit à partir de ce dépôt : sans cela, le site et l'Uplauncher
-  # gardent l'ancien client. Jeton RUFFLE_BUILD_TOKEN : voir le README d'Emu129-client-ruffle.
+  # Le client Ruffle (Emu129-client-ruffle) est construit à partir de ce dépôt : il est essayé ici, puis mis en ligne à la
+  # prochaine publication (EMU129-313). Jeton RUFFLE_BUILD_TOKEN : voir le README d'Emu129-client-ruffle.
   ruffle:
     name: Rebuild the Ruffle client
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -190,6 +190,5 @@ jobs:
             echo "::warning::Secret RUFFLE_BUILD_TOKEN missing, the Ruffle client is not rebuilt (see the README of Emu129-client-ruffle)."
             exit 0
           fi
-          gh api -X POST repos/Emu129/Emu129-client-ruffle/actions/workflows/build.yml/dispatches \
-            -f ref=main -f 'inputs[release]=true'
+          gh api -X POST repos/Emu129/Emu129-client-ruffle/actions/workflows/build.yml/dispatches -f ref=main
           echo "Ruffle client build requested."

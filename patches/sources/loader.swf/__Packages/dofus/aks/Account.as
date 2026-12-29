@@ -32,7 +32,7 @@ class dofus.aks.Account extends dofus.aks.Handler
       {
          this.api.datacenter.Basics.password = sPassword;
       }
-      this.aks.send(dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + (dofus.Constants.BETAVERSION <= 0 ? "" : "." + dofus.Constants.BETAVERSION) + (!this.api.config.isStreaming ? "" : "s"),true,this.api.lang.getText("CONNECTING"));
+      this.aks.send(dofus.utils.ClientVersion.getHandshake(),true,this.api.lang.getText("CONNECTING"));
       var _loc4_;
       var _loc5_;
       if(this.api.lang.getConfigText("CRYPTO_METHOD") == 2)
@@ -274,7 +274,7 @@ class dofus.aks.Account extends dofus.aks.Handler
                _loc5_ = this.api.lang.getText("ALREADY_LOGGED_GAME_SERVER");
                break;
             case "v":
-               _loc5_ = this.api.lang.getText("BAD_VERSION",[dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + (dofus.Constants.BETAVERSION <= 0 ? "" : " Beta " + dofus.Constants.BETAVERSION),sExtraData.substr(1)]);
+               _loc5_ = this.api.lang.getText("CLIENT_TOO_OLD",[dofus.utils.ClientVersion.getNumber(),sExtraData.substr(1)]);
                _loc6_ = true;
                break;
             case "p":

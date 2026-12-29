@@ -166,7 +166,7 @@ class ank.gapi.controls.RightClick
    }
    function getVersionText()
    {
-      return "Client Emu129 @CLIENT_VERSION@";
+      return dofus.utils.ClientVersion.getGameText(false);
    }
    function showClientMenu()
    {
@@ -174,7 +174,7 @@ class ank.gapi.controls.RightClick
       var bMovableBar = oOptions.getOption("MovableBar");
       var oMenu = this.api.ui.createPopupMenu();
       oMenu.addStaticItem(this.getVersionText());
-      oMenu.addStaticItem("Flash player " + System.capabilities.version);
+      oMenu.addStaticItem(dofus.utils.ClientVersion.getPlayerText(false));
       oMenu.addItem(this.api.lang.getText("OPTION_DEFAULTQUALITY") + " >>",this,this.showQualityMenu);
       oMenu.addItem(this.api.lang.getText("OPTIONS"),this.api.ui,this.api.ui.loadUIComponent,["Options","Options",{_y:(this.api.ui.screenHeight != 432 ? 0 : -50)},{bAlwaysOnTop:true}]);
       oMenu.addItem(this.api.lang.getText("OPTION_MOVABLEBAR"),oOptions,oOptions.setOption,["MovableBar",!bMovableBar]);

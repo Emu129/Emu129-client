@@ -14,7 +14,8 @@
 #   (tools/download-ffdec.sh, ou la variable FFDEC_JAR). Chacune remplace la classe du même nom ; une classe qui
 #   n'existe pas dans le SWF y est d'abord créée, vide, pour que FFDec la compile.
 #   L'empreinte du SWF d'origine est dans sources/<fichier SWF>.md5.
-#   @CLIENT_VERSION@ y est remplacé par la variable CLIENT_VERSION (« dev » par défaut).
+#   @CLIENT_VERSION@, @CLIENT_BUILD@, @RUFFLE_VERSION@ et @RUFFLE_BUILD@ y sont remplacés par la variable
+#   d'environnement du même nom (« dev » par défaut).
 #
 # L'original de chaque SWF modifié est gardé à côté, en « .orig », et sert de départ à chaque application :
 # on peut donc relancer la commande après avoir changé un patch.
@@ -75,8 +76,11 @@ find({ no_chdir => 1, wanted => sub {
 } }, "$here/symbols") if -d "$here/symbols";
 die "no patch found\n" unless %patches;
 
-my $version = $ENV{CLIENT_VERSION} // 'dev';
-die "CLIENT_VERSION: invalid value '$version'\n" unless $version =~ /^[\w .+()-]+$/;
+my %texts;
+for my $name (qw(CLIENT_VERSION CLIENT_BUILD RUFFLE_VERSION RUFFLE_BUILD)) {
+    $texts{$name} = $ENV{$name} // 'dev';
+    die "$name: invalid value '$texts{$name}'\n" unless $texts{$name} =~ /^[\w .+()-]+$/;
+}
 
 # Balises qui définissent un symbole (son numéro est en tête des données).
 my %definition = map { $_ => 1 } (2, 6, 7, 10, 11, 13, 14, 20, 21, 22, 32, 33, 34, 35, 36, 37, 39, 46, 48, 60, 75, 83, 84, 90, 91);
@@ -126,11 +130,11 @@ sub compile {
     die "FFDec not found ($jar): run tools/download-ffdec.sh or set FFDEC_JAR\n" unless -f $jar;
     my $dir = tempdir(CLEANUP => 1);
     write_file("$dir/in.swf", $swf);
-    # Copie des classes, avec la version du client à la place de @CLIENT_VERSION@.
+    # Copie des classes, avec les versions à la place de @CLIENT_VERSION@ et des autres.
     for my $source (@{ $sources{$file} }) {
         my $copy = "$dir/src/" . File::Spec->abs2rel($source, "$here/sources/$file");
         make_path(dirname($copy));
-        write_file($copy, read_file($source) =~ s/\@CLIENT_VERSION\@/$version/gr);
+        write_file($copy, read_file($source) =~ s/\@(CLIENT_VERSION|CLIENT_BUILD|RUFFLE_VERSION|RUFFLE_BUILD)\@/$texts{$1}/gr);
     }
     my $log = `java -jar "$jar" -importScript "$dir/in.swf" "$dir/out.swf" "$dir/src" 2>&1`;
     die "$file: compilation failed\n$log" if $? != 0 || !-f "$dir/out.swf";

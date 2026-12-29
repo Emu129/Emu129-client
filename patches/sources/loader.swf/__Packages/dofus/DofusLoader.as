@@ -176,7 +176,7 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    function initTexts()
    {
       this.LANG_TEXT = new Object();
-      this.LANG_TEXT.STARTING = {fr:"Initialisation de DOFUS...",en:"Initializing DOFUS...",es:"Inicializando DOFUS...",de:"Initialisierung von DOFUS im Gange...",pt:"Inicializando DOFUS...",nl:"DOFUS initialiseren...",it:"Inizializzazione DOFUS..."};
+      this.LANG_TEXT.STARTING = {fr:"Initialisation d'<b>ALAXAR</b>...",en:"Initializing <b>ALAXAR</b>...",es:"Inicializando <b>ALAXAR</b>...",de:"Initialisierung von <b>ALAXAR</b> im Gange...",pt:"Inicializando <b>ALAXAR</b>...",nl:"<b>ALAXAR</b> initialiseren...",it:"Inizializzazione <b>ALAXAR</b>..."};
       this.LANG_TEXT.SERVER = {fr:"Serveur",en:"Server",es:"Servidor",de:"Server",pt:"Servidor",nl:"Server",it:"Server"};
       this.LANG_TEXT.CONFIGURATION = {fr:"Configuration",en:"Configuration",es:"Configuración",de:"Konfiguration",pt:"Configuração",nl:"Configuratie",it:"Configurazione"};
       this.LANG_TEXT.NEXT = {fr:"Continuer",en:"Next",es:"Siguiente",de:"Weiter",pt:"Próximo",nl:"Volgende",it:"Continuare"};
@@ -782,8 +782,7 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    {
       var _loc2_ = System.capabilities.version;
       var _loc3_ = Number(_loc2_.split(" ")[1].split(",")[0]);
-      var _loc4_ = System.capabilities.playerType.length != 0 ? " (" + System.capabilities.playerType + ")" : " ";
-      this.log(this.TABULATION + "Flash player" + _loc4_ + " <b>" + _loc2_ + "</b>");
+      this.log(this.TABULATION + dofus.utils.ClientVersion.getPlayerText(true));
       if(dofus.Constants.USE_JS_LOG && _global.CONFIG.isNewAccount)
       {
          this.getURL("JavaScript:WriteLog(\'checkFlashPlayer;" + _loc3_ + "\')");
@@ -908,10 +907,10 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    function showBasicInformations(bContinue)
    {
       this._currentLogger = this._cLoggerInit;
+      // 50 de haut à l'origine : avec la police de Ruffle, le titre sortait du cadre.
+      this._cLoggerInit.setSize(undefined,56);
       this.logTitle(this.getText("STARTING"));
-      // Une seule ligne : l'écran de chargement ne montre que les dernières.
-      // @CLIENT_VERSION@ est remplacée à la compilation par apply.pl.
-      this.log(this.TABULATION + "Dofus <b>" + dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + "</b> (build Ankama " + dofus.Constants.BUILD_NUMBER + ") - Emu129 <b>@CLIENT_VERSION@</b>");
+      this.log(this.TABULATION + dofus.utils.ClientVersion.getGameText(true));
       if(!this.checkFlashPlayer())
       {
          this.showShowLogsButton(false);

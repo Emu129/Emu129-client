@@ -97,7 +97,7 @@ Il y en a deux sortes :
 | `core-server-buttons.pl` | `modules/core.swf` | Choix du serveur sous Ruffle : « Sélection automatique du serveur de jeu » et « Retour » réagissent sur toute leur surface (EMU129-220). Leur zone cliquable était le dessin du bouton enfoncé, au contour tracé deux fois : Ruffle y voyait un trou et seul le bord réagissait. La zone est maintenant le dessin au repos, de même taille. |
 | `core-mount-park-price.pl` | `modules/core.swf` | Fenêtre d'achat et de vente d'un enclos : le prix est posé un peu plus à gauche (EMU129-220). Son dernier chiffre passait sous l'icône des kamas, « 590000 » se lisait « 59000 ». |
 | `sources/loader.swf/…/Label.as` | `loader.swf` | Un label d'une ligne a de la marge sous son texte : Ruffle coupait le bas des lettres quand le champ était plus bas que la ligne (« Niveau 1 » dans les sorts). Flash affiche la ligne de toute façon, rien n'y change. |
-| `sources/loader.swf/…/DofusLoader.as`, `…/ChatConsoleParser.as` | `loader.swf` | Au démarrage et avec `/version`, le client affiche sa version Emu129 (`dev <commit>` hors publication) puis la version Dofus 1.29.1 et le build d'Ankama. `apply.pl` remplace `@CLIENT_VERSION@` par la variable `CLIENT_VERSION`. |
+| `sources/loader.swf/…/ClientVersion.as`, appelée par `DofusLoader.as`, `Login.as`, `ChatConsoleParser.as` et `RightClick.as` | `loader.swf` | Au démarrage, sur l'écran de connexion, avec `/version` et au clic droit, le client affiche la version d'Alaxar et son build (`dev <commit>` hors publication), la base Dofus 1.29.1, puis le lecteur (Ruffle ou Flash) et le système. `apply.pl` remplace `@CLIENT_VERSION@`, `@CLIENT_BUILD@`, `@RUFFLE_VERSION@` et `@RUFFLE_BUILD@` par les variables du même nom. La version envoyée au serveur ne change pas : il refuse tout autre chose que 1.29.1. |
 | `sources/loader.swf/…/DofusLoader.as` (liens d'aide) | `loader.swf` | Les messages d'erreur du démarrage renvoient à l'aide du site d'Alaxar (`https://dofus.rawz06.fr/wiki/clients/`) au lieu du support d'Ankama. Les autres liens et le nom du serveur (« Compte Alaxar ») viennent des fichiers lang du serveur (EMU129-91). |
 | `sources/loader.swf/…/DofusLoader.as` (choix du serveur) | `loader.swf` | Jeu navigateur connecté avec la session du site : quand la page passe un compte et un jeton (`htmlLogin`, `htmlPassword`, lus d'origine par l'écran de connexion) et le serveur à viser (`htmlConfiguration`, `htmlServer`, par exemple `Perso` et `En ligne`), le loader choisit ce serveur sans afficher le choix, puis l'écran de connexion se valide tout seul. Sans ces paramètres (client de bureau, joueur non connecté sur le site), rien ne change. |
 | `sources/loader.swf/…/AdminManager.as` | `loader.swf` | Gère `#itemset`. Chaque choix d'un sélecteur relance l'entrée du menu qui l'a ouvert, même si une autre a servi entre-temps (avant, seul le premier choix faisait quelque chose). |
@@ -229,8 +229,9 @@ python3 tools/repair-interface.py <dossier du client Retro> client/modules/core.
 
 ## Publier une version
 
-Chaque push sur `main` relance la construction d'Emu129-client-ruffle, qui publie une version : le site et l'Uplauncher
-la prennent tout seuls. Il faut pour cela le secret `RUFFLE_BUILD_TOKEN`, décrit dans le README d'Emu129-client-ruffle.
+Chaque push sur `main` relance la construction d'Emu129-client-ruffle, qui essaie le client sans rien mettre en ligne. Le
+site et l'Uplauncher le reçoivent à la prochaine version publiée : voir « Publier une version » dans le README
+d'[Emu129](https://github.com/Emu129/Emu129).
 
 Chaque pull request vérifie que les patchs s'appliquent, et que le client atteint l'écran de connexion et ouvre son menu
 au clic droit dans le lecteur Flash (`tools/check-flash-client.sh`, avec les textes du dépôt du serveur).

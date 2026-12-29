@@ -27,8 +27,10 @@ const MAP = [500, 300];
 const INVENTORY_BUTTON = [700, 582];
 const WORN_AMULET = [515, 122];     // mise par journey.mjs
 const CLOSE_INVENTORY = [919, 45];
-// Les menus s'ouvrent contre le panneau, en bas pour celui des canaux
-const PREFIX_MENU = [GAME_WIDTH - 60, 480, 40, 200];
+// Les menus s'ouvrent contre le panneau, en bas pour celui des canaux : son titre, sombre sur une carte claire. Le reste du
+// menu a presque la couleur de la carte.
+const PREFIX_MENU = [GAME_WIDTH - 60, 486, 40, 14];
+const MENU_TITLE_COLOR = [93, 86, 69];
 
 const game = await Game.open(url, output, await automaticLogin(api));
 const { page } = game;
@@ -135,7 +137,7 @@ const steps = {
     await game.differs({ name: 'The menu of the channels', area: PREFIX_MENU, color });
     await game.shot('prefix-menu');
     await page.locator('#chat .chat-information').click();
-    await game.closer({ name: 'The map without the menu', area: PREFIX_MENU, color, other: [213, 207, 170] });
+    await game.closer({ name: 'The map without the menu', area: PREFIX_MENU, color, other: MENU_TITLE_COLOR });
   },
 
   async 'open the menu of a player'() {
