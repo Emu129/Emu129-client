@@ -6,6 +6,8 @@
 # Une description est un fichier JSON :
 # - id, version, x, y, subArea, width, height, background, ambiance, music, outdoor,
 #   capabilities : l'en-tête de la carte ;
+# - lastId : la même carte jusqu'à ce numéro, une par numéro ;
+# - like : une autre description, dont celle-ci ne dit que les différences ;
 # - base {file, key} : une carte du jeu à redessiner ; sans elle, on part d'un écran vide ;
 # - replace : décors à changer sur toute la carte, ancien numéro -> nouveau ;
 # - cells : ce qui change, cellule par cellule ; les champs absents gardent leur valeur ;
@@ -80,6 +82,19 @@ def numbers(text):
         yield from range(int(first), int(last or first) + 1)
 
 
+def read_spec(path):
+    """Une description complète : celle dont elle part, puis ses différences, cellule par cellule."""
+    with open(path, encoding='utf-8') as file:
+        spec = json.load(file)
+    if 'like' not in spec:
+        return spec
+    model = read_spec(os.path.join(os.path.dirname(path), spec['like']))
+    cells = {number: dict(fields) for number, fields in model.get('cells', {}).items()}
+    for number, fields in spec.get('cells', {}).items():
+        cells.setdefault(number, {}).update(fields)
+    return {**model, **spec, 'cells': cells}
+
+
 def build_cells(spec, folder):
     if 'base' in spec:
         cells = decode_map(read_game_map(os.path.join(folder, spec['base']['file']), spec['base']['key']))
@@ -135,12 +150,13 @@ def server_row(spec, cells):
 def main():
     specs_folder, maps_folder = sys.argv[1:3]
     rows = []
-    for name in sorted(os.listdir(specs_folder)):
-        with open(os.path.join(specs_folder, name), encoding='utf-8') as file:
-            spec = json.load(file)
+    for name in sorted(name for name in os.listdir(specs_folder) if name.endswith('.json')):
+        spec = read_spec(os.path.join(specs_folder, name))
         cells = encode_map(build_cells(spec, maps_folder))
-        print(os.path.basename(write_client_map(spec, cells, maps_folder)))
-        rows.append(server_row(spec, cells))
+        for number in range(spec['id'], spec.get('lastId', spec['id']) + 1):
+            numbered = {**spec, 'id': number}
+            print(os.path.basename(write_client_map(numbered, cells, maps_folder)))
+            rows.append(server_row(numbered, cells))
     if len(sys.argv) > 3:
         with open(sys.argv[3], 'w', encoding='utf-8') as file:
             file.write('# Cartes de la saison, écrites par tools/make-season-map.py du dépôt Emu129-client : ne pas modifier à la main.\n'
