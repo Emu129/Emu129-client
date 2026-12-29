@@ -345,14 +345,14 @@ const steps = {
     // Après « Prêt », la souris est sur le portrait du personnage, ce qui le colore et montre ses déplacements.
     await game.hover(toggle);
     await game.wait(1500);
-    const normal = await game.color(look);
+    const normal = await game.pixels(look);
     await game.click(toggle);
-    await game.differs({ name: 'The creature mode', area: look, color: normal });
+    await game.redrawn('The creature mode', look, normal);
     await game.wait(500);
-    const creature = await game.color(look);
+    const creature = await game.pixels(look);
     await game.shot('creature-mode');
     await game.click(toggle);
-    await game.closer({ name: 'The normal look', area: look, color: normal, other: creature });
+    await game.restored('The normal look', look, normal, creature);
   },
 
   async 'change the content of the circle in a fight'() {

@@ -11,6 +11,14 @@ const COLOR_TOLERANCE = 14;
 const colorDistance = (a, b) => Math.max(...a.map((value, i) => Math.abs(value - b[i])));
 const isColor = (seen, color) => colorDistance(seen, color) <= COLOR_TOLERANCE;
 
+// Part des points nettement différents entre deux dessins de la même zone.
+const REDRAWN_SHARE = 0.1;
+const changedShare = (a, b) => {
+  let changed = 0;
+  for (let i = 0; i < a.length; i += 4) if (colorDistance(a.slice(i, i + 3), b.slice(i, i + 3)) > 60) changed++;
+  return changed / (a.length / 4);
+};
+
 async function post(api, path, options) {
   const response = await fetch(`${api}/api${path}`, { method: 'POST', ...options });
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
@@ -211,17 +219,22 @@ export class Game {
   }
 
   // Couleur moyenne d'un rectangle de l'écran.
-  async color([x, y, width, height]) {
+  async color(area) {
+    const data = await this.pixels(area);
+    const sum = [0, 0, 0];
+    data.forEach((value, i) => { if (i % 4 < 3) sum[i % 4] += value; });
+    return sum.map(total => Math.round(total / (data.length / 4)));
+  }
+
+  // Les octets rouge, vert, bleu et opacité de chaque point.
+  async pixels([x, y, width, height]) {
     const image = await this.page.screenshot({ clip: { x, y, width, height } });
     return this.page.evaluate(async base64 => {
       const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
       const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
       canvas.drawImage(bitmap, 0, 0);
-      const { data } = canvas.getImageData(0, 0, bitmap.width, bitmap.height);
-      const sum = [0, 0, 0];
-      for (let i = 0; i < data.length; i++) if (i % 4 < 3) sum[i % 4] += data[i];
-      return sum.map(total => Math.round(total / (data.length / 4)));
+      return [...canvas.getImageData(0, 0, bitmap.width, bitmap.height).data];
     }, image.toString('base64'));
   }
 
@@ -235,9 +248,27 @@ export class Game {
     return this.#look(screen, seen => !isColor(seen, screen.color), timeout);
   }
 
-  // Attend une couleur plus proche de `color` que de `other` : un personnage animé ne rend jamais deux fois la même image.
+  // Attend une couleur plus proche de `color` que de `other`.
   closer(screen, timeout = 20_000) {
     return this.#look(screen, seen => colorDistance(seen, screen.color) < colorDistance(seen, screen.other), timeout);
+  }
+
+  // Attend qu'un dessin ait changé, point par point : deux dessins différents peuvent avoir la même couleur moyenne.
+  redrawn(name, area, before, timeout = 20_000) {
+    return this.#drawing(name, area, seen => changedShare(seen, before) >= REDRAWN_SHARE, timeout);
+  }
+
+  // Attend un dessin plus proche de `drawing` que de `other` : un personnage animé ne rend jamais deux fois la même image.
+  restored(name, area, drawing, other, timeout = 20_000) {
+    return this.#drawing(name, area, seen => changedShare(seen, drawing) < changedShare(seen, other), timeout);
+  }
+
+  async #drawing(name, area, expected, timeout) {
+    const deadline = Date.now() + timeout;
+    while (!expected(await this.pixels(area))) {
+      if (Date.now() > deadline) throw new Error(`${name} never appeared in ${area}`);
+      await this.wait(250);
+    }
   }
 
   // Refait `action` jusqu'à voir l'écran voulu.
