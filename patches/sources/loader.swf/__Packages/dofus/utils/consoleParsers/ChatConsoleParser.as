@@ -142,6 +142,21 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
                this.pushWhisper("/w " + _loc8_ + " ");
                this.api.network.Chat.send(_loc9_,_loc8_,oParams);
                break;
+            case "WA":
+               // Message de modération, en rouge : le serveur le reçoit comme la commande « !mp »
+               if(!this.api.datacenter.Player.isAuthorized)
+               {
+                  this.api.kernel.showMessage(undefined,this.api.lang.getText("UNKNOW_COMMAND",[_loc6_]),"ERROR_CHAT");
+                  break;
+               }
+               if(_loc5_.length < 2 || _loc5_[0].length < 2)
+               {
+                  this.api.kernel.showMessage(undefined,this.api.lang.getText("SYNTAX_ERROR",[" /wa &lt;" + this.api.lang.getText("NAME") + "&gt; &lt;" + this.api.lang.getText("MSG") + "&gt;"]),"ERROR_CHAT");
+                  break;
+               }
+               this.pushWhisper("/wa " + _loc5_[0] + " ");
+               this.api.network.Chat.send("!mp " + _loc5_.join(" "),"*");
+               break;
             case "WHOAMI":
                this.api.network.Basics.whoAmI();
                break;
