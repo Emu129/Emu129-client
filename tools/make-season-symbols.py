@@ -10,7 +10,7 @@ import sys
 from retro_swf_tags import write_swf
 
 FIRST_ID = 4000
-SYMBOLS = ['UI_SpellsCollection', 'SpellsCollectionItem', 'UI_BannerSpellsCollectionIcon',
+SYMBOLS = ['UI_SpellsCollection', 'SpellsCollectionItem',
            'UI_SeasonProgress', 'UI_BannerSeasonProgressIcon',
            'SeasonGeneral', 'SeasonTower', 'SeasonRules', 'SeasonFloorItem']
 # Le livre ouvert des documents du jeu (UI_DocumentBook) est une forme sans nom : ce symbole la rend disponible seule

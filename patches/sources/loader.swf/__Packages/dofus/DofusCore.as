@@ -122,7 +122,6 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("SeasonFloorItem",dofus.graphics.gapi.ui.seasonprogress.SeasonFloorItem);
       Object.registerClass("UI_SpellsCollection",dofus.graphics.gapi.ui.SpellsCollection);
       Object.registerClass("SpellsCollectionItem",dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem);
-      Object.registerClass("UI_BannerSpellsCollectionIcon",dofus.graphics.gapi.ui.spellscollection.SpellsCollectionIcon);
       Object.registerClass("UI_WorldMap",dofus.graphics.gapi.ui.MapExplorer);
       Object.registerClass("UI_ZaapList",dofus.graphics.gapi.ui.Waypoints);
       Object.registerClass("ZaapListItem",dofus.graphics.gapi.ui.waypoints.WaypointsItem);
@@ -175,6 +174,10 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("SpouseSheet",dofus.graphics.gapi.controls.SpouseViewer);
       Object.registerClass("ButtonValidUp",ank.gapi.controls.button.ButtonBackground);
       Object.registerClass("ButtonValidDown",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonMonsterUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonMonsterDown",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonUnknownUp",ank.gapi.controls.button.ButtonBackground);
+      Object.registerClass("ButtonUnknownDown",ank.gapi.controls.button.ButtonBackground);
       Object.registerClass("UI_GuildRetro",dofus.graphics.gapi.ui.Guild);
       Object.registerClass("GuildMembersViewerRetro",dofus.graphics.gapi.controls.GuildMembersViewer);
       Object.registerClass("GuildMemberRowRetro",dofus.graphics.gapi.controls.guildmembersviewer.GuildMembersViewerMember);
