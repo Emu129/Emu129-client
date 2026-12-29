@@ -257,7 +257,8 @@ const steps = {
     const cells = decodeCells(team === '0' ? first : second)
       .filter(cell => cell !== game.fighters.get(game.playerId))
       .filter(cell => cellPosition(cell)[0] < 640 && cellPosition(cell)[1] < 420)
-      .sort((a, b) => cellDistance(a, monsterCell) - cellDistance(b, monsterCell));
+      // À égalité, la plus en avant : le dessin du monstre cache la case derrière lui, et prend le clic
+      .sort((a, b) => cellDistance(a, monsterCell) - cellDistance(b, monsterCell) || cellPosition(b)[1] - cellPosition(a)[1]);
     await game.until(new RegExp(`^GIC\\|(?:.*\\|)?${game.playerId};${cells[0]};`), () => game.click(cellPosition(cells[0])));
     game.fighters.set(game.playerId, cells[0]);
     await game.wait(1500);
