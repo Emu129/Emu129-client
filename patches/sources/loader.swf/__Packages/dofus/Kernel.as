@@ -14,6 +14,7 @@ class dofus.Kernel extends dofus.utils.ApiElement
    var MapsServersManager;
    var NightManager;
    var OptionsManager;
+   var SeasonTextsManager;
    var SpeakingItemsManager;
    var SpellsBoostsManager;
    var StreamingDisplayManager;
@@ -72,6 +73,7 @@ class dofus.Kernel extends dofus.utils.ApiElement
       {
          this.AreasManager = new dofus.managers.AreasManager();
       }
+      this.SeasonTextsManager = new dofus.managers.SeasonTextsManager(oAPI);
       if((this.TutorialManager = dofus.managers.TutorialManager.getInstance()) == null)
       {
          this.TutorialManager = new dofus.managers.TutorialManager(oAPI);
@@ -275,6 +277,9 @@ class dofus.Kernel extends dofus.utils.ApiElement
             break;
          case "MEETIC_CHAT":
             this.ChatManager.addText(sMsg,dofus.Constants.MEETIC_CHAT_COLOR,false,sUniqId);
+            break;
+         case "VIP_CHAT":
+            this.ChatManager.addText(sMsg,dofus.managers.ChatManager.VIP_CHAT_COLOR,false,sUniqId);
             break;
          case "ADMIN_CHAT":
             this.ChatManager.addText(sMsg,dofus.Constants.ADMIN_CHAT_COLOR,false,sUniqId);

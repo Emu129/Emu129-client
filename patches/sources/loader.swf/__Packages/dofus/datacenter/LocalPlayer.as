@@ -66,6 +66,8 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    var dispatchEvent;
    var summonedCreaturesID;
    var isAuthorized = false;
+   // Abonnement VIP annoncé par le serveur : millisecondes, -1 sans limite, 0 sans abonnement (EMU129-345)
+   var vipRemainingTime;
    var haveFakeAlignment = false;
    var _nSummonedCreatures = 0;
    var _bIsRiding = false;
@@ -76,6 +78,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    }
    var _oHuntMatchmakingStatus;
    var Achievements;
+   var SpellDecks;
    function initialize(oAPI)
    {
       super.initialize(oAPI);
@@ -88,6 +91,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
       this.SpellsManager = new dofus.managers.SpellsManager(this);
       this.InteractionsManager = new dofus.managers.InteractionsManager(this,this.api);
       this.Achievements = new dofus.managers.AchievementsManager();
+      this.SpellDecks = new dofus.managers.SpellDecksManager();
       this.Inventory = new ank.utils.ExtendedArray();
       this.InventoryShortcuts = new ank.utils.ExtendedObject();
       this.ItemSets = new ank.utils.ExtendedObject();
@@ -467,6 +471,10 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    {
       this._bXpLocked = value;
       this.dispatchEvent({type:"xpLockedChanged",value:value});
+   }
+   function get isVip()
+   {
+      return this.vipRemainingTime != undefined && this.vipRemainingTime != 0;
    }
    function get isXpLocked()
    {

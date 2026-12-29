@@ -34,7 +34,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    static var ARROW_COLOR = 3831992;
    static var MAP_COLOR = 14012330;
    // Couleurs des canaux, choisies pour le fond clair de la barre, et celles qui les remplacent sur le fond noir
-   static var TEXT_COLORS = "009900:46DF46,009901:46DF46,C10000:FF4646,EB420C:FF7A4D,111111:FFFFFF,222222:E6E6E6,232323:CFCFCF,0066FF:5AA2FF,006699:3DB8EB,663399:B98AE6,DD7700:FF9A2E,737373:ABABAB,663300:CF955A,0000CC:8C8CFF,A3005A:F0559F";
+   static var TEXT_COLORS = "009900:46DF46,009901:46DF46,C10000:FF4646,EB420C:FF7A4D,111111:FFFFFF,222222:E6E6E6,232323:CFCFCF,0066FF:5AA2FF,006699:3DB8EB,663399:B98AE6,DD7700:FF9A2E,737373:ABABAB,663300:CF955A,0000CC:8C8CFF,A3005A:F0559F,1E3ADB:6C86FF";
    // Hauteur du texte en pixels de la fenêtre, et dans le style du chat
    static var TEXT_SIZE = 14;
    static var STYLE_TEXT_SIZE = 10;
@@ -236,7 +236,7 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       var chat = this._banner.chat;
       var parts = [chat._txtChat,this._banner._txtConsole,this._banner._btnHelp];
       var i = 0;
-      while(i <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      while(i <= dofus.managers.ChatManager.LAST_TYPE)
       {
          if(chat["_btnFilter" + i] != undefined && i != ALWAYS_ON_FILTER)
          {

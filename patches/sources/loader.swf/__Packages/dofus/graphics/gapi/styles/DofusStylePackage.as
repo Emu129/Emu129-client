@@ -69,6 +69,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var NoobCheckButton = {bordercolor:14012330,bgcolor:204,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:204,highlightdowncolor:16777215};
    static var BrownCheckButton = {bordercolor:14012330,bgcolor:6697728,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:6697728,highlightdowncolor:16777215};
    static var EventCheckButton = {bordercolor:14012330,bgcolor:10682458,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:10682458,highlightdowncolor:16777215};
+   static var VipCheckButton = {bordercolor:14012330,bgcolor:1981147,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:1981147,highlightdowncolor:16777215};
    static var GreenCheckButton = {bordercolor:14012330,bgcolor:39168,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:39168,highlightdowncolor:16777215};
    static var RedCheckButton = {bordercolor:14012330,bgcolor:12648448,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:12648448,highlightdowncolor:16777215};
    static var BlackCheckButton = {bordercolor:14012330,bgcolor:0,highlightcolor:16777215,borderdowncolor:14012330,bgdowncolor:0,highlightdowncolor:16777215};

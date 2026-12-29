@@ -114,6 +114,9 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("SpellSheetItem",dofus.graphics.gapi.controls.spellfullinfosvieweritem.SpellFullInfosViewerItem);
       ank.gapi.Gapi.WINDOW_SYMBOLS.Spells = "SpellBook";
       ank.gapi.Gapi.WINDOW_SYMBOLS.SpellInfos = "SpellSheet";
+      Object.registerClass("UI_SpellsCollection",dofus.graphics.gapi.ui.SpellsCollection);
+      Object.registerClass("SpellsCollectionItem",dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem);
+      Object.registerClass("UI_BannerSpellsCollectionIcon",dofus.graphics.gapi.ui.spellscollection.SpellsCollectionIcon);
       Object.registerClass("UI_WorldMap",dofus.graphics.gapi.ui.MapExplorer);
       Object.registerClass("UI_ZaapList",dofus.graphics.gapi.ui.Waypoints);
       Object.registerClass("ZaapListItem",dofus.graphics.gapi.ui.waypoints.WaypointsItem);

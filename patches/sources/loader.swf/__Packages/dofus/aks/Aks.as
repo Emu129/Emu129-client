@@ -5,6 +5,7 @@ class dofus.aks.Aks extends dofus.utils.ApiElement
    var Chat;
    var Conquest;
    var Achievements;
+   var Season;
    var Deco;
    var Dialog;
    var Documents;
@@ -92,6 +93,7 @@ class dofus.aks.Aks extends dofus.utils.ApiElement
       this.Mount = new dofus.aks.Mount(this,oAPI);
       this.Conquest = new dofus.aks.Conquest(this,oAPI);
       this.Achievements = new dofus.aks.Achievements(this,oAPI);
+      this.Season = new dofus.aks.Season(this,oAPI);
       this.Ping = new Object();
       this.Lag = new Object();
       this.Deco = new Object();

@@ -76,7 +76,8 @@ class dofus.datacenter.Spell extends Object
    }
    function get iconFile()
    {
-      return dofus.Constants.SPELLS_ICONS_PATH + this._nID + ".swf";
+      // Un sort de saison prend l'icône d'un sort du jeu
+      return dofus.Constants.SPELLS_ICONS_PATH + (this._oSpellText.i == undefined ? this._nID : this._oSpellText.i) + ".swf";
    }
    function get file()
    {
@@ -174,6 +175,27 @@ class dofus.datacenter.Spell extends Object
          return true;
       }
       return _loc3_;
+   }
+   // Où la collection de la saison Parchomancie range le sort (EMU129-300) : rien pour un sort du jeu normal
+   function get category()
+   {
+      return this._oSpellText.c;
+   }
+   function get type()
+   {
+      return this._oSpellText.t;
+   }
+   function get origin()
+   {
+      return this._oSpellText.o;
+   }
+   function get isPassive()
+   {
+      return this._oSpellText.p == true;
+   }
+   function get normalMinPlayerLevel()
+   {
+      return Number(this.getSpellLevelText(18,1));
    }
    function get classID()
    {
