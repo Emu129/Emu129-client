@@ -56,15 +56,24 @@ class dofus.graphics.gapi.ui.banner.WebChat
    {
       this._bIsStopped = true;
    }
+   // Avant l'entrée en jeu, les cases que la barre du bas aura : pas de case pour les maîtres du jeu, le canal VIP pour un VIP
+   function hasFilter(nType)
+   {
+      if(this._banner != undefined)
+      {
+         return this._banner.chat["_btnFilter" + nType] != undefined;
+      }
+      return nType != dofus.managers.ChatManager.TYPE_ADMIN && (nType != dofus.managers.ChatManager.TYPE_VIP || this.api.datacenter.Player.isVip);
+   }
    // Le canal des informations d'erreur ne se coupe pas : il n'a pas de case
    function getFilters()
    {
       var aEnabled = this.api.lang.getConfigText("CHAT_FILTERS");
       var aFilters = [];
       var i = 0;
-      while(i <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      while(i <= dofus.managers.ChatManager.LAST_TYPE)
       {
-         if((this._banner == undefined ? i != dofus.managers.ChatManager.TYPE_ADMIN : this._banner.chat["_btnFilter" + i] != undefined) && i != ALWAYS_ON_FILTER && (aEnabled[i - 1] == undefined || aEnabled[i - 1] == 1))
+         if(this.hasFilter(i) && i != ALWAYS_ON_FILTER && (aEnabled[i - 1] == undefined || aEnabled[i - 1] == 1))
          {
             aFilters.push(i + ":" + this.api.lang.getText("CHAT_TYPE" + i).split("|").join(" "));
          }
@@ -150,7 +159,7 @@ class dofus.graphics.gapi.ui.banner.WebChat
    {
       var aVisible = [];
       var i = 0;
-      while(i <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      while(i <= dofus.managers.ChatManager.LAST_TYPE)
       {
          aVisible.push(toFlag(this.api.kernel.ChatManager.isTypeVisible(i)));
          i = i + 1;

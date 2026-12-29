@@ -63,9 +63,8 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    {
       super.init(false,CLASS_NAME);
       dofus.graphics.gapi.ui.banner.WaitingChat.open(this.api);
-      // Pas d'abonnement sur nos serveurs.
-      this._btnSubscribe._visible = false;
-      this._lblRemainingTime._visible = false;
+      // L'abonnement VIP ; un serveur qui n'en a pas n'annonce rien (EMU129-345)
+      this._btnSubscribe._visible = this._lblRemainingTime._visible = this.api.datacenter.Player.vipRemainingTime != undefined;
    }
    function createChildren()
    {
@@ -152,9 +151,7 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
       this._btnArrowLeft._visible = bScroll;
       this._mcArrowNext._visible = bScroll;
       this._nCharacterStartIndex = 0;
-      this._lblRemainingTime.text = this.api.kernel.GameManager.getRemainingString(this._nRemainingTime);
-      this._lblRemainingTime.styleName = this._nRemainingTime != 0 ? "WhiteRightSmallBoldLabel" : "RedRightSmallBoldLabel";
-      this._btnSubscribe.enabled = this._nRemainingTime != -1;
+      this._lblRemainingTime.text = this.api.kernel.GameManager.getRemainingString(this.api.datacenter.Player.vipRemainingTime);
       if(this._aSpriteList.length == 0)
       {
          this._btnPlay._visible = false;

@@ -169,6 +169,11 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
    {
       return this.getValueFromSOXtra("S")[nSpellID];
    }
+   // Tous les sorts, par numéro
+   function getSpellTexts()
+   {
+      return this.getValueFromSOXtra("S");
+   }
    function getEffectText(nEffectID)
    {
       return this.getValueFromSOXtra("E")[nEffectID];
@@ -769,7 +774,7 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
    }
    function getValueFromSOLang(sKey)
    {
-      return _global[dofus.Constants.GLOBAL_SO_LANG_NAME].data[sKey];
+      return this.completeWithSeason(sKey,_global[dofus.Constants.GLOBAL_SO_LANG_NAME].data[sKey]);
    }
    function getValueFromSOXtra(sKey)
    {
@@ -779,6 +784,12 @@ class dofus.utils.DofusTranslator extends dofus.utils.ApiElement
          _global[dofus.Constants.XTRA_SHAREDOBJECT_NAME + "_" + sKey] = ank.utils.SharedObjectFix.getLocal(dofus.Constants.XTRA_SHAREDOBJECT_NAME + "_" + sKey);
          _loc3_ = _global[dofus.Constants.XTRA_SHAREDOBJECT_NAME + "_" + sKey];
       }
-      return _loc3_.data[sKey];
+      return this.completeWithSeason(sKey,_loc3_.data[sKey]);
+   }
+   // Le client lit des textes avant d'avoir créé ses gestionnaires
+   function completeWithSeason(sKey, vValue)
+   {
+      var oSeason = this.api.kernel.SeasonTextsManager;
+      return oSeason == undefined ? vValue : oSeason.complete(sKey,vValue);
    }
 }

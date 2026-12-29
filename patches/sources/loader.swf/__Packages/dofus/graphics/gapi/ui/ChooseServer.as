@@ -45,9 +45,8 @@ class dofus.graphics.gapi.ui.ChooseServer extends dofus.graphics.gapi.core.Dofus
    {
       super.init(false,CLASS_NAME);
       dofus.graphics.gapi.ui.banner.WaitingChat.open(this.api);
-      // Pas d'abonnement sur nos serveurs.
-      this._btnSubscribe._visible = false;
-      this._lblRemainingTime._visible = false;
+      // L'abonnement VIP ; un serveur qui n'en a pas n'annonce rien (EMU129-345)
+      this._btnSubscribe._visible = this._lblRemainingTime._visible = this.api.datacenter.Player.vipRemainingTime != undefined;
    }
    function createChildren()
    {
@@ -85,9 +84,7 @@ class dofus.graphics.gapi.ui.ChooseServer extends dofus.graphics.gapi.core.Dofus
    {
       this.api.datacenter.Basics.createCharacter = false;
       this._nServerStartIndex = 0;
-      this._lblRemainingTime.text = this.api.kernel.GameManager.getRemainingString(this._nRemainingTime);
-      this._lblRemainingTime.styleName = this._nRemainingTime != 0 ? "WhiteRightSmallBoldLabel" : "RedRightSmallBoldLabel";
-      this._btnSubscribe.enabled = this._nRemainingTime != -1;
+      this._lblRemainingTime.text = this.api.kernel.GameManager.getRemainingString(this.api.datacenter.Player.vipRemainingTime);
       this._lblLogin.onRollOver = function()
       {
          this._parent.gapi.showTooltip(this._parent.api.lang.getText("PSEUDO_DOFUS_INFOS"),this,20,undefined);

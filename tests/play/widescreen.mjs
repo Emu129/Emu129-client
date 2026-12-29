@@ -29,9 +29,15 @@ const MAP = [500, 300];
 const INVENTORY_BUTTON = [700, 582];
 const WORN_AMULET = [515, 122];     // mise par journey.mjs
 const CLOSE_INVENTORY = [919, 45];
+const MORE_BUTTONS = [921, 583];
+const TITLES_BUTTON = [922, 428];
+const VIP_TITLE = [350, 202];
+const SAVE_TITLE = [711, 471];
+const CLOSE_TITLES = [913, 47];
+const CHARACTER_ON_MAP = [511, 278];   // là où le clic sur MAP l'a mené
 // Les menus s'ouvrent contre le panneau, en bas pour celui des canaux : son titre, sombre sur une carte claire. Le reste du
 // menu a presque la couleur de la carte.
-const PREFIX_MENU = [GAME_WIDTH - 60, 486, 40, 14];
+const PREFIX_MENU = [GAME_WIDTH - 60, 463, 40, 14];
 const MENU_TITLE_COLOR = [93, 86, 69];
 
 const game = await Game.open(url, output, await automaticLogin(api));
@@ -78,8 +84,10 @@ const steps = {
     await game.wait(3000);
     // Sans carte graphique, un avertissement de Ruffle prend le premier clic.
     await game.click([5, 300]);
+    await game.shot('server-choice');
     await game.until(/^ALK/, () => game.doubleClick(SERVER));
     await game.wait(2000);
+    await game.shot('character-choice');
     await game.until(/^GDM\|/, () => game.doubleClick(CHARACTER));
     await game.wait(3000);
     assert.equal(await page.locator('#chat').isVisible(), false, 'no panel in 4/3');
@@ -142,6 +150,33 @@ const steps = {
   async 'send to the guild with Ctrl and Enter'() {
     await say('la guilde', 'la guilde', '%', 'Control+Enter');
     await line('conversation', 'la guilde').waitFor();
+  },
+
+  // Le compte admin est maître du jeu, donc VIP (EMU129-345)
+  async 'talk in the VIP channel'() {
+    await say('/v entre VIP', 'entre VIP', '&');
+    const message = line('conversation', '(VIP) Essaiclient : entre VIP');
+    await message.waitFor();
+    await channel(11).uncheck();
+    await message.waitFor({ state: 'hidden' });
+    await channel(11).check();
+    await message.waitFor({ state: 'visible' });
+  },
+
+  // Le seul titre de la liste, après « Aucun » : numéro 903, réservé aux VIP
+  async 'wear the VIP title'() {
+    await game.click(MORE_BUTTONS);
+    await game.wait(1000);
+    await game.until(/^nT0\|903:903\*/, () => game.click(TITLES_BUTTON));
+    await game.wait(1000);
+    await game.click(VIP_TITLE);
+    await game.wait(500);
+    await game.until(/^GM\|.*;\d+,903\*?;/, () => game.click(SAVE_TITLE));
+    await game.click(CLOSE_TITLES);
+    await game.wait(500);
+    await game.hover(CHARACTER_ON_MAP);
+    await game.wait(500);
+    await game.shot('VIP-title');
   },
 
   async 'open the menu of the channels'() {

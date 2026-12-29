@@ -11,6 +11,7 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
    var _btnFilter7;
    var _btnFilter8;
    var _btnFilter10;
+   var _btnFilter11;
    var _btnOpenClose;
    var _btnSitDown;
    var _btnSmileys;
@@ -121,6 +122,11 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
       // Le canal Évènement de Dofus Retro prend la place du canal Rencontres, qui passe à gauche des autres
       this.attachMovie("Button","_btnFilter10",this.getNextHighestDepth(),{_x:this._btnFilter8._x,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"EventCheckButton"});
       this._btnFilter8._x = this._btnFilter0._x - 14;
+      // Le canal VIP prend sa place, pour les seuls joueurs VIP (EMU129-345)
+      if(this.api.datacenter.Player.isVip)
+      {
+         this.attachMovie("Button","_btnFilter11",this.getNextHighestDepth(),{_x:this._btnFilter8._x,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"VipCheckButton"});
+      }
       this.addToQueue({object:this,method:this.addListeners});
       this.hideSmileys(true);
    }
@@ -128,7 +134,7 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
    {
       var _loc2_ = [this._btnOpenClose,this._btnSmileys,this._btnSitDown];
       var _loc3_ = 0;
-      while(_loc3_ <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      while(_loc3_ <= dofus.managers.ChatManager.LAST_TYPE)
       {
          if(this["_btnFilter" + _loc3_] != undefined)
          {
