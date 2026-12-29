@@ -11,8 +11,8 @@ class dofus.graphics.gapi.ui.FightChallenge extends dofus.graphics.gapi.core.Dof
    var gapi;
    static var CLASS_NAME = "FightChallenge";
    static var ICON_GAP = 6;
-   // Les épreuves des succès sont à part, sous les challenges ordinaires (EMU129-62)
-   static var TRIALS_GAP = 12;
+   // Sous un challenge ordinaire, la place de son bonus en pour cent (EMU129-332)
+   static var BONUS_GAP = 16;
    function FightChallenge()
    {
       super();
@@ -102,12 +102,8 @@ class dofus.graphics.gapi.ui.FightChallenge extends dofus.graphics.gapi.core.Dof
       {
          _loc2_ = dofus.graphics.gapi.controls.FightChallengeIcon(this.attachMovie("ChallengeIcon","FightChallengeIcon" + _loc3_,_loc3_ + 1,{challenge:this._aChallengeList[_loc3_]}));
          _loc2_._x = this._btnOpenClose._x;
-         if(_loc3_ > 0 && this._aChallengeList[_loc3_].isTrial != this._aChallengeList[_loc3_ - 1].isTrial)
-         {
-            _loc4_ += TRIALS_GAP - ICON_GAP;
-         }
          _loc2_._y = _loc4_;
-         _loc4_ += ICON_GAP + _loc2_._height;
+         _loc4_ += (!this._aChallengeList[_loc3_].isTrial ? BONUS_GAP : ICON_GAP) + _loc2_._height;
          _loc2_.addEventListener("over",this);
          this._aChallengeIcon.push(_loc2_);
          _loc2_._visible = !this._btnOpenClose.selected;
