@@ -249,6 +249,7 @@ const steps = {
   },
 
   async 'show an empty chat before the game'() {
+    await game.wait(4000);      // la page n'enregistre les options que 3 secondes après
     await page.reload();
     game.messages.length = 0;
     await game.message(/^AxK/);
