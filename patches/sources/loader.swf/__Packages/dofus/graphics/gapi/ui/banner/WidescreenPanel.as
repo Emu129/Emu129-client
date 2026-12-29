@@ -51,7 +51,8 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
       this.api = oBanner.api;
       if(dofus.graphics.gapi.ui.banner.WebChat.isAvailable())
       {
-         this._oWebChat = new dofus.graphics.gapi.ui.banner.WebChat(this,oBanner);
+         this._oWebChat = new dofus.graphics.gapi.ui.banner.WebChat(this,oBanner,oBanner.api);
+         dofus.graphics.gapi.ui.banner.WaitingChat.close();
       }
       this._nInterval = _global.setInterval(this,"update",CHECK_DELAY);
       this.update();
@@ -85,19 +86,24 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
          this.destroy();
          return undefined;
       }
-      var oOptions = this.api.kernel.OptionsManager;
-      var isWanted = oOptions.getOption("DisplayStyle") == DISPLAY_STYLE;
       if(this._oWebChat != undefined)
       {
-         this._oWebChat.setLayout(isWanted,oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth"),oOptions.getOption("DarkChat"));
+         updateWebChat(this._oWebChat);
          return undefined;
       }
+      var oOptions = this.api.kernel.OptionsManager;
+      var isWanted = oOptions.getOption("DisplayStyle") == DISPLAY_STYLE;
       var oLayout = !isWanted ? undefined : computeLayout(getWindowSize(),oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth"));
       if(oLayout != undefined)
       {
          oLayout.isDark = oOptions.getOption("DarkChat");
       }
       this.setLayout(oLayout);
+   }
+   static function updateWebChat(oWebChat)
+   {
+      var oOptions = oWebChat.api.kernel.OptionsManager;
+      oWebChat.setLayout(oOptions.getOption("DisplayStyle") == DISPLAY_STYLE,oOptions.getOption("WidescreenPanelOnRight"),oOptions.getOption("LimitWidescreenPanelWidth"),oOptions.getOption("DarkChat"));
    }
    function destroy()
    {
@@ -228,7 +234,11 @@ class dofus.graphics.gapi.ui.banner.WidescreenPanel
    }
    function changeSide()
    {
-      this.api.kernel.OptionsManager.setOption("WidescreenPanelOnRight",!this.api.kernel.OptionsManager.getOption("WidescreenPanelOnRight"));
+      toggleSide(this.api);
+   }
+   static function toggleSide(oAPI)
+   {
+      oAPI.kernel.OptionsManager.setOption("WidescreenPanelOnRight",!oAPI.kernel.OptionsManager.getOption("WidescreenPanelOnRight"));
    }
    // Le canal des informations ne se coupe pas : sa case est rangée hors de l'écran, et y reste
    function getMovedParts()

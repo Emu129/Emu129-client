@@ -62,6 +62,7 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    function init()
    {
       super.init(false,CLASS_NAME);
+      dofus.graphics.gapi.ui.banner.WaitingChat.open(this.api);
       // Pas d'abonnement sur nos serveurs.
       this._btnSubscribe._visible = false;
       this._lblRemainingTime._visible = false;

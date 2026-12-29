@@ -9,22 +9,29 @@ class dofus.graphics.gapi.ui.banner.WebChat
    var _banner;
    var _panel;
    var _bHasStateChanged = false;
+   var _bOnRight = false;
    var _bIsSending = false;
    var _bIsShown = false;
    var _bIsStopped = false;
    // Vrai le temps de traiter une touche : le texte de la page est alors dans la saisie du jeu
    var _bIsTyping = false;
    var _sLayout;
+   // Le tchat que la page montre : un seul à la fois, le dernier créé
+   static var _oCurrent;
    static var SEND = "chat-panel/send";
    static var RECEIVE = "chat-panel/receive";
    static var ALWAYS_ON_FILTER = 1;
-   function WebChat(oPanel, oBanner)
+   static var BORDER_SIZE = 5;
+   // oBanner : absente avant l'entrée en jeu (WaitingChat), le panneau est alors vide et sans saisie
+   function WebChat(oPanel, oBanner, oAPI)
    {
       this._panel = oPanel;
       this._banner = oBanner;
-      this.api = oBanner.api;
+      this.api = oAPI;
       this._aEvents = [];
-      this.push({action:"start",filters:this.getFilters(),prefix:oBanner.chatPrefix,maxLength:dofus.Constants.MAX_MESSAGE_LENGTH + dofus.Constants.MAX_MESSAGE_LENGTH_MARGIN});
+      _oCurrent.stop();
+      _oCurrent = this;
+      this.push({action:"start",waiting:toFlag(oBanner == undefined),filters:this.getFilters(),prefix:oBanner.chatPrefix,maxLength:dofus.Constants.MAX_MESSAGE_LENGTH + dofus.Constants.MAX_MESSAGE_LENGTH_MARGIN});
       this.receive();
    }
    static function isAvailable()
@@ -42,6 +49,11 @@ class dofus.graphics.gapi.ui.banner.WebChat
    function destroy()
    {
       this.setLayout(false,false,false,false);
+      this.stop();
+   }
+   // Un autre prend la suite : la page garde le panneau affiché
+   function stop()
+   {
       this._bIsStopped = true;
    }
    // Le canal des informations d'erreur ne se coupe pas : il n'a pas de case
@@ -52,7 +64,7 @@ class dofus.graphics.gapi.ui.banner.WebChat
       var i = 0;
       while(i <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
       {
-         if(this._banner.chat["_btnFilter" + i] != undefined && i != ALWAYS_ON_FILTER && (aEnabled[i - 1] == undefined || aEnabled[i - 1] == 1))
+         if((this._banner == undefined ? i != dofus.managers.ChatManager.TYPE_ADMIN : this._banner.chat["_btnFilter" + i] != undefined) && i != ALWAYS_ON_FILTER && (aEnabled[i - 1] == undefined || aEnabled[i - 1] == 1))
          {
             aFilters.push(i + ":" + this.api.lang.getText("CHAT_TYPE" + i).split("|").join(" "));
          }
@@ -68,7 +80,35 @@ class dofus.graphics.gapi.ui.banner.WebChat
       {
          this._sLayout = sLayout;
          this.push(oEvent);
+         this._bOnRight = bOnRight;
+         this.alignGame(isWanted && this._bIsShown);
       }
+   }
+   // Le jeu touche le tchat : la place que ni l'un ni l'autre ne prend reste de l'autre côté du jeu (EMU129-344)
+   function alignGame(bNextToChat)
+   {
+      if(!this._bIsStopped)
+      {
+         Stage.align = !bNextToChat ? "" : !this._bOnRight ? "L" : "R";
+         this.drawBorders(bNextToChat);
+      }
+   }
+   // Ruffle ne dessine plus ses bandes noires autour du jeu : MASK cache ce qui déborde, sauf un liseré blanc au bord
+   function drawBorders(bAreDrawn)
+   {
+      var mcRoot = this.api.ui._parent;
+      mcRoot._mcWebChatBorders.removeMovieClip();
+      _root._loaderBorder._visible = !bAreDrawn;
+      if(!bAreDrawn)
+      {
+         return undefined;
+      }
+      var mcBorders = mcRoot.createEmptyMovieClip("_mcWebChatBorders",mcRoot.getNextHighestDepth());
+      var nWidth = Stage.width + 2 * BORDER_SIZE;
+      dofus.graphics.gapi.ui.banner.WidescreenPanel.drawRectangle(mcBorders,- BORDER_SIZE,- BORDER_SIZE,nWidth,BORDER_SIZE,0);
+      dofus.graphics.gapi.ui.banner.WidescreenPanel.drawRectangle(mcBorders,- BORDER_SIZE,Stage.height,nWidth,BORDER_SIZE,0);
+      dofus.graphics.gapi.ui.banner.WidescreenPanel.drawRectangle(mcBorders,- BORDER_SIZE,0,BORDER_SIZE,Stage.height,0);
+      dofus.graphics.gapi.ui.banner.WidescreenPanel.drawRectangle(mcBorders,Stage.width,0,BORDER_SIZE,Stage.height,0);
    }
    function addMessage(oMessage)
    {
@@ -189,6 +229,18 @@ class dofus.graphics.gapi.ui.banner.WebChat
          case "shown":
             this.show(oGesture.shown == "1");
             break;
+         case "changeSide":
+            this._panel.changeSide();
+            break;
+         case "clear":
+            this.api.kernel.ChatManager.clear();
+      }
+      if(this._banner == undefined)
+      {
+         return undefined;
+      }
+      switch(oGesture.action)
+      {
          case "key":
             this.onKey(oGesture);
             break;
@@ -204,12 +256,6 @@ class dofus.graphics.gapi.ui.banner.WebChat
             break;
          case "closeMenu":
             ank.gapi.controls.PopupMenu.currentPopupMenu.remove();
-            break;
-         case "changeSide":
-            this._panel.changeSide();
-            break;
-         case "clear":
-            this.api.kernel.ChatManager.clear();
       }
    }
    // Le menu s'ouvre au bouton de la barre, caché : la page a mis la souris à côté du sien
@@ -225,10 +271,14 @@ class dofus.graphics.gapi.ui.banner.WebChat
          return undefined;
       }
       this._bIsShown = bShow;
+      this.alignGame(bShow);
       this._panel.setWebLayout(bShow);
       if(bShow)
       {
          this.clear();
+      }
+      if(bShow && this._banner != undefined)
+      {
          this.setPrefix(this._banner.chatPrefix);
          var aMessages = this.api.kernel.ChatManager.messages;
          var i = 0;
