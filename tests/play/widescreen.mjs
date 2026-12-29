@@ -10,6 +10,8 @@ const [url, api, output] = process.argv.slice(2);
 const NAME = 'Essaiclient';
 const SMALL = { width: 742, height: 556 };
 const WIDE = { width: 1280, height: 720 };
+// Le tchat ne prend alors que la moitié de la place libre
+const VERY_WIDE = { width: 2000, height: 720 };
 const PANEL_WIDTH = 330;
 const GAME_WIDTH = WIDE.width - PANEL_WIDTH;
 
@@ -62,6 +64,18 @@ async function eventually(expected, read, name) {
     await game.wait(100);
   }
   assert.equal(seen, expected, name);
+}
+
+// Le jeu touche le tchat, et la place libre, noire, est de l'autre côté
+async function isNextToChat(isOnRight) {
+  await game.wait(1500);
+  const { x, width } = await page.locator('#game').boundingBox();
+  const gameWidth = Math.round(VERY_WIDE.height * SMALL.width / SMALL.height);
+  const free = isOnRight ? x : x + gameWidth;
+  const gap = [Math.round(free) + 4, 300, Math.round(width) - gameWidth - 8, 100];
+  const edge = isOnRight ? x + width - 20 : x + 10;
+  assert.deepEqual(await game.color(gap), [0, 0, 0], 'the free space is black');
+  assert.notDeepEqual(await game.color([Math.round(edge), 300, 10, 100]), [0, 0, 0], 'the game is next to the chat');
 }
 
 const steps = {
@@ -194,9 +208,9 @@ const steps = {
     await input.fill('je vends ');
     await page.keyboard.down('Shift');
     await game.click(WORN_AMULET);
-    await game.wait(300);
-    await page.keyboard.up('Shift');
+    // Le jeu attend 250 ms un second clic avant de lire Maj : la touche est tenue jusqu'à l'insertion
     await eventually('je vends [Petite Amulette du Hibou]', () => input.inputValue(), 'inserted item');
+    await page.keyboard.up('Shift');
     await page.keyboard.press('Enter');
     await line('conversation', 'je vends').locator('a', { hasText: 'Petite Amulette du Hibou' }).waitFor();
     await game.click(CLOSE_INVENTORY);
@@ -259,6 +273,47 @@ const steps = {
     await say('après', 'après');
     await line('conversation', 'après').waitFor();
     assert.equal(await page.locator('#chat .chat-conversation .chat-message').count(), 1);
+  },
+
+  async 'leave the free space on the other side of the game'() {
+    await page.setViewportSize(VERY_WIDE);
+    await isNextToChat(true);
+    await game.shot('free-space-on-the-left');
+    await button('side').click();
+    await isNextToChat(false);
+  },
+
+  async 'show an empty chat before the game'() {
+    await game.wait(4000);      // la page n'enregistre les options que 3 secondes après
+    await page.reload();
+    game.messages.length = 0;
+    await game.message(/^AxK/);
+    await page.locator('#chat').waitFor({ state: 'visible', timeout: 20_000 });
+    assert.equal(await page.locator('#chat .chat-message').count(), 0);
+    assert.equal(await input.isDisabled(), true);
+    assert.equal(await channel(2).isVisible(), true);
+    await game.wait(3000);
+    await isNextToChat(false);
+    await button('side').click();
+    await isNextToChat(true);
+  },
+
+  async 'keep the chat when the game starts'() {
+    const place = async ([x, y]) => {
+      const box = await page.locator('#game').boundingBox();
+      const scale = VERY_WIDE.height / SMALL.height;
+      return [box.x + box.width - (SMALL.width - x) * scale, y * scale];
+    };
+    await game.click(await place([5, 300]));
+    await game.until(/^ALK/, async () => game.doubleClick(await place(SERVER)));
+    await game.wait(2000);
+    assert.equal(await page.locator('#chat').isVisible(), true, 'the chat at the choice of the character');
+    await game.shot('chat-at-the-choice-of-the-character');
+    await game.until(/^GDM\|/, async () => game.doubleClick(await place(CHARACTER)));
+    await eventually(false, () => input.isDisabled(), 'the player can write');
+    await say('me revoilà');
+    await line('conversation', 'me revoilà').waitFor();
+    await isNextToChat(true);
   },
 };
 

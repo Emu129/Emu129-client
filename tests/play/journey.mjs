@@ -11,7 +11,8 @@ const ACCOUNT = 'admin';
 const NAME = 'Essaiclient';
 const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
-const MEETING_CELL = 425;   // sur la carte de départ (10298)
+const MEETING_MAP = 10298;
+const MEETING_CELL = 425;   // sur cette carte
 const SIDE_CELL = 424;
 const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
 // Objets portés, en hexadécimal comme dans le protocole. Dessins : Salar 18/81, Dakal 18/82.
@@ -130,7 +131,8 @@ const steps = {
     });
     game.playerId = Number(id);
     game.spells = (await game.message(/^SL(\d.*)/))[1];
-    await game.message(/^GDM\|10298\|/);
+    // Chaque classe commence au pied de sa statue : la carte dépend de la classe tirée.
+    await game.message(/^GDM\|\d+\|/);
   },
 
   async 'skip the introduction'() {
@@ -140,6 +142,11 @@ const steps = {
     await see(SCREENS.welcome);
     await game.click([384, 351]);
     await game.wait(1500);
+  },
+
+  async 'go to the meeting map'() {
+    await command(`TELEPORT ${MEETING_MAP}`, new RegExp(`^GDM\\|${MEETING_MAP}\\|`));
+    await game.wait(3000);
   },
 
   async 'change the content of the circle with the right button'() {
@@ -280,6 +287,8 @@ const steps = {
     const cells = decodeCells(team === '0' ? first : second)
       .filter(cell => cell !== game.fighters.get(game.playerId))
       .filter(cell => cellPosition(cell)[0] < 640 && cellPosition(cell)[1] < 420)
+      // Pas la case juste derrière le personnage (29 de moins) : son dessin est dessus et peut prendre le clic
+      .filter(cell => cell !== game.fighters.get(game.playerId) - 29)
       .sort((a, b) => cellDistance(a, monsterCell) - cellDistance(b, monsterCell));
     await game.until(new RegExp(`^GIC\\|(?:.*\\|)?${game.playerId};${cells[0]};`), () => game.click(cellPosition(cells[0])));
     game.fighters.set(game.playerId, cells[0]);
@@ -343,7 +352,7 @@ const steps = {
   async 'win the fight'() {
     const since = game.messages.length;
     await command('WIN', /^GE\d+/);
-    await game.message(/^GDM\|10298\|/, since);
+    await game.message(new RegExp(`^GDM\\|${MEETING_MAP}\\|`), since);
     await see(SCREENS.levelUp);
     await game.click([371, 263]);
     await see(SCREENS.fightResult);

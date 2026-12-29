@@ -62,6 +62,7 @@ class dofus.graphics.gapi.ui.ChooseCharacter extends dofus.graphics.gapi.core.Do
    function init()
    {
       super.init(false,CLASS_NAME);
+      dofus.graphics.gapi.ui.banner.WaitingChat.open(this.api);
       // L'abonnement VIP ; un serveur qui n'en a pas n'annonce rien (EMU129-345)
       this._btnSubscribe._visible = this._lblRemainingTime._visible = this.api.datacenter.Player.vipRemainingTime != undefined;
    }

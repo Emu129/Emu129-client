@@ -143,6 +143,7 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
    function init()
    {
       super.init(false,CLASS_NAME);
+      dofus.graphics.gapi.ui.banner.WaitingChat.close();
    }
    function createChildren()
    {
