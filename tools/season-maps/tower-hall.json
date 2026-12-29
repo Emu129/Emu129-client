@@ -1,0 +1,47 @@
+{
+  "id": 20500,
+  "version": "2612290000",
+  "x": -6,
+  "y": -40,
+  "subArea": 20500,
+  "like": "rooms/tower-room.json",
+  "capabilities": 3,
+  "cells": {
+    "375": {
+      "active": 1,
+      "ground": 23,
+      "groundRotation": 0,
+      "movement": 4
+    },
+    "388": {
+      "active": 1,
+      "ground": 23,
+      "groundRotation": 0,
+      "movement": 4
+    },
+    "389": {
+      "active": 1,
+      "ground": 23,
+      "groundRotation": 0,
+      "movement": 4
+    },
+    "403": {
+      "active": 1,
+      "ground": 23,
+      "groundRotation": 0,
+      "movement": 4
+    },
+    "404": {
+      "active": 1,
+      "ground": 23,
+      "movement": 4,
+      "object1": 1030
+    },
+    "418": {
+      "active": 1,
+      "ground": 23,
+      "movement": 4,
+      "object1": 1030
+    }
+  }
+}
