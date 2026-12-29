@@ -56,6 +56,7 @@ const CLOCK_LINE = [440, 490];
 const MAP_LINE = [440, 544];
 
 const MORE_BUTTON = [720, 452];
+const ADMIN_CHECK_BOX = [216, 448];
 
 // Fenêtre d'options, onglet Affichage : elle s'ouvre 50 pixels plus haut que sa place d'origine.
 const OPTIONS_BUTTON = [699, 8];
@@ -167,6 +168,14 @@ const steps = {
     await say('still general', '', 'still general');
     await say('/s general again', '', 'general again');
     await say('control enter', '%', 'control enter', 'Control+Enter');
+    // Le canal des admins et sa case rose (EMU129-376) : le compte admin est maître du jeu
+    await say('/q between us', '@', 'between us');
+    for (const answer of [/^cC-@/, /^cC\+@/]) {
+      const since = game.messages.length;
+      await game.click(ADMIN_CHECK_BOX);
+      await game.message(answer, since, 10_000);
+      await game.shot('admin-channel');
+    }
   },
 
   async 'walk on the map'() {
