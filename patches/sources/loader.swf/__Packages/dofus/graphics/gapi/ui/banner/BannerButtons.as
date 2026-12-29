@@ -17,10 +17,10 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
    var _nX;
    var _nY;
    // iconX, iconY : milieu du dessin dans son icône, dont le cadre invisible est centré sur 0 (EMU129-276).
-   // Numéros du Retro. Son bouton Évènement (12) attend son écran.
+   // Numéros du Retro. Son bouton Évènement (12) est parmi ceux de la saison.
    static var BUTTONS = [{id:1,name:"_btnStatsJob",iconX:2,iconY:-2},{id:2,name:"_btnSpells",iconX:3,iconY:-5},{id:3,name:"_btnInventory",iconX:0,iconY:0},{id:4,name:"_btnQuests",iconX:3,iconY:-4.1},{id:5,name:"_btnMap",iconX:2,iconY:-2},{id:6,name:"_btnFriends",iconX:2,iconY:-3},{id:7,name:"_btnGuild",iconX:2,iconY:-2},{id:8,name:"_btnPvP",iconX:-0.2,iconY:-1.9},{id:9,name:"_btnMount",iconX:1.8,iconY:-1.8},{id:10,name:"_btnJobs",iconX:1.9,iconY:-3.5,icon:"UI_BannerJobIcon",window:"JobViewer",tooltip:"YOUR_JOBS"},{id:11,name:"_btnAchievement",iconX:1.7,iconY:-2.4,icon:"UI_BannerAchievementIcon",window:"Achievements",tooltip:"YOUR_ACHIEVEMENTS"},{id:13,name:"_btnTitle",iconX:1.4,iconY:-2.3,icon:"UI_BannerTitleIcon",window:"TitleAndOrnament",tooltip:"YOUR_TITLES"},{id:14,name:"_btnEncyclopedia",iconX:2.1,iconY:-1,icon:"UI_BannerEncyclopediaIcon",window:"Encyclopedia",tooltip:"ENCYCLOPEDIA"}];
-   // Boutons de la saison Parchomancie, créés quand le serveur en montre les decks (EMU129-300). Le Retro n'en a plus.
-   static var SEASON_BUTTONS = [{id:101,name:"_btnSpellsCollection",iconX:0,iconY:0,icon:"UI_BannerSpellsCollectionIcon",window:"SpellsCollection",tooltip:"TR2_SPELLS_COLLECTION"}];
+   // Boutons d'une saison Temporis, créés quand le serveur en envoie l'avancée (EMU129-308) ou les decks (EMU129-300)
+   static var SEASON_BUTTONS = [{id:12,name:"_btnSeasonProgress",iconX:0,iconY:0,icon:"UI_BannerSeasonProgressIcon",window:"SeasonProgress",tooltip:"TEMPORIS_PROGRESS",manager:"SeasonProgress"},{id:101,name:"_btnSpellsCollection",iconX:0,iconY:0,icon:"UI_BannerSpellsCollectionIcon",window:"SpellsCollection",tooltip:"TR2_SPELLS_COLLECTION",manager:"SpellDecks"}];
    static var BUTTONS_IN_BAR = 8;
    static var BUTTON_SIZE = 24;
    static var BUTTON_MARGIN = 5;
@@ -55,10 +55,7 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
          this.addButton(BUTTONS[i]);
          i = i + 1;
       }
-      if(this.api.datacenter.Player.SpellDecks.isOpen)
-      {
-         this.addSeasonButtons();
-      }
+      this.addSeasonButtons();
       this._btnMore = this._banner._btnMore = this.createButton("_btnMore","UI_BannerMoreIcon");
       this._btnMore._x = this._nX + BUTTONS_IN_BAR * (BUTTON_SIZE + BUTTON_MARGIN);
       this._btnMore._y = this._nY;
@@ -85,21 +82,28 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
          this.makeDraggable(btn);
       }
    }
+   // Vrai si un bouton manquait
    function addSeasonButtons()
    {
+      var bAdded = false;
       var i = 0;
       while(i < SEASON_BUTTONS.length)
       {
-         this.addButton(SEASON_BUTTONS[i]);
+         var oButton = SEASON_BUTTONS[i];
+         if(this.api.datacenter.Player[oButton.manager].isOpen && this._banner[oButton.name] == undefined)
+         {
+            this.addButton(oButton);
+            bAdded = true;
+         }
          i = i + 1;
       }
+      return bAdded;
    }
    // Le serveur a montré la saison après la création de la barre
    function showSeasonButtons()
    {
-      if(this._banner[SEASON_BUTTONS[0].name] == undefined)
+      if(this.addSeasonButtons())
       {
-         this.addSeasonButtons();
          this.reload();
       }
    }

@@ -114,6 +114,12 @@ class dofus.DofusCore extends ank.utils.QueueEmbedMovieClip
       Object.registerClass("SpellSheetItem",dofus.graphics.gapi.controls.spellfullinfosvieweritem.SpellFullInfosViewerItem);
       ank.gapi.Gapi.WINDOW_SYMBOLS.Spells = "SpellBook";
       ank.gapi.Gapi.WINDOW_SYMBOLS.SpellInfos = "SpellSheet";
+      Object.registerClass("UI_SeasonProgress",dofus.graphics.gapi.ui.SeasonProgress);
+      Object.registerClass("UI_BannerSeasonProgressIcon",dofus.graphics.gapi.ui.seasonprogress.SeasonProgressIcon);
+      Object.registerClass("SeasonGeneral",dofus.graphics.gapi.ui.seasonprogress.SeasonGeneral);
+      Object.registerClass("SeasonTower",dofus.graphics.gapi.ui.seasonprogress.SeasonTower);
+      Object.registerClass("SeasonRules",dofus.graphics.gapi.ui.seasonprogress.SeasonRules);
+      Object.registerClass("SeasonFloorItem",dofus.graphics.gapi.ui.seasonprogress.SeasonFloorItem);
       Object.registerClass("UI_SpellsCollection",dofus.graphics.gapi.ui.SpellsCollection);
       Object.registerClass("SpellsCollectionItem",dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem);
       Object.registerClass("UI_BannerSpellsCollectionIcon",dofus.graphics.gapi.ui.spellscollection.SpellsCollectionIcon);

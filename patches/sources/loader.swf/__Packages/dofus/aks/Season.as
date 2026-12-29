@@ -5,6 +5,8 @@ class dofus.aks.Season extends dofus.aks.Handler
    var api;
    var aks;
    static var PARCHOMANCY = "2";
+   // L'avancée, pour toutes les saisons
+   static var PROGRESS = "spg";
    function Season(oAKS, oAPI)
    {
       super.initialize(oAKS,oAPI);
@@ -12,9 +14,16 @@ class dofus.aks.Season extends dofus.aks.Handler
    function onPacket(sContent)
    {
       var nSeparator = sContent.indexOf("|");
-      if(sContent.substr(0,nSeparator) == PARCHOMANCY)
+      var sEpisode = sContent.substr(0,nSeparator);
+      var sMessage = sContent.substr(nSeparator + 1);
+      if(sMessage.substr(0,3) == PROGRESS)
       {
-         this.onParchomancy(sContent.substr(nSeparator + 1));
+         this.api.datacenter.Player.SeasonProgress.read(sEpisode,sMessage.substr(3));
+         this.api.ui.getUIComponent("Banner").showSeasonButtons();
+      }
+      else if(sEpisode == PARCHOMANCY)
+      {
+         this.onParchomancy(sMessage);
       }
    }
    function onParchomancy(sMessage)
@@ -24,6 +33,9 @@ class dofus.aks.Season extends dofus.aks.Handler
       {
          case "sqc":
             this.onDecks(sContent);
+            break;
+         case "twr":
+            this.api.datacenter.Player.SeasonProgress.setFloors(sContent);
             break;
          case "sqe":
             this.onRenamed(sContent.charAt(0) == "K",sContent.substr(1));
@@ -56,6 +68,14 @@ class dofus.aks.Season extends dofus.aks.Handler
       {
          this.api.kernel.showMessage(undefined,this.api.lang.getText("TR2_DECK_NAME_REFUSED"),"ERROR_CHAT");
       }
+   }
+   function askProgress()
+   {
+      this.aks.send("YT" + this.api.datacenter.Player.SeasonProgress.episode + "|" + PROGRESS,false);
+   }
+   function askTower()
+   {
+      this.sendParchomancy("twr");
    }
    function loadDeck(nDeckID)
    {
