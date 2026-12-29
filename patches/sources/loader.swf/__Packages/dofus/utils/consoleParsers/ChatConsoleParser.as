@@ -52,10 +52,9 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
             case "VER":
             case "ABOUT":
                _loc7_ = "--------------------------------------------------------------\n";
-               _loc7_ += "<b>Client Emu129 @CLIENT_VERSION@</b>\n";
-               _loc7_ += "Dofus " + dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + " (build Ankama " + dofus.Constants.BUILD_NUMBER + ", " + dofus.Constants.VERSIONDATE + ")\n";
+               _loc7_ += dofus.utils.ClientVersion.getGameText(true) + "\n";
                _loc7_ += "(c) ANKAMA GAMES\n";
-               _loc7_ += "Flash player " + System.capabilities.version + "\n";
+               _loc7_ += dofus.utils.ClientVersion.getPlayerText(true) + "\n";
                _loc7_ += "--------------------------------------------------------------";
                this.showCommandResult(_loc7_);
                break;

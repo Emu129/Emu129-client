@@ -330,10 +330,9 @@ class dofus.graphics.gapi.ui.Login extends dofus.graphics.gapi.core.DofusAdvance
    {
       this._lblAccount.text = this.api.lang.getText("LOGIN_ACCOUNT");
       this._lblPassword.text = this.api.lang.getText("LOGIN_PASSWORD");
-      var sDofusVersion = dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + (dofus.Constants.BETAVERSION <= 0 ? "" : " BETA " + dofus.Constants.BETAVERSION);
-      // Version du client Emu129 (remplacée à la compilation par apply.pl) à la place de celle des fichiers lang.
+      // Version d'Alaxar à la place de celle des fichiers lang.
       var dNow = new Date();
-      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT",[dNow.getUTCFullYear()]) + " (Dofus " + sDofusVersion + " - Emu129 @CLIENT_VERSION@)";
+      this._lblCopyright.text = this.api.lang.getText("COPYRIGHT",[dNow.getUTCFullYear()]) + " (" + dofus.utils.ClientVersion.getGameText(false) + ")";
       this._lblForget.text = this.api.lang.getText("LOGIN_FORGET");
       this._lblDetails.text = this.api.lang.getText("ADVANCED_LOGIN") + " >>";
       this._lblSubscribe.text = this.api.lang.getText("LOGIN_SUBSCRIBE");

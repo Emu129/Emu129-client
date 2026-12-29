@@ -387,7 +387,7 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
       _loc3_.push({f:"%t",t:this.api.kernel.NightManager.time});
       _loc3_.push({f:"%s",t:this.api.datacenter.Basics.aks_a_prompt});
       _loc3_.push({f:"%m",t:this.api.datacenter.Map.id});
-      _loc3_.push({f:"%v",t:dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION + " build " + dofus.Constants.BUILD_NUMBER});
+      _loc3_.push({f:"%v",t:dofus.utils.ClientVersion.getGameText(false)});
       var _loc4_ = 0;
       while(_loc4_ < _loc3_.length)
       {

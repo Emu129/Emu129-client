@@ -92,8 +92,8 @@ sub workspace {
 sub apply {
     my ($dir, @arguments) = @_;
     local %ENV = %ENV;
-    delete $ENV{CLIENT_VERSION};
-    $ENV{CLIENT_VERSION} = $main::version if defined $main::version;
+    delete @ENV{qw(CLIENT_VERSION CLIENT_BUILD RUFFLE_VERSION RUFFLE_BUILD)};
+    $ENV{$main::setting} = $main::version if defined $main::version;
     $ENV{FFDEC_JAR} = "$dir/no-ffdec.jar";
     my $command = join ' ', map { "'$_'" } $^X, "$dir/patches/apply.pl", @arguments;
     my $output = `$command 2>&1`;
@@ -101,7 +101,8 @@ sub apply {
 }
 
 my $MD5 = md5_hex($ORIGINAL);
-our $version;    # CLIENT_VERSION du prochain lancement, si elle est définie
+our $version;    # version du prochain lancement, si elle est définie
+our $setting = 'CLIENT_VERSION';    # variable qui la porte
 
 # ---------- Patchs de bytecode ----------
 
@@ -347,16 +348,19 @@ subtest 'arguments and settings are checked' => sub {
     like($output, qr{\Ausage: }, 'unknown option: usage');
     is(read_file("$dir/client/a.swf"), $ORIGINAL, 'unknown option: client is intact');
 
-    for my $version ('1.2.3 (Ruffle)', 'dev 0a1b2c3', 'v1+beta_2') {
-        local $main::version = $version;
-        ($code, $output) = apply($dir, "$dir/client");
-        is($code, 0, "version '$version' is accepted") or diag($output);
-    }
-    for my $version ('1.2.3"', 'a<b', "two\nlines", '', 'x;y') {
-        local $main::version = $version;
-        ($code, $output) = apply($dir, "$dir/client");
-        isnt($code, 0, 'invalid version: fails');
-        like($output, qr{\ACLIENT_VERSION: invalid value '}, 'invalid version: says why');
+    for my $name (qw(CLIENT_VERSION CLIENT_BUILD RUFFLE_VERSION RUFFLE_BUILD)) {
+        local $main::setting = $name;
+        for my $version ('v1.2.3', 'dev 0a1b2c3', '2026-12-15', '140') {
+            local $main::version = $version;
+            ($code, $output) = apply($dir, "$dir/client");
+            is($code, 0, "$name '$version' is accepted") or diag($output);
+        }
+        for my $version ('1.2.3"', 'a<b', "two\nlines", '', 'x;y') {
+            local $main::version = $version;
+            ($code, $output) = apply($dir, "$dir/client");
+            isnt($code, 0, "invalid $name: fails");
+            like($output, qr{\A$name: invalid value '}, "invalid $name: says why");
+        }
     }
 
     my $empty = workspace('client/a.swf' => $ORIGINAL);
