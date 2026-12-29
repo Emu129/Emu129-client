@@ -78,6 +78,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    }
    var _oHuntMatchmakingStatus;
    var Achievements;
+   var SeasonProgress;
    var SpellDecks;
    function initialize(oAPI)
    {
@@ -92,6 +93,7 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
       this.InteractionsManager = new dofus.managers.InteractionsManager(this,this.api);
       this.Achievements = new dofus.managers.AchievementsManager();
       this.SpellDecks = new dofus.managers.SpellDecksManager();
+      this.SeasonProgress = new dofus.managers.SeasonProgressManager();
       this.Inventory = new ank.utils.ExtendedArray();
       this.InventoryShortcuts = new ank.utils.ExtendedObject();
       this.ItemSets = new ank.utils.ExtendedObject();
