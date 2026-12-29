@@ -907,8 +907,9 @@ class dofus.DofusLoader extends ank.utils.QueueEmbedMovieClip
    function showBasicInformations(bContinue)
    {
       this._currentLogger = this._cLoggerInit;
+      // 50 de haut à l'origine : avec la police de Ruffle, le titre sortait du cadre.
+      this._cLoggerInit.setSize(undefined,56);
       this.logTitle(this.getText("STARTING"));
-      // Une seule ligne : l'écran de chargement ne montre que les dernières.
       this.log(this.TABULATION + dofus.utils.ClientVersion.getGameText(true));
       if(!this.checkFlashPlayer())
       {
