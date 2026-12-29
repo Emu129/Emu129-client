@@ -1,7 +1,7 @@
 {
   "comment": "Fenêtres Titres et Mes métiers, équipement rapide, fiche de caractéristiques, et bouton « + » de la barre d'icônes, repris du loader.swf de Dofus Retro 1.50.2 (EMU129-43, EMU129-44, EMU129-60, EMU129-87, EMU129-133, EMU129-135, EMU129-136), et depuis les fenêtres de tous les tickets de l’Epic EMU129-130. Clés de places : profondeur du placement dans le symbole Retro ; omit : profondeurs laissées de côté.",
   "components": {"GAPILoader": "Loader"},
-  "scriptless": [1954, 2025, 2034, 2041, 345, 349, 357, 364, 371, 382, 389, 396, 409, 418, 422, 427, 430, 434, 438, 444, 455, 461, 468, 476, 484, 485, 2225],
+  "scriptless": [1954, 2025, 2034, 2041, 345, 349, 357, 364, 371, 382, 389, 396, 409, 418, 422, 427, 430, 434, 438, 444, 455, 461, 468, 476, 484, 485, 2225, 1645],
   "symbols": {
     "UI_TitleAndOrnament": {
       "source": 579,
@@ -2118,6 +2118,15 @@
     "ButtonRecipeDown": {"source": 2782},
     "ButtonRecipeUp": {"source": 2780},
     "ButtonMonsterDown": {"source": 2823},
+    "SpellTypeFire": {"source": 2609},
+    "SpellTypeWater": {"source": 2466},
+    "SpellTypeEarth": {"source": 2649},
+    "SpellTypeNeutral": {"source": 2499},
+    "SpellTypeAir": {"source": 2693},
+    "SpellTypeMulti": {"source": 2501},
+    "SpellTypeSummon": {"source": 2517},
+    "SpellTypeBoost": {"source": 2691},
+    "SpellTypeHeal": {"source": 2587},
     "ButtonMonsterUp": {"source": 2821},
     "QuestBook": {"source": 244},
     "Ethereal": {"source": 2643},
@@ -2399,6 +2408,24 @@
         "58": {"name": "_winItemViewer", "params": {"centerScreen": false, "contentPath": "none", "enabled": true, "interceptMouseEvent": false, "styleName": "LightBrownWindow", "title": ""}},
         "59": {"name": "_itvItemViewer", "params": {"backgroundDown": "ButtonToggleDown", "backgroundUp": "ButtonToggleUp", "enabled": true, "icon": "Loupe", "label": "", "selected": false, "styleName": "LightBrownItemViewer", "toggle": false, "cellRenderer": "ItemViewerItem", "multipleSelection": false, "rowHeight": 20, "AUTORIZADO": false, "u_170515": false, "radio": false, "html": false, "multiline": false, "text": "0", "wordWrap": false, "destroyButton": false, "displayPrice": false, "showBaseEffects": false, "displayWidth": 316, "u_1b0d1c": false, "u_1b1613": false, "u_18060f": false}}
       }
-    }
+    },
+    "SpellIcon": {"source": 1648},
+    "DeckIcon": {"source": 1650},
+    "SpellRarity": {"source": 1645},
+    "SpellAcquireDrop": {"source": 2260},
+    "SpellAcquireUnknown": {"source": 2258},
+    "SpellTypeFire": {"source": 2609},
+    "SpellTypeWater": {"source": 2466},
+    "SpellTypeEarth": {"source": 2649},
+    "SpellTypeNeutral": {"source": 2499},
+    "SpellTypeAir": {"source": 2693},
+    "SpellTypeMulti": {"source": 2501},
+    "SpellTypeSummon": {"source": 2517},
+    "SpellTypeBoost": {"source": 2691},
+    "SpellTypeHeal": {"source": 2587},
+    "ButtonMonsterUp": {"source": 2821},
+    "ButtonMonsterDown": {"source": 2823},
+    "ButtonUnknownUp": {"source": 2734},
+    "ButtonUnknownDown": {"source": 2736}
   }
 }

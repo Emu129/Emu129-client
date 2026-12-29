@@ -1,6 +1,7 @@
 // Collection de sorts de la saison Parchomancie (EMU129-300, EMU129-368), d'après Dofus Retro : un livre ouvert, avec les
 // sorts de la classe et le deck à gauche, les cartes des sorts de parchemins et leurs filtres à droite. Le livre est celui
-// des documents du jeu ; le reste est dessiné ici, car le client 1.29 n'a pas les dessins de cette fenêtre.
+// des documents du jeu, les icônes, les médaillons et les boutons sont ceux du Retro (tools/retro-ui) ; seuls les
+// panneaux sont dessinés ici.
 class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.DofusAdvancedComponent
 {
    var _aSpells;
@@ -9,7 +10,6 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    var _btnPreviousDeck;
    var _btnReset;
    var _lstSpells;
-   var _lblCount;
    var _nOrigin;
    var _nOwned;
    var _nType;
@@ -36,10 +36,10 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    static var CLASS_NAME = "SpellsCollection";
    // Catégories, types et origines des sorts, numérotés comme dans Dofus Retro
    static var CLASS_CATEGORY = 10;
-   static var TYPES = [{id:3,icon:"IconFire",color:13047578},{id:1,icon:"IconWater",color:2976718},{id:4,icon:"IconEarth",color:8014888},{id:5,icon:"IconNeutral",color:7237230},{id:2,icon:"IconAir",color:5217837},{id:6,icon:"IconAllElementsBonus",color:7033759},{id:8,icon:"Summon",color:9713206},{id:7,icon:"FinalDamageInflicted",color:11831320},{id:9,icon:"Heart",color:9721483}];
+   static var TYPES = [{id:3,icon:"SpellTypeFire",color:13047578},{id:1,icon:"SpellTypeWater",color:2976718},{id:4,icon:"SpellTypeEarth",color:8014888},{id:5,icon:"SpellTypeNeutral",color:7237230},{id:2,icon:"SpellTypeAir",color:5217837},{id:6,icon:"SpellTypeMulti",color:7033759},{id:8,icon:"SpellTypeSummon",color:9713206},{id:7,icon:"SpellTypeBoost",color:11831320},{id:9,icon:"SpellTypeHeal",color:9721483}];
    static var OWNED = 1;
    static var MISSING = 2;
-   static var FILTERS = [{name:"_btnOwned",icon:"Eye",owned:1,text:"TR2_SPELLS_COLLECTION_UI_FILTER_1"},{name:"_btnMissing",icon:"NoEye",owned:2,text:"TR2_SPELLS_COLLECTION_UI_FILTER_2"},{name:"_btnDropped",icon:"DeadHead",origin:1,text:"TR2_SPELLS_COLLECTION_UI_FILTER_3"},{name:"_btnUnknown",icon:"QuestionMark",origin:3,text:"TR2_SPELLS_COLLECTION_UI_FILTER_5"}];
+   static var FILTERS = [{name:"_btnDropped",look:"Monster",origin:1,text:"TR2_SPELLS_COLLECTION_UI_FILTER_3"},{name:"_btnUnknown",look:"Unknown",origin:3,text:"TR2_SPELLS_COLLECTION_UI_FILTER_5"},{name:"_btnOwned",look:"Valid",owned:1,text:"TR2_SPELLS_COLLECTION_UI_FILTER_1"},{name:"_btnMissing",look:"Close",owned:2,text:"TR2_SPELLS_COLLECTION_UI_FILTER_2"}];
    static var MAX_LEVEL = 200;
    static var MAX_NAME_LENGTH = 20;
    // Le nom part une fois le joueur arrêté d'écrire
@@ -59,8 +59,12 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    static var CLASS_STEP = 53;
    static var CLASS_Y = 116;
    static var FILTERS_Y = 88;
-   static var FILTERS_X = 589;
-   static var FILTER_STEP = 15;
+   static var FILTERS_X = 596;
+   static var FILTER_STEP = 14;
+   static var FILTER_SIZE = 13;
+   // Les deux premiers filtres disent l'origine, les deux autres si le joueur connaît le sort
+   static var FILTER_GAP = 8;
+   static var MEDAL_SIZE = 24;
    static var LIST_X = 414;
    static var LIST_Y = 110;
    static var LIST_WIDTH = 248;
@@ -69,10 +73,10 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    static var TYPE_STEP = 26;
    static var TYPE_RADIUS = 11;
    static var RING_STEPS = 24;
+   static var SHEET_RIGHT = 352;
    static var PANEL = 12169359;
    static var PAPER = 15854554;
    static var INK = 5327420;
-   static var ICON_MARGIN = 5;
    static var ORANGE = 16736512;
    function SpellsCollection()
    {
@@ -104,7 +108,7 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    }
    function createChildren()
    {
-      this._nOwned = 0;
+      this._nOwned = OWNED;
       this._nOrigin = 0;
       this._nType = 0;
       this._aSpells = this.getSeasonSpells();
@@ -156,11 +160,27 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
       this.listenTo(this[sName]);
       return this[sName];
    }
-   // Le bandeau d'un chapitre : il part du bord de la page et finit en rond
-   function createTitle(sName, nX, nY, nWidth)
+   // Le bandeau d'un chapitre : il part du bord de la page et finit en rond, sur un médaillon
+   function createTitle(sName, nX, nY, nWidth, sMedal)
    {
       this.drawRoundRect(this._mcPages,nX,nY,nWidth,22,{tl:0,bl:0,tr:11,br:11},PANEL,100);
-      return this.createLabel(sName,nX + 12,nY + 2,nWidth - 20,18,"BrownLeftBigBoldLabel");
+      this.createPicture("_mcMedal" + sName,nX + nWidth - MEDAL_SIZE,nY + 11 - MEDAL_SIZE / 2,MEDAL_SIZE,sMedal);
+      return this.createLabel(sName,nX + 9,nY + 2,nWidth - MEDAL_SIZE - 7,18,"BrownLeftBigBoldLabel");
+   }
+   // Un dessin du jeu ramené à la taille voulue ; sans nom de symbole, celui de la classe du joueur
+   function createPicture(sName, nX, nY, nSize, sLinkage)
+   {
+      var mcHolder = this.createEmptyMovieClip(sName,this.getNextHighestDepth());
+      mcHolder._x = nX;
+      mcHolder._y = nY;
+      if(sLinkage == undefined)
+      {
+         mcHolder.attachMovie("Loader","_ldrPicture",1,{scaleContent:true,contentPath:dofus.Constants.BREEDS_BACK_PATH + this.api.datacenter.Player.Guild + ".swf"});
+         mcHolder._ldrPicture.setSize(nSize,nSize);
+         return undefined;
+      }
+      mcHolder.attachMovie(sLinkage,"_mcPicture",1);
+      this.addToQueue({object:this,method:dofus.graphics.gapi.ui.SeasonProgress.fitPicture,params:[mcHolder._mcPicture,nSize]});
    }
    // Les deux colonnes ont des boutons et des cases : tous répondent au survol et au clic
    function listenTo(mcControl)
@@ -171,7 +191,7 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    }
    function createClassSpells()
    {
-      this.createTitle("_lblClass",83,48,190);
+      this.createTitle("_lblClass",83,48,206);
       this.createLabel("_lblClassHelp",LEFT,74,LEFT_WIDTH,38,"BrownLeftExtraSmallLabel",true);
       var i = 0;
       while(i < 5)
@@ -187,9 +207,10 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    }
    function createDeck()
    {
-      this.createTitle("_lblDeck",83,176,190);
+      this.createTitle("_lblDeck",83,176,206,"DeckIcon");
       this.createLabel("_lblDeckHelp",LEFT,202,LEFT_WIDTH,38,"BrownLeftExtraSmallLabel",true);
-      this.createInput("_tiDeckName",SLOTS_X,250,SLOTS_IN_ROW * SLOT_STEP,MAX_NAME_LENGTH);
+      this.createPicture("_mcDeckBook",SLOTS_X - 7,246,24,"UI_BannerBookIcon");
+      this.createInput("_tiDeckName",SLOTS_X + 14,250,SLOTS_IN_ROW * SLOT_STEP - 14,MAX_NAME_LENGTH);
       this.drawRoundRect(this._mcPages,SLOTS_X - 5,DECK_Y - 5,SLOTS_IN_ROW * SLOT_STEP + 7,2 * SLOT_STEP + 7,4,PANEL,100);
       this.createButton("_btnPreviousDeck",SLOTS_X - 26,DECK_Y + 20,14,14,{backgroundDown:"ButtonNormalDown",backgroundUp:"ButtonNormalUp",label:"<"});
       this.createButton("_btnNextDeck",SLOTS_X + SLOTS_IN_ROW * SLOT_STEP + 9,DECK_Y + 20,14,14,{backgroundDown:"ButtonNormalDown",backgroundUp:"ButtonNormalUp",label:">"});
@@ -274,42 +295,25 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
          i = i + 1;
       }
    }
-   function createToggle(sName, nX, nY, nSize, sIcon)
-   {
-      var btn = dofus.graphics.gapi.controls.inventory.FilterButton.create(this,sName,nX,nY,sIcon,nSize);
-      this.listenTo(btn);
-      this.addToQueue({object:this,method:this.fitIcon,params:[btn]});
-      return btn;
-   }
-   // Les icônes viennent de fenêtres différentes : chacune est ramenée à la taille de son bouton, et centrée
-   function fitIcon(btn)
-   {
-      var mcIcon = btn.iconClip;
-      var oBounds = mcIcon.getBounds(mcIcon);
-      var nScale = (btn.width - ICON_MARGIN) / Math.max(oBounds.xMax - oBounds.xMin,oBounds.yMax - oBounds.yMin);
-      mcIcon._xscale = mcIcon._yscale = nScale * 100;
-      mcIcon._x = btn.width / 2 - (oBounds.xMin + oBounds.xMax) / 2 * nScale;
-      mcIcon._y = btn.height / 2 - (oBounds.yMin + oBounds.yMax) / 2 * nScale;
-   }
    function createFilters()
    {
-      this.createTitle("_lblSpells",381,48,212);
-      this.createLabel("_lblCount",594,50,54,18,"BrownRightSmallBoldLabel");
+      this.createTitle("_lblSpells",381,48,206,"SpellIcon");
       this.createLabel("_lblDragHelp",RIGHT,72,RIGHT_WIDTH,16,"BrownCenterExtraSmallLabel");
-      this.createInput("_tiSearch",RIGHT,FILTERS_Y,78,30);
-      this._sfiSearch = new dofus.graphics.gapi.controls.SearchField(this,this.api,this._tiSearch,1,"SEARCH");
-      this.createLabel("_lblLevelFrom",RIGHT + 78,FILTERS_Y,54,17,"BrownRightExtraSmallLabel");
+      this.createPicture("_mcLoupe",RIGHT + 2,FILTERS_Y - 1,18,"Loupe");
+      this.createInput("_tiSearch",RIGHT + 21,FILTERS_Y,61,30);
+      this._sfiSearch = new dofus.graphics.gapi.controls.SearchField(this,this.api,this._tiSearch,1,"TR2_SEARCH");
+      this.createLabel("_lblLevelFrom",RIGHT + 82,FILTERS_Y,50,17,"BrownRightExtraSmallLabel");
       this.createInput("_tiLevelFrom",RIGHT + 134,FILTERS_Y,26,3,"0-9");
       this.createLabel("_lblLevelTo",RIGHT + 160,FILTERS_Y,12,17,"BrownCenterExtraSmallLabel");
       this.createInput("_tiLevelTo",RIGHT + 172,FILTERS_Y,28,3,"0-9");
       var i = 0;
       while(i < FILTERS.length)
       {
-         this.createToggle(FILTERS[i].name,FILTERS_X + i * FILTER_STEP,FILTERS_Y + 1,15,FILTERS[i].icon);
+         var nX = FILTERS_X + i * FILTER_STEP + (FILTERS[i].owned == undefined ? 0 : FILTER_GAP);
+         this.createButton(FILTERS[i].name,nX,FILTERS_Y + 2,FILTER_SIZE,FILTER_SIZE,{backgroundDown:"Button" + FILTERS[i].look + "Down",backgroundUp:"Button" + FILTERS[i].look + "Up",toggle:true});
          i = i + 1;
       }
-      this.createButton("_btnReset",FILTERS_X + FILTERS.length * FILTER_STEP,FILTERS_Y + 1,15,15,{backgroundDown:"ButtonNormalDown",backgroundUp:"ButtonNormalUp",icon:"IconRollback"});
-      this.addToQueue({object:this,method:this.fitIcon,params:[this._btnReset]});
+      this.createButton("_btnReset",634,53,FILTER_SIZE,FILTER_SIZE,{backgroundDown:"ButtonResetDown",backgroundUp:"ButtonResetUp"});
    }
    // Deux cartes par ligne : la liste du jeu n'a qu'une colonne, chacune de ses lignes en porte donc une paire
    function createList()
@@ -334,6 +338,7 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
       this["_lblLevelTo"].text = oLang.getText("TR2_LEVEL_TO");
       this["_lblNothing"].text = oLang.getText("TR2_SPELLS_COLLECTION_NO_SPELLS_FOUND");
       this.resetLevels();
+      this.showChosenFilters();
    }
    function addListeners()
    {
@@ -348,7 +353,7 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    }
    function resetLevels()
    {
-      this._tiLevelFrom.text = "1";
+      this._tiLevelFrom.text = "0";
       this._tiLevelTo.text = String(MAX_LEVEL);
    }
    // Tous les sorts que les parchemins de la saison apprennent, du plus commun au plus rare
@@ -364,7 +369,7 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
             aSpells.push({spell:oSpell,name:oSpell.name,level:oSpell.normalMinPlayerLevel,rarity:oSpell.category});
          }
       }
-      aSpells.sortOn(["rarity","level","name"],[Array.NUMERIC,Array.NUMERIC,0]);
+      aSpells.sortOn(["rarity","name"],[Array.NUMERIC,0]);
       return aSpells;
    }
    function getOwnedSpell(nSpellID)
@@ -438,7 +443,6 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    {
       var oOwned = {};
       var oTotal = {};
-      var nOwned = 0;
       var i = 0;
       while(i < this._aSpells.length)
       {
@@ -446,7 +450,6 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
          oTotal[nType] = (oTotal[nType] == undefined ? 0 : oTotal[nType]) + 1;
          if(this._aSpells[i].owned != undefined)
          {
-            nOwned = nOwned + 1;
             oOwned[nType] = (oOwned[nType] == undefined ? 0 : oOwned[nType]) + 1;
          }
          i = i + 1;
@@ -460,7 +463,6 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
          this.drawType(TYPES[i],TYPES[i].owned,TYPES[i].total);
          i = i + 1;
       }
-      this._lblCount.text = nOwned + " / " + this._aSpells.length;
    }
    function refreshList()
    {
@@ -487,6 +489,8 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
       }
       this._lstSpells.dataProvider = eaShown;
       this["_lblNothing"]._visible = eaShown.length == 0;
+      // Proposé seulement quand un filtre cache des sorts
+      this._btnReset._visible = this._nOwned != 0 || this._nOrigin != 0 || this._nType != 0 || nFrom > 0 || nTo < MAX_LEVEL || this._tiSearch.text != "";
    }
    function refreshSearch()
    {
@@ -578,14 +582,15 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
          this.api.network.Season.renameDeck(oDecks.current,sName);
       }
    }
-   function showSheet(oSpell)
+   // La fiche se met sur l'autre page : le sort cliqué reste visible
+   function showSheet(oSpell, bRight)
    {
       var bSame = this._ssSheet.spell.ID == oSpell.ID;
       this._ssSheet.removeMovieClip();
       delete this._ssSheet;
       if(oSpell != undefined && !bSame)
       {
-         this.attachMovie("SpellSheet","_ssSheet",this.getNextHighestDepth(),{_x:LEFT - 4,_y:44});
+         this.attachMovie("SpellSheet","_ssSheet",this.getNextHighestDepth(),{_x:bRight == true ? SHEET_RIGHT : LEFT - 4,_y:44});
          this._ssSheet.addEventListener("close",this);
          this._ssSheet.spell = oSpell;
       }
@@ -658,7 +663,7 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
                // Lâcher un sort sur une case y fait aussi un clic
                if(oEvent.target.contentData != undefined && !(getTimer() - this._nDropTime < DROP_DELAY))
                {
-                  this.showSheet(oEvent.target.contentData);
+                  this.showSheet(oEvent.target.contentData,true);
                }
             }
             else
