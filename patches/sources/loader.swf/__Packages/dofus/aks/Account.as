@@ -69,6 +69,10 @@ class dofus.aks.Account extends dofus.aks.Handler
          return undefined;
       }
       this.api.datacenter.Basics.aks_incoming_server_id = nServerID;
+      this.api.kernel.SeasonTextsManager.prepare(nServerID,this,this.sendServer,[nServerID]);
+   }
+   function sendServer(nServerID)
+   {
       this.aks.send("AX" + nServerID,true,this.api.lang.getText("WAITING_MSG_LOADING"));
    }
    function searchForFriend(sNick)
