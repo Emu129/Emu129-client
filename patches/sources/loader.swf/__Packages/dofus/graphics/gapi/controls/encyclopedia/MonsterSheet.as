@@ -185,6 +185,10 @@ class dofus.graphics.gapi.controls.encyclopedia.MonsterSheet extends dofus.graph
          {
             dofus.graphics.gapi.controls.encyclopedia.LootFrame.decorate(ctrDrop);
          }
+         else
+         {
+            dofus.graphics.gapi.controls.encyclopedia.LootFrame.showAddedMark(ctrDrop,false);
+         }
          i = i + 1;
       }
    }

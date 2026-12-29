@@ -60,6 +60,11 @@ class dofus.graphics.gapi.controls.encyclopedia.ItemsTab extends dofus.graphics.
    {
       return isEquipmentKind(getKindOfItem(nItemID)) ? "EncyclopediaEquipmentSheet" : "EncyclopediaResourceSheet";
    }
+   // Les objets qui tombent dépendent du serveur de jeu
+   static function forgetEntries()
+   {
+      _oEntries = {};
+   }
    function getEntries()
    {
       if(_oEntries[this._sKind] == undefined)
@@ -85,7 +90,7 @@ class dofus.graphics.gapi.controls.encyclopedia.ItemsTab extends dofus.graphics.
    static function createEntry(nItemID, oUnic)
    {
       var oLang = _global.API.lang;
-      return {id:nItemID,name:oUnic.n,searchName:dofus.utils.TextSearch.normalize(oUnic.n),gfxID:oUnic.g,category:oUnic.t,categoryName:oLang.getItemTypeText(oUnic.t).n,level:oUnic.l,minLevel:oUnic.l,maxLevel:oUnic.l,craftable:oLang.getCraftText(nItemID) != undefined,droppable:oLang.getValueFromSOXtra("BSD")[nItemID] != undefined,ethereal:oUnic.et == true,setID:oUnic.s,twoHanded:oUnic.tw == true,targetable:oUnic.ut != undefined};
+      return {id:nItemID,name:oUnic.n,searchName:dofus.utils.TextSearch.normalize(oUnic.n),gfxID:oUnic.g,category:oUnic.t,categoryName:oLang.getItemTypeText(oUnic.t).n,level:oUnic.l,minLevel:oUnic.l,maxLevel:oUnic.l,craftable:oLang.getCraftText(nItemID) != undefined,droppable:dofus.utils.BestiaryData.isDropped(nItemID),ethereal:oUnic.et == true,setID:oUnic.s,twoHanded:oUnic.tw == true,targetable:oUnic.ut != undefined};
    }
    function initTexts()
    {

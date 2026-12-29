@@ -17,8 +17,10 @@ const SIDE_CELL = 424;
 const [LIVING_HAT, LIVING_CAPE, SALAR, DAKAL] = [9234, 9233, 13018, 13022].map(template => template.toString(16));
 const ACCESSORIES_FIELD = 12;   // place des objets portés dans la description d'un personnage (GM)
 const OTHER_PLAYER = 99999;
-// Sort d'attaque que chaque classe connaît dès le niveau 1, de Féca à Pandawa : la classe est tirée au sort par le client.
-const ATTACK_SPELLS = [3, 21, 51, 43, 61, 83, 102, 125, 141, 161, 183, 432, 692];
+// Sort que chaque classe peut lancer dès le niveau 1, de Féca à Pandawa : la classe est tirée au sort par le client.
+// Les attaques du Pandawa demandent d'être saoul : il lance Picole, sur lui-même.
+const DRINK = 686;
+const FIRST_SPELLS = [3, 21, 51, 43, 61, 83, 102, 125, 141, 161, 183, 432, DRINK];
 
 const SCREENS = {
   loader: { name: 'The server choice of the loader', area: [640, 157, 25, 10], color: [255, 101, 0] },
@@ -289,10 +291,11 @@ const steps = {
   },
 
   async 'cast a spell'() {
-    const known = game.spells.split(';').map(spell => spell.split('~')).find(([id]) => ATTACK_SPELLS.includes(Number(id)));
-    if (!known) throw new Error(`No attack spell among ${game.spells}`);
+    const known = game.spells.split(';').map(spell => spell.split('~')).find(([id]) => FIRST_SPELLS.includes(Number(id)));
+    if (!known) throw new Error(`No known first spell among ${game.spells}`);
     const slot = spellSlot(known[2].charCodeAt(0) - 'a'.charCodeAt(0));
     const cast = new RegExp(`^GA;300;${game.playerId};${known[0]},`);
+    const target = Number(known[0]) === DRINK ? game.playerId : game.monsterId;
     let since = 0;
     // Le monstre s'approche à chaque tour : un sort de contact peut attendre quelques tours.
     for (let turn = 1; ; turn++) {
@@ -301,7 +304,7 @@ const steps = {
       await game.wait(2500);
       await game.click(slot);
       await game.wait(600);
-      await game.click(cellPosition(monsterCellNow()));
+      await game.click(cellPosition(cellNow(target)));
       try {
         await game.message(cast, since, 5000);
         await game.shot('spell');
@@ -368,11 +371,11 @@ function groupCell(group, since) {
   return move ? decodeCells(move.slice(-2))[0] : MEETING_CELL;
 }
 
-// Dernière case du monstre donnée par le bilan du tour : GTM|id;mort;vie;PA;PM;case;…
-function monsterCellNow() {
+// Dernière case d'un combattant donnée par le bilan du tour : GTM|id;mort;vie;PA;PM;case;…
+function cellNow(fighterId) {
   const summary = game.messages.findLast(message => message.startsWith('GTM|'));
-  const monster = summary?.split('|').map(fighter => fighter.split(';')).find(([id]) => Number(id) === game.monsterId);
-  return monster ? Number(monster[5]) : game.fighters.get(game.monsterId);
+  const fighter = summary?.split('|').map(fields => fields.split(';')).find(([id]) => Number(id) === fighterId);
+  return fighter ? Number(fighter[5]) : game.fighters.get(fighterId);
 }
 
 let current;

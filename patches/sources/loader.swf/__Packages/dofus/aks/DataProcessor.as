@@ -155,6 +155,10 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "u":
                   this.api.datacenter.Player.isXpLocked = sData.charAt(2) == "1";
                   break;
+               case "i":
+                  // Butins que ce serveur de jeu ajoute aux monstres (EMU129-318)
+                  dofus.utils.BestiaryData.showAllItemDrops(sData.charAt(2) == "1");
+                  break;
                case "R":
                   this.aks.Account.onRestrictions(sData.substr(2));
                   break;
