@@ -8,6 +8,7 @@ class dofus.managers.SeasonProgressManager
    var _aGauges;
    var _sEpisode;
    var _sSeason;
+   var _aFinders;
    var _sFloors;
    function SeasonProgressManager()
    {
@@ -36,9 +37,16 @@ class dofus.managers.SeasonProgressManager
    {
       return this._sFloors;
    }
-   function setFloors(sFloors)
+   // Celui qui a ouvert cet étage à tout le serveur ; vide s'il est encore fermé
+   function getFinder(nFloor)
    {
-      this._sFloors = sFloors;
+      return this._aFinders[nFloor - 1];
+   }
+   // <un chiffre par étage>|<qui a ouvert le premier>|<le deuxième>|…
+   function setFloors(sContent)
+   {
+      this._aFinders = sContent.split("|");
+      this._sFloors = String(this._aFinders.shift());
       this.dispatchEvent({type:"floorsChanged"});
    }
    // <saison>~<texte>;<atteint>;<but>~…

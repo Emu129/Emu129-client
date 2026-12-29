@@ -85,7 +85,8 @@ class dofus.graphics.gapi.ui.seasonprogress.SeasonTower extends dofus.graphics.g
    {
       var bKnown = oFloor.state != UNKNOWN;
       this._lblFloor.text = bKnown ? oFloor.name : this.api.lang.getText("TR2_FLOOR_UNKNOWN");
-      this._txtHint.text = bKnown || oFloor.isNext ? oFloor.hint : this.api.lang.getText("TR2_FLOOR_UNKNOWN_HELP");
+      var sFinder = this.api.datacenter.Player.SeasonProgress.getFinder(oFloor.number);
+      this._txtHint.text = sFinder.length > 0 ? this.api.lang.getText("TR2_FLOOR_FINDER",[sFinder]) : bKnown || oFloor.isNext ? oFloor.hint : this.api.lang.getText("TR2_FLOOR_UNKNOWN_HELP");
       this._ldrPicture.contentPath = bKnown ? oFloor.picture : "";
       this._ldrPicture._visible = bKnown;
       this._ldrKey._alpha = bKnown ? 100 : 35;
