@@ -32,6 +32,7 @@ class dofus.graphics.gapi.ui.AutomaticServer extends dofus.graphics.gapi.core.Do
    function init()
    {
       super.init(false,CLASS_NAME);
+      dofus.graphics.gapi.ui.banner.WaitingChat.open(this.api);
    }
    function createChildren()
    {
