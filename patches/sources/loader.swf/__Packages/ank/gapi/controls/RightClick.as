@@ -157,8 +157,9 @@ class ank.gapi.controls.RightClick
       var oMenu;
       if(this.api.datacenter.Basics.inGame && this.api.datacenter.Player.isAuthorized)
       {
-         // Maître du jeu : son menu, celui du client en première ligne
-         oMenu = this.api.kernel.AdminManager.getAdminPopupMenu(this.api.datacenter.Player.Name);
+         // Maître du jeu : le panel admin, sur le joueur survolé s'il y en a un, avec le menu du client en première ligne
+         var oPlayer = this.api.gfx.getRollOverSprite().data;
+         oMenu = this.api.kernel.AdminManager.getAdminPopupMenu(!(oPlayer instanceof dofus.datacenter.Character) ? undefined : oPlayer.name);
          oMenu.addItem(this.getVersionText() + " >>",this,this.showClientMenu);
          oMenu.items.unshift(oMenu.items.pop());
          oMenu.show(_root._xmouse,_root._ymouse,true);

@@ -50,7 +50,7 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
          }
          if(bShow)
          {
-            this.parent.showAdminPopupMenu();
+            this.parent.showAdminPopupMenu(this.parent.playerName);
          }
       };
       _loc2_.ignoreWhite = true;
@@ -60,33 +60,25 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
    {
       this.showPopupMenu(this.getAdminPopupMenu(sPlayerName));
    }
-   // Menu admin sur ce personnage, sans l'afficher : le clic droit y ajoute celui du client (EMU129-132)
+   // Panel sans l'afficher : le clic droit y ajoute le menu du client (EMU129-132). Sans personnage, il n'a que les
+   // commandes générales ; sinon, aussi les actions sur ce personnage, le maître du jeu ou un autre joueur (EMU129-354).
    function getAdminPopupMenu(sPlayerName)
    {
       var _loc3_ = this.api.datacenter.Sprites.getItems();
-      var _loc4_ = false;
       var _loc5_;
+      this.playerName = sPlayerName;
+      this.playerObject = null;
       for(var a in _loc3_)
       {
          _loc5_ = _loc3_[a];
-         if(_loc5_.name.toUpperCase() == this.api.datacenter.Player.Name.toUpperCase())
+         if(this.isSameName(_loc5_.name,this.api.datacenter.Player.Name))
          {
             this.myPlayerObject = _loc5_;
          }
-         if(_loc5_.name.toUpperCase() == sPlayerName.toUpperCase())
+         if(this.isSameName(_loc5_.name,sPlayerName))
          {
             this.playerObject = _loc5_;
-            _loc4_ = true;
-            break;
          }
-      }
-      if(!_loc4_)
-      {
-         this.playerObject = null;
-      }
-      if(sPlayerName != undefined)
-      {
-         this.playerName = sPlayerName;
       }
       if(this.xml != undefined)
       {
@@ -96,6 +88,39 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
       _loc6_.addStaticItem("XML not found");
       _loc6_.addItem("Reload XML",this,this.loadXML,[true]);
       return _loc6_;
+   }
+   function isSameName(sName, sOtherName)
+   {
+      return sName != undefined && (sOtherName != undefined && sName.toUpperCase() == sOtherName.toUpperCase());
+   }
+   // Attribut « context » d'une entrée de menuadmin.xml (EMU129-354)
+   function isInContext(sContext)
+   {
+      switch(sContext)
+      {
+         case "general":
+            return this.playerName == undefined;
+         case "target":
+            return this.playerName != undefined;
+         case "player":
+            return this.playerName != undefined && !this.isSameName(this.playerName,this.api.datacenter.Player.Name);
+         default:
+            return true;
+      }
+   }
+   // L'entrée garde son personnage : un sélecteur resté ouvert sert encore après l'ouverture du panel sur un autre.
+   function setPlayer(node)
+   {
+      if(node.attributes.command != undefined)
+      {
+         node.attributes.command = node.attributes.command.split("%p").join(this.playerName);
+      }
+      var nChild = 0;
+      while(nChild < node.childNodes.length)
+      {
+         this.setPlayer(node.childNodes[nChild]);
+         nChild = nChild + 1;
+      }
    }
    function generateDateString()
    {
@@ -153,6 +178,11 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
       var _loc4_;
       while(node != null && node != undefined)
       {
+         if(!this.isInContext(node.attributes.context))
+         {
+            node = node.nextSibling;
+            continue;
+         }
          _loc4_ = this.replace(node.attributes.label);
          switch(node.attributes.type)
          {
@@ -196,6 +226,7 @@ class dofus.managers.AdminManager extends dofus.utils.ApiElement
    {
       this.removeInterval();
       this._sSaveNode = node.cloneNode(true);
+      this.setPlayer(this._sSaveNode);
       this.execute(this._sSaveNode);
    }
    function execute(node)

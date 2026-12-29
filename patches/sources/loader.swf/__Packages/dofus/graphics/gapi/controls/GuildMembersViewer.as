@@ -94,7 +94,12 @@ class dofus.graphics.gapi.controls.GuildMembersViewer extends dofus.graphics.gap
       var _loc3_ = oEvent.row.item;
       if(_loc3_.name != this.api.datacenter.Player.Name)
       {
-         if(_loc3_.state == 0)
+         if(_loc3_.state == 0 && this.api.datacenter.Player.isAuthorized)
+         {
+            // Le maître du jeu agit aussi sur un absent (EMU129-354)
+            this.api.kernel.AdminManager.showAdminPopupMenu(_loc3_.name);
+         }
+         else if(_loc3_.state == 0)
          {
             this.api.kernel.showMessage(undefined,this.api.lang.getText("USER_NOT_CONNECTED",[_loc3_.name]),"ERROR_CHAT");
          }
