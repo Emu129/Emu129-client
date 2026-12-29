@@ -13,10 +13,12 @@ const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
 const MEETING_CELL = 425;   // sur la carte de départ (10298)
 const SIDE_CELL = 424;
+const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
 // Objets portés, en hexadécimal comme dans le protocole. Dessins : Salar 18/81, Dakal 18/82.
 const [LIVING_HAT, LIVING_CAPE, SALAR, DAKAL] = [9234, 9233, 13018, 13022].map(template => template.toString(16));
 const ACCESSORIES_FIELD = 12;   // place des objets portés dans la description d'un personnage (GM)
 const OTHER_PLAYER = 99999;
+const OTHER_NAME = 'Autrejoueur';
 // Sort que chaque classe peut lancer dès le niveau 1, de Féca à Pandawa : la classe est tirée au sort par le client.
 // Les attaques du Pandawa demandent d'être saoul : il lance Picole, sur lui-même.
 const DRINK = 686;
@@ -173,6 +175,30 @@ const steps = {
     await game.wait(500);
   },
 
+  // Le panel ouvert sur un joueur vise ce joueur (EMU129-354). Le serveur ne le connaît pas : il répond par son nom.
+  async 'open the admin panel on another player'() {
+    await showOtherPlayer({ 0: FAR_CELL });
+    await game.wait(1500);
+    const [x, y] = cellPosition(FAR_CELL);
+    const player = [x, y - 20];
+    await game.click(player);
+    await game.wait(1000);
+    await game.shot('player-menu');
+    // Une ligne de menu fait 18 pixels ; la première est le nom du joueur, puis « Admin », et « Rejoindre » dans le panel.
+    const admin = [player[0] + 20, player[1] + 27];
+    await game.click(admin);
+    await game.wait(1000);
+    await game.shot('player-panel');
+    const since = game.messages.length;
+    await game.click([admin[0] + 20, admin[1] + 27]);
+    await game.message(new RegExp(`^BAT.*${OTHER_NAME}`), since, 10_000);
+    await game.wait(800);
+    // La réponse a ouvert la console.
+    await game.click([29, 30]);
+    game.receive(`GM|-${OTHER_PLAYER}`);
+    await game.wait(500);
+  },
+
   // La liste d'une fenêtre décalée s'ouvrait 50 pixels trop haut, sur le champ du dessus (EMU129-309).
   async 'open a list of the options under its field'() {
     await game.reach(SCREENS.options, () => game.click(OPTIONS_BUTTON));
@@ -213,11 +239,8 @@ const steps = {
     await game.accessory('18/81');
     await game.wait(1500);
     await game.shot('salar');
-    // Un autre personnage arrive avec une cape vivante : c'est le nôtre, tel que le serveur l'a décrit, sous un autre nom.
-    const [character] = await game.message(new RegExp(`(?<=^GM\\|\\+)[^|]*;${game.playerId};${NAME};[^|]*`));
-    const fields = character.split(';');
-    Object.assign(fields, { 0: SIDE_CELL, 3: OTHER_PLAYER, 4: 'Autrejoueur', [ACCESSORIES_FIELD]: `,,${LIVING_CAPE}~17~1,${DAKAL},` });
-    game.receive(`GM|+${fields.join(';')}`);
+    // Un autre personnage arrive avec une cape vivante.
+    await showOtherPlayer({ 0: SIDE_CELL, [ACCESSORIES_FIELD]: `,,${LIVING_CAPE}~17~1,${DAKAL},` });
     await game.accessory('18/82');
     await game.wait(1500);
     await game.shot('dakal');
@@ -340,6 +363,14 @@ async function say(text, channel, received, keys = 'Enter') {
   await game.page.keyboard.press(keys, { delay: 200 });
   await game.message(new RegExp(`^cMK${channel}\\|\\d+\\|${NAME}\\|${received}\\|`), since, 10_000);
   await game.wait(500);
+}
+
+// Un autre personnage arrive : c'est le nôtre, tel que le serveur l'a décrit, sous un autre nom.
+async function showOtherPlayer(changes) {
+  const [character] = await game.message(new RegExp(`(?<=^GM\\|\\+)[^|]*;${game.playerId};${NAME};[^|]*`));
+  const fields = character.split(';');
+  Object.assign(fields, { 3: OTHER_PLAYER, 4: OTHER_NAME, ...changes });
+  game.receive(`GM|+${fields.join(';')}`);
 }
 
 async function toggleInventory(button) {

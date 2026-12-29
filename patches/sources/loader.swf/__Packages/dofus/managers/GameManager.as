@@ -1005,6 +1005,11 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
       {
          _loc15_ = this.api.ui.createPopupMenu();
          _loc15_.addStaticItem(_loc14_);
+         // Depuis la carte, le tchat, un message privé, les amis, la guilde ou le groupe (EMU129-354)
+         if(this.api.datacenter.Player.isAuthorized)
+         {
+            _loc15_.addItem("Admin >>",this.api.kernel.AdminManager,this.api.kernel.AdminManager.showAdminPopupMenu,[_loc14_]);
+         }
          _loc16_ = this.api.kernel.ChatManager.isBlacklisted(_loc14_);
          if(_loc16_)
          {

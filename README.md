@@ -10,13 +10,19 @@ l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher).
 ## Contenu
 
 - `client/` : client 1.29.1, avec le serveur **Perso**, **Local** (`127.0.0.1:450`) et 85 cartes de fin 2009 ajoutées.
-- `client/menuadmin.xml` : panel admin (Ctrl + clic sur un personnage, ou Maj + clic sur le sien ; Maj + clic sur un autre joueur lui écrit en privé depuis EMU129-150, Cmd + clic sur Mac dans le navigateur ; compte maître du jeu). Chaque entrée envoie une
-  commande de la console du serveur Emu129.
+- `client/menuadmin.xml` : panel admin d'un compte maître du jeu (EMU129-354). Son contenu dépend de l'endroit où il est
+  ouvert : clic droit ailleurs que sur un joueur, les commandes générales ; sur soi, en plus, les actions sur soi ; sur un autre joueur, les
+  actions sur lui (le rejoindre, le faire venir, lui donner des kamas, le déconnecter, le bannir, l'enfermer…). Sur un
+  personnage, il s'ouvre au clic droit, avec Ctrl + clic (Cmd + clic sur Mac dans le navigateur), ou par « Admin » dans le menu du joueur :
+  carte, tchat, message privé, amis, guilde, groupe. Maj + clic l'ouvre aussi sur soi, et écrit en privé à un autre joueur
+  (EMU129-150). Un membre de guilde absent ouvre directement le panel. L'attribut `context` d'une entrée dit où elle
+  s'affiche : `general`, `target` (soi ou un autre) ou `player` (un autre joueur) ; sans lui, elle est toujours là. Chaque
+  entrée envoie une commande de la console du serveur Emu129.
 - `patches/` : modifications des SWF, sous forme de scripts.
 - `icons/` : œuf Dofus, l'icône de `Dofus.exe` en grand format, tirée de `client/clips/items/23/2.swf`.
 - `adobe.env` : lecteur Flash téléchargé par la CI pour son essai, avec son empreinte.
 - `tools/check-flash-client.sh` : essai du client dans ce lecteur, jusqu'à l'écran de connexion et au menu du clic droit.
-- `tests/` : tests de `patches/apply.pl` et de `tools/home-server.pl` (`prove tests`), et parcours en jeu (`tests/play`).
+- `tests/` : tests de `patches/apply.pl`, de `tools/home-server.pl` et du panel admin (`prove tests`), et parcours en jeu (`tests/play`).
 - `.github/workflows/build.yml` : essai des patchs et du client sous Flash, puis construction d'Emu129-client-ruffle.
 
 ## Tests
@@ -24,7 +30,8 @@ l'[Uplauncher](https://github.com/Emu129/Emu129-Uplauncher).
 La CI lance, dans cet ordre :
 
 - `prove tests` : `patches/apply.pl` et `tools/home-server.pl` sur de faux SWF et de faux patchs (erreurs comprises :
-  rien n'est écrit dans le client quand un patch échoue), avec leur couverture dans le résumé du job ;
+  rien n'est écrit dans le client quand un patch échoue), avec leur couverture dans le résumé du job, et
+  `client/menuadmin.xml` (`tests/menuadmin.t` : aucune entrée ne vise un joueur là où il n'y en a pas) ;
 - les vrais patchs sur le vrai client : chaque classe de `patches/sources` doit être recompilée par FFDec ;
 - le client patché dans le lecteur Flash, jusqu'à l'écran de connexion et au menu du clic droit ;
 - en parallèle, les outils Python (`tools/`), sur des SWF et des classes inventés : tests, couverture dans le résumé du
@@ -100,7 +107,8 @@ Il y en a deux sortes :
 | `sources/loader.swf/…/ClientVersion.as`, appelée par `DofusLoader.as`, `Login.as`, `ChatConsoleParser.as` et `RightClick.as` | `loader.swf` | Au démarrage, sur l'écran de connexion, avec `/version` et au clic droit, le client affiche la version d'Alaxar et son build (`dev <commit>` hors publication), la base Dofus 1.29.1, puis le lecteur (Ruffle ou Flash) et le système. `apply.pl` remplace `@CLIENT_VERSION@`, `@CLIENT_BUILD@`, `@RUFFLE_VERSION@` et `@RUFFLE_BUILD@` par les variables du même nom. La version envoyée au serveur ne change pas : il refuse tout autre chose que 1.29.1. |
 | `sources/loader.swf/…/DofusLoader.as` (liens d'aide) | `loader.swf` | Les messages d'erreur du démarrage renvoient à l'aide du site d'Alaxar (`https://dofus.rawz06.fr/wiki/clients/`) au lieu du support d'Ankama. Les autres liens et le nom du serveur (« Compte Alaxar ») viennent des fichiers lang du serveur (EMU129-91). |
 | `sources/loader.swf/…/DofusLoader.as` (choix du serveur) | `loader.swf` | Jeu navigateur connecté avec la session du site : quand la page passe un compte et un jeton (`htmlLogin`, `htmlPassword`, lus d'origine par l'écran de connexion) et le serveur à viser (`htmlConfiguration`, `htmlServer`, par exemple `Perso` et `En ligne`), le loader choisit ce serveur sans afficher le choix, puis l'écran de connexion se valide tout seul. Sans ces paramètres (client de bureau, joueur non connecté sur le site), rien ne change. |
-| `sources/loader.swf/…/AdminManager.as` | `loader.swf` | Gère `#itemset`. Chaque choix d'un sélecteur relance l'entrée du menu qui l'a ouvert, même si une autre a servi entre-temps (avant, seul le premier choix faisait quelque chose). |
+| `sources/loader.swf/…/AdminManager.as` | `loader.swf` | Gère `#itemset`. Chaque choix d'un sélecteur relance l'entrée du menu qui l'a ouvert, même si une autre a servi entre-temps (avant, seul le premier choix faisait quelque chose), et garde son personnage si le panel s'ouvre entre-temps sur un autre. N'affiche que les entrées du contexte : général, soi-même ou un autre joueur (EMU129-354). |
+| `sources/loader.swf/…/GameManager.as`, `…/controls/GuildMembersViewer.as`, `…/RightClick.as` | `loader.swf` | Pour un maître du jeu, le menu d'un joueur commence par « Admin », qui ouvre le panel sur lui ; un membre de guilde absent l'ouvre directement ; le clic droit l'ouvre sur le joueur survolé, et n'en montre ailleurs que les commandes générales (EMU129-354). |
 | `sources/loader.swf/…/KeyManager.as`, `…/AskCustomShortcut.as` | `loader.swf` | Raccourcis des sorts sous Ruffle avec un clavier français : `&` `é` `"` `'` `(` `-` `è` pour les cases 1 à 7 de la barre, Ctrl + les mêmes touches pour les cases 8 à 14, `²` pour le corps-à-corps. Ruffle déduit le code de la touche du caractère tapé (`&` donnait le code du 7, `é` 233…) : avec le jeu de raccourcis « Clavier français - France », le code est retrouvé d'après le caractère. Sous Flash, rien ne change. |
 | `sources/loader.swf/…/KeyManager.as`, `…/Banner.as` | `loader.swf` | Tchat : un Ctrl que Ruffle croit encore enfoncé (relâché pendant que la fenêtre n'avait pas la main) n'envoie plus tous les messages à la guilde (EMU129-267). Entrée devenait Ctrl + Entrée, le raccourci du canal Guilde. Un caractère tapé dans le tchat prouve que Ctrl n'est plus tenu : il est ignoré jusqu'à son prochain appui. Le vrai Ctrl + Entrée marche toujours. |
 | `sources/loader.swf/…/MouseShortcuts.as`, `…/DofusCore.as` | `loader.swf` | Placer un sort sur une case déjà prise échange les deux sorts (avant, l'autre sort quittait la barre), dans les onglets S1 et S2. Les sorts se déplacent avec le livre de sorts ouvert, ou Maj enfoncée. `core.swf` redéfinit au chargement les gestes de la barre : les nôtres s'écrivent `emuClick`, `emuDrop`… et `DofusCore.registerEmuClasses` les remet en place (EMU129-128). |
