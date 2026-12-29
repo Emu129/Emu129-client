@@ -1,4 +1,4 @@
-# Crée les symboles vides des fenêtres de saison (EMU129-300), que leurs classes remplissent en code : le client 1.29 n'a
+# Crée les symboles vides des fenêtres de saison (EMU129-300, EMU129-308), que leurs classes remplissent en code : le client 1.29 n'a
 # pas les dessins de ces fenêtres, et ceux du client Retro n'ont pas été gardés.
 #
 #   python3 tools/make-season-symbols.py patches/symbols/modules/core.swf/season-windows.swf
@@ -10,7 +10,9 @@ import sys
 from retro_swf_tags import write_swf
 
 FIRST_ID = 4000
-SYMBOLS = ['UI_SpellsCollection', 'SpellsCollectionItem', 'UI_BannerSpellsCollectionIcon']
+SYMBOLS = ['UI_SpellsCollection', 'SpellsCollectionItem', 'UI_BannerSpellsCollectionIcon',
+           'UI_SeasonProgress', 'UI_BannerSeasonProgressIcon',
+           'SeasonGeneral', 'SeasonTower', 'SeasonRules', 'SeasonFloorItem']
 EMPTY_SPRITE = struct.pack('<H', 1) + struct.pack('<HH', 1 << 6, 0)    # une image vide, puis la fin
 SPRITE, EXPORT, SHOW_FRAME, END = 39, 56, 1, 0
 
