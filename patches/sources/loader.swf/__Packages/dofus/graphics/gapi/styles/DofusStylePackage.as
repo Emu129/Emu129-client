@@ -38,6 +38,7 @@ class dofus.graphics.gapi.styles.DofusStylePackage extends Object
    static var WhiteLeftMediumTextArea = {font:"Font1",embedfonts:true,align:"left",size:12,color:16777215,bold:false,italic:false,scrollbarstyle:"SeasonScrollBar"};
    static var SeasonScrollBar = {sbarrowbgcolor:2367005,sbarrowcolor:15723487,sbthumbcolor:15723487,sbtrackcolor:2367005};
    static var SeasonFloorList = {cellrendererstyle:"WhiteCellRenderer",scrollbarstyle:"SeasonScrollBar",cellbgcolor:[1315086,1315086],cellselectedcolor:16736512,cellovercolor:6249548};
+   static var SpellCardList = {cellrendererstyle:"BrownCellRenderer",scrollbarstyle:"BrownScrollBar",cellbgcolor:-1,cellselectedcolor:-1,cellovercolor:-1};
    static var BrownScrollBar = {sbarrowbgcolor:12499352,sbarrowcolor:5327420,sbthumbcolor:5327420,sbtrackcolor:12499352};
    static var LightBrownScrollBar = {sbarrowbgcolor:12499352,sbarrowcolor:5327420,sbthumbcolor:5327420,sbtrackcolor:12499352};
    static var RegisterListScrollBar = {sbarrowbgcolor:14733762,sbarrowcolor:12361336,sbthumbcolor:12361336,sbtrackcolor:14733762};

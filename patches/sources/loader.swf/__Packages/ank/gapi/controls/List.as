@@ -429,9 +429,14 @@ class ank.gapi.controls.List extends ank.gapi.core.UIBasicComponent
    {
       this.dispatchEvent({type:"itemDrop",row:oEvent.target});
    }
+   function isMouseOver()
+   {
+      return this._visible && this._xmouse >= 0 && this._xmouse < this.__width && this._ymouse >= 0 && this._ymouse < this.__height;
+   }
    function onMouseWheel(nDelta, mc)
    {
-      if(String(mc._target).indexOf(this._target) != -1)
+      // Ruffle ne dit pas toujours quel clip est sous la souris
+      if(mc == undefined ? this.isMouseOver() : String(mc._target).indexOf(this._target) != -1)
       {
          this.setVPosition(this._nScrollPosition - nDelta);
       }
