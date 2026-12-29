@@ -123,6 +123,9 @@ class dofus.aks.Chat extends dofus.aks.Handler
          case 8:
             _loc4_ = "^";
             break;
+         case 9:
+            _loc4_ = "@";
+            break;
          case 10:
             _loc4_ = "e";
             break;
