@@ -107,7 +107,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       var _loc8_;
       if(sType == "buy")
       {
-         _loc6_ = Math.floor(this.api.datacenter.Player.Kama / nPrice);
+         _loc6_ = Math.floor(this.getOwned() / nPrice);
          if(_loc6_ < 1)
          {
             this.showError("NOT_ENOUGH_RICH");
@@ -132,13 +132,17 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       {
          _loc6_ = nQty;
       }
-      var _loc9_ = this.gapi.loadUIComponent("PopupQuantityWithDescription","PopupQuantity",{value:1,max:_loc6_,min:1,describer:this,isMaxButtonValidationEnabled:sType == "sell",params:{type:sType,price:nPrice}});
+      var _loc9_ = this.gapi.loadUIComponent("PopupQuantityWithDescription","PopupQuantity",{value:1,max:_loc6_,min:1,describer:this,isMaxButtonValidationEnabled:sType == "sell",params:{type:sType,price:nPrice,token:sType == "buy" ? this._oSelectedItem.tokenID : undefined}});
       _loc9_.addEventListener("validate",this);
+   }
+   function getOwned()
+   {
+      return dofus.graphics.gapi.controls.inventory.MoneySymbol.getOwned(this.api,this._oSelectedItem.tokenID);
    }
    // Total sous la quantité, qui suit ce que le joueur tape (Dofus Retro, EMU129-142)
    function describeQuantity(nQuantity, oParams)
    {
-      return this.api.lang.getText("POPUP_QUANTITY_NPC_SHOP",[dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,nQuantity * oParams.price) + " " + this.api.lang.getText("KAMAS")]);
+      return this.api.lang.getText("POPUP_QUANTITY_NPC_SHOP",[dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,nQuantity * oParams.price) + " " + dofus.graphics.gapi.controls.inventory.MoneySymbol.getName(this.api,oParams.token)]);
    }
    function showError(sKey)
    {
@@ -150,7 +154,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       {
          return undefined;
       }
-      if(this.api.datacenter.Player.Kama < this._oSelectedItem.price * nQuantity)
+      if(this.getOwned() < this._oSelectedItem.price * nQuantity)
       {
          this.showError("NOT_ENOUGH_RICH");
          return undefined;
@@ -200,6 +204,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
    function modelChanged(oEvent)
    {
       this._livInventory2.dataProvider = this._oData.inventory;
+      this._livInventory.showMoney(this._oData.inventory[0].tokenID);
    }
    function click(oEvent)
    {
@@ -246,11 +251,14 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
             case "_livInventory":
                this.setSellMode(true);
                this.setBuyMode(false);
+               // Un marchand rachète toujours en kamas
+               this._livInventory.showMoney(undefined);
                this._livInventory2.setFilter(this._livInventory.currentFilterID);
                break;
             case "_livInventory2":
                this.setSellMode(false);
                this.setBuyMode(true);
+               this._livInventory.showMoney(oEvent.item.tokenID);
                this._livInventory.setFilter(this._livInventory2.currentFilterID);
             default:
                return;

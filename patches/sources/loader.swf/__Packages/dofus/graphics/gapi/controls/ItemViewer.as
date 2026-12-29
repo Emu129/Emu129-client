@@ -196,6 +196,7 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
             }
             this._btnTabCharacteristics._visible = false;
          }
+         dofus.graphics.gapi.controls.inventory.MoneySymbol.show(this,this._mcKamaSymbol,oItem.tokenID,this._bPrice);
          this._lblPrice.text = oItem.price != undefined ? new ank.utils.ExtendedString(oItem.price).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3) : "";
          this._lblWeight.text = oItem.weight + " " + ank.utils.PatternDecoder.combine(this._parent.api.lang.getText("PODS"),"m",oItem.weight < 2);
          if(oItem.isEthereal)
