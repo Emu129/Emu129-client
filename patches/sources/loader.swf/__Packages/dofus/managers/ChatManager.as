@@ -21,8 +21,10 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var TYPE_ADMIN = 9;
    static var TYPE_GAME_EVENTS = 10;
    static var TYPE_VIP = 11;
+   // Réponses des commandes du client : toujours visibles, sans case (EMU129-376)
+   static var TYPE_COMMANDS = 12;
    // Le dernier canal, pour les boucles sur tous les canaux
-   static var LAST_TYPE = 11;
+   static var LAST_TYPE = 12;
    static var COMMANDS_CHAT_COLOR = "009901";
    static var GAME_EVENTS_CHAT_COLOR = "A3005A";
    static var VIP_CHAT_COLOR = "1E3ADB";
@@ -37,7 +39,7 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var MAX_POS_REPLACE = 6;
    static var ADMIN_BUFFER_MULTIPLICATOR = 5;
    static var HTML_NB_PASS_MAX = 300;
-   var _aVisibleTypes = [true,true,true,true,true,true,true,true,true,true,true,true];
+   var _aVisibleTypes = [true,true,true,true,true,true,true,true,true,true,true,true,true];
    var _nItemsBufferIDs = 0;
    var _bFirstErrorCatched = false;
    var _bUseInWordCensor = false;
@@ -409,7 +411,7 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
             _loc8_ = true;
             break;
          case COMMANDS_CHAT_COLOR:
-            _loc7_ = TYPE_ADMIN;
+            _loc7_ = TYPE_COMMANDS;
             _loc8_ = false;
             break;
          case HUNT_CHAT_COLOR:

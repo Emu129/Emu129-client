@@ -10,6 +10,7 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
    var _btnFilter6;
    var _btnFilter7;
    var _btnFilter8;
+   var _btnFilter9;
    var _btnFilter10;
    var _btnFilter11;
    var _btnOpenClose;
@@ -126,6 +127,11 @@ class dofus.graphics.gapi.controls.Chat extends dofus.graphics.gapi.core.DofusAd
       if(this.api.datacenter.Player.vipRemainingTime != undefined)
       {
          this.attachMovie("Button","_btnFilter11",this.getNextHighestDepth(),{_x:this._btnFilter8._x,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"VipCheckButton"});
+      }
+      // Le canal des admins, encore à gauche, pour les seuls maîtres du jeu (EMU129-376)
+      if(this.api.datacenter.Player.isAuthorized)
+      {
+         this.attachMovie("Button","_btnFilter9",this.getNextHighestDepth(),{_x:this._btnFilter8._x - 14,_y:this._btnFilter8._y,_width:12,_height:12,backgroundUp:"ButtonCheckUp",backgroundDown:"ButtonCheckDown",icon:"",label:"",toggle:true,selected:false,radio:false,styleName:"AdminCheckButton"});
       }
       this.addToQueue({object:this,method:this.addListeners});
       this.hideSmileys(true);

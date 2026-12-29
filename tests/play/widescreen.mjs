@@ -163,6 +163,21 @@ const steps = {
     await message.waitFor({ state: 'visible' });
   },
 
+  // Avec les autres canaux, pas avec les informations ; sans lui, les réponses des commandes restent (EMU129-376)
+  async 'talk in the admin channel'() {
+    await say('/q entre nous', 'entre nous', '@');
+    const message = line('conversation', '(Admin) Essaiclient : entre nous');
+    await message.waitFor();
+    await channel(9).uncheck();
+    await message.waitFor({ state: 'hidden' });
+    await input.fill('/version');
+    await input.press('Enter');
+    await line('information', '1.29.1').last().waitFor();
+    await channel(9).check();
+    await message.waitFor({ state: 'visible' });
+    await game.shot('admin-channel');
+  },
+
   // Le seul titre de la liste, après « Aucun » : numéro 903, réservé aux VIP
   async 'wear the VIP title'() {
     await game.click(MORE_BUTTONS);
