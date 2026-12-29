@@ -278,6 +278,9 @@ class dofus.Kernel extends dofus.utils.ApiElement
          case "MEETIC_CHAT":
             this.ChatManager.addText(sMsg,dofus.Constants.MEETIC_CHAT_COLOR,false,sUniqId);
             break;
+         case "VIP_CHAT":
+            this.ChatManager.addText(sMsg,dofus.managers.ChatManager.VIP_CHAT_COLOR,false,sUniqId);
+            break;
          case "ADMIN_CHAT":
             this.ChatManager.addText(sMsg,dofus.Constants.ADMIN_CHAT_COLOR,false,sUniqId);
             break;

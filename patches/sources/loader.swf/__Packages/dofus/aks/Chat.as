@@ -125,6 +125,9 @@ class dofus.aks.Chat extends dofus.aks.Handler
             break;
          case 10:
             _loc4_ = "e";
+            break;
+         case 11:
+            _loc4_ = "&";
       }
       this.aks.send("cC" + (!bSubscribe ? "-" : "+") + _loc4_,true);
    }
@@ -183,6 +186,9 @@ class dofus.aks.Chat extends dofus.aks.Handler
                break;
             case "e":
                _loc6_ = 10;
+               break;
+            case "&":
+               _loc6_ = 11;
                break;
             default:
                continue;
@@ -298,6 +304,10 @@ class dofus.aks.Chat extends dofus.aks.Handler
          case "^":
             _loc12_ = "MEETIC_CHAT";
             _loc6_ = "(" + this.api.lang.getText("MEETIC") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("MEETIC") + ") ",_loc5_[2],_loc6_);
+            break;
+         case "&":
+            _loc12_ = "VIP_CHAT";
+            _loc6_ = "(" + this.api.lang.getText("VIP_CHANNEL") + ") " + this.getLinkName(_loc7_,_loc10_) + " : " + this.getMessageLink(_loc7_,_loc10_,"(" + this.api.lang.getText("VIP_CHANNEL") + ") ",_loc5_[2],_loc6_);
             break;
          case "@":
             _loc12_ = "ADMIN_CHAT";

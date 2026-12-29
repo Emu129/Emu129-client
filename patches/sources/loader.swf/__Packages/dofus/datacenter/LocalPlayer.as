@@ -66,6 +66,8 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    var dispatchEvent;
    var summonedCreaturesID;
    var isAuthorized = false;
+   // Abonnement VIP annoncé par le serveur : millisecondes, -1 sans limite, 0 sans abonnement (EMU129-345)
+   var vipRemainingTime;
    var haveFakeAlignment = false;
    var _nSummonedCreatures = 0;
    var _bIsRiding = false;
@@ -467,6 +469,10 @@ class dofus.datacenter.LocalPlayer extends dofus.utils.ApiElement
    {
       this._bXpLocked = value;
       this.dispatchEvent({type:"xpLockedChanged",value:value});
+   }
+   function get isVip()
+   {
+      return this.vipRemainingTime != undefined && this.vipRemainingTime != 0;
    }
    function get isXpLocked()
    {

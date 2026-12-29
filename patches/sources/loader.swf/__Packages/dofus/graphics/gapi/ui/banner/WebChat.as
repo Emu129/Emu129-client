@@ -50,7 +50,7 @@ class dofus.graphics.gapi.ui.banner.WebChat
       var aEnabled = this.api.lang.getConfigText("CHAT_FILTERS");
       var aFilters = [];
       var i = 0;
-      while(i <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      while(i <= dofus.managers.ChatManager.LAST_TYPE)
       {
          if(this._banner.chat["_btnFilter" + i] != undefined && i != ALWAYS_ON_FILTER && (aEnabled[i - 1] == undefined || aEnabled[i - 1] == 1))
          {
@@ -110,7 +110,7 @@ class dofus.graphics.gapi.ui.banner.WebChat
    {
       var aVisible = [];
       var i = 0;
-      while(i <= dofus.managers.ChatManager.TYPE_GAME_EVENTS)
+      while(i <= dofus.managers.ChatManager.LAST_TYPE)
       {
          aVisible.push(toFlag(this.api.kernel.ChatManager.isTypeVisible(i)));
          i = i + 1;
