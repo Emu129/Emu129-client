@@ -1061,35 +1061,7 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
             }
             return;
          case "_btnHelp":
-            _loc3_ = this.api.lang.getConfigText("CHAT_FILTERS");
-            _loc4_ = this.api.ui.createPopupMenu();
-            _loc4_.addStaticItem(this.api.lang.getText("CHAT_PREFIX"));
-            _loc4_.addItem(this.api.lang.getText("DEFAUT"),this,this.setChatPrefix,[""]);
-            _loc4_.addItem(this.api.lang.getText("TEAM") + " (/t)",this,this.setChatPrefix,["/t"],this.api.datacenter.Game.isFight);
-            _loc4_.addItem(this.api.lang.getText("PARTY") + " (/p)",this,this.setChatPrefix,["/p"],this.api.ui.getUIComponent("Party") != undefined);
-            _loc4_.addItem(this.api.lang.getText("GUILD") + " (/g)",this,this.setChatPrefix,["/g"],this.api.datacenter.Player.guildInfos != undefined);
-            if(_loc3_[4])
-            {
-               _loc4_.addItem(this.api.lang.getText("ALIGNMENT") + " (/a)",this,this.setChatPrefix,["/a"],this.api.datacenter.Player.alignment.index != 0);
-            }
-            if(_loc3_[5])
-            {
-               _loc4_.addItem(this.api.lang.getText("RECRUITMENT") + " (/r)",this,this.setChatPrefix,["/r"]);
-            }
-            if(_loc3_[6])
-            {
-               _loc4_.addItem(this.api.lang.getText("TRADE") + " (/b)",this,this.setChatPrefix,["/b"]);
-            }
-            if(_loc3_[7])
-            {
-               _loc4_.addItem(this.api.lang.getText("MEETIC") + " (/i)",this,this.setChatPrefix,["/i"]);
-            }
-            if(this.api.datacenter.Player.isAuthorized)
-            {
-               _loc4_.addItem(this.api.lang.getText("PRIVATE_CHANNEL") + " (/q)",this,this.setChatPrefix,["/q"]);
-            }
-            _loc4_.addItem(this.api.lang.getText("HELP"),this,this.displayChatHelp,[]);
-            _loc4_.show(this._btnHelp._x,this._btnHelp._y,true);
+            this.showPrefixMenu();
             return;
          case "_btnNextTurn":
             if(this.api.datacenter.Game.isFight)
@@ -1255,8 +1227,50 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
       oPrototype.updateMessage = oPrototype.hideFightModes;
       oPrototype.refrescarModos = oPrototype.resetFightModes;
    }
+   // Les canaux où écrire, avec celui des VIP que core.swf ne connaît pas (EMU129-345)
+   function showPrefixMenu()
+   {
+      var aFilters = this.api.lang.getConfigText("CHAT_FILTERS");
+      var oMenu = this.api.ui.createPopupMenu();
+      oMenu.addStaticItem(this.api.lang.getText("CHAT_PREFIX"));
+      oMenu.addItem(this.api.lang.getText("DEFAUT"),this,this.setChatPrefix,[""]);
+      oMenu.addItem(this.api.lang.getText("TEAM") + " (/t)",this,this.setChatPrefix,["/t"],this.api.datacenter.Game.isFight);
+      oMenu.addItem(this.api.lang.getText("PARTY") + " (/p)",this,this.setChatPrefix,["/p"],this.api.ui.getUIComponent("Party") != undefined);
+      oMenu.addItem(this.api.lang.getText("GUILD") + " (/g)",this,this.setChatPrefix,["/g"],this.api.datacenter.Player.guildInfos != undefined);
+      if(aFilters[4])
+      {
+         oMenu.addItem(this.api.lang.getText("ALIGNMENT") + " (/a)",this,this.setChatPrefix,["/a"],this.api.datacenter.Player.alignment.index != 0);
+      }
+      if(aFilters[5])
+      {
+         oMenu.addItem(this.api.lang.getText("RECRUITMENT") + " (/r)",this,this.setChatPrefix,["/r"]);
+      }
+      if(aFilters[6])
+      {
+         oMenu.addItem(this.api.lang.getText("TRADE") + " (/b)",this,this.setChatPrefix,["/b"]);
+      }
+      if(aFilters[7])
+      {
+         oMenu.addItem(this.api.lang.getText("MEETIC") + " (/i)",this,this.setChatPrefix,["/i"]);
+      }
+      if(this.api.datacenter.Player.isVip)
+      {
+         oMenu.addItem(this.api.lang.getText("VIP_CHANNEL") + " (/v)",this,this.setChatPrefix,["/v"]);
+      }
+      if(this.api.datacenter.Player.isAuthorized)
+      {
+         oMenu.addItem(this.api.lang.getText("PRIVATE_CHANNEL") + " (/q)",this,this.setChatPrefix,["/q"]);
+      }
+      oMenu.addItem(this.api.lang.getText("HELP"),this,this.displayChatHelp,[]);
+      oMenu.show(this._btnHelp._x,this._btnHelp._y,true);
+   }
    function emuClick(oEvent)
    {
+      if(oEvent.target == this._btnHelp)
+      {
+         this.showPrefixMenu();
+         return undefined;
+      }
       if(oEvent.target == this._mcXtra && !Key.isDown(Key.SHIFT) && !(this._sCurrentCircleXtra == "helper" && dofus.managers.TipsManager.getInstance().hasNewTips()))
       {
          if(!this.isCircleCovered())

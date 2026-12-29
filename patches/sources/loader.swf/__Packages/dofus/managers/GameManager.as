@@ -733,11 +733,11 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
    {
       if(nRemainingTime == -1)
       {
-         return this.api.lang.getText("OPEN_BETA_ACCOUNT");
+         return this.api.lang.getText("VIP_UNLIMITED");
       }
       if(nRemainingTime == 0)
       {
-         return this.api.lang.getText("SUBSCRIPTION_OUT");
+         return this.api.lang.getText("VIP_NONE");
       }
       var _loc3_ = new Date();
       _loc3_.setTime(nRemainingTime);
@@ -747,7 +747,7 @@ class dofus.managers.GameManager extends dofus.utils.ApiElement
       var _loc7_ = _loc3_.getUTCHours();
       var _loc8_ = _loc3_.getUTCMinutes();
       var _loc9_ = " " + this.api.lang.getText("AND") + " ";
-      var _loc10_ = this.api.lang.getText("REMAINING_TIME") + " ";
+      var _loc10_ = this.api.lang.getText("VIP_REMAINING_TIME") + " ";
       var _loc11_;
       var _loc12_;
       var _loc13_;

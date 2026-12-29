@@ -111,6 +111,9 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
             case "B":
                this.api.network.Chat.send(_loc5_.join(" "),":",oParams);
                break;
+            case "V":
+               this.api.network.Chat.send(_loc5_.join(" "),"&",oParams);
+               break;
             case "I":
                this.api.network.Chat.send(_loc5_.join(" "),"^",oParams);
                break;
