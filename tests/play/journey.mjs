@@ -12,6 +12,7 @@ const NAME = 'Essaiclient';
 const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
 const MEETING_MAP = 10298;
+const ZAAP_MAP = 10297;     // celui d'Incarnam
 const MEETING_CELL = 425;   // sur cette carte
 const SIDE_CELL = 424;
 const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
@@ -56,6 +57,8 @@ const CLOCK_LINE = [440, 490];
 const MAP_LINE = [440, 544];
 
 const MORE_BUTTON = [720, 452];
+const ZAAP_BUTTON = [720, 273];    // en haut de la colonne dépliée
+const BANK_BUTTON = [650, 105];    // sous les filtres de l'inventaire
 const ADMIN_CHECK_BOX = [216, 448];
 
 // Fenêtre d'options, onglet Affichage : elle s'ouvre 50 pixels plus haut que sa place d'origine.
@@ -178,6 +181,25 @@ const steps = {
     }
   },
 
+  // Le compte admin est maître du jeu, donc VIP (EMU129-375). Un zaap déjà visité, puis une carte sans zaap.
+  async 'open the zaaps from a map without any'() {
+    await command(`TELEPORT ${ZAAP_MAP}`, new RegExp(`^GDM\\|${ZAAP_MAP}\\|`));
+    await game.wait(3000);
+    await command(`TELEPORT ${MEETING_MAP}`, new RegExp(`^GDM\\|${MEETING_MAP}\\|`));
+    await game.wait(3000);
+    await game.reach(SCREENS.moreButtons, () => game.click(MORE_BUTTON));
+    await game.hover(ZAAP_BUTTON);
+    await game.wait(700);
+    await game.shot('zaap-button');
+    await game.until(new RegExp(`^WC\\d+\\|(.*\\|)?${ZAAP_MAP};`), () => game.click(ZAAP_BUTTON), { tries: 1 });
+    await game.wait(1500);
+    await game.shot('zaaps');
+    await game.until(/^WV/, () => game.page.keyboard.press('Escape'));
+    await game.until(/^WC/, () => typeInChat('/zaap'), { tries: 1 });
+    await game.wait(1000);
+    await game.until(/^WV/, () => game.page.keyboard.press('Escape'));
+  },
+
   async 'walk on the map'() {
     await walk(MEETING_CELL);
   },
@@ -189,6 +211,20 @@ const steps = {
     await game.shot('more-buttons');
     await game.click(MORE_BUTTON);
     await game.wait(500);
+  },
+
+  async 'open the bank from the inventory'() {
+    await game.reach(SCREENS.inventory, () => game.click(bannerButton(3)));
+    await game.hover(BANK_BUTTON);
+    await game.wait(700);
+    await game.shot('bank-button');
+    await game.until(/^ECK5/, () => game.click(BANK_BUTTON), { tries: 1 });
+    await game.wait(1500);
+    await game.shot('bank');
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await game.until(/^ECK5/, () => typeInChat('/banque'), { tries: 1 });
+    await game.wait(1000);
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
   },
 
   // Le panel ouvert sur un joueur vise ce joueur (EMU129-354). Le serveur ne le connaît pas : il répond par son nom.
@@ -318,14 +354,14 @@ const steps = {
     // Après « Prêt », la souris est sur le portrait du personnage, ce qui le colore et montre ses déplacements.
     await game.hover(toggle);
     await game.wait(1500);
-    const normal = await game.color(look);
+    const normal = await game.pixels(look);
     await game.click(toggle);
-    await game.differs({ name: 'The creature mode', area: look, color: normal });
+    await game.redrawn('The creature mode', look, normal);
     await game.wait(500);
-    const creature = await game.color(look);
+    const creature = await game.pixels(look);
     await game.shot('creature-mode');
     await game.click(toggle);
-    await game.closer({ name: 'The normal look', area: look, color: normal, other: creature });
+    await game.restored('The normal look', look, normal, creature);
   },
 
   async 'change the content of the circle in a fight'() {
@@ -390,6 +426,15 @@ async function showOtherPlayer(changes) {
   const fields = character.split(';');
   Object.assign(fields, { 3: OTHER_PLAYER, 4: OTHER_NAME, ...changes });
   game.receive(`GM|+${fields.join(';')}`);
+}
+
+// Le raccourci de la console laisse un « ² » dans le chat quand il avait le curseur : la ligne est vidée d'abord.
+async function typeInChat(text) {
+  await game.click(CHAT_INPUT);
+  await game.page.keyboard.press('End');
+  for (let i = 0; i < 3; i++) await game.page.keyboard.press('Backspace', { delay: 50 });
+  await game.type(text);
+  await game.page.keyboard.press('Enter');
 }
 
 async function toggleInventory(button) {
