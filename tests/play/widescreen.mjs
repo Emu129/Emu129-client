@@ -208,9 +208,9 @@ const steps = {
     await input.fill('je vends ');
     await page.keyboard.down('Shift');
     await game.click(WORN_AMULET);
-    await game.wait(300);
-    await page.keyboard.up('Shift');
+    // Le jeu attend 250 ms un second clic avant de lire Maj : la touche est tenue jusqu'à l'insertion
     await eventually('je vends [Petite Amulette du Hibou]', () => input.inputValue(), 'inserted item');
+    await page.keyboard.up('Shift');
     await page.keyboard.press('Enter');
     await line('conversation', 'je vends').locator('a', { hasText: 'Petite Amulette du Hibou' }).waitFor();
     await game.click(CLOSE_INVENTORY);
