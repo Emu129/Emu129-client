@@ -115,7 +115,11 @@ class dofus.utils.consoleParsers.ChatConsoleParser extends dofus.utils.consolePa
                this.api.network.Chat.send(_loc5_.join(" "),"^",oParams);
                break;
             case "Q":
-               this.api.network.Chat.send(_loc5_.join(" "),"@",oParams);
+               if(this.api.datacenter.Player.isAuthorized)
+               {
+                  this.api.network.Chat.send(_loc5_.join(" "),"@",oParams);
+               }
+               break;
             case "M":
                this.api.network.Chat.send(_loc5_.join(" "),"¤",oParams);
                break;
