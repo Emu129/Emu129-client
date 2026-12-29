@@ -1,8 +1,18 @@
 // Version affichée au joueur (EMU129-313) : au démarrage, sur l'écran de connexion, avec /version et au clic droit.
-// apply.pl remplace les @...@ à la compilation. Celle que le client envoie au serveur reste dofus.Constants (1.29.1) :
-// le serveur refuse toute autre valeur.
+// apply.pl remplace les @...@ à la compilation.
 class dofus.utils.ClientVersion
 {
+   // « 1.2.0 », ou « dev » pour un client qui n'est pas publié.
+   static function getNumber()
+   {
+      var sVersion = "@CLIENT_VERSION@";
+      return sVersion.charAt(0) == "v" ? sVersion.substr(1) : sVersion;
+   }
+   // Envoyée au serveur, qui refuse un client trop ancien : « Alaxar 1.2.0 » (ClientVersionPolicy).
+   static function getHandshake()
+   {
+      return "Alaxar " + dofus.utils.ClientVersion.getNumber();
+   }
    static function getGameText(bHtml)
    {
       return "Alaxar " + dofus.utils.ClientVersion.toBold("@CLIENT_VERSION@",bHtml) + " (build @CLIENT_BUILD@) - base Dofus " + dofus.Constants.VERSION + "." + dofus.Constants.SUBVERSION + "." + dofus.Constants.SUBSUBVERSION;
