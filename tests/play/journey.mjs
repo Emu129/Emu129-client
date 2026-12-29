@@ -243,7 +243,8 @@ const steps = {
       await game.wait(1500);
       await game.click([x + 18, Math.min(y, LOWEST_MENU) + 27]);
     }
-    game.startCells = await game.message(/^GP(\w*)\|(\w*)\|(\d)/, since);
+    // « - » est une lettre de cellule (62, 126… 382, 446).
+    game.startCells = await game.message(/^GP([\w-]*)\|([\w-]*)\|(\d)/, since);
     // Le personnage a une fiche de combattant dès le placement ; le groupe de la carte n'en avait pas.
     const [placed] = await game.message(new RegExp(`^GM(?=.*;${NAME};)(?=.*;${MONSTER};).*`), since);
     game.fighters = fighterCells(placed.slice(2));
