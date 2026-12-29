@@ -1,0 +1,118 @@
+{
+  "id": 20505,
+  "version": "2612290000",
+  "x": -6,
+  "y": -40,
+  "subArea": 20500,
+  "like": "rooms/tower-room.json",
+  "capabilities": 3,
+  "places": [
+    "194,208,209,223,224,238,252,253",
+    "270,271,285,284,299,313,314,328"
+  ],
+  "cells": {
+    "92": {
+      "object2": 478,
+      "movement": 0
+    },
+    "96": {
+      "object2": 478,
+      "movement": 0
+    },
+    "119": {
+      "object2": 402
+    },
+    "120": {
+      "movement": 0
+    },
+    "126": {
+      "movement": 0
+    },
+    "127": {
+      "object2": 402,
+      "object2Flip": 1
+    },
+    "134": {
+      "object2": 1597,
+      "movement": 0
+    },
+    "141": {
+      "object2": 1597,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "152": {
+      "object2": 1021,
+      "movement": 0
+    },
+    "176": {
+      "object2": 7045
+    },
+    "180": {
+      "ground": 137,
+      "object2": 531,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "186": {
+      "object2": 478,
+      "movement": 0
+    },
+    "192": {
+      "ground": 23,
+      "object2": 1021,
+      "movement": 0
+    },
+    "194": {
+      "ground": 137
+    },
+    "195": {
+      "ground": 23
+    },
+    "212": {
+      "object2": 1018,
+      "movement": 0
+    },
+    "223": {
+      "ground": 137
+    },
+    "237": {
+      "object2": 1018,
+      "movement": 0
+    },
+    "253": {
+      "ground": 23
+    },
+    "254": {
+      "ground": 137
+    },
+    "267": {
+      "ground": 23
+    },
+    "269": {
+      "ground": 23
+    },
+    "284": {
+      "ground": 137
+    },
+    "297": {
+      "ground": 23
+    },
+    "300": {
+      "object2": 531,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "312": {
+      "object2": 1021,
+      "movement": 0
+    },
+    "331": {
+      "ground": 23,
+      "level": 7
+    },
+    "365": {
+      "object2": 478
+    }
+  }
+}
