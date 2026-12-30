@@ -130,3 +130,6 @@ spell;up;back;type;rarity;source
 20425;269;1;fire;;chosen
 20426;272;1;water;;chosen
 20427;275;1;air;;chosen
+20440;193;1;fire;;chosen
+1213;174;1;air;;capture
+1214;170;1;water;;capture
