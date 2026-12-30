@@ -56,6 +56,11 @@ const CIRCLE_LOOK = [400, 484, 36, 32];
 const CLOCK_LINE = [440, 490];
 const MAP_LINE = [440, 544];
 
+// Plus d'objets que les 10 cases d'une ligne de la fin de combat : une bulle annonce les autres au bout de la ligne.
+const MANY_ITEMS = [287, 373, 385, 387, 366, 367, 384, 312, 303, 473, 476, 289, 400, 533];
+const MORE_ITEMS_BUBBLE = [699, 207];
+const MORE_ITEMS_TOOLTIP = [600, 240, 80, 60];
+
 const MORE_BUTTON = [720, 452];
 const ZAAP_BUTTON = [720, 273];    // en haut de la colonne dépliée
 const BANK_BUTTON = [650, 105];    // sous les filtres de l'inventaire
@@ -404,6 +409,21 @@ const steps = {
     await see(SCREENS.fightResult);
     await game.shot('fight-result');
     await game.click([606, 326]);
+    await game.wait(1000);
+  },
+
+  // Au survol, la bulle ne montrait rien (EMU129-401).
+  async 'see every item won in a fight'() {
+    const items = MANY_ITEMS.map(item => `${item}~2`).join();
+    const winner = `2;${game.playerId};${NAME};12;0;100;150;200;30;;;${items};137;80;1;0`;
+    game.receive(`GE60000;0;3|${game.playerId}|0|${winner}|0;-1;31;2;1;0;0;0;;;;;;1563;1;0|`);
+    await see(SCREENS.fightResult);
+    const before = await game.pixels(MORE_ITEMS_TOOLTIP);
+    await game.hover(MORE_ITEMS_BUBBLE);
+    await game.redrawn('The list of the items won', MORE_ITEMS_TOOLTIP, before);
+    await game.shot('items-won');
+    await game.click([606, 326]);
+    await game.differs(SCREENS.fightResult);
     await game.wait(1000);
   },
 
