@@ -343,6 +343,10 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                         {
                            this.aks.GameActions.onGroupedAction(sData.substr(2));
                         }
+                        else if(emu129.battlefield.EffectsRefresh.isRefresh(sData.substr(2)))
+                        {
+                           emu129.battlefield.EffectsRefresh.play(this.api,sData.substr(2));
+                        }
                         else
                         {
                            this.aks.GameActions.onActions(sData.substr(2));
