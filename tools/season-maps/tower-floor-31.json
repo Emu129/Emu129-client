@@ -90,7 +90,8 @@
       "object2": 449
     },
     "176": {
-      "object2": 7045
+      "object2": 7045,
+      "interactive": 1
     },
     "180": {
       "ground": 137

@@ -64,7 +64,8 @@
       "movement": 0
     },
     "176": {
-      "object2": 7045
+      "object2": 7045,
+      "interactive": 1
     },
     "179": {
       "object2": 126,

@@ -63,7 +63,8 @@
       "ground": 49
     },
     "176": {
-      "object2": 7045
+      "object2": 7045,
+      "interactive": 1
     },
     "178": {
       "ground": 23,
