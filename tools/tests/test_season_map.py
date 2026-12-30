@@ -50,6 +50,13 @@ class SeasonMapTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             maps.change(dict(maps.EMPTY), {'grund': 1})
 
+    def test_an_interactive_object_on_an_obstacle_is_refused(self):
+        def built(movement):
+            return maps.build_cells({'width': 15, 'height': 17, 'cells': {'237': {'interactive': 1, 'movement': movement}}}, CLIENT)
+        self.assertEqual(1, built(1)[237]['movement'])
+        with self.assertRaises(SystemExit):
+            built(0)
+
 
 if __name__ == '__main__':
     unittest.main()
