@@ -23,7 +23,7 @@ WHITE = 0xFFFFFF
 DARK = 0x40024E
 # Fond de chaque type de sort en couleur ; en noir et blanc, le Retro donne à tous le même encadrement
 TYPES = {'water': 3101320, 'air': 6061357, 'fire': 11545130, 'earth': 7158042, 'neutral': 6972745, 'multi': 5984904,
-         'boost': 11175706, 'mastery': 9795407, 'souls': 12987681}
+         'boost': 11175706, 'mastery': 9795407, 'souls': 12987681, 'summon': 7942967, 'heal': 8934013, 'special': 1482860}
 FRAMES = {'mastery': DARK, 'souls': DARK}
 CLASSIC = (WHITE, 3677252, 6573677)
 # Le papier de chaque rareté et le dessin du Retro qui le porte ; celui des épiques n'est sur aucune image connue
