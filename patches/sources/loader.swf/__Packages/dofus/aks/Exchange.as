@@ -1143,7 +1143,9 @@ class dofus.aks.Exchange extends dofus.aks.Handler
                _loc5_ = _loc3_[k].split(";");
                _loc6_ = Number(_loc5_[0]);
                _loc7_ = _loc5_[1];
-               _loc8_ = new dofus.datacenter.Item(0,_loc6_,undefined,undefined,_loc7_);
+               // <modèle>;<effets>, puis pour un prix en jetons ;<jeton>;<prix> (Dofus Retro)
+               _loc8_ = new dofus.datacenter.Item(0,_loc6_,undefined,undefined,_loc7_,_loc5_[3] == undefined ? undefined : Number(_loc5_[3]));
+               _loc8_.tokenID = _loc5_[2] == undefined ? undefined : Number(_loc5_[2]);
                _loc8_.priceMultiplicator = this.api.lang.getConfigText("BUY_PRICE_MULTIPLICATOR");
                _loc4_.push(_loc8_);
             }

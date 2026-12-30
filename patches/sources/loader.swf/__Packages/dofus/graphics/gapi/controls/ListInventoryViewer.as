@@ -5,6 +5,7 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
    var _lstInventory;
    var _mcKamaSymbol;
    var _mcLstPlacer;
+   var _nToken;
    var _oDataViewer;
    var _oKamasProvider;
    var addToQueue;
@@ -12,7 +13,6 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
    var attachMovie;
    var dispatchEvent;
    var initialized;
-   var kamaChanged;
    static var CLASS_NAME = "ListInventoryViewer";
    var _bDisplayKama = true;
    var _bDisplayPrices = true;
@@ -78,6 +78,25 @@ class dofus.graphics.gapi.controls.ListInventoryViewer extends dofus.graphics.ga
    {
       this._lblKama._visible = bShow;
       this._mcKamaSymbol._visible = bShow;
+   }
+   // La bourse compte ce jeton, ou des kamas s'il n'y en a pas
+   function showMoney(nToken)
+   {
+      dofus.graphics.gapi.controls.inventory.MoneySymbol.show(this,this._mcKamaSymbol,nToken,this._bDisplayKama);
+      this._nToken = nToken;
+      this.kamaChanged();
+   }
+   function kamaChanged(oEvent)
+   {
+      super.kamaChanged({value:this._nToken == undefined ? this._oKamasProvider.Kama : dofus.graphics.gapi.controls.inventory.MoneySymbol.getOwned(this.api,this._nToken)});
+   }
+   function modelChanged()
+   {
+      super.modelChanged();
+      if(this._nToken != undefined)
+      {
+         this.kamaChanged();
+      }
    }
    function itemSelected(oEvent)
    {

@@ -16,6 +16,10 @@ class Bits:
         return v
     def byte_pos(s): return (s.p+7)//8
 
+def skip_rect(d, pos):
+    b=Bits(d,pos); n=b.u(5); b.u(4*n)
+    return b.byte_pos()
+
 def skip_matrix(d, pos):
     b=Bits(d,pos)
     if b.u(1): n=b.u(5); b.u(n); b.u(n)

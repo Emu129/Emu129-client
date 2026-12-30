@@ -1,0 +1,489 @@
+{
+  "id": 20527,
+  "version": "2612290000",
+  "x": -6,
+  "y": -40,
+  "subArea": 20500,
+  "like": "rooms/tower-room.json",
+  "capabilities": 3,
+  "cells": {
+    "53": {
+      "object2": 6662,
+      "active": 1
+    },
+    "105": {
+      "object2": 1584
+    },
+    "108": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "109": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "112": {
+      "object2": 1559,
+      "object2Flip": 1
+    },
+    "119": {
+      "object2": 1559
+    },
+    "122": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "123": {
+      "object1": 2501
+    },
+    "124": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "127": {
+      "object2": 1584,
+      "object2Flip": 1
+    },
+    "133": {
+      "object2": 1584
+    },
+    "135": {
+      "movement": 0
+    },
+    "136": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "137": {
+      "object1": 2506
+    },
+    "138": {
+      "object1": 2499
+    },
+    "139": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "140": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "142": {
+      "object2": 1559,
+      "object2Flip": 1
+    },
+    "149": {
+      "object2": 1562,
+      "movement": 0
+    },
+    "150": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "151": {
+      "object1": 2502
+    },
+    "152": {
+      "object1": 2502
+    },
+    "153": {
+      "object1": 2503
+    },
+    "154": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "155": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "163": {
+      "movement": 0
+    },
+    "164": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "165": {
+      "object1": 2505
+    },
+    "166": {
+      "object1": 2501
+    },
+    "167": {
+      "object1": 2501
+    },
+    "168": {
+      "object1": 2504
+    },
+    "176": {
+      "object2": 7045,
+      "movement": 0,
+      "interactive": 1
+    },
+    "178": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "179": {
+      "object1": 2508
+    },
+    "180": {
+      "ground": 137,
+      "object1": 2499
+    },
+    "181": {
+      "object1": 2500
+    },
+    "182": {
+      "object1": 2499
+    },
+    "183": {
+      "object1": 2499
+    },
+    "184": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "192": {
+      "ground": 23,
+      "object2": 1564,
+      "movement": 0
+    },
+    "193": {
+      "object1": 2502
+    },
+    "194": {
+      "ground": 137,
+      "object1": 2499
+    },
+    "195": {
+      "ground": 23,
+      "object1": 2502
+    },
+    "196": {
+      "object1": 2502
+    },
+    "197": {
+      "object1": 2500
+    },
+    "198": {
+      "object1": 2500
+    },
+    "199": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "206": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "207": {
+      "object1": 2505
+    },
+    "208": {
+      "object1": 2501
+    },
+    "209": {
+      "object1": 2501
+    },
+    "210": {
+      "object1": 2503
+    },
+    "211": {
+      "object1": 2503
+    },
+    "212": {
+      "object1": 2500
+    },
+    "213": {
+      "object1": 2501
+    },
+    "214": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "220": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "221": {
+      "object1": 2506
+    },
+    "222": {
+      "object1": 2502
+    },
+    "223": {
+      "ground": 137,
+      "object1": 2500
+    },
+    "224": {
+      "object1": 2502
+    },
+    "225": {
+      "object1": 2500
+    },
+    "226": {
+      "object1": 2504
+    },
+    "227": {
+      "object1": 2499
+    },
+    "228": {
+      "object1": 2503
+    },
+    "229": {
+      "object2": 1564,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "234": {
+      "object2": 1566,
+      "movement": 0
+    },
+    "235": {
+      "object1": 2499
+    },
+    "236": {
+      "object1": 2499
+    },
+    "237": {
+      "object1": 2500
+    },
+    "238": {
+      "object1": 2503
+    },
+    "239": {
+      "object1": 2505
+    },
+    "240": {
+      "object1": 2499
+    },
+    "241": {
+      "object1": 2502
+    },
+    "242": {
+      "object1": 2505
+    },
+    "243": {
+      "object1": 2508
+    },
+    "244": {
+      "object2": 1566,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "249": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "250": {
+      "object1": 2503
+    },
+    "251": {
+      "object1": 2500
+    },
+    "252": {
+      "object1": 2502
+    },
+    "253": {
+      "ground": 23,
+      "object1": 2501
+    },
+    "254": {
+      "ground": 137,
+      "object1": 2506
+    },
+    "255": {
+      "object1": 2501
+    },
+    "256": {
+      "object1": 2499
+    },
+    "257": {
+      "object1": 2506
+    },
+    "258": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "264": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "265": {
+      "object1": 2505
+    },
+    "266": {
+      "object1": 2506
+    },
+    "267": {
+      "ground": 23,
+      "object1": 2502
+    },
+    "268": {
+      "object1": 2502
+    },
+    "269": {
+      "ground": 23,
+      "object1": 2503
+    },
+    "270": {
+      "object1": 2502
+    },
+    "271": {
+      "object1": 2505
+    },
+    "272": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "279": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "280": {
+      "object1": 2501
+    },
+    "281": {
+      "object1": 2501
+    },
+    "282": {
+      "object1": 2503
+    },
+    "283": {
+      "object1": 2499
+    },
+    "284": {
+      "ground": 137,
+      "object1": 2506
+    },
+    "285": {
+      "object1": 2506
+    },
+    "286": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "295": {
+      "object1": 2502
+    },
+    "296": {
+      "object1": 2500
+    },
+    "297": {
+      "ground": 23,
+      "object1": 2501
+    },
+    "298": {
+      "object1": 2500
+    },
+    "299": {
+      "object1": 2502
+    },
+    "300": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "308": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "310": {
+      "object1": 2500
+    },
+    "311": {
+      "object1": 2505
+    },
+    "312": {
+      "object1": 2504
+    },
+    "313": {
+      "object1": 2501
+    },
+    "314": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "324": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "325": {
+      "object1": 2499
+    },
+    "326": {
+      "object1": 2501
+    },
+    "327": {
+      "object1": 2500
+    },
+    "328": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "331": {
+      "ground": 23,
+      "level": 7
+    },
+    "338": {
+      "object2": 1564,
+      "movement": 0
+    },
+    "339": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "340": {
+      "object1": 2503
+    },
+    "341": {
+      "object1": 2499
+    },
+    "342": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "354": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "355": {
+      "object1": 2506
+    },
+    "356": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "369": {
+      "object2": 1567,
+      "movement": 0
+    },
+    "370": {
+      "object2": 1567,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "384": {
+      "object2": 1568,
+      "movement": 0
+    }
+  }
+}

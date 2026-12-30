@@ -1,5 +1,5 @@
 // Ligne de la collection : deux cartes de sorts. Une carte montre l'icône, le nom, le niveau, le rang atteint, une étoile
-// par degré de rareté, l'origine, et une marque si le joueur connaît le sort ou l'a mis dans son deck.
+// par degré de rareté, l'origine, et si le joueur connaît le sort ou l'a mis dans son deck, avec les dessins du Retro.
 class dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem extends ank.gapi.core.UIBasicComponent
 {
    var _mcList;
@@ -16,20 +16,19 @@ class dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem extends ank.g
    static var RANK_STEP = 19;
    static var RANK_WIDTH = 16;
    static var MARK_X = 99;
-   static var STAR_RADIUS = 4;
-   static var STAR_STEP = 9;
-   static var STARS_END = 94;
-   static var ONE_LINE_LENGTH = 14;
-   static var LONG_NAME_SCALE = 85;
+   static var MARK_SIZE = 11;
+   static var STARS_X = 63;
+   static var NAME_SCALE = 85;
    static var ORIGIN_SIZE = 10;
-   static var ORIGINS = {o1:"DeadHead",o3:"QuestionMark"};
+   static var ORIGINS = {o1:"SpellAcquireDrop",o3:"SpellAcquireUnknown"};
+   // La marque en haut à droite : dans le deck, connu, ou pas encore
+   static var IN_DECK = "UI_BannerSpellIcon";
+   static var KNOWN = "SpellFullInfosViewerTrue";
+   static var MISSING = "SpellFullInfosViewerFalse";
    static var COMMON = 11;
    static var PAPER = 15854554;
    static var INK = 5327420;
    static var ORANGE = 16736512;
-   static var GOLD = 16096779;
-   static var KNOWN = 3917850;
-   static var UNKNOWN_ALPHA = 45;
    function SpellsCollectionItem()
    {
       super();
@@ -54,11 +53,13 @@ class dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem extends ank.g
       mcCard.createEmptyMovieClip("_mcBack",1);
       mcCard.attachMovie("Loader","_ldrIcon",2,{_x:2,_y:CARD_Y + 2,scaleContent:true});
       mcCard._ldrIcon.setSize(ICON_SIZE,ICON_SIZE);
-      this.createLabel(mcCard,"_lblName",3,TEXT_X,CARD_Y - 1,CARD_WIDTH - TEXT_X,"BrownLeftVerySmallBoldLabel");
-      mcCard.attachMovie("Label","_lblLongName",8,{_x:TEXT_X,_y:CARD_Y - 3,styleName:"BrownLeftVerySmallBoldLabel",multiline:true,wordWrap:true});
-      mcCard._lblLongName.setSize((CARD_WIDTH - TEXT_X) * 100 / LONG_NAME_SCALE,30);
-      mcCard._lblLongName._xscale = mcCard._lblLongName._yscale = LONG_NAME_SCALE;
-      this.createLabel(mcCard,"_lblLevel",4,TEXT_X,CARD_Y + 13,50,"BrownLeftExtraSmallLabel");
+      // Le nom peut prendre deux lignes : en petit, il laisse la place du niveau
+      mcCard.attachMovie("Label","_lblName",3,{_x:TEXT_X,_y:CARD_Y - 3,styleName:"BrownLeftVerySmallBoldLabel",multiline:true,wordWrap:true});
+      mcCard._lblName.setSize((CARD_WIDTH - TEXT_X) * 100 / NAME_SCALE,30);
+      mcCard._lblName._xscale = mcCard._lblName._yscale = NAME_SCALE;
+      this.createLabel(mcCard,"_lblLevel",4,TEXT_X,CARD_Y + 15,50,"BrownLeftExtraSmallLabel");
+      mcCard._lblLevel._xscale = mcCard._lblLevel._yscale = NAME_SCALE;
+      mcCard.attachMovie("SpellRarity","_mcRarity",9,{_x:STARS_X,_y:CARD_Y + 21});
       var i = 1;
       while(i <= 3)
       {
@@ -89,30 +90,12 @@ class dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem extends ank.g
       this.drawRoundRect(mcBack,0,CARD_Y,CARD_WIDTH,CARD_HEIGHT,1,PAPER,100);
       this.drawRoundRect(mcBack,MARK_X - 3,0,CARD_WIDTH - MARK_X + 3,CARD_Y,1,PAPER,100);
       mcCard._ldrIcon.contentPath = oEntry.spell.iconFile;
-      mcCard._ldrIcon._alpha = mcCard._lblName._alpha = mcCard._lblLongName._alpha = bOwned ? 100 : UNKNOWN_ALPHA;
-      // Un nom trop long pour une ligne en prend deux, et le niveau descend un peu
-      var bLong = oEntry.name.length > ONE_LINE_LENGTH;
-      mcCard._lblName.text = bLong ? "" : oEntry.name;
-      mcCard._lblLongName.text = bLong ? oEntry.name : "";
-      mcCard._lblLevel._y = CARD_Y + (bLong ? 15 : 13);
+      mcCard._lblName.text = oEntry.name;
       mcCard._lblLevel.text = _global.API.lang.getText("LEVEL_SMALL") + " " + oEntry.level;
       this.showRanks(mcCard,bOwned ? oEntry.owned.level : 0,oEntry.spell.maxLevel);
-      var nStars = oEntry.spell.category - COMMON + 1;
-      var i = 0;
-      while(i < nStars)
-      {
-         this.drawStar(mcBack,STARS_END - i * STAR_STEP,CARD_Y + 21,STAR_RADIUS,GOLD);
-         i = i + 1;
-      }
-      this.showOrigin(mcCard,oEntry.spell.origin);
-      if(oEntry.isInDeck)
-      {
-         this.drawWand(mcBack);
-      }
-      else if(bOwned)
-      {
-         this.drawCheck(mcBack);
-      }
+      mcCard._mcRarity.gotoAndStop(oEntry.spell.category - COMMON + 1);
+      this.showPicture(mcCard,"_mcOrigin",20,ORIGINS["o" + oEntry.spell.origin],MARK_X + 1,CARD_Y + 15);
+      this.showPicture(mcCard,"_mcMark",21,oEntry.isInDeck ? IN_DECK : (bOwned ? KNOWN : MISSING),MARK_X + 1,0);
    }
    // Un onglet par rang ; celui du joueur est orange
    function showRanks(mcCard, nReached, nRanks)
@@ -129,52 +112,20 @@ class dofus.graphics.gapi.ui.spellscollection.SpellsCollectionItem extends ank.g
          i = i + 1;
       }
    }
-   function showOrigin(mcCard, nOrigin)
+   // Remplace un petit dessin de la carte, seulement s'il change : la liste réutilise ses lignes
+   function showPicture(mcCard, sName, nDepth, sLinkage, nX, nY)
    {
-      var sIcon = ORIGINS["o" + nOrigin];
-      if(mcCard._mcOrigin != undefined && mcCard._sOrigin == sIcon)
+      if(mcCard[sName] != undefined && mcCard[sName].linkage == sLinkage)
       {
          return undefined;
       }
-      mcCard._sOrigin = sIcon;
-      mcCard._mcOrigin.removeMovieClip();
-      if(sIcon != undefined)
+      mcCard[sName].removeMovieClip();
+      if(sLinkage != undefined)
       {
-         mcCard.attachMovie(sIcon,"_mcOrigin",20);
-         dofus.graphics.gapi.ui.SeasonProgress.fitPicture(mcCard._mcOrigin,ORIGIN_SIZE);
-         mcCard._mcOrigin._x += MARK_X + 2;
-         mcCard._mcOrigin._y += CARD_Y + 16;
+         mcCard.attachMovie(sLinkage,sName,nDepth,{linkage:sLinkage});
+         dofus.graphics.gapi.ui.SeasonProgress.fitPicture(mcCard[sName],MARK_SIZE);
+         mcCard[sName]._x += nX;
+         mcCard[sName]._y += nY;
       }
-   }
-   function drawStar(mc, nX, nY, nRadius, nColor)
-   {
-      mc.lineStyle(0.5,INK,60);
-      mc.beginFill(nColor,100);
-      mc.moveTo(nX,nY - nRadius);
-      var i = 1;
-      while(i <= 10)
-      {
-         var nPoint = i % 2 == 0 ? nRadius : nRadius * 0.45;
-         mc.lineTo(nX + nPoint * Math.sin(Math.PI * i / 5),nY - nPoint * Math.cos(Math.PI * i / 5));
-         i = i + 1;
-      }
-      mc.endFill();
-      mc.lineStyle();
-   }
-   function drawCheck(mc)
-   {
-      mc.lineStyle(2.5,KNOWN,100);
-      mc.moveTo(MARK_X + 2,5);
-      mc.lineTo(MARK_X + 5,9);
-      mc.lineTo(MARK_X + 11,1);
-      mc.lineStyle();
-   }
-   function drawWand(mc)
-   {
-      mc.lineStyle(2,INK,100);
-      mc.moveTo(MARK_X + 1,11);
-      mc.lineTo(MARK_X + 7,5);
-      mc.lineStyle();
-      this.drawStar(mc,MARK_X + 8,5,5,GOLD);
    }
 }

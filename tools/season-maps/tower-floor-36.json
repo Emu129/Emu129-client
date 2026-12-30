@@ -1,0 +1,226 @@
+{
+  "id": 20536,
+  "version": "2612290000",
+  "x": -6,
+  "y": -40,
+  "subArea": 20500,
+  "like": "rooms/tower-room.json",
+  "capabilities": 3,
+  "places": [
+    "194,208,209,223,224,238,237,252",
+    "270,271,284,298,299,313,314,300"
+  ],
+  "cells": {
+    "92": {
+      "object2": 1512,
+      "movement": 0
+    },
+    "93": {
+      "object2": 3065,
+      "movement": 0
+    },
+    "96": {
+      "object2": 3070
+    },
+    "106": {
+      "movement": 0
+    },
+    "107": {
+      "object2": 3066,
+      "movement": 0
+    },
+    "108": {
+      "movement": 0
+    },
+    "112": {
+      "object2": 1617,
+      "object2Flip": 1
+    },
+    "120": {
+      "movement": 0
+    },
+    "121": {
+      "movement": 0
+    },
+    "124": {
+      "object2": 2483
+    },
+    "126": {
+      "object2": 449
+    },
+    "127": {
+      "object2": 1616,
+      "object2Flip": 1
+    },
+    "134": {
+      "movement": 0
+    },
+    "135": {
+      "movement": 0
+    },
+    "138": {
+      "object2": 2974
+    },
+    "148": {
+      "object2": 1618,
+      "movement": 0
+    },
+    "149": {
+      "movement": 0
+    },
+    "155": {
+      "movement": 0
+    },
+    "162": {
+      "object2": 449
+    },
+    "165": {
+      "object2": 2481
+    },
+    "166": {
+      "ground": 23
+    },
+    "169": {
+      "movement": 0
+    },
+    "170": {
+      "movement": 0
+    },
+    "171": {
+      "object2": 449
+    },
+    "176": {
+      "object2": 7045,
+      "interactive": 1
+    },
+    "180": {
+      "ground": 137
+    },
+    "182": {
+      "movement": 0
+    },
+    "183": {
+      "movement": 0
+    },
+    "184": {
+      "movement": 0
+    },
+    "185": {
+      "movement": 0
+    },
+    "186": {
+      "object2": 3067
+    },
+    "192": {
+      "ground": 23
+    },
+    "194": {
+      "ground": 137,
+      "object2": 2486
+    },
+    "195": {
+      "ground": 23
+    },
+    "196": {
+      "movement": 0
+    },
+    "197": {
+      "movement": 0
+    },
+    "198": {
+      "movement": 0
+    },
+    "199": {
+      "object2": 1609,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "200": {
+      "movement": 0
+    },
+    "211": {
+      "object2": 2490,
+      "movement": 0
+    },
+    "212": {
+      "object1": 1622
+    },
+    "213": {
+      "movement": 0
+    },
+    "214": {
+      "movement": 0
+    },
+    "221": {
+      "object2": 1578
+    },
+    "223": {
+      "ground": 137
+    },
+    "227": {
+      "movement": 0
+    },
+    "228": {
+      "movement": 0
+    },
+    "229": {
+      "movement": 0
+    },
+    "240": {
+      "ground": 23
+    },
+    "241": {
+      "ground": 23
+    },
+    "242": {
+      "movement": 0
+    },
+    "243": {
+      "movement": 0
+    },
+    "253": {
+      "ground": 23
+    },
+    "254": {
+      "ground": 137
+    },
+    "258": {
+      "movement": 0
+    },
+    "265": {
+      "object1": 1561
+    },
+    "267": {
+      "ground": 23
+    },
+    "268": {
+      "ground": 23
+    },
+    "279": {
+      "movement": 0
+    },
+    "284": {
+      "ground": 137
+    },
+    "285": {
+      "object2": 2483
+    },
+    "293": {
+      "movement": 0
+    },
+    "297": {
+      "ground": 23
+    },
+    "308": {
+      "object2": 2484,
+      "movement": 0
+    },
+    "312": {
+      "ground": 23
+    },
+    "331": {
+      "ground": 23,
+      "level": 7
+    }
+  }
+}

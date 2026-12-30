@@ -1,0 +1,136 @@
+{
+  "id": 20518,
+  "version": "2612290000",
+  "x": -6,
+  "y": -40,
+  "subArea": 20500,
+  "like": "rooms/tower-room.json",
+  "capabilities": 3,
+  "places": [
+    "109,110,138,139,140,168,169,170,198,199,200,228,229",
+    "249,250,278,279,280,308,309,310,338,339,340,368,369"
+  ],
+  "cells": {
+    "77": {
+      "object2": 402
+    },
+    "82": {
+      "object2": 402,
+      "object2Flip": 1
+    },
+    "92": {
+      "object2": 478,
+      "movement": 0
+    },
+    "96": {
+      "object2": 478,
+      "movement": 0
+    },
+    "119": {
+      "object2": 402
+    },
+    "120": {
+      "movement": 0
+    },
+    "126": {
+      "movement": 0
+    },
+    "127": {
+      "object2": 402,
+      "object2Flip": 1
+    },
+    "134": {
+      "object2": 1597,
+      "movement": 0
+    },
+    "141": {
+      "object2": 1597,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "152": {
+      "object2": 687,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "165": {
+      "movement": 0
+    },
+    "176": {
+      "object2": 7045,
+      "interactive": 1
+    },
+    "179": {
+      "object2": 689,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "180": {
+      "ground": 137
+    },
+    "186": {
+      "object2": 478,
+      "movement": 0
+    },
+    "192": {
+      "ground": 23,
+      "object2": 688,
+      "movement": 0
+    },
+    "194": {
+      "ground": 137
+    },
+    "195": {
+      "ground": 23
+    },
+    "223": {
+      "ground": 137
+    },
+    "226": {
+      "object2": 686,
+      "object2Flip": 1
+    },
+    "251": {
+      "object2": 686,
+      "object2Flip": 1
+    },
+    "253": {
+      "ground": 23
+    },
+    "267": {
+      "ground": 23
+    },
+    "268": {
+      "ground": 23
+    },
+    "269": {
+      "ground": 23
+    },
+    "284": {
+      "ground": 137
+    },
+    "285": {
+      "movement": 0
+    },
+    "297": {
+      "ground": 23
+    },
+    "299": {
+      "object2": 689,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "312": {
+      "object2": 676,
+      "object2Flip": 1,
+      "movement": 0
+    },
+    "331": {
+      "ground": 23,
+      "level": 7
+    },
+    "365": {
+      "object2": 478
+    }
+  }
+}

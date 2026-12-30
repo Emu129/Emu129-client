@@ -16,6 +16,8 @@ class dofus.datacenter.Item extends Object
    var _nLivingXp;
    var _nMood;
    var _nPosition;
+   // Jeton que demande le marchand, au lieu de kamas
+   var tokenID;
    var _nPrice;
    var _nPriceMultiplicator;
    var _nQuantity;

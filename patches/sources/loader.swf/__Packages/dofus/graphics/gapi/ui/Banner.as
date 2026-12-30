@@ -1293,6 +1293,14 @@ class dofus.graphics.gapi.ui.Banner extends dofus.graphics.gapi.core.DofusAdvanc
          this.openGuild("TaxCollectors");
          return undefined;
       }
+      // En saison Parchomancie, le grimoire remplace la fenêtre des sorts (EMU129-379)
+      if(oEvent.target._name == "_btnSpells" && this._oData.SpellDecks.isOpen && !this._oData.isMutant)
+      {
+         this.api.sounds.events.onBannerRoundButtonClick();
+         this.showSmileysEmotesPanel(false);
+         this.gapi.loadUIAutoHideComponent("SpellsCollection","SpellsCollection");
+         return undefined;
+      }
       if(oEvent.target._name != "_btnStatsJob" || this._oData.isMutant)
       {
          this.coreClick(oEvent);

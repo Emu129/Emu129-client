@@ -19,8 +19,8 @@ class dofus.graphics.gapi.ui.banner.BannerButtons
    // iconX, iconY : milieu du dessin dans son icône, dont le cadre invisible est centré sur 0 (EMU129-276).
    // Numéros du Retro. Son bouton Évènement (12) est parmi ceux de la saison.
    static var BUTTONS = [{id:1,name:"_btnStatsJob",iconX:2,iconY:-2},{id:2,name:"_btnSpells",iconX:3,iconY:-5},{id:3,name:"_btnInventory",iconX:0,iconY:0},{id:4,name:"_btnQuests",iconX:3,iconY:-4.1},{id:5,name:"_btnMap",iconX:2,iconY:-2},{id:6,name:"_btnFriends",iconX:2,iconY:-3},{id:7,name:"_btnGuild",iconX:2,iconY:-2},{id:8,name:"_btnPvP",iconX:-0.2,iconY:-1.9},{id:9,name:"_btnMount",iconX:1.8,iconY:-1.8},{id:10,name:"_btnJobs",iconX:1.9,iconY:-3.5,icon:"UI_BannerJobIcon",window:"JobViewer",tooltip:"YOUR_JOBS"},{id:11,name:"_btnAchievement",iconX:1.7,iconY:-2.4,icon:"UI_BannerAchievementIcon",window:"Achievements",tooltip:"YOUR_ACHIEVEMENTS"},{id:13,name:"_btnTitle",iconX:1.4,iconY:-2.3,icon:"UI_BannerTitleIcon",window:"TitleAndOrnament",tooltip:"YOUR_TITLES"},{id:14,name:"_btnEncyclopedia",iconX:2.1,iconY:-1,icon:"UI_BannerEncyclopediaIcon",window:"Encyclopedia",tooltip:"ENCYCLOPEDIA"},{id:102,name:"_btnZaap",iconX:0,iconY:0,icon:"UI_BannerZaapIcon",tooltip:"VIP_ZAAP",vip:true}];
-   // Boutons d'une saison Temporis, créés quand le serveur en envoie l'avancée (EMU129-308) ou les decks (EMU129-300)
-   static var SEASON_BUTTONS = [{id:12,name:"_btnSeasonProgress",iconX:0,iconY:0,icon:"UI_BannerSeasonProgressIcon",window:"SeasonProgress",tooltip:"TEMPORIS_PROGRESS",manager:"SeasonProgress"},{id:101,name:"_btnSpellsCollection",iconX:0,iconY:0,icon:"UI_BannerSpellsCollectionIcon",window:"SpellsCollection",tooltip:"TR2_SPELLS_COLLECTION",manager:"SpellDecks"}];
+   // Boutons d'une saison Temporis, créés quand le serveur en envoie l'avancée (EMU129-308)
+   static var SEASON_BUTTONS = [{id:12,name:"_btnSeasonProgress",iconX:0,iconY:0,icon:"UI_BannerSeasonProgressIcon",window:"SeasonProgress",tooltip:"TEMPORIS_PROGRESS",manager:"SeasonProgress"}];
    static var BUTTONS_IN_BAR = 8;
    static var BUTTON_SIZE = 24;
    static var BUTTON_MARGIN = 5;
