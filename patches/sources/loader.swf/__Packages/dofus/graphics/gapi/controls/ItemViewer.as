@@ -144,22 +144,12 @@ class dofus.graphics.gapi.controls.ItemViewer extends dofus.graphics.gapi.core.D
       this._btnTabConditions.addEventListener("click",this);
       this._pbEthereal.addEventListener("over",this);
       this._pbEthereal.addEventListener("out",this);
-      this._ldrExtraIcon.onRollOver = function()
-      {
-         this._parent.over({target:this});
-      };
-      this._ldrExtraIcon.onRollOut = function()
-      {
-         this._parent.out({target:this});
-      };
-      this._ldrTwoHanded.onRollOver = function()
-      {
-         this._parent.over({target:this});
-      };
-      this._ldrTwoHanded.onRollOut = function()
-      {
-         this._parent.out({target:this});
-      };
+      this._ldrExtraIcon.enabled = true;
+      this._ldrExtraIcon.addEventListener("over",this);
+      this._ldrExtraIcon.addEventListener("out",this);
+      this._ldrTwoHanded.enabled = true;
+      this._ldrTwoHanded.addEventListener("over",this);
+      this._ldrTwoHanded.addEventListener("out",this);
    }
    function showItemData(oItem)
    {
