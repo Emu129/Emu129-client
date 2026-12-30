@@ -109,6 +109,10 @@ def build_cells(spec, folder):
             change(cells[number], {name: value for name, value in area.items() if name != 'cells'})
     for number, fields in spec.get('cells', {}).items():
         change(cells[int(number)], fields)
+    # Le client ne va jamais vers un obstacle : un clic sur l'objet n'enverrait rien au serveur (EMU129-415).
+    blocked = [number for number, cell in enumerate(cells) if cell['interactive'] and not cell['movement']]
+    if blocked:
+        raise SystemExit('interactive objects on obstacles, use movement 1: cells %s' % ', '.join(map(str, blocked)))
     return cells
 
 
