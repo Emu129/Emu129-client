@@ -66,7 +66,7 @@ export class Game {
       });
     }
     await page.routeWebSocket(/\/ws\//, socket => {
-      socket.connectToServer();
+      game.server = socket.connectToServer();
       game.connection = socket;
     });
     // Un accessoire porté est un fichier à part : accessories/<type>/<dessin>.swf.
@@ -104,6 +104,11 @@ export class Game {
   // Fait croire au jeu que le serveur lui envoie ce message.
   receive(message) {
     this.connection.send(Buffer.from(`${message}\0`));
+  }
+
+  // Envoie ce message au serveur, comme si le jeu le faisait.
+  send(message) {
+    this.server.send(Buffer.from(`${message}\n\0`));
   }
 
   // Attend que le jeu charge le dessin d'un objet porté, par exemple 18/81 pour le Salar.
