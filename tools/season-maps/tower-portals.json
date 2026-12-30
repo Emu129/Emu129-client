@@ -57,6 +57,7 @@
       "movement": 0
     },
     "136": {
+      "object1": 1030,
       "ground": 23,
       "movement": 4
     },
@@ -67,6 +68,7 @@
       "ground": 137
     },
     "139": {
+      "object1": 1030,
       "ground": 23,
       "movement": 4
     },
@@ -160,6 +162,7 @@
       "movement": 0
     },
     "220": {
+      "object1": 1030,
       "movement": 4
     },
     "221": {
@@ -181,6 +184,7 @@
       "ground": 137
     },
     "229": {
+      "object1": 1030,
       "ground": 23,
       "movement": 4
     },
