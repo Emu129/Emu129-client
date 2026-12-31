@@ -15,6 +15,9 @@ const MEETING_MAP = 10298;
 const ZAAP_MAP = 10297;     // celui d'Incarnam
 const SHOP_MAP = 10114;     // le Duty Free
 const COSMETIC_SELLER = 2012;
+const MEETING_CELL = 425;   // sur la carte MEETING_MAP
+const SIDE_CELL = 424;
+const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
 const CRUSHER_HALL = 20500;  // la salle de la Tour : son concasseur propose deux actions
 const CRUSHER_CELL = 237;
 const CRUSHER_ITEM = 211;    // Petites Dagues de Croclage
@@ -22,9 +25,6 @@ const BLOP_FLOWERS = [1772, 1774, 1776, 1778];
 const CRUSHED_FLOWERS = 1882;
 const CRUSH_ITEM_LINE = 2;   // dans son menu
 const CRUSH_RESOURCES_LINE = 1;
-const MEETING_CELL = 425;   // sur cette carte
-const SIDE_CELL = 424;
-const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
 // Objets portés, en hexadécimal comme dans le protocole. Dessins : Salar 18/81, Dakal 18/82.
 const [LIVING_HAT, LIVING_CAPE, SALAR, DAKAL] = [9234, 9233, 13018, 13022].map(template => template.toString(16));
 const ACCESSORIES_FIELD = 12;   // place des objets portés dans la description d'un personnage (GM)
