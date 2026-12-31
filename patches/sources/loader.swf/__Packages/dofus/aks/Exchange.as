@@ -1241,6 +1241,14 @@ class dofus.aks.Exchange extends dofus.aks.Handler
          this.api.kernel.showMessage(this.api.lang.getText("EXCHANGE"),this.api.lang.getText("CANT_BUY"),"ERROR_BOX",{name:"Buy"});
       }
    }
+   // Les ogrines du compte, avant l'étal qui en demande et après chaque achat (EMU129-364)
+   function onOgrines(sExtraData)
+   {
+      var oPlayer = this.api.datacenter.Player;
+      oPlayer.ogrines = Number(sExtraData);
+      // La bourse relit ce qu'elle montre
+      oPlayer.dispatchEvent({type:"kamaChanged",value:oPlayer.Kama});
+   }
    function onStorageKama(sExtraData)
    {
       var _loc3_ = Number(sExtraData);

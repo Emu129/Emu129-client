@@ -110,7 +110,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
          _loc6_ = Math.floor(this.getOwned() / nPrice);
          if(_loc6_ < 1)
          {
-            this.showError("NOT_ENOUGH_RICH");
+            this.showNotEnough();
             return undefined;
          }
          if(nWeight != undefined)
@@ -144,6 +144,11 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
    {
       return this.api.lang.getText("POPUP_QUANTITY_NPC_SHOP",[dofus.graphics.gapi.ui.bigstore.BigStoreTexts.formatKamas(this.api,nQuantity * oParams.price) + " " + dofus.graphics.gapi.controls.inventory.MoneySymbol.getName(this.api,oParams.token)]);
    }
+   function showNotEnough()
+   {
+      var bOgrines = this._oSelectedItem.tokenID == dofus.graphics.gapi.controls.inventory.MoneySymbol.OGRINES;
+      this.showError(bOgrines ? "NOT_ENOUGH_OGRINES" : "NOT_ENOUGH_RICH");
+   }
    function showError(sKey)
    {
       this.gapi.loadUIComponent("AskOk","AskOkRich",{title:this.api.lang.getText("ERROR_WORD"),text:this.api.lang.getText(sKey)});
@@ -156,7 +161,7 @@ class dofus.graphics.gapi.ui.NpcShop extends dofus.graphics.gapi.core.DofusAdvan
       }
       if(this.getOwned() < this._oSelectedItem.price * nQuantity)
       {
-         this.showError("NOT_ENOUGH_RICH");
+         this.showNotEnough();
          return undefined;
       }
       this.api.network.Exchange.buy(this._oSelectedItem.unicID,nQuantity);
