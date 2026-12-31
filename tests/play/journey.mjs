@@ -13,6 +13,7 @@ const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
 const MEETING_MAP = 10298;
 const ZAAP_MAP = 10297;     // celui d'Incarnam
+const ZAAP_CELL = 170;
 const SHOP_MAP = 10114;     // le Duty Free
 const COSMETIC_SELLER = 2012;
 const MEETING_CELL = 425;   // sur la carte MEETING_MAP
@@ -225,6 +226,11 @@ const steps = {
   async 'open the zaaps from a map without any'() {
     await command(`TELEPORT ${ZAAP_MAP}`, new RegExp(`^GDM\\|${ZAAP_MAP}\\|`));
     await game.wait(3000);
+    // Un zaap a deux actions, mais le clic droit l'utilise sans demander.
+    const [x, y] = cellPosition(ZAAP_CELL);
+    await game.until(/^WC/, () => game.click([x, y - 15], 'right'), { tries: 1 });
+    await game.wait(1000);
+    await game.until(/^WV/, () => game.page.keyboard.press('Escape'));
     await command(`TELEPORT ${MEETING_MAP}`, new RegExp(`^GDM\\|${MEETING_MAP}\\|`));
     await game.wait(3000);
     await game.reach(SCREENS.moreButtons, () => game.click(MORE_BUTTON));

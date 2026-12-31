@@ -1265,8 +1265,8 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                      _loc14_.addItem(_loc16_.description,this.api.kernel.GameManager,this.api.kernel.GameManager.useRessource,[_loc4_,_loc4_.num,_loc15_],_loc19_ == "V");
                   }
                }
-               // Pas de récolte directe (type 1), comme dans Dofus Retro. Entre plusieurs actions, le joueur choisit (EMU129-444).
-               if(aUsableSkills.length == 1 && (_loc11_ != 1 && this.isQuickAction(bRightClick)))
+               // Pas de récolte directe (type 1), comme dans Dofus Retro. Dans un atelier (type 2) à plusieurs actions, le joueur choisit (EMU129-444).
+               if(aUsableSkills.length > 0 && (_loc11_ != 1 && ((_loc11_ != 2 || aUsableSkills.length == 1) && this.isQuickAction(bRightClick))))
                {
                   _loc14_.remove();
                   this.api.kernel.GameManager.useRessource(_loc4_,_loc4_.num,aUsableSkills[0]);
