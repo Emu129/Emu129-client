@@ -13,11 +13,20 @@ const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
 const MEETING_MAP = 10298;
 const ZAAP_MAP = 10297;     // celui d'Incarnam
+const ZAAP_CELL = 170;
 const SHOP_MAP = 10114;     // le Duty Free
 const COSMETIC_SELLER = 2012;
-const MEETING_CELL = 425;   // sur cette carte
+const MEETING_CELL = 425;   // sur la carte MEETING_MAP
 const SIDE_CELL = 424;
 const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
+const CRUSHER_MAP = 8731;    // un concasseur de Munster
+const CRUSHER_CELL = 241;
+const NEAR_CRUSHER_CELL = 255;
+const CRUSHER_ITEM = 13166;  // au moins 31 en force : il donne toujours une rune, un objet faible peut n'en donner aucune
+const BLOP_FLOWERS = [1772, 1774, 1776, 1778];
+const CRUSHED_FLOWERS = 1882;
+const CRUSH_ITEM_LINE = 2;   // dans son menu
+const CRUSH_RESOURCES_LINE = 1;
 // Objets portés, en hexadécimal comme dans le protocole. Dessins : Salar 18/81, Dakal 18/82.
 const [LIVING_HAT, LIVING_CAPE, SALAR, DAKAL] = [9234, 9233, 13018, 13022].map(template => template.toString(16));
 // Chapeau et Cape de l'Aventurier Polykromes.
@@ -217,6 +226,11 @@ const steps = {
   async 'open the zaaps from a map without any'() {
     await command(`TELEPORT ${ZAAP_MAP}`, new RegExp(`^GDM\\|${ZAAP_MAP}\\|`));
     await game.wait(3000);
+    // Un zaap a deux actions, mais le clic droit l'utilise sans demander.
+    const [x, y] = cellPosition(ZAAP_CELL);
+    await game.until(/^WC/, () => game.click([x, y - 15], 'right'), { tries: 1 });
+    await game.wait(1000);
+    await game.until(/^WV/, () => game.page.keyboard.press('Escape'));
     await command(`TELEPORT ${MEETING_MAP}`, new RegExp(`^GDM\\|${MEETING_MAP}\\|`));
     await game.wait(3000);
     await game.reach(SCREENS.moreButtons, () => game.click(MORE_BUTTON));
@@ -348,6 +362,41 @@ const steps = {
       game.receive(`GM|-${OTHER_PLAYER}`);
       await game.wait(500);
     }
+  },
+
+  // Le clic droit lançait toujours la même des deux actions, et « Briser un objet » s'ouvrait sur un sac vide (EMU129-444).
+  async 'use both actions of the crusher'() {
+    for (const item of [CRUSHER_ITEM, ...BLOP_FLOWERS]) await command(`ITEM ${item}`, new RegExp(`^OAKO\\w+~${item.toString(16)}~1~`));
+    await command(`TELEPORT ${CRUSHER_MAP} ${NEAR_CRUSHER_CELL}`, new RegExp(`^GDM\\|${CRUSHER_MAP}\\|`));
+    await game.wait(3000);
+
+    await openCrusher(CRUSH_ITEM_LINE, '50;181');
+    await game.shot('crusher-items');
+    let since = game.messages.length;
+    await game.doubleClick([568, 176]);
+    await game.wait(1000);
+    await game.click([470, 404]);
+    await game.message(/^EmKO\+/, since, 10_000);
+    await game.wait(1000);
+    await game.shot('crushed-item');
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await game.wait(1000);
+
+    await openCrusher(CRUSH_RESOURCES_LINE, '8;121');
+    await game.shot('crusher-resources');
+    for (const _ of BLOP_FLOWERS) {
+      await game.until(/^EMKO\+/, () => game.doubleClick([433, 216]), { timeout: 3000 });
+      await game.hover([600, 300]);
+      await game.wait(500);
+    }
+    await game.shot('placed-resources');
+    since = game.messages.length;
+    await game.click([676, 398]);
+    await game.message(new RegExp(`^OAKO\\w+~${CRUSHED_FLOWERS.toString(16)}~1~`), since, 10_000);
+    await game.wait(1000);
+    await game.shot('crushed-resources');
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await game.wait(1000);
   },
 
   // Les objets d'apparat se paient avec les ogrines du compte (EMU129-364).
@@ -502,6 +551,19 @@ const steps = {
     await walk(MEETING_CELL);
   },
 };
+
+// Le clic droit montre le menu ; la première fenêtre ouverte doit être celle de la ligne choisie.
+async function openCrusher(line, workshop) {
+  const [x, y] = cellPosition(CRUSHER_CELL);
+  const since = game.messages.length;
+  await game.click([x, y - 25], 'right');
+  await game.wait(1500);
+  await game.shot('crusher-menu');
+  await game.click([x + 30, y - 16 + 18 * line]);
+  const [, opened] = await game.message(/^ECK3\|(.*)/, since, 15_000);
+  if (opened !== workshop) throw new Error(`The crusher opened ${opened}, not ${workshop}`);
+  await game.wait(2000);
+}
 
 async function say(text, channel, received, keys = 'Enter') {
   const since = game.messages.length;

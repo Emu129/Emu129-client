@@ -95,6 +95,8 @@ class dofus.graphics.gapi.ui.Decraft extends dofus.graphics.gapi.core.DofusAdvan
       this._eaToCrush = new ank.utils.ExtendedArray();
       this._cgGrid.dataProvider = this._eaToCrush;
       this.refillBag();
+      // Le filtre a été choisi avant que le sac soit rempli : sans cela, la fenêtre s'ouvre sur les ressources, donc vide
+      this._ivInventoryViewer.setFilter(dofus.graphics.gapi.controls.InventoryViewer.FILTER_ID_EQUIPEMENT);
       this.showCount();
    }
    // Le sac que montre la fenêtre : les objets que l'on peut briser, moins ceux qui sont déjà posés

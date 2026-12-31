@@ -1248,6 +1248,7 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                }
                _loc14_ = this.api.ui.createPopupMenu();
                _loc14_.addStaticItem(_loc9_);
+               var aUsableSkills = new Array();
                for(var k in _loc10_)
                {
                   _loc15_ = _loc10_[k];
@@ -1255,17 +1256,21 @@ class dofus.graphics.battlefield.DofusBattlefield extends ank.battlefield.Battle
                   _loc17_ = _loc13_.findFirstItem("id",_loc15_).index != -1;
                   _loc18_ = this.api.datacenter.Player.Level <= dofus.Constants.NOVICE_LEVEL;
                   _loc19_ = _loc16_.getState(_loc17_,false,false,false,false,_loc18_);
-                  // Pas de récolte directe (type 1), comme dans Dofus Retro
-                  if(_loc19_ == "V" && (_loc11_ != 1 && this.isQuickAction(bRightClick)))
-                  {
-                     _loc14_.remove();
-                     this.api.kernel.GameManager.useRessource(_loc4_,_loc4_.num,_loc15_);
-                     return undefined;
-                  }
                   if(_loc19_ != "X")
                   {
+                     if(_loc19_ == "V")
+                     {
+                        aUsableSkills.push(_loc15_);
+                     }
                      _loc14_.addItem(_loc16_.description,this.api.kernel.GameManager,this.api.kernel.GameManager.useRessource,[_loc4_,_loc4_.num,_loc15_],_loc19_ == "V");
                   }
+               }
+               // Pas de récolte directe (type 1), comme dans Dofus Retro. Dans un atelier (type 2) à plusieurs actions, le joueur choisit (EMU129-444).
+               if(aUsableSkills.length > 0 && (_loc11_ != 1 && ((_loc11_ != 2 || aUsableSkills.length == 1) && this.isQuickAction(bRightClick))))
+               {
+                  _loc14_.remove();
+                  this.api.kernel.GameManager.useRessource(_loc4_,_loc4_.num,aUsableSkills[0]);
+                  return undefined;
                }
                _loc14_.show(_root._xmouse,_root._ymouse);
                break;
