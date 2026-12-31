@@ -90,7 +90,7 @@ class ank.battlefield.Battlefield extends MovieClip
       ank.utils.Extensions.addExtensions();
       if(_global.GAC == undefined)
       {
-         _global.GAC = new ank.battlefield.GlobalSpriteHandler();
+         _global.GAC = new ank.battlefield.PolychromeSpriteHandler();
          _global.GAC.setAccessoriesRoot(sAccessoriesPath);
       }
       this.attachClassMovie(ank.battlefield.mc.Container,"_mcMainContainer",10,[this,this._oDatacenter,sObjectFile]);
