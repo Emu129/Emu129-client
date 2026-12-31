@@ -18,8 +18,9 @@ const COSMETIC_SELLER = 2012;
 const MEETING_CELL = 425;   // sur la carte MEETING_MAP
 const SIDE_CELL = 424;
 const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
-const CRUSHER_HALL = 20500;  // la salle de la Tour : son concasseur propose deux actions
-const CRUSHER_CELL = 237;
+const CRUSHER_MAP = 8731;    // un concasseur de Munster
+const CRUSHER_CELL = 241;
+const NEAR_CRUSHER_CELL = 255;
 const CRUSHER_ITEM = 211;    // Petites Dagues de Croclage
 const BLOP_FLOWERS = [1772, 1774, 1776, 1778];
 const CRUSHED_FLOWERS = 1882;
@@ -27,6 +28,14 @@ const CRUSH_ITEM_LINE = 2;   // dans son menu
 const CRUSH_RESOURCES_LINE = 1;
 // Objets portés, en hexadécimal comme dans le protocole. Dessins : Salar 18/81, Dakal 18/82.
 const [LIVING_HAT, LIVING_CAPE, SALAR, DAKAL] = [9234, 9233, 13018, 13022].map(template => template.toString(16));
+// Chapeau et Cape de l'Aventurier Polykromes.
+const [POLYCHROME_HAT, POLYCHROME_CAPE] = [11477, 13418].map(template => template.toString(16));
+// Un Écaflip (dessin 60) de dos : ses couleurs 1, 2 et 3 (-1 : celles de sa classe), et ce qu'en montrent le chapeau et la cape.
+const BACK = 6;
+const POLYCHROME_LOOKS = {
+  chosen: { colors: ['ff00ff', '00ff00', '00ffff'], hat: [0, 255, 255], cape: [0, 255, 255] },
+  default: { colors: [-1, -1, -1], hat: [247, 240, 227], cape: [247, 240, 227] },
+};
 const ACCESSORIES_FIELD = 12;   // place des objets portés dans la description d'un personnage (GM)
 const OTHER_PLAYER = 99999;
 const OTHER_NAME = 'Autrejoueur';
@@ -335,10 +344,24 @@ const steps = {
     await game.wait(1000);
   },
 
+  // Chapeau et cape polykromes prennent les couleurs du personnage, ou celles de sa classe s'il a gardé les siennes (EMU129-442).
+  async 'show polychrome items in the colors of the character'() {
+    for (const [name, { colors, hat, cape }] of Object.entries(POLYCHROME_LOOKS)) {
+      await showOtherPlayer({ 0: SIDE_CELL, 1: BACK, 6: '60^300', 9: colors[0], 10: colors[1], 11: colors[2],
+        [ACCESSORIES_FIELD]: `,${POLYCHROME_HAT},${POLYCHROME_CAPE},,` });
+      await game.wait(1500);
+      await game.shot(`polychrome-${name}`);
+      await game.screen({ name: `The hat in ${name} colors`, area: [187, 260, 4, 6], color: hat }, 10_000);
+      await game.screen({ name: `The cape in ${name} colors`, area: [180, 365, 5, 8], color: cape }, 10_000);
+      game.receive(`GM|-${OTHER_PLAYER}`);
+      await game.wait(500);
+    }
+  },
+
   // Le clic droit lançait toujours la même des deux actions, et « Briser un objet » s'ouvrait sur un sac vide (EMU129-444).
   async 'use both actions of the crusher'() {
     for (const item of [CRUSHER_ITEM, ...BLOP_FLOWERS]) await command(`ITEM ${item}`, new RegExp(`^OAKO\\w+~${item.toString(16)}~1~`));
-    await command(`TELEPORT ${CRUSHER_HALL}`, new RegExp(`^GDM\\|${CRUSHER_HALL}\\|`));
+    await command(`TELEPORT ${CRUSHER_MAP} ${NEAR_CRUSHER_CELL}`, new RegExp(`^GDM\\|${CRUSHER_MAP}\\|`));
     await game.wait(3000);
 
     await openCrusher(CRUSH_ITEM_LINE, '50;181');
