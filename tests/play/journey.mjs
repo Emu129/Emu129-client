@@ -291,7 +291,10 @@ const steps = {
 
   async 'put on an item of the inventory'() {
     await command(`ITEM ${ITEM}`, new RegExp(`^OAKO\\w+~${ITEM.toString(16)}~1~`));
+    // Les ogrines s'affichent à côté des kamas (EMU129-435)
+    const since = game.messages.length;
     await game.reach(SCREENS.inventory, () => game.click(bannerButton(3)));
+    await game.message(/^EO\d+$/, since);
     await game.shot('inventory');
     await game.until(/^OM\w+\|0/, () => game.doubleClick([596, 161]));
     await game.wait(500);

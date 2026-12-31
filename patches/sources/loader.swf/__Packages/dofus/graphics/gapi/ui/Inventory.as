@@ -28,6 +28,8 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    var _itvItemViewer;
    var _lblFilter;
    var _lblKama;
+   var _lblOgrines;
+   var _ldrOgrine;
    var _lblNoItem;
    var _lblWeight;
    var _livItemViewer;
@@ -68,6 +70,9 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    // Panneau « Équipement rapide » (EMU129-60), à la place de la grille
    static var CUSTOM_SET_X = 580.9;
    static var CUSTOM_SET_Y = 145;
+   // Ogrines du compte, entre les kamas et les pods (EMU129-435)
+   static var OGRINE_ICON = {x:400,y:203,size:16};
+   static var OGRINE_LABEL = {x:378,y:216.4,width:60,height:20};
    var _nSelectedTypeID = 0;
    function Inventory()
    {
@@ -229,6 +234,7 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       };
       this._winLivingItems.useHandCursor = false;
       this.createExtraFilters();
+      this.createOgrines();
       this.addToQueue({object:this,method:this.hideEpisodicContent});
       this.addToQueue({object:this,method:this.initFilter});
       this.addToQueue({object:this,method:this.addListeners});
@@ -248,6 +254,15 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
       this.addToQueue({object:this,method:this.kamaChanged,params:[{value:this.api.datacenter.Player.Kama}]});
       this.addToQueue({object:this,method:this.mountChanged});
       this.addToQueue({object:this,method:this.initTexts});
+      this.api.network.Exchange.askOgrines();
+   }
+   function createOgrines()
+   {
+      this.attachMovie("Loader","_ldrOgrine",this.getNextHighestDepth(),{_x:OGRINE_ICON.x,_y:OGRINE_ICON.y,scaleContent:true});
+      this._ldrOgrine.setSize(OGRINE_ICON.size,OGRINE_ICON.size);
+      this._ldrOgrine.contentPath = dofus.graphics.gapi.controls.inventory.MoneySymbol.getIcon(dofus.graphics.gapi.controls.inventory.MoneySymbol.OGRINES);
+      this.attachMovie("Label","_lblOgrines",this.getNextHighestDepth(),{_x:OGRINE_LABEL.x,_y:OGRINE_LABEL.y,styleName:"KamaLabel"});
+      this._lblOgrines.setSize(OGRINE_LABEL.width,OGRINE_LABEL.height);
    }
    function createExtraFilters()
    {
@@ -646,7 +661,14 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    }
    function kamaChanged(oEvent)
    {
-      this._lblKama.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
+      this._lblKama.text = this.formatMoney(oEvent.value);
+      var nOgrines = this.api.datacenter.Player.ogrines;
+      this._ldrOgrine._visible = nOgrines != undefined;
+      this._lblOgrines.text = nOgrines != undefined ? this.formatMoney(nOgrines) : "";
+   }
+   function formatMoney(nAmount)
+   {
+      return new ank.utils.ExtendedString(nAmount).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
    }
    function click(oEvent)
    {
