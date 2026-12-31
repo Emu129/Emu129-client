@@ -51,7 +51,8 @@ class dofus.graphics.gapi.ui.gameresult.GameResultPlayer extends ank.gapi.core.U
       var _loc8_ = !_loc7_ && oItem.xpMultiplicator > 1;
       this._ldrXP.contentPath = !_loc8_ ? "" : "BonusXPx" + oItem.xpMultiplicator;
       this._ldrXP._visible = _loc8_;
-      this._lblWinXP.text = !(_loc7_ || oItem.winxp == 0) ? _loc5_.formatNumber(oItem.winxp,"") : "";
+      // Un gain nul s'écrit « 0 » ; le serveur laisse vide celui des monstres et des perdants (EMU129-445)
+      this._lblWinXP.text = !_loc7_ ? _loc5_.formatNumber(oItem.winxp,"") : "";
       this._lblGuildXP.text = oItem.guildxp != 0 ? _loc5_.formatNumber(oItem.guildxp,"") : "";
       this._lblMountXP.text = oItem.mountxp != 0 ? _loc5_.formatNumber(oItem.mountxp,"") : "";
       this._lblKama.text = _loc5_.formatNumber(oItem.kama,"");
