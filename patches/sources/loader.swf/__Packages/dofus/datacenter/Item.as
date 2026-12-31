@@ -634,6 +634,8 @@ class dofus.datacenter.Item extends Object
                this._nRealUnicId = _loc2_[3];
                break;
             case 983:
+            // Lié au compte (EMU129-364)
+            case 3043:
                this._bCanBeExchange = false;
                break;
             case FAVORITE_EFFECT:

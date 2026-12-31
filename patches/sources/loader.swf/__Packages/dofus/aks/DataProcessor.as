@@ -666,6 +666,9 @@ class dofus.aks.DataProcessor extends dofus.aks.Handler
                case "L":
                   this.aks.Exchange.onList(sData.substr(2));
                   break;
+               case "O":
+                  this.aks.Exchange.onOgrines(sData.substr(2));
+                  break;
                case "S":
                   this.aks.Exchange.onSell(!bError);
                   break;

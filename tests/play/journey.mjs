@@ -13,6 +13,8 @@ const ITEM = 39;            // Petite Amulette du Hibou
 const MONSTER = 31;         // Larve Bleue
 const MEETING_MAP = 10298;
 const ZAAP_MAP = 10297;     // celui d'Incarnam
+const SHOP_MAP = 10114;     // le Duty Free
+const COSMETIC_SELLER = 2012;
 const MEETING_CELL = 425;   // sur cette carte
 const SIDE_CELL = 424;
 const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
@@ -321,6 +323,33 @@ const steps = {
     game.receive(`GM|-${OTHER_PLAYER}`);
     game.receive(`Oa${game.playerId}|,,,,`);
     await game.wait(1000);
+  },
+
+  // Les objets d'apparat se paient avec les ogrines du compte (EMU129-364).
+  async 'buy a cosmetic item for ogrines'() {
+    await command(`OGRINES 700 ${NAME}`, /^BAT/);
+    const since = game.messages.length;
+    await command(`TELEPORT ${SHOP_MAP}`, new RegExp(`^GDM\\|${SHOP_MAP}\\|`));
+    const [, cell] = await game.message(new RegExp(`^GM.*\\|\\+(\\d+);\\d+;[^;|]*;-\\d+;${COSMETIC_SELLER};`), since);
+    await game.wait(3000);
+    const [x, y] = cellPosition(Number(cell));
+    await game.click([x, y - 20]);
+    await game.wait(1000);
+    await game.shot('seller-menu');
+    await game.until(/^EO700$/, () => game.click([x + 20, y + 7]), { tries: 1 });
+    await game.wait(3000);
+    await game.click([90, 216]);
+    await game.wait(1500);
+    await game.shot('ogrine-shop');
+    await game.click([288, 351]);
+    await game.wait(1500);
+    await game.shot('ogrine-quantity');
+    await game.until(/^EO500$/, () => game.page.keyboard.press('Enter'), { tries: 1 });
+    await game.wait(1500);
+    await game.shot('ogrine-bought');
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await command(`TELEPORT ${MEETING_MAP} ${MEETING_CELL}`, new RegExp(`^GDM\\|${MEETING_MAP}\\|`));
+    await game.wait(3000);
   },
 
   async 'attack a monster'() {
