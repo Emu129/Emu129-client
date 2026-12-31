@@ -15,6 +15,13 @@ const MEETING_MAP = 10298;
 const ZAAP_MAP = 10297;     // celui d'Incarnam
 const SHOP_MAP = 10114;     // le Duty Free
 const COSMETIC_SELLER = 2012;
+const CRUSHER_HALL = 20500;  // la salle de la Tour : son concasseur propose deux actions
+const CRUSHER_CELL = 237;
+const CRUSHER_ITEM = 211;    // Petites Dagues de Croclage
+const BLOP_FLOWERS = [1772, 1774, 1776, 1778];
+const CRUSHED_FLOWERS = 1882;
+const CRUSH_ITEM_LINE = 2;   // dans son menu
+const CRUSH_RESOURCES_LINE = 1;
 const MEETING_CELL = 425;   // sur cette carte
 const SIDE_CELL = 424;
 const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à l'écran
@@ -328,6 +335,41 @@ const steps = {
     await game.wait(1000);
   },
 
+  // Le clic droit lançait toujours la même des deux actions, et « Briser un objet » s'ouvrait sur un sac vide (EMU129-444).
+  async 'use both actions of the crusher'() {
+    for (const item of [CRUSHER_ITEM, ...BLOP_FLOWERS]) await command(`ITEM ${item}`, new RegExp(`^OAKO\\w+~${item.toString(16)}~1~`));
+    await command(`TELEPORT ${CRUSHER_HALL}`, new RegExp(`^GDM\\|${CRUSHER_HALL}\\|`));
+    await game.wait(3000);
+
+    await openCrusher(CRUSH_ITEM_LINE, '50;181');
+    await game.shot('crusher-items');
+    let since = game.messages.length;
+    await game.doubleClick([568, 176]);
+    await game.wait(1000);
+    await game.click([470, 404]);
+    await game.message(/^OR\d+$/, since, 10_000);
+    await game.wait(1000);
+    await game.shot('crushed-item');
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await game.wait(1000);
+
+    await openCrusher(CRUSH_RESOURCES_LINE, '8;121');
+    await game.shot('crusher-resources');
+    for (const _ of BLOP_FLOWERS) {
+      await game.until(/^EMKO\+/, () => game.doubleClick([433, 216]), { timeout: 3000 });
+      await game.hover([600, 300]);
+      await game.wait(500);
+    }
+    await game.shot('placed-resources');
+    since = game.messages.length;
+    await game.click([676, 398]);
+    await game.message(new RegExp(`^OAKO\\w+~${CRUSHED_FLOWERS.toString(16)}~1~`), since, 10_000);
+    await game.wait(1000);
+    await game.shot('crushed-resources');
+    await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await game.wait(1000);
+  },
+
   // Les objets d'apparat se paient avec les ogrines du compte (EMU129-364).
   async 'buy a cosmetic item for ogrines'() {
     await command(`OGRINES 700 ${NAME}`, /^BAT/);
@@ -480,6 +522,19 @@ const steps = {
     await walk(MEETING_CELL);
   },
 };
+
+// Le clic droit montre le menu ; la première fenêtre ouverte doit être celle de la ligne choisie.
+async function openCrusher(line, workshop) {
+  const [x, y] = cellPosition(CRUSHER_CELL);
+  const since = game.messages.length;
+  await game.click([x, y - 25], 'right');
+  await game.wait(1500);
+  await game.shot('crusher-menu');
+  await game.click([x + 30, y - 16 + 18 * line]);
+  const [, opened] = await game.message(/^ECK3\|(.*)/, since, 15_000);
+  if (opened !== workshop) throw new Error(`The crusher opened ${opened}, not ${workshop}`);
+  await game.wait(2000);
+}
 
 async function say(text, channel, received, keys = 'Enter') {
   const since = game.messages.length;
