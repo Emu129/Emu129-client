@@ -43,7 +43,7 @@ while ($xml =~ m{<(/?)item\b([^>]*?)(/?)>}g) {
 }
 is_deeply(\@problems, [], 'every entry makes sense where it is shown');
 is(scalar @open, 0, 'every menu is closed');
-ok($reached{''}{$_}, "$_ is always there") for qw(TP DUNGEON WHO ANNOUNCE REBOOT);
+ok($reached{''}{$_}, "$_ is always there") for qw(TP DUNGEON WHO ANNOUNCE REBOOT EVENT);
 ok($reached{target}{$_}, "$_ is there on oneself too") for qw(ITEM KAMAS LEVEL);
 ok($reached{player}{$_}, "$_ is only for another player") for qw(GONAME NAMEGO KICK BAN UNBAN JAIL UNJAIL);
 ok(!$reached{target}{$_} && !$reached{''}{$_}, "$_ is nowhere else") for qw(KICK BAN JAIL);
