@@ -70,9 +70,9 @@ class dofus.graphics.gapi.ui.Inventory extends dofus.graphics.gapi.core.DofusAdv
    // Panneau « Équipement rapide » (EMU129-60), à la place de la grille
    static var CUSTOM_SET_X = 580.9;
    static var CUSTOM_SET_Y = 145;
-   // Ogrines du compte, entre les kamas et les pods (EMU129-435)
-   static var OGRINE_ICON = {x:400,y:203,size:16};
-   static var OGRINE_LABEL = {x:378,y:216.4,width:60,height:20};
+   // Ogrines du compte, juste au-dessus des kamas, à l'écart des emplacements (EMU129-435)
+   static var OGRINE_ICON = {x:330,y:167,size:16};
+   static var OGRINE_LABEL = {x:308,y:180.4,width:60,height:20};
    var _nSelectedTypeID = 0;
    function Inventory()
    {
