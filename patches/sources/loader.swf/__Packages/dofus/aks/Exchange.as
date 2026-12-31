@@ -1241,7 +1241,12 @@ class dofus.aks.Exchange extends dofus.aks.Handler
          this.api.kernel.showMessage(this.api.lang.getText("EXCHANGE"),this.api.lang.getText("CANT_BUY"),"ERROR_BOX",{name:"Buy"});
       }
    }
-   // Les ogrines du compte, avant l'étal qui en demande et après chaque achat (EMU129-364)
+   // L'inventaire les demande à l'ouverture : elles changent aussi sur le site (EMU129-435)
+   function askOgrines()
+   {
+      this.aks.send("EO",false);
+   }
+   // Les ogrines du compte : demandées, avant l'étal qui en veut et après chaque achat (EMU129-364)
    function onOgrines(sExtraData)
    {
       var oPlayer = this.api.datacenter.Player;
