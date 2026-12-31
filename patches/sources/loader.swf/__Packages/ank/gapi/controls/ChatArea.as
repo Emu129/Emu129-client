@@ -166,24 +166,61 @@ class ank.gapi.controls.ChatArea extends ank.gapi.core.UIBasicComponent
    {
       if(this._tText != undefined)
       {
-         this._tText.wordWrap = !this._bWordWrap ? false : true;
-         this._tText.multiline = true;
-         this._tText.selectable = this._bSelectable;
-         this._tText.embedFonts = this.getStyle().embedfonts;
-         this._tText.type = "dynamic";
-         this._tText.html = true;
+         this.setTextFieldProperty("wordWrap",this._bWordWrap == true);
+         this.setTextFieldProperty("multiline",true);
+         this.setTextFieldProperty("selectable",this._bSelectable == true);
+         this.setTextFieldProperty("embedFonts",this.getStyle().embedfonts == true);
+         this.setTextFieldProperty("type","dynamic");
+         this.setTextFieldProperty("html",true);
          if(this._tfFormatter.font != undefined)
          {
+            this._tText.setNewTextFormat(this._tfFormatter);
             if(this._sText != undefined)
             {
                this._nPreviousMaxscroll = this._tText.maxscroll;
                this.setTextWithBottomStart();
             }
-            this._tText.setNewTextFormat(this._tfFormatter);
-            this._tText.setTextFormat(this._tfFormatter);
+            if(!this.isFormatted())
+            {
+               this._tText.setTextFormat(this._tfFormatter);
+            }
          }
          this.onChanged();
       }
+   }
+   // Ruffle remet tout le texte en page à chaque propriété donnée au champ, même à la valeur qu'elle a déjà : six fois par
+   // message, ce qui figeait le jeu (EMU129-319)
+   function setTextFieldProperty(sName, oValue)
+   {
+      if(this._tText[sName] != oValue)
+      {
+         this._tText[sName] = oValue;
+      }
+   }
+   function setTextWidth(nWidth)
+   {
+      // Une largeur est arrondie au vingtième de pixel
+      if(Math.abs(this._tText._width - nWidth) > 0.1)
+      {
+         this._tText._width = nWidth;
+      }
+   }
+   // Le texte a déjà le format du style : le plus souvent, il l'a pris de setNewTextFormat
+   function isFormatted()
+   {
+      var oFormat = this._tText.getTextFormat();
+      var aNames = ["font","align","size","color","bold","italic"];
+      var i = 0;
+      while(i < aNames.length)
+      {
+         var oWanted = this._tfFormatter[aNames[i]];
+         if(oWanted != undefined && oFormat[aNames[i]] != oWanted)
+         {
+            return false;
+         }
+         i = i + 1;
+      }
+      return true;
    }
    function addScrollBar()
    {
@@ -197,12 +234,12 @@ class ank.gapi.controls.ChatArea extends ank.gapi.core.UIBasicComponent
       this._sbVertical._x = this._sScrollBarSide != "right" ? 0 : this.__width - this._sbVertical._width - 3;
       if(this._bHideScrollBar)
       {
-         this._tText._width = this.__width;
+         this.setTextWidth(this.__width);
          this._tText._x = 0;
       }
       else
       {
-         this._tText._width = this.__width - this._sbVertical._width - 3 - this._nScrollBarMargin;
+         this.setTextWidth(this.__width - this._sbVertical._width - 3 - this._nScrollBarMargin);
          this._tText._x = this._sScrollBarSide != "right" ? this._sbVertical._width + this._nScrollBarMargin : 0;
       }
       // La place est lue avant de régler la barre, qui l'envoie à son tour

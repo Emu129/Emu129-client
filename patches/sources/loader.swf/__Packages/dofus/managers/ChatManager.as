@@ -6,6 +6,9 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    var _aMessagesBuffer;
    var _oFightMessages;
    var _nMessageCounterInfo;
+   // Affichage en attente (EMU129-319)
+   var _nRefreshTimer;
+   var _bForceNextRefresh = false;
    var _oCensorDictionnary;
    var api;
    static var _sSelf = null;
@@ -38,6 +41,9 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    static var ACHIEVEMENT_PREFIX = "a";
    static var MAX_POS_REPLACE = 6;
    static var ADMIN_BUFFER_MULTIPLICATOR = 5;
+   // Les messages arrivés dans ce délai (en ms) sont affichés en une fois
+   static var REFRESH_DELAY = 50;
+   static var _bHasAdminBuffers = false;
    static var HTML_NB_PASS_MAX = 300;
    var _aVisibleTypes = [true,true,true,true,true,true,true,true,true,true,true,true,true];
    var _nItemsBufferIDs = 0;
@@ -74,8 +80,10 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
    }
    function updateRigth()
    {
-      if(this.api.datacenter.Player.isAuthorized)
+      // Appelée à chaque entrée en jeu : sans ce test, le tchat d'un maître du jeu grandissait à chaque reconnexion
+      if(this.api.datacenter.Player.isAuthorized && !_bHasAdminBuffers)
       {
+         _bHasAdminBuffers = true;
          MAX_VISIBLE *= ADMIN_BUFFER_MULTIPLICATOR;
          MAX_ALL_LENGTH *= ADMIN_BUFFER_MULTIPLICATOR;
          MAX_ITEM_BUFFER_LENGTH *= ADMIN_BUFFER_MULTIPLICATOR;
@@ -479,8 +487,27 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
          oWebChat.updateState();
          return undefined;
       }
+      this._bForceNextRefresh = this._bForceNextRefresh || bForceRefresh == true;
+      if(this._nRefreshTimer == undefined)
+      {
+         this._nRefreshTimer = _global.setInterval(this,"showMessages",REFRESH_DELAY);
+      }
+   }
+   // Remettre en page tout le tchat coûte cher sous Ruffle : une seule fois pour tous les messages d'un même instant (EMU129-319)
+   function showMessages()
+   {
+      _global.clearInterval(this._nRefreshTimer);
+      this._nRefreshTimer = undefined;
+      var bForceRefresh = this._bForceNextRefresh;
+      this._bForceNextRefresh = false;
+      // Le tchat web a pu prendre la suite entre-temps
+      if(this.api.ui.getUIComponent("Banner").webChat != undefined)
+      {
+         return undefined;
+      }
       var _loc3_ = this._aMessages.length;
-      var _loc4_ = new String();
+      // Assemblés à la fin : recopier le texte à chaque message prenait plusieurs Mo de mémoire par affichage
+      var aTexts = new Array();
       var _loc5_ = 0;
       if(_loc3_ == 0 && !bForceRefresh)
       {
@@ -500,16 +527,17 @@ class dofus.managers.ChatManager extends dofus.utils.ApiElement
             sStyleLeft = !isDark ? _loc7_.textStyleLeft : getStyleLeft(dofus.graphics.gapi.ui.banner.WidescreenPanel.getTextColor(_loc7_.color));
             if(this.api.kernel.OptionsManager.getOption("TimestampInChat"))
             {
-               _loc4_ = (!_loc7_.lf ? "" : "<br/>") + sStyleLeft + _loc7_.timestamp + _loc7_.text + _loc7_.textStyleRight + _loc4_;
+               aTexts.push((!_loc7_.lf ? "" : "<br/>") + sStyleLeft + _loc7_.timestamp + _loc7_.text + _loc7_.textStyleRight);
             }
             else
             {
-               _loc4_ = (!_loc7_.lf ? "" : "<br/>") + sStyleLeft + _loc7_.text + _loc7_.textStyleRight + _loc4_;
+               aTexts.push((!_loc7_.lf ? "" : "<br/>") + sStyleLeft + _loc7_.text + _loc7_.textStyleRight);
             }
          }
          _loc6_ = _loc6_ - 1;
       }
-      this.api.ui.getUIComponent("Banner").setChatText(_loc4_);
+      aTexts.reverse();
+      this.api.ui.getUIComponent("Banner").setChatText(aTexts.join(""));
    }
    static function safeHtml(s)
    {

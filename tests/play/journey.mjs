@@ -73,6 +73,9 @@ const PACK_FIELD = [330, 174];
 const CLOSE_OPTIONS = [554, 38];
 
 const CHAT_INPUT = [150, 541];
+const CHAT_TEXT = [24, 456, 320, 72];
+const CHAT_FLOOD = 100;
+const MAX_FREEZE_MS = 1500;
 
 // Boutons ronds de la barre du bas, de gauche à droite.
 const bannerButton = position => [488 + 29 * (position - 1), 452];
@@ -184,6 +187,20 @@ const steps = {
       await game.message(answer, since, 10_000);
       await game.shot('admin-channel');
     }
+  },
+
+  // Remettre tout le tchat en page plusieurs fois par message figeait le jeu (EMU129-319).
+  async 'receive many messages at once'() {
+    const before = await game.pixels(CHAT_TEXT);
+    const freeze = await game.longestFreeze(async () => {
+      for (let i = 0; i < CHAT_FLOOD; i++) {
+        game.receive(`cMK%|${OTHER_PLAYER}|${OTHER_NAME}|Message ${i} : un long message de guilde, qui prend deux lignes dans le tchat du jeu|`);
+      }
+      await game.redrawn('The last messages', CHAT_TEXT, before);
+      await game.wait(2000);
+    });
+    game.log(`    longest freeze: ${freeze} ms`);
+    if (freeze > MAX_FREEZE_MS) throw new Error(`The game froze for ${freeze} ms, at most ${MAX_FREEZE_MS} expected`);
   },
 
   // Le compte admin est maître du jeu, donc VIP (EMU129-375). Un zaap déjà visité, puis une carte sans zaap.

@@ -223,6 +223,24 @@ export class Game {
     }
   }
 
+  // Plus longue durée, en ms, pendant laquelle le jeu n'a pas rendu la main à la page au cours de `action`.
+  async longestFreeze(action) {
+    await this.page.evaluate(() => {
+      let last = performance.now();
+      window.longestFreeze = 0;
+      window.freezeTimer = setInterval(() => {
+        const now = performance.now();
+        window.longestFreeze = Math.max(window.longestFreeze, now - last);
+        last = now;
+      }, 20);
+    });
+    await action();
+    return this.page.evaluate(() => {
+      clearInterval(window.freezeTimer);
+      return Math.round(window.longestFreeze);
+    });
+  }
+
   // Couleur moyenne d'un rectangle de l'écran.
   async color(area) {
     const data = await this.pixels(area);
