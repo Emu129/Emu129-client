@@ -331,6 +331,8 @@ const steps = {
     await game.wait(1500);
     await game.shot('ogrine-bought');
     await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
+    await command(`TELEPORT ${MEETING_MAP} ${MEETING_CELL}`, new RegExp(`^GDM\\|${MEETING_MAP}\\|`));
+    await game.wait(3000);
   },
 
   async 'attack a monster'() {
