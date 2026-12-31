@@ -21,7 +21,7 @@ const FAR_CELL = 153;       // en haut de la carte : un menu ouvert ici tient à
 const CRUSHER_MAP = 8731;    // un concasseur de Munster
 const CRUSHER_CELL = 241;
 const NEAR_CRUSHER_CELL = 255;
-const CRUSHER_ITEM = 211;    // Petites Dagues de Croclage
+const CRUSHER_ITEM = 13166;  // au moins 31 en force : il donne toujours une rune, un objet faible peut n'en donner aucune
 const BLOP_FLOWERS = [1772, 1774, 1776, 1778];
 const CRUSHED_FLOWERS = 1882;
 const CRUSH_ITEM_LINE = 2;   // dans son menu
@@ -370,7 +370,7 @@ const steps = {
     await game.doubleClick([568, 176]);
     await game.wait(1000);
     await game.click([470, 404]);
-    await game.message(/^OR\d+$/, since, 10_000);
+    await game.message(/^EmKO\+/, since, 10_000);
     await game.wait(1000);
     await game.shot('crushed-item');
     await game.until(/^EV/, () => game.page.keyboard.press('Escape'));
