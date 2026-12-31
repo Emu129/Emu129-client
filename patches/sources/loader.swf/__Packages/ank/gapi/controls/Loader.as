@@ -158,7 +158,8 @@ class ank.gapi.controls.Loader extends ank.gapi.core.UIBasicComponent
       {
          if(this._sFrame != undefined && this._sFrame != "")
          {
-            this.frame = this._sFrame;
+            // Pas « this.frame = », qui rappelle size() sans fin sous Ruffle : le script s'arrêtait au premier objet vivant
+            this.content.gotoAndStop(this._sFrame);
          }
          if(this._bScaleContent)
          {
