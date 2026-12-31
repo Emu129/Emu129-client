@@ -1172,6 +1172,50 @@
     <item type="prepareCommand" label="Détail d'un sort…" command="SPELL " />
   </item>
 
+  <item type="menu" label="Événements">
+    <item type="sendCommand" label="Voir lesquels ont lieu" command="EVENT LIST" />
+    <item type="menu" label="Nowel">
+      <item type="sendCommand" label="Lancer pour 10 minutes" command="EVENT 1 600" />
+      <item type="sendCommand" label="Lancer pour 1 heure" command="EVENT 1 3600" />
+      <item type="sendCommand" label="Lancer pour 3 heures" command="EVENT 1 10800" />
+      <item type="sendCommand" label="Lancer pour 1 jour" command="EVENT 1 86400" />
+      <item type="sendCommand" label="Lancer pour 1 semaine" command="EVENT 1 604800" />
+      <item type="prepareCommand" label="Lancer pour une autre durée (secondes)…" command="EVENT 1 " />
+      <item type="sendCommand" label="Couper jusqu'au redémarrage" command="EVENT 1 OFF" />
+      <item type="sendCommand" label="Rendre ses dates" command="EVENT 1 AUTO" />
+    </item>
+    <item type="menu" label="Halouine">
+      <item type="sendCommand" label="Lancer pour 10 minutes" command="EVENT 2 600" />
+      <item type="sendCommand" label="Lancer pour 1 heure" command="EVENT 2 3600" />
+      <item type="sendCommand" label="Lancer pour 3 heures" command="EVENT 2 10800" />
+      <item type="sendCommand" label="Lancer pour 1 jour" command="EVENT 2 86400" />
+      <item type="sendCommand" label="Lancer pour 1 semaine" command="EVENT 2 604800" />
+      <item type="prepareCommand" label="Lancer pour une autre durée (secondes)…" command="EVENT 2 " />
+      <item type="sendCommand" label="Couper jusqu'au redémarrage" command="EVENT 2 OFF" />
+      <item type="sendCommand" label="Rendre ses dates" command="EVENT 2 AUTO" />
+    </item>
+    <item type="menu" label="Grozilla et Grasmera">
+      <item type="sendCommand" label="Lancer pour 10 minutes" command="EVENT 3 600" />
+      <item type="sendCommand" label="Lancer pour 1 heure" command="EVENT 3 3600" />
+      <item type="sendCommand" label="Lancer pour 3 heures" command="EVENT 3 10800" />
+      <item type="sendCommand" label="Lancer pour 1 jour" command="EVENT 3 86400" />
+      <item type="sendCommand" label="Lancer pour 1 semaine" command="EVENT 3 604800" />
+      <item type="prepareCommand" label="Lancer pour une autre durée (secondes)…" command="EVENT 3 " />
+      <item type="sendCommand" label="Couper jusqu'au redémarrage" command="EVENT 3 OFF" />
+      <item type="sendCommand" label="Rendre ses dates" command="EVENT 3 AUTO" />
+    </item>
+    <item type="menu" label="Sain Ballotin">
+      <item type="sendCommand" label="Lancer pour 10 minutes" command="EVENT 4 600" />
+      <item type="sendCommand" label="Lancer pour 1 heure" command="EVENT 4 3600" />
+      <item type="sendCommand" label="Lancer pour 3 heures" command="EVENT 4 10800" />
+      <item type="sendCommand" label="Lancer pour 1 jour" command="EVENT 4 86400" />
+      <item type="sendCommand" label="Lancer pour 1 semaine" command="EVENT 4 604800" />
+      <item type="prepareCommand" label="Lancer pour une autre durée (secondes)…" command="EVENT 4 " />
+      <item type="sendCommand" label="Couper jusqu'au redémarrage" command="EVENT 4 OFF" />
+      <item type="sendCommand" label="Rendre ses dates" command="EVENT 4 AUTO" />
+    </item>
+  </item>
+
   <item type="menu" label="Serveur">
     <item type="static" label="Redémarrer pour maintenance" />
     <item type="sendCommand" label="Dans 30 secondes" command="REBOOT 30" />
