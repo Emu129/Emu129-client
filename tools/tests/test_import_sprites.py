@@ -10,7 +10,7 @@ from retro_swf_tags import parse_tags, read_swf, tag_bytes, write_swf
 from tool_runner import load
 
 sprites = load('import-retro-sprites')
-SHOW, PLACE, ACTION, LABEL, SPRITE, END = 1, 26, 12, 43, 39, 0
+SHOW, PLACE, REMOVE, ACTION, LABEL, SPRITE, END = 1, 26, 28, 12, 43, 39, 0
 
 
 def timeline(*tags):
@@ -42,6 +42,19 @@ class ImportSpritesTest(unittest.TestCase):
         frames, tags = self.imported((SHOW, b''), (LABEL, b'cycle\0'), (SHOW, b''), (SHOW, b''), (SHOW, b''))
         self.assertEqual(2, frames)
         self.assertEqual([(SHOW, b''), (LABEL, b'cycle\0'), (SHOW, b''), (END, b'')], tags)
+
+    def test_a_frame_that_stops_ends_its_group(self):
+        frames, tags = self.imported((PLACE, b'a'), (ACTION, b'\x96\x02\0\x07\x07\x07\0'), (SHOW, b''),
+                                     (REMOVE, b'a'), (SHOW, b''), (SHOW, b''))
+        self.assertEqual(2, frames)
+        self.assertEqual([(PLACE, b'a'), (ACTION, b'\x96\x02\0\x07\x07\x07\0'), (SHOW, b''), (REMOVE, b'a'), (SHOW, b''),
+                          (END, b'')], tags)
+
+    def test_a_script_without_a_stop_does_not_end_its_group(self):
+        pushes_seven = b'\x96\x02\0\x07\x07\0'
+        frames, tags = self.imported((ACTION, pushes_seven), (SHOW, b''), (REMOVE, b'a'), (SHOW, b''), (SHOW, b''))
+        self.assertEqual(1, frames)
+        self.assertEqual([(ACTION, pushes_seven), (REMOVE, b'a'), (SHOW, b''), (END, b'')], tags)
 
     def test_a_single_image_stays(self):
         self.assertEqual((1, [(PLACE, b'a'), (SHOW, b''), (END, b'')]), self.imported((PLACE, b'a'), (SHOW, b'')))
