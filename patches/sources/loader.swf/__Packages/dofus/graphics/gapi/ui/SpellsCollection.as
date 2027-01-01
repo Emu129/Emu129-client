@@ -50,7 +50,8 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    static var LEFT_WIDTH = 272;
    static var RIGHT = 386;
    static var RIGHT_WIDTH = 278;
-   static var SLOT_SIZE = 25;
+   // Les dessins d'une case (fond, bord, cadre du survol) sont faits pour cette taille et ne se redimensionnent pas seuls
+   static var SLOT_SIZE = 27;
    static var SLOT_STEP = 28;
    static var SLOTS_IN_ROW = 7;
    static var SLOTS_X = 131;
@@ -157,8 +158,16 @@ class dofus.graphics.gapi.ui.SpellsCollection extends dofus.graphics.gapi.core.D
    {
       this.attachMovie("Container",sName,this.getNextHighestDepth(),{_x:nX,_y:nY,backgroundRenderer:"UI_SpellsContainerBackground",borderRenderer:"UI_SpellsContainerBorder",highlightRenderer:"UI_SpellsContainerHighLight",dragAndDrop:bDraggable,styleName:"none",margin:2,enabled:true});
       this[sName].setSize(nSize,nSize);
+      this.scaleSlotDrawings(this[sName],nSize * 100 / SLOT_SIZE);
       this.listenTo(this[sName]);
       return this[sName];
+   }
+   // Sans cela, le cadre du survol ne couvre que le coin d'une grande case (EMU129-468)
+   function scaleSlotDrawings(ctr, nScale)
+   {
+      ctr._mcBg._xscale = ctr._mcBg._yscale = nScale;
+      ctr._mcBorder._xscale = ctr._mcBorder._yscale = nScale;
+      ctr._mcHighlight._xscale = ctr._mcHighlight._yscale = nScale;
    }
    // Le bandeau d'un chapitre : il part du bord de la page et finit en rond, sur un médaillon
    function createTitle(sName, nX, nY, nWidth, sMedal)
