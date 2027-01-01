@@ -178,6 +178,16 @@ const steps = {
     await game.shot('admin-channel');
   },
 
+  // Écrit à soi-même : le message reçu, puis celui que voit l'expéditeur, comme avec /w (EMU129-469)
+  async 'write in red as a moderator'() {
+    await input.fill('/wa Essaiclient viens me voir');
+    await input.press('Enter');
+    const [received, sent] = ['[Modération] Essaiclient : viens me voir', '[Modération] à Essaiclient : viens me voir'];
+    for (const text of [received, sent]) await line('conversation', text).waitFor();
+    assert.equal(await line('information', 'viens me voir').count(), 0, 'nothing with the information');
+    await game.shot('moderator-message');
+  },
+
   // Le seul titre de la liste, après « Aucun » : numéro 903, réservé aux VIP
   async 'wear the VIP title'() {
     await game.click(MORE_BUTTONS);
